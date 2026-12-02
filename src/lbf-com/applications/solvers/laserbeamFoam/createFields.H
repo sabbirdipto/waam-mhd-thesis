@@ -316,22 +316,41 @@ IOdictionary arcDict
     )
 );
 
-const bool arcOn = arcDict.found("goldak_af_m");
+// Two arc heat sources, selected by which key is PRESENT -- the convention
+// droplet_radius_m also uses:
+//   goldak_af_m  Goldak double ellipsoid, VOLUMETRIC (Zhao 2021 Eq. 27)
+//   arc_rb_m     Ou surface Gaussian, a SURFACE flux (Ou 2018 Eq. 4 /
+//                Ou 2021 Eq. 6), applied with CSF in updateArcSource.H
+// Both present is an error rather than a silent choice.
+const bool arcGoldak = arcDict.found("goldak_af_m");
+const bool arcOu     = arcDict.found("arc_rb_m");
+if (arcGoldak && arcOu)
+{
+    FatalErrorInFunction
+        << "constant/caseParameters has both goldak_af_m and arc_rb_m."
+        << nl << "Choose one arc heat source." << exit(FatalError);
+}
+const bool arcOn = arcGoldak || arcOu;
 
 scalar arcPower_ = 0.0, arc_af_ = 1.0, arc_ar_ = 1.0, arc_b_ = 1.0,
        arc_c_ = 1.0, arc_ff_ = 1.0, arc_fr_ = 1.0, arcV_ = 0.0,
        arc_x0_ = 0.0, arc_y0_ = 0.0, arc_z0_ = 0.0, arcSym_ = 1.0,
        // Zhao Eq. 25 arc pressure. arcI_ = 0 switches it off entirely,
        // mirroring the way goldak_af_m switches the heat source on.
-       arcI_ = 0.0, arcSigP_ = 0.002, arcPzMax_ = 0.003;
+       arcI_ = 0.0, arcSigP_ = 0.002, arcPzMax_ = 0.003,
+       // Ou surface Gaussian (arcOu only)
+       arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0;
 
 if (arcOn)
 {
-    arcPower_ = readScalar(arcDict.lookup("arc_power_W"));
-    arc_af_   = readScalar(arcDict.lookup("goldak_af_m"));
-    arc_ar_   = readScalar(arcDict.lookup("goldak_ar_m"));
-    arc_b_    = readScalar(arcDict.lookup("goldak_b_m"));
-    arc_c_    = readScalar(arcDict.lookup("goldak_c_m"));
+    if (arcGoldak)
+    {
+        arcPower_ = readScalar(arcDict.lookup("arc_power_W"));
+        arc_af_   = readScalar(arcDict.lookup("goldak_af_m"));
+        arc_ar_   = readScalar(arcDict.lookup("goldak_ar_m"));
+        arc_b_    = readScalar(arcDict.lookup("goldak_b_m"));
+        arc_c_    = readScalar(arcDict.lookup("goldak_c_m"));
+    }
     arcV_     = readScalar(arcDict.lookup("travel_speed_m_s"));
     arc_x0_   = readScalar(arcDict.lookup("arc_x0_m"));
     arc_y0_   = readScalar(arcDict.lookup("arc_y0_m"));
@@ -359,25 +378,93 @@ if (arcOn)
     }
 
     // Goldak's front/rear split. ff + fr = 2 by construction.
-    arc_ff_ = 2.0*arc_af_/(arc_af_ + arc_ar_);
-    arc_fr_ = 2.0*arc_ar_/(arc_af_ + arc_ar_);
+    if (arcGoldak)
+    {
+        arc_ff_ = 2.0*arc_af_/(arc_af_ + arc_ar_);
+        arc_fr_ = 2.0*arc_ar_/(arc_af_ + arc_ar_);
+    }
 
     // A half domain holds half the arc, so it must receive half the power.
     word arcSymWord("full");
     if (arcDict.found("sym")) { arcDict.lookup("sym") >> arcSymWord; }
     arcSym_ = (arcSymWord == "half") ? 0.5 : 1.0;
 
-    Info<< "Arc: Goldak double ellipsoid" << nl
-        << "     af=" << arc_af_*1e3 << "mm  ar=" << arc_ar_*1e3
-        << "mm  b=" << arc_b_*1e3 << "mm  c=" << arc_c_*1e3 << "mm" << nl
-        << "     ff=" << arc_ff_ << "  fr=" << arc_fr_
-        << "  travel=" << arcV_ << " m/s" << nl
-        << "     power " << arcPower_ << " W, domain " << arcSymWord
-        << " -> target " << arcPower_*arcSym_ << " W" << endl;
+    if (arcGoldak)
+    {
+        Info<< "Arc: Goldak double ellipsoid" << nl
+            << "     af=" << arc_af_*1e3 << "mm  ar=" << arc_ar_*1e3
+            << "mm  b=" << arc_b_*1e3 << "mm  c=" << arc_c_*1e3 << "mm" << nl
+            << "     ff=" << arc_ff_ << "  fr=" << arc_fr_
+            << "  travel=" << arcV_ << " m/s" << nl
+            << "     power " << arcPower_ << " W, domain " << arcSymWord
+            << " -> target " << arcPower_*arcSym_ << " W" << endl;
+    }
+    else
+    {
+        // Ou 2018 Eq. 4 / Ou 2021 Eq. 6:
+        //     Jh = (I*U*eta - Hd)/(2*pi*rb^2) * exp(-(x^2+y^2)/(2*rb^2))
+        //
+        // Hd is SUBTRACTED from I*U*eta: the droplets carry Hd into the pool
+        // as mass at droplet_T_K, so eta is the TOTAL arc efficiency and the
+        // surface flux is what is left. Treating eta as pool-only counts Hd
+        // twice -- errata 5 against Zhao. arc_Hd_W is the generator's Zhu
+        // Eq. 9 droplet enthalpy rate (the eta_2*U*I term), for the FULL arc.
+        //
+        // arc_rb_m HAS NO PUBLISHED VALUE in Ou 2018 or Ou 2021. It is the
+        // one free parameter of this source. It is to be calibrated against
+        // Ou 2018 Figs. 7-8 on ONE condition and then held fixed to predict
+        // the others.
+        arc_rb_  = readScalar(arcDict.lookup("arc_rb_m"));
+        arc_eta_ = arcDict.lookupOrDefault<scalar>("arc_eta", 0.77); // Ou Table 1
+        arcU_    = readScalar(arcDict.lookup("arc_voltage_V"));
+        arcHd_   = readScalar(arcDict.lookup("arc_Hd_W"));
+        // REQUIRED here even though the pressure block treats it as optional:
+        // the power cannot be formed without it.
+        const scalar ouI = readScalar(arcDict.lookup("arc_current_A"));
+
+        arcPower_ = ouI*arcU_*arc_eta_ - arcHd_;
+
+        if (arc_rb_ <= 0.0 || arcPower_ <= 0.0)
+        {
+            FatalErrorInFunction
+                << "Ou arc: need arc_rb_m > 0 and I*U*eta - Hd > 0. Got rb="
+                << arc_rb_ << " m, I*U*eta=" << ouI*arcU_*arc_eta_
+                << " W, Hd=" << arcHd_ << " W" << exit(FatalError);
+        }
+        // arc_power_W is optional here. If present (tools/pool_stats_waam.py
+        // reads it for E kept), it must agree with the computed power.
+        if (arcDict.found("arc_power_W"))
+        {
+            const scalar given = readScalar(arcDict.lookup("arc_power_W"));
+            if (mag(given - arcPower_) > 1e-3*arcPower_)
+            {
+                FatalErrorInFunction
+                    << "Ou arc: arc_power_W " << given << " W disagrees with"
+                    << " I*U*eta - Hd = " << arcPower_ << " W" << exit(FatalError);
+            }
+        }
+        if (arcHd_ > SMALL && !arcDict.found("droplet_radius_m"))
+        {
+            WarningInFunction
+                << "Ou arc: Hd = " << arcHd_ << " W is subtracted but droplets"
+                << " are OFF, so that energy enters the domain nowhere." << endl;
+        }
+
+        Info<< "Arc: Ou surface Gaussian (Ou 2018 Eq. 4 / Ou 2021 Eq. 6)" << nl
+            << "     rb=" << arc_rb_*1e3 << "mm  [FREE PARAMETER -- unpublished,"
+            << " calibrate against Ou 2018 Figs. 7-8]" << nl
+            << "     I=" << ouI << " A  U=" << arcU_ << " V  eta=" << arc_eta_
+            << "  Hd=" << arcHd_ << " W  travel=" << arcV_ << " m/s" << nl
+            << "     power I*U*eta - Hd = " << arcPower_ << " W, domain "
+            << arcSymWord << " -> target " << arcPower_*arcSym_ << " W" << nl
+            << "     peak flux " << arcPower_/(2.0*M_PI*arc_rb_*arc_rb_)
+            << " W/m2; radiation/convection NOT in Jh (TEqn.H applies them)"
+            << endl;
+    }
 }
 else
 {
-    Info<< "Arc: none (no goldak_af_m in caseParameters)" << endl;
+    Info<< "Arc: none (no goldak_af_m or arc_rb_m in caseParameters)" << endl;
 }
 
 // ---------------------------------------------------------------- Edit 4
