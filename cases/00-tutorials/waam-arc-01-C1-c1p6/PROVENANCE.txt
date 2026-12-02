@@ -41,14 +41,18 @@ RUN HISTORY  (host DESKTOP-4NDR99B, 6 ranks, decomposition (6 1 1))
 
 STATUS
   COMPLETED to endTime 2.0 s (bead arc_x -10 -> +30 mm).
-  ONLY 0.02 - 0.84 IS RECONSTRUCTED. 0.86 - 2.0 exist only in processor0-5/
-  (git-ignored, on disk only). Run reconstructPar before analysing the
-  developed bead.
+  Fully reconstructed 0.02 - 2.0. 0.02 - 0.84 on 2026-09-24 (log.reconstruct);
+  0.86 - 2.0 (58 times, End) on 2026-12-02 with reconstructPar -newTimes,
+  OpenFOAM v2506 (log.reconstruct.newTimes).
 
 RESULTS
   results/C1-c1p6.{pool_stats,pool_width,bead_summary}.txt
     Made 2026-09-24 22:17, between part1 and part2. They cover t <= 0.84
-    ONLY. Nothing in results/ covers this case at t = 2.0.
+    ONLY. Superseded by:
+  results/C1-c1p6.{pool_stats,pool_width,bead_summary}.2s.txt
+    Full run, t = 0.02 - 2.0, made 2026-12-02 after reconstruction.
+    Written up in docs/analysis/C1-goldak-depth-c1p6.md (single-variable
+    test against G1-gas, t = 0.60 - 1.20 s).
   pool_stats 'E kept' is the rev5 definition despite the missing .rev5
     suffix: the committed rev5 tools/pool_stats_waam.py reproduces the
     t = 0.84 row exactly (checked 2026-12-02).
