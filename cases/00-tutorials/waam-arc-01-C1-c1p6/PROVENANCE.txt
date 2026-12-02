@@ -1,0 +1,60 @@
+waam-arc-01-C1-c1p6 -- PROVENANCE
+Written 2026-12-02 from the case files and logs on disk. Statements marked
+[inferred] are reasoned from timestamps/filenames, not recorded anywhere.
+
+WHAT IT TESTS
+  Goldak depth c = 1.6 mm instead of 4.0 mm, nothing else.
+  Source: docs/analysis/goldak-parameters-literature.md section 7, "Change c
+  alone" -- 1.6 mm is the Goldak-rule depth for Zhao Fig. 11's pool
+  (d fuse 1.60 mm).
+  BASELINE IS waam-arc-01-G1-gas (closed air y-faces), NOT G2-yopen.
+
+DIFFERENCES FROM G1-gas (byte comparison of every input file)
+  constant/caseParameters  goldak_c_m 0.004 -> 0.0016. The other 23 values
+                           are identical. The file was rewritten by
+                           foamDictionary: comments stripped, banner added.
+  system/controlDict       endTime 1.2 -> 2; startFrom latestTime (restarts).
+  SOLVER_COMMIT            dd395e2 -> 6612ce9. The only solver-side change in
+                           between is tools/patch_shieldgas.py, which G1
+                           already used (it carries gas_*). [inferred: same
+                           physics; not checked against the built binary]
+  Allrun, 0.orig/*, blockMeshDict, fvSchemes, fvSolution, decomposeParDict,
+  transportProperties: identical to G1.
+
+RUN HISTORY  (host DESKTOP-4NDR99B, 6 ranks, decomposition (6 1 1))
+  part1  log.laserbeamFoam.C1.part1
+         2026-09-24 14:57, t 0 -> 0.84, clean End, 24,554 s (6.8 h).
+         endTime was 0.84 for this leg (system/controlDict.bak084).
+         Why it stopped at 0.84 is not recorded.
+  reconstructPar  0.02 - 0.84 (42 times), ~22:16.
+  part2  log.laserbeamFoam.C1.part2
+         22:29, restart from 0.84 with endTime 2. Log stops at t = 0.8775
+         with no End, 1,442 s. [inferred: interrupted by a reboot --
+         controlDict.bak_prereboot saved 22:51, log last written 22:53]
+  final  log.laserbeamFoam.C1
+         23:30, restart from 0.86 (latest complete write), t 0.86 -> 2.0,
+         clean End 2026-09-25 14:56, 55,591 s (15.4 h). Droplet state restored
+         from 0.86/uniform/dropletState. Part2's work past 0.86 was discarded.
+  writeControl adjustableRunTime, writeInterval 0.02: the write grid is
+  unbroken across both restarts (processor dirs hold 0.02 ... 2.00).
+  Total compute 22.6 h.
+
+STATUS
+  COMPLETED to endTime 2.0 s (bead arc_x -10 -> +30 mm).
+  ONLY 0.02 - 0.84 IS RECONSTRUCTED. 0.86 - 2.0 exist only in processor0-5/
+  (git-ignored, on disk only). Run reconstructPar before analysing the
+  developed bead.
+
+RESULTS
+  results/C1-c1p6.{pool_stats,pool_width,bead_summary}.txt
+    Made 2026-09-24 22:17, between part1 and part2. They cover t <= 0.84
+    ONLY. Nothing in results/ covers this case at t = 2.0.
+  pool_stats 'E kept' is the rev5 definition despite the missing .rev5
+    suffix: the committed rev5 tools/pool_stats_waam.py reproduces the
+    t = 0.84 row exactly (checked 2026-12-02).
+  Do not quote pool_width's 'vs Zhao' column: it is against 8.2 mm, which is
+    not in Zhao (errata 1). bead_summary 'ripple' is not droplet periodicity.
+
+REPRODUCIBILITY
+  make_waam_case.py hardcodes c = 0.004 (line 90) with no option to change
+  it. Regenerating this case with --force silently turns it back into G1.

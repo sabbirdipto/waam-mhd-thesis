@@ -1,0 +1,93 @@
+  arc:  1113.7 W  [caseParameters, full domain]
+  droplets: 722 W as mass  [0.450 g/s at 1506 K]   total in 1836 W
+  mesh: 88,200 cells, geometry read from 0/  (cell volume 0.0985 to 0.394 mm^3, ratio 4)
+  geometry check passed on all 88,200 cells
+
+     time   T metal     T gas    bottom   far met   far gas    pool    volume   d sol   d liq  U metal    U gas   E kept
+        s         K         K         K         K         K   cells      mm^3      mm      m/s      m/s        %
+  -------------------------------------------------------------------------------------------------------------------
+     0.02     550.7     550.6     304.3     300.0     300.1       0      0.00    0.00    0.00   0.0001   2.8020     61.7
+     0.04     832.5     897.2     326.4     300.0     300.3      12      1.92    0.25    0.00   0.0072   3.0170     81.8
+     0.06     712.5     705.2     362.3     300.0     300.8       0      0.00    0.00    0.00   0.0018   2.8855     72.0
+     0.08     882.9     879.3     397.4     300.0     304.1      22      2.75    0.25    0.00   0.0399   2.9679     81.0
+      0.1    1505.8    1503.8     433.2     300.0     303.7      44      5.50   -0.75   -0.75   0.6316   2.9864     87.8
+     0.12     898.9     898.0     461.1     300.0     305.4      56      7.00    0.25    0.00   0.1255   3.2814     82.0
+     0.14    1190.1    1452.6     486.9     300.1     321.0     103     12.87    0.75    0.25   0.3237   3.2126     86.3
+     0.16     902.8     897.6     508.4     300.2     339.5      83     10.37    0.75    0.00   0.2613   3.1774     82.1
+     0.18     973.6    1159.2     525.9     300.4     348.0     134     16.75    0.75    0.25   0.3008   3.1294     85.9
+      0.2    1504.4    1503.2     542.6     300.6     309.6     152     19.00    0.75    0.25   1.3426   3.2693     88.5
+     0.22    1007.3     998.4     556.0     301.0     312.0     148     18.50    0.75    0.25   0.6208   3.2883     85.1
+     0.24     908.1     895.6     567.8     301.6     310.4     117     14.62    0.75    0.25   0.2406   3.1835     82.3
+     0.26     937.9     926.4     577.6     302.3     314.4     157     19.62    0.75    0.25   0.2987   2.9241     84.2
+     0.28     910.2     897.3     585.9     303.1     311.9     127     15.87    0.75    0.25   0.2840   5.3850     81.9
+      0.3    1471.5    1478.4     593.2     304.1     313.2     227     28.37    0.75    0.75   2.1616   7.2263     87.8
+     0.32     933.8     941.4     599.5     305.3     341.4     162     20.25    0.75    0.25   0.2960   3.9277     84.8
+     0.34     998.7     969.5     606.7     306.7     322.7     218     27.25    0.75    0.75   0.3426   3.9165     86.3
+     0.36     934.4     913.0     615.1     308.2     317.3     182     22.75    0.75    0.25   0.3511   6.0816     84.3
+     0.38     947.8     921.1     622.1     309.9     320.7     230     28.75    0.75    0.25   0.3196   6.7082     85.5
+      0.4    1211.3    1458.5     628.7     311.6     321.6     270     33.75    0.75    0.75   0.6405   5.0085     86.9
+     0.42     943.0     916.1     634.3     313.6     321.9     238     29.75    0.75    0.25   0.4136   6.8250     85.1
+     0.44     956.7     912.5     639.1     315.6     332.0     263     32.87    0.75    0.25   0.2964   6.5421     85.9
+     0.46    1503.6    1503.4     643.3     317.7     329.9     275     34.38    0.75    0.25   2.1609   7.1098     87.1
+     0.48     930.0     906.8     646.2     319.9     327.9     230     28.75    0.75    0.25   0.3668   7.2498     85.0
+      0.5     947.2    1004.0     649.4     322.2     330.1     231     28.87    0.75    0.25   0.4359   7.1428     85.7
+     0.52     920.2     898.8     651.9     324.6     330.2     194     24.25    0.75    0.25   0.3289   7.4574     84.3
+     0.54     946.9     953.8     653.9     327.0     335.2     224     28.00    0.75    0.25   0.2865   6.0858     85.1
+     0.56     926.8     912.1     656.6     329.5     335.6     185     23.12    0.75    0.25   0.2465   6.3397     83.9
+     0.58    1502.5    1502.7     659.1     332.0     338.9     200     25.00    0.75    0.25   1.8279   6.2561     84.9
+      0.6    1062.2    1051.5     660.9     334.6     360.5     285     35.63    1.25    0.75   0.4676   6.4209     85.7
+     0.62     963.5     938.4     664.1     337.2     347.2     254     31.75    1.25    0.25   0.3102   8.1644     84.5
+     0.64     932.5     906.8     667.5     339.9     347.5     220     27.50    0.75    0.25   0.3070   8.9854     83.4
+     0.66     928.0     899.0     669.9     342.5     349.5     193     24.12    0.75    0.25   0.2221  12.2761     82.4
+     0.68    1397.5    1397.9     670.9     345.2     637.2     274     34.25    0.75    0.25   1.5689   5.8152     84.1
+      0.7    1018.4    1013.1     671.3     348.2     396.2     249     31.12    0.75    0.25   0.3482   5.6841     82.9
+     0.72    1505.3    1503.3     672.3     350.8     363.5     306     38.25    0.75    0.25   1.5455   5.4033     85.1
+     0.74    1198.6    1456.1     672.9     353.5     358.4     396     49.50    1.25    0.75   1.0179  11.4530     85.9
+     0.76     967.0     946.9     674.3     356.1     356.1     352     44.00    1.25    0.25   0.3215  10.6072     84.7
+     0.78    1043.1     984.8     677.0     358.8     358.8     388     48.50    1.25    0.75   0.4261  10.3530     85.3
+      0.8     970.9     941.0     680.8     361.5     361.4     345     43.13    1.25    0.75   0.5711   8.0994     84.4
+     0.82     989.1     949.1     684.6     364.2     364.1     388     48.50    1.25    0.75   0.2498  13.0882     85.0
+     0.84    1039.9    1218.2     687.5     366.8     366.7     414     51.75    1.25    0.75   0.5949   8.4177     85.5
+
+  GATE:
+    T metal below ~1600 K ........ vaporisation is disabled, so a runaway has
+                                   no ceiling. Read the METAL column: T gas
+                                   legitimately spikes near a droplet.
+    pool volume > 0 AND CONTINUOUS  a pool that appears at each droplet and
+                                   vanishes between them is not a weld pool,
+                                   it is three separate solidification events.
+                                   Every row must be non-zero, not just some.
+    depth > 0.5 mm ............... more than one cell layer of the substrate
+                                   is fused. At exactly 0.25 mm the pool is
+                                   one cell deep and the number is the mesh
+                                   talking, not the physics.
+    d liq vs d sol ............... 'd sol' is measured to the bottom of the
+                                   MUSHY zone (815 K up), 'd liq' to the
+                                   fully liquid boundary (906 K up). Zhao's
+                                   Figs. 11 and 18 colour to 906 K, so quote
+                                   'd liq' against his ~1 mm penetration.
+                                   Al-5Mg has a 91 K mushy interval, so the
+                                   two differ a lot -- do not mix them.
+    d sol < 4 mm ................. the mushy zone has not reached the plate
+                                   bottom. Plate is 4 mm (Zhao's coupon)
+                                   since the Stage 1 trim, NOT 6 mm.
+    bottom < 815 K ............... the underside must stay below the solidus
+                                   or the plate is melting through. It WILL
+                                   climb: Eq. 29 (h = 80) is live now but
+                                   removes only ~2% of the budget, and the
+                                   trimmed plate is 6,000 mm3 -- a third of
+                                   the old thermal mass. Watch for a plateau;
+                                   a linear climb means melt-through.
+    far met < 815 K .............. NO LONGER a domain-size gate. Since the
+                                   trim, farField is the PHYSICAL long edge of
+                                   Zhao's 50 x 30 x 4 mm coupon, 15 mm from
+                                   the bead, and it is EXPECTED to warm. The
+                                   gate is only that it stays well below the
+                                   solidus. 'far gas' is not a gate at all:
+                                   argon is advected, so it reports where the
+                                   plume went, not how far heat conducted --
+                                   and it moved with the trim, so it is not
+                                   comparable across mesh changes.
+
+  Al-5Mg solidus 815 K, liquidus 906 K. 'Pool' is above the SOLIDUS,
+  i.e. mushy plus fully liquid -- the region that is no longer solid.

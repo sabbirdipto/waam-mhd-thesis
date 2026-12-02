@@ -1,0 +1,61 @@
+  arc:  1113.7 W  [caseParameters, full domain]
+  droplets: 722 W as mass  [0.450 g/s at 1506 K]   total in 1836 W
+  mesh: 88,200 cells, geometry read from 0/  (cell volume 0.0985 to 0.394 mm^3, ratio 4)
+  geometry check passed on all 88,200 cells
+
+     time   T metal     T gas    bottom   far met   far gas    pool    volume   d sol   d liq  U metal    U gas   E kept
+        s         K         K         K         K         K   cells      mm^3      mm      m/s      m/s        %
+  -------------------------------------------------------------------------------------------------------------------
+     0.14    1117.7    1402.9     533.5     300.1     334.6      76      9.50    0.25    0.25   0.4204   5.0535     86.3
+     0.84    1268.1    1428.3     729.9     369.2     369.2     319     39.88    1.25    0.75   0.5907  17.6446     86.4
+     1.06     885.0     872.6     738.4     397.6     397.5     212     26.50    1.25    0.00   0.1424   7.5285     82.6
+     1.08     894.3     890.4     738.8     400.0     399.9     253     31.62    1.25    0.00   0.2373  12.6129     82.9
+      1.1     885.7     870.1     739.4     402.3     402.2     207     25.87    1.75    0.00   0.1252  13.1368     82.1
+     1.12     881.9     856.7     740.0     404.6     404.5     172     21.50    1.75    0.00   0.0346  12.9456     81.3
+     1.14    1197.2    1248.8     739.7     406.8     489.4     295     37.10    1.25   -0.25   2.0089   7.7301     82.5
+     1.16    1023.1    1062.3     738.7    1023.1    1062.3     253     31.97    1.25   -4.75   1.4417   7.7749     81.6
+     1.18    1344.9    1341.2     739.3     879.9     878.7     279     34.99    1.75    0.25   1.0337   7.9079     81.8
+      1.2    1504.7    1504.0     740.5     413.3     816.6     301     37.73    1.75   -0.75   1.5634   6.9917     82.1
+
+  GATE:
+    T metal below ~1600 K ........ vaporisation is disabled, so a runaway has
+                                   no ceiling. Read the METAL column: T gas
+                                   legitimately spikes near a droplet.
+    pool volume > 0 AND CONTINUOUS  a pool that appears at each droplet and
+                                   vanishes between them is not a weld pool,
+                                   it is three separate solidification events.
+                                   Every row must be non-zero, not just some.
+    depth > 0.5 mm ............... more than one cell layer of the substrate
+                                   is fused. At exactly 0.25 mm the pool is
+                                   one cell deep and the number is the mesh
+                                   talking, not the physics.
+    d liq vs d sol ............... 'd sol' is measured to the bottom of the
+                                   MUSHY zone (815 K up), 'd liq' to the
+                                   fully liquid boundary (906 K up). Zhao's
+                                   Figs. 11 and 18 colour to 906 K, so quote
+                                   'd liq' against his ~1 mm penetration.
+                                   Al-5Mg has a 91 K mushy interval, so the
+                                   two differ a lot -- do not mix them.
+    d sol < 4 mm ................. the mushy zone has not reached the plate
+                                   bottom. Plate is 4 mm (Zhao's coupon)
+                                   since the Stage 1 trim, NOT 6 mm.
+    bottom < 815 K ............... the underside must stay below the solidus
+                                   or the plate is melting through. It WILL
+                                   climb: Eq. 29 (h = 80) is live now but
+                                   removes only ~2% of the budget, and the
+                                   trimmed plate is 6,000 mm3 -- a third of
+                                   the old thermal mass. Watch for a plateau;
+                                   a linear climb means melt-through.
+    far met < 815 K .............. NO LONGER a domain-size gate. Since the
+                                   trim, farField is the PHYSICAL long edge of
+                                   Zhao's 50 x 30 x 4 mm coupon, 15 mm from
+                                   the bead, and it is EXPECTED to warm. The
+                                   gate is only that it stays well below the
+                                   solidus. 'far gas' is not a gate at all:
+                                   argon is advected, so it reports where the
+                                   plume went, not how far heat conducted --
+                                   and it moved with the trim, so it is not
+                                   comparable across mesh changes.
+
+  Al-5Mg solidus 815 K, liquidus 906 K. 'Pool' is above the SOLIDUS,
+  i.e. mushy plus fully liquid -- the region that is no longer solid.

@@ -1,0 +1,90 @@
+  mesh: 88,200 cells from 0/  (99 x-stations, 50 y-stations)
+  domain: full  ->  areas and widths x1   [constant/caseParameters]
+  developed window = [deposition start + 5 mm, pool trailing edge]
+
+     time    x arc         window    n        A   h crown    h max    w toe   w half   ripple
+        s       mm             mm          mm^2        mm       mm       mm       mm        %
+  ----------------------------------------------------------------------------------------
+        0      nan     no deposit
+     0.02      nan     no deposit
+     0.04      nan  not developed
+     0.06      nan  not developed
+     0.08      nan  not developed
+      0.1      nan  not developed
+     0.12      nan  not developed
+     0.14      nan  not developed
+     0.16      nan  not developed
+     0.18      nan  not developed
+      0.2      nan  not developed
+     0.22      nan  not developed
+     0.24      nan  not developed
+     0.26      nan  not developed
+     0.28      nan   -9.2 to  -8.2    3    5.381     1.589    1.623    5.301    3.182      4.0
+      0.3      nan   -9.2 to  -7.8    4    5.438     1.680    1.724    5.213    3.042      3.6
+     0.32      nan   -9.2 to  -7.8    4    5.475     1.668    1.706    5.244    3.085      4.9
+     0.34      nan   -9.2 to  -7.8    4    5.682     1.777    1.834    5.210    3.003     10.3
+     0.36      nan   -9.2 to  -7.2    5    5.677     1.740    1.797    5.213    3.083      6.9
+     0.38      nan   -9.2 to  -7.2    5    5.871     1.806    1.864    5.206    3.083     13.6
+      0.4      nan   -9.2 to  -6.8    6    6.025     1.877    1.956    5.174    3.061     18.2
+     0.42      nan   -9.2 to  -6.8    6    6.129     1.906    1.991    5.181    3.047     18.4
+     0.44      nan   -9.2 to  -7.2    5    6.102     1.938    2.051    5.197    2.957     22.4
+     0.46      nan   -9.2 to  -6.2    7    6.427     1.965    2.058    5.228    3.061     28.2
+     0.48      nan   -9.2 to  -6.2    7    6.568     2.011    2.123    5.232    3.042     33.2
+      0.5      nan   -9.2 to  -5.8    8    6.787     2.057    2.177    5.352    3.081     35.4
+     0.52      nan   -9.2 to  -5.2    9    6.973     2.117    2.245    5.260    3.082     37.2
+     0.54      nan   -9.2 to  -4.8   10    7.082     2.144    2.281    5.289    3.095     36.7
+     0.56      nan   -9.2 to  -3.8   12    7.012     2.075    2.185    5.433    3.200     37.3
+     0.58      nan   -9.2 to  -3.2   13    6.905     2.023    2.119    5.415    3.248     41.1
+      0.6      nan   -9.2 to  -3.2   13    6.959     2.052    2.147    5.519    3.215     36.6
+     0.62      nan   -9.2 to  -2.8   14    6.880     2.018    2.107    5.542    3.229     36.0
+     0.64      nan   -9.2 to  -2.2   15    6.789     1.979    2.063    5.564    3.248     39.4
+     0.66      nan   -9.2 to  -1.8   16    6.698     1.936    2.017    5.587    3.284     43.9
+     0.68      nan   -9.2 to  -2.2   15    6.853     1.991    2.087    5.636    3.233     37.5
+      0.7      nan   -9.2 to  -2.2   15    6.922     2.019    2.121    5.646    3.204     37.2
+     0.72      nan   -9.2 to  -1.8   16    6.903     2.013    2.128    5.638    3.178     37.8
+     0.74      nan   -9.2 to  -2.2   15    6.990     2.040    2.152    5.668    3.179     37.7
+     0.76      nan   -9.2 to  -2.2   15    7.042     2.039    2.149    5.701    3.205     36.9
+     0.78      nan   -9.2 to  -1.2   17    7.100     2.066    2.177    5.708    3.185     36.3
+      0.8      nan   -9.2 to  -1.2   17    7.152     2.083    2.190    5.764    3.184     34.1
+     0.82      nan   -9.2 to  -1.2   17    7.190     2.088    2.200    5.775    3.180     33.2
+     0.84      nan   -9.2 to  -0.8   18    7.303     2.108    2.214    5.786    3.206     40.4
+
+  HOW TO READ THIS
+
+  A         Deposited cross-section above z = 0, mm^2. Pure sum(alpha*V), so
+            it is conserved and can be checked against mass in independently:
+            once the bead is developed, A must equal the wire volume rate
+            divided by the travel speed. If A is right and 'h crown' is wrong,
+            the metal is all there and the FREE SURFACE SHAPE is wrong --
+            which is the arc-pressure hypothesis. If A itself is wrong, the
+            problem is upstream, in delivery.
+
+  h crown   Equivalent metal height on the centreline. This is the number to
+            put against Zhao 1.55 mm (simulated) and 1.80 mm (experimental).
+            It is an alpha-weighted column integral, not an alpha = 0.5
+            contour crossing, so a smeared interface does not inflate or
+            deflate it.
+
+  h max     Same quantity maximised over y. If this exceeds 'h crown' by more
+            than a few percent the crown is off-centre, which would be a
+            direct geometric consequence of the one-directional Marangoni
+            circulation already seen in the U_x profile.
+
+  w toe     Full width at 10% of peak height -- the model analogue of the
+            toe-to-toe width measured on a macrograph. Compare to Zhao 8.2 mm.
+  w half    Full width at half maximum, reported beside it so the choice of
+            width definition stays visible rather than being made silently.
+
+  ripple    Peak-to-peak spread of A(x) across the developed window, percent
+            of mean. Droplets land every 0.665 mm (v/f). A few percent is
+            discretisation. Tens of percent means the droplet periodicity is
+            surviving into the solidified bead -- humping, not flow -- and
+            that is a physical difference from Zhao's smooth bead, not a
+            post-processing artefact.
+
+  window    The x range that has BOTH solidified (behind the pool trailing
+            edge) AND cleared the start transient (more than 5 mm past
+            first deposition). Only this region is comparable to a
+            steady-state macrograph. 'not developed' on every row means the
+            run is too short for a geometry comparison to mean anything, and
+            no number quoted from it should enter the thesis.

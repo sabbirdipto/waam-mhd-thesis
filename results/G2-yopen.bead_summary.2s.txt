@@ -1,0 +1,148 @@
+  mesh: 88,200 cells from 0/  (99 x-stations, 50 y-stations)
+  domain: full  ->  areas and widths x1   [constant/caseParameters]
+  developed window = [deposition start + 5 mm, pool trailing edge]
+
+     time    x arc         window    n        A   h crown    h max    w toe   w half   ripple
+        s       mm             mm          mm^2        mm       mm       mm       mm        %
+  ----------------------------------------------------------------------------------------
+        0      nan     no deposit
+     0.02      nan     no deposit
+     0.04      nan  not developed
+     0.06      nan  not developed
+     0.08      nan  not developed
+      0.1      nan  not developed
+     0.12      nan  not developed
+     0.14      nan  not developed
+     0.16      nan  not developed
+     0.18      nan  not developed
+      0.2      nan   -9.2 to  -7.8    4    3.757     0.915    0.924    5.657    4.266     58.3
+     0.22      nan   -9.2 to  -7.8    4    3.842     0.971    0.980    5.665    4.072     47.2
+     0.24      nan   -9.2 to  -7.8    4    4.128     1.129    1.145    5.607    3.818     29.4
+     0.26      nan   -9.2 to  -7.2    5    3.997     1.071    1.084    5.675    3.832     32.8
+     0.28      nan   -9.2 to  -7.2    5    4.399     1.190    1.198    5.666    3.785     16.7
+      0.3      nan   -9.2 to  -7.2    5    4.562     1.264    1.287    5.717    3.649     18.5
+     0.32      nan   -9.2 to  -6.8    6    4.784     1.354    1.369    5.802    3.501     25.2
+     0.34      nan   -9.2 to  -6.8    6    4.833     1.370    1.402    5.794    3.479     26.3
+     0.36      nan   -9.2 to  -6.2    7    5.117     1.433    1.481    5.848    3.453     44.6
+     0.38      nan   -9.2 to  -6.2    7    5.217     1.471    1.515    5.983    3.427     50.4
+      0.4      nan   -9.2 to  -5.8    8    5.469     1.522    1.570    6.078    3.442     49.4
+     0.42      nan   -9.2 to  -5.2    9    5.675     1.555    1.602    6.107    3.466     48.7
+     0.44      nan   -9.2 to  -4.8   10    5.820     1.582    1.638    6.113    3.476     47.9
+     0.46      nan   -9.2 to  -4.2   11    5.898     1.592    1.647    6.157    3.476     46.9
+     0.48      nan   -9.2 to  -4.2   11    5.937     1.607    1.662    6.162    3.470     46.1
+      0.5      nan   -9.2 to  -3.8   12    6.013     1.631    1.690    6.176    3.449     44.7
+     0.52      nan   -9.2 to  -3.2   13    6.047     1.633    1.687    6.207    3.460     44.1
+     0.54      nan   -9.2 to  -3.2   13    6.144     1.676    1.732    6.183    3.432     48.0
+     0.56      nan   -9.2 to  -3.8   12    6.064     1.645    1.717    6.164    3.444     43.3
+     0.58      nan   -9.2 to  -3.8   12    6.086     1.649    1.718    6.162    3.452     46.3
+      0.6      nan   -9.2 to  -2.8   14    6.334     1.725    1.791    6.109    3.446     53.9
+     0.62      nan   -9.2 to  -3.2   13    6.270     1.697    1.760    6.137    3.474     57.2
+     0.64      nan   -9.2 to  -2.8   14    6.472     1.755    1.820    6.128    3.473     60.3
+     0.66      nan   -9.2 to  -2.8   14    6.500     1.755    1.818    6.149    3.498     61.8
+     0.68      nan   -9.2 to  -1.8   16    6.803     1.846    1.906    6.144    3.504     62.7
+      0.7      nan   -9.2 to  -1.2   17    6.898     1.859    1.914    6.166    3.538     62.1
+     0.72      nan   -9.2 to  -0.8   18    6.958     1.871    1.938    6.179    3.544     61.8
+     0.74      nan   -9.2 to   0.2   20    6.951     1.865    1.950    6.202    3.544     61.5
+     0.76      nan   -9.2 to   1.2   22    6.817     1.824    1.917    6.240    3.540     61.9
+     0.78      nan   -9.2 to   1.8   23    6.733     1.785    1.869    6.301    3.570     63.6
+      0.8      nan   -9.2 to   2.2   24    6.643     1.744    1.812    6.363    3.631     68.8
+     0.82      nan   -9.2 to   2.8   25    6.576     1.710    1.776    6.449    3.661     69.0
+     0.84      nan   -9.2 to   3.2   26    6.548     1.704    1.768    6.474    3.603     69.0
+     0.86      nan   -9.2 to   3.2   26    6.545     1.691    1.752    6.497    3.637     68.9
+     0.88      nan   -9.2 to   3.2   26    6.586     1.693    1.753    6.520    3.638     69.3
+      0.9      nan   -9.2 to   3.2   26    6.598     1.693    1.757    6.530    3.643     70.0
+     0.92      nan   -9.2 to   3.2   26    6.620     1.690    1.754    6.546    3.654     70.1
+     0.94      nan   -9.2 to   3.8   27    6.671     1.707    1.769    6.537    3.633     68.7
+     0.96      nan   -9.2 to   3.8   27    6.660     1.688    1.752    6.554    3.656     68.1
+     0.98      nan   -9.2 to   3.8   27    6.691     1.692    1.751    6.588    3.669     69.8
+        1      nan   -9.2 to   3.8   27    6.692     1.690    1.742    6.607    3.686     70.8
+     1.02      nan   -9.2 to   4.2   28    6.735     1.696    1.749    6.586    3.689     70.1
+     1.04      nan   -9.2 to   4.8   29    6.790     1.703    1.753    6.590    3.716     69.4
+     1.06      nan   -9.2 to   5.2   30    6.864     1.718    1.763    6.617    3.741     67.7
+     1.08      nan   -9.2 to   5.8   31    6.939     1.735    1.788    6.622    3.747     66.9
+      1.1      nan   -9.2 to   5.8   31    6.954     1.733    1.781    6.660    3.760     66.5
+     1.12      nan   -9.2 to   6.8   33    7.078     1.767    1.820    6.670    3.758     64.9
+     1.14      nan   -9.2 to   7.2   34    7.129     1.772    1.828    6.704    3.760     64.2
+     1.16      nan   -9.2 to   7.8   35    7.164     1.776    1.831    6.763    3.762     63.8
+     1.18      nan   -9.2 to   8.2   36    7.213     1.778    1.834    6.806    3.766     62.9
+      1.2      nan   -9.2 to   8.8   37    7.263     1.787    1.841    6.906    3.760     62.0
+     1.22      nan   -9.2 to   9.2   38    7.303     1.788    1.835    6.950    3.768     61.3
+     1.24      nan   -9.2 to   9.8   39    7.308     1.785    1.831    6.994    3.771     60.9
+     1.26      nan   -9.2 to  10.2   40    7.312     1.783    1.829    7.057    3.774     60.6
+     1.28      nan   -9.2 to   8.2   36    7.271     1.771    1.827    7.052    3.805     60.6
+      1.3      nan   -9.2 to  10.2   40    7.354     1.799    1.854    7.140    3.764     60.2
+     1.32      nan   -9.2 to  11.2   42    7.367     1.799    1.853    7.129    3.760     60.1
+     1.34      nan   -9.2 to  11.8   43    7.367     1.789    1.834    7.164    3.778     59.9
+     1.36      nan   -9.2 to  10.8   41    7.409     1.805    1.856    7.181    3.772     59.3
+     1.38      nan   -9.2 to  11.2   42    7.436     1.807    1.857    7.190    3.782     59.2
+      1.4      nan   -9.2 to  11.2   42    7.447     1.807    1.856    7.253    3.791     59.1
+     1.42      nan   -9.2 to  12.2   44    7.513     1.820    1.868    7.246    3.791     58.5
+     1.44      nan   -9.2 to  12.8   45    7.555     1.822    1.867    7.260    3.799     58.2
+     1.46      nan   -9.2 to  13.2   46    7.585     1.823    1.867    7.279    3.807     58.1
+     1.48      nan   -9.2 to  13.8   47    7.606     1.821    1.863    7.308    3.814     57.8
+      1.5      nan   -9.2 to  14.2   48    7.607     1.818    1.860    7.323    3.819     57.8
+     1.52      nan   -9.2 to  14.8   49    7.622     1.832    1.876    7.319    3.803     57.9
+     1.54      nan   -9.2 to  15.2   50    7.633     1.841    1.892    7.307    3.782     57.8
+     1.56      nan   -9.2 to  16.2   52    7.594     1.824    1.875    7.347    3.801     58.2
+     1.58      nan   -9.2 to  16.8   53    7.568     1.811    1.865    7.371    3.820     58.4
+      1.6      nan   -9.2 to  17.2   54    7.542     1.795    1.845    7.411    3.860     58.7
+     1.62      nan   -9.2 to  17.8   55    7.529     1.785    1.840    7.442    3.875     58.9
+     1.64      nan   -9.2 to  18.2   56    7.518     1.774    1.825    7.481    3.903     59.2
+     1.66      nan   -9.2 to  18.2   56    7.524     1.773    1.826    7.485    3.907     60.6
+     1.68      nan   -9.2 to  18.8   57    7.517     1.766    1.817    7.517    3.914     61.1
+      1.7      nan   -9.2 to  18.8   57    7.523     1.763    1.815    7.527    3.922     61.3
+     1.72      nan   -9.2 to  19.2   58    7.525     1.759    1.810    7.517    3.932     60.3
+     1.74      nan   -9.2 to  19.8   59    7.516     1.754    1.805    7.531    3.937     60.2
+     1.76      nan   -9.2 to  20.2   60    7.518     1.752    1.804    7.523    3.941     60.5
+     1.78      nan   -9.2 to  20.8   61    7.520     1.749    1.806    7.507    3.936     60.4
+      1.8      nan   -9.2 to  20.2   60    7.526     1.751    1.801    7.524    3.956     60.5
+     1.82      nan   -9.2 to  20.8   61    7.542     1.754    1.810    7.513    3.942     60.1
+     1.84      nan   -9.2 to  20.8   61    7.543     1.747    1.804    7.526    3.954     60.3
+     1.86      nan   -9.2 to  20.8   61    7.550     1.747    1.808    7.520    3.954     60.2
+     1.88      nan   -9.2 to  21.2   62    7.565     1.749    1.813    7.519    3.959     60.0
+      1.9      nan   -9.2 to  21.2   62    7.575     1.749    1.814    7.527    3.964     59.9
+     1.92      nan   -9.2 to  21.8   63    7.594     1.752    1.816    7.523    3.969     59.9
+     1.94      nan   -9.2 to  22.2   64    7.612     1.756    1.820    7.530    3.970     59.6
+     1.96      nan   -8.8 to  22.8   64    7.676     1.771    1.835    7.505    3.964     54.9
+     1.98      nan   -8.8 to  23.8   66    7.704     1.775    1.839    7.509    3.968     54.7
+        2      nan   -8.8 to  24.2   67    7.722     1.781    1.848    7.472    3.967     54.7
+
+  HOW TO READ THIS
+
+  A         Deposited cross-section above z = 0, mm^2. Pure sum(alpha*V), so
+            it is conserved and can be checked against mass in independently:
+            once the bead is developed, A must equal the wire volume rate
+            divided by the travel speed. If A is right and 'h crown' is wrong,
+            the metal is all there and the FREE SURFACE SHAPE is wrong --
+            which is the arc-pressure hypothesis. If A itself is wrong, the
+            problem is upstream, in delivery.
+
+  h crown   Equivalent metal height on the centreline. This is the number to
+            put against Zhao 1.55 mm (simulated) and 1.80 mm (experimental).
+            It is an alpha-weighted column integral, not an alpha = 0.5
+            contour crossing, so a smeared interface does not inflate or
+            deflate it.
+
+  h max     Same quantity maximised over y. If this exceeds 'h crown' by more
+            than a few percent the crown is off-centre, which would be a
+            direct geometric consequence of the one-directional Marangoni
+            circulation already seen in the U_x profile.
+
+  w toe     Full width at 10% of peak height -- the model analogue of the
+            toe-to-toe width measured on a macrograph. Compare to Zhao 8.2 mm.
+  w half    Full width at half maximum, reported beside it so the choice of
+            width definition stays visible rather than being made silently.
+
+  ripple    Peak-to-peak spread of A(x) across the developed window, percent
+            of mean. Droplets land every 0.665 mm (v/f). A few percent is
+            discretisation. Tens of percent means the droplet periodicity is
+            surviving into the solidified bead -- humping, not flow -- and
+            that is a physical difference from Zhao's smooth bead, not a
+            post-processing artefact.
+
+  window    The x range that has BOTH solidified (behind the pool trailing
+            edge) AND cleared the start transient (more than 5 mm past
+            first deposition). Only this region is comparable to a
+            steady-state macrograph. 'not developed' on every row means the
+            run is too short for a geometry comparison to mean anything, and
+            no number quoted from it should enter the thesis.

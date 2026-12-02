@@ -1,0 +1,63 @@
+waam-arc-01-G2-yopen -- PROVENANCE
+Written 2026-12-02 from the case files and logs on disk. Statements marked
+[inferred] are reasoned from timestamps/filenames, not recorded anywhere.
+
+WHAT IT TESTS
+  G1-gas with the AIR subdomain's y-faces opened, to match Zhao Table 3
+  (AEFB / ADHE / BCGF pressure outlets, CDHG symmetry). The mesh is split
+  into two blocks at z = 0: below it the y-faces stay walls (farField),
+  above it they become the new patch farFieldGas. Cell count and grading are
+  unchanged (98 x 50 x 18 = 88,200), and the outlet area goes from 300 to
+  800 mm^2. Source: the header of system/blockMeshDict.
+  BASELINE IS waam-arc-01-G1-gas. This is the case scored in
+  docs/analysis/validation-scorecard-G2.md.
+
+DIFFERENCES FROM G1-gas (byte comparison of every input file)
+  system/blockMeshDict    two blocks split at z = 0; new patch farFieldGas.
+  0.orig/*                farFieldGas BCs added: U pressureInletOutletVelocity,
+                          p_rgh totalPressure p0 0, T / alpha.metal
+                          inletOutlet, H and pH fixedValue 0, Laser_boundary
+                          zeroGradient.
+  0.orig/alpha.metal      also uniform 0 with the substrate set by setFields
+                          (G1 ships the post-setFields list). Same initial
+                          substrate: pool_stats' geometry check passes.
+  system/controlDict      endTime 1.2 -> 2.
+  SOLVER_COMMIT           dd395e2 -> 6612ce9 (same note as C1: the only
+                          solver-side change is patch_shieldgas.py, which G1
+                          already used).
+  caseParameters values are identical to G1, so goldak_c_m = 0.004.
+
+RUN HISTORY  (host DESKTOP-4NDR99B, 6 ranks, decomposition (6 1 1))
+  setup   checkMesh "Mesh OK", setFields, writeCellCentres (log.wcc),
+          writeCellVolumes (log.wcv), decomposePar: 2026-09-23 15:32.
+  solve   log.laserbeamFoam.G2, one continuous run, 2026-09-23 15:32 ->
+          2026-09-24 12:43, t 1e-5 -> 2.0, clean End, 76,228 s (21.2 h).
+          endTime was raised 1.2 -> 2 during the run (controlDict.bak12,
+          endTime 1.2, saved 2026-09-23 23:55; runTimeModifiable yes).
+          [inferred: edited live, no restart -- the log is unbroken]
+  reconstructPar  0.02 - 2.0 (100 times), End, 2026-09-24 14:35.
+  2026-09-29 00:06  blockMesh re-run together with case.foam [inferred: to
+          open the case in ParaView]. It read the unchanged blockMeshDict
+          (dated 09-23) and wrote the same 88,200 cells and 5 patches, but it
+          overwrote the original log.blockMesh. The solver used the
+          processor*/ meshes dated 2026-09-23 15:32.
+
+STATUS
+  COMPLETED to endTime 2.0 s and fully reconstructed.
+
+RESULTS
+  results/G2-yopen.{pool_stats,pool_width,bead_summary}.2s.txt
+    Made 2026-09-24 14:35, after reconstruction. Cover t = 0.02 - 2.0
+    (pool_width from 0.12).
+  pool_stats 'E kept' is the rev5 definition despite the missing .rev5
+    suffix: the committed rev5 tools/pool_stats_waam.py reproduces the
+    t = 0.84 row exactly (checked 2026-12-02).
+  Do not quote pool_width's 'vs Zhao' column: it is against 8.2 mm, which is
+    not in Zhao (errata 1). bead_summary 'ripple' is not droplet periodicity.
+
+REPRODUCIBILITY
+  There is no Allrun in this directory. The setup sequence above is
+  recovered from the logs.
+  The two-block blockMeshDict and the farFieldGas BCs are hand edits.
+  make_waam_case.py does not generate them, so --force would rebuild G1
+  here, not G2.

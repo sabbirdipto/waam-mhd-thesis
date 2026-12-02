@@ -1,0 +1,77 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  waam-arc-01-G2-yopen -- G1 with the AIR subdomain's y-faces opened, matching
+  Zhao Table 3: AEFB / ADHE / BCGF are pressure outlets, CDHG is symmetry.
+  CD lies on the y=0 symmetry plane, so AB is the opposite edge and AEFB is the
+  far y-face. EFJI -- the METAL y-face -- is a wall. Hence wall below z=0,
+  outlet above.
+
+  Two blocks split at z = 0. Cells identical to G1: 8 + 10 = 18 layers of
+  0.5 mm in z, same x/y counts and grading, 98 x 50 x 18 = 88,200.
+  Outlet area 300 -> 800 mm^2, which is Zhao's 56 mm^2 per L/min at this height.
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      blockMeshDict;
+}
+
+convertToMeters 1;
+
+vertices
+(
+    (-0.015 -0.015 -0.004)   //  0
+    ( 0.035 -0.015 -0.004)   //  1
+    ( 0.035  0.015 -0.004)   //  2
+    (-0.015  0.015 -0.004)   //  3
+    (-0.015 -0.015  0.005)   //  4
+    ( 0.035 -0.015  0.005)   //  5
+    ( 0.035  0.015  0.005)   //  6
+    (-0.015  0.015  0.005)   //  7
+    (-0.015 -0.015  0.000)   //  8
+    ( 0.035 -0.015  0.000)   //  9
+    ( 0.035  0.015  0.000)   // 10
+    (-0.015  0.015  0.000)   // 11
+);
+
+blocks
+(
+    hex (0 1 2 3 8 9 10 11) (98 50 8)
+    simpleGrading
+    (
+        ( (0.06 0.0510204 0.5) (0.88 0.897959 1) (0.06 0.0510204 2) )
+        ( (0.3 0.26 0.5) (0.4 0.48 1) (0.3 0.26 2) )
+        1
+    )
+
+    hex (8 9 10 11 4 5 6 7) (98 50 10)
+    simpleGrading
+    (
+        ( (0.06 0.0510204 0.5) (0.88 0.897959 1) (0.06 0.0510204 2) )
+        ( (0.3 0.26 0.5) (0.4 0.48 1) (0.3 0.26 2) )
+        1
+    )
+);
+
+edges ();
+
+boundary
+(
+    inlet           { type patch; faces ((4 5 6 7)); }
+
+    outlet          { type patch; faces
+                      (
+                          (0 3 11  8) (1  2 10  9)
+                          (8 11  7  4) (9 10  6  5)
+                      ); }
+
+    substrateBottom { type wall;  faces ((0 1 2 3)); }
+
+    farField        { type wall;  faces ((3 2 10 11) (0 1 9 8)); }
+
+    farFieldGas     { type patch; faces ((11 10 6 7) (8 9 5 4)); }
+);
+
+mergePatchPairs ();
