@@ -176,7 +176,9 @@
         // own diameter into the pool. The centre tracks downward at v_impact
         // so the force follows the droplet instead of staying where it was
         // born -- over 2.5 ms at 0.9 m/s it travels a full diameter.
-        if (tNow < dropImpactEnd_ && dropTau_ > SMALL)
+        // Skipped in pressure mode: updateDropletPressure.H carries the
+        // momentum there, time-averaged, and both would count it twice.
+        if (!dropPressure_ && tNow < dropImpactEnd_ && dropTau_ > SMALL)
         {
             const scalar tSince = tNow - (dropImpactEnd_ - dropTau_);
             const scalar zc = dropZc_ - dropV_*tSince;

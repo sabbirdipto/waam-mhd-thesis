@@ -90,6 +90,22 @@ CP_L    = 1180.0      # J/kgK, liquid.   dependent in transportProperties;
 AF, AR, BB, CC    = 0.003, 0.006, 0.004, 0.004
 TRAVEL            = 0.02                 # m/s  = 120 cm/min
 
+# --- which arc heat source ------------------------------------------------
+# "goldak"  Zhao Eq. 27 volumetric double ellipsoid: AF, AR, BB, CC above,
+#           power eta_1*U*I with eta_1 = ETA_TOTAL - eta_2 (Zhu Eqs. 8-9).
+# "ou"      Ou 2018 Eq. 4 / Ou 2021 Eq. 6 surface Gaussian:
+#               Jh = (I*U*eta - Hd)/(2*pi*rb^2) * exp(-r^2/(2*rb^2))
+#           one shape parameter, ARC_RB, and NO depth distribution -- C1-c1p6
+#           showed the Goldak depth c alone decides whether a liquid pool
+#           exists. Hd is the droplet enthalpy rate (P_DROP below).
+# The solver refuses a case with both sets of keys, so only one is written.
+ARC_MODEL         = "goldak"
+ARC_RB            = None    # m. UNPUBLISHED in Ou 2018 and 2021 -- the one free
+                            # parameter. Calibrate on ONE Ou 2018 Fig. 7-8
+                            # condition, then hold fixed. Must be set for "ou".
+ARC_ETA_OU        = 0.77    # Ou 2021 Table 1. Total efficiency; Hd is taken
+                            # out of it, not added on top.
+
 # --- filler droplets, Edit 4 ----------------------------------------------
 # The arc alone saturates at ~832 K: 17 K past the solidus, 74 K short of the
 # liquidus. No pool. In GMAW the melting energy arrives inside superheated
@@ -114,6 +130,11 @@ WIRE_V            = 0.15                 # m/s = 900 cm/min
 DROP_R            = 1.105e-3             # Zhao Eq. 30
 DROP_V            = 0.9                  # m/s, measured in the paper
 DROP_T            = 1506.0               # K, Zhao Table 3 inlet
+# Droplet momentum. "impulse": m*v as a body force over 2r/v per droplet
+# (every case to date). "pressure": Ou 2021 Eq. 9 in momentum-flux form,
+# m_dot*v/(pi r^2), time-averaged, on the disc r <= r_d; the impulse is then
+# off. The printed Eq. 9 lacks the droplet volume and is not a pressure.
+DROP_MOMENTUM     = "impulse"
 DROP_GAP          = 0.5e-3               # standoff above the free surface,
                                          # one cell: the sphere must not be
                                          # created inside existing metal
@@ -438,10 +459,31 @@ if ETA_1 <= 0.0:
              f"efficiency. Check DROP_T, WIRE_V or ETA_TOTAL.")
 ARC_POWER = ETA_1*ARC_U*ARC_I                                       # ~790 W
 
+if ARC_MODEL == "ou":
+    if ARC_RB is None or ARC_RB <= 0.0:
+        sys.exit("ERROR: ARC_MODEL 'ou' needs ARC_RB > 0. It is unpublished; "
+                 "set it explicitly and record where the value came from.")
+    # Ou: the TOTAL efficiency less the droplet enthalpy, which the droplets
+    # carry in as mass. ETA_TOTAL and ETA_1 belong to the Goldak path only.
+    ARC_POWER = ARC_I*ARC_U*ARC_ETA_OU - P_DROP
+    if ARC_POWER <= 0.0:
+        sys.exit(f"ERROR: I*U*eta - Hd = {ARC_I*ARC_U*ARC_ETA_OU:.0f} - "
+                 f"{P_DROP:.0f} W <= 0.")
+elif ARC_MODEL != "goldak":
+    sys.exit(f"ERROR: ARC_MODEL must be 'goldak' or 'ou', got {ARC_MODEL!r}")
+if DROP_MOMENTUM not in ("impulse", "pressure"):
+    sys.exit(f"ERROR: DROP_MOMENTUM must be 'impulse' or 'pressure', "
+             f"got {DROP_MOMENTUM!r}")
+
 print(f"  energy    U*I {ARC_U*ARC_I:.0f} W  ->  droplets (eta_2 {ETA_2:.3f}) "
       f"{P_DROP:.0f} W as mass at {DROP_T:.0f} K")
-print(f"            arc source (eta_1 {ETA_1:.3f}) {ARC_POWER:.0f} W, "
-      f"unmodelled losses {(1-ETA_TOTAL)*ARC_U*ARC_I:.0f} W")
+if ARC_MODEL == "goldak":
+    print(f"            arc source (eta_1 {ETA_1:.3f}) {ARC_POWER:.0f} W, "
+          f"unmodelled losses {(1-ETA_TOTAL)*ARC_U*ARC_I:.0f} W")
+else:
+    print(f"            arc source Ou: I*U*eta {ARC_I*ARC_U*ARC_ETA_OU:.0f} W "
+          f"(eta {ARC_ETA_OU}) - Hd {P_DROP:.0f} W = {ARC_POWER:.0f} W, "
+          f"rb {ARC_RB*1e3:g} mm")
 
 DROPLET_BLOCK = f"""
 // Droplets -- Edit 4. The PRESENCE of droplet_radius_m switches them on, the
@@ -452,14 +494,10 @@ droplet_v_impact_m_s   {DROP_V};        // measured after separation, not fed
 droplet_T_K            {DROP_T};        // Zhao Table 3 velocity-inlet
 wire_volume_rate_m3_s  {WIRE_VDOT:.6g};   // pi*(d/2)^2*Vw, halved by 'sym'
 droplet_standoff_m     {DROP_GAP};        // clear of existing metal
+droplet_momentum       {DROP_MOMENTUM};   // impulse | pressure (Ou Eq. 9, m_dot*v/(pi r^2))
 """ if DROPLETS else ""
 
-CASE_PARAMS = HEAD.format(cls="dictionary", loc="constant",
-                          obj="caseParameters") + f"""// Read by createFields.H with READ_IF_PRESENT. The presence of goldak_af_m
-// is what switches the arc on; without this file arcSource stays identically
-// zero and the run is bit-identical to stock laserbeamFoam.
-
-arc_power_W       {ARC_POWER:.1f};    // eta_1*U*I, NOT eta*U*I.
+ARC_BLOCK = (f"""arc_power_W       {ARC_POWER:.1f};    // eta_1*U*I, NOT eta*U*I.
                                     // Zhu [32] Eq. 8: eta_1 = eta - eta_2.
                                     // eta_total {ETA_TOTAL} (Zhao Table 4),
                                     // eta_2 {ETA_2:.3f} (Zhu Eq. 9) is the share
@@ -470,7 +508,24 @@ goldak_af_m       {AF};             // forward semi-axis, narrow
 goldak_ar_m       {AR};             // rear semi-axis, wide (torch is moving)
 goldak_b_m        {BB};             // half width, y
 goldak_c_m        {CC};             // depth, z -- HALF ellipsoid below surface
-travel_speed_m_s  {TRAVEL};
+""" if ARC_MODEL == "goldak" else f"""arc_power_W       {ARC_POWER:.3f};  // I*U*eta - Hd. The solver recomputes it
+                                    // and refuses a mismatch > 0.1%.
+arc_rb_m          {ARC_RB};         // Ou Eq. 6 radius. UNPUBLISHED: free
+                                    // parameter, calibrated on one Ou 2018
+                                    // Fig. 7-8 condition, then held fixed.
+arc_eta           {ARC_ETA_OU};             // Ou 2021 Table 1, total efficiency
+arc_voltage_V     {ARC_U:g};
+arc_Hd_W          {P_DROP:.3f};    // droplet enthalpy rate, Zhu Eq. 9 numerator
+                                    // (wire at {T_AMB:.0f} K -> droplet at {DROP_T:.0f} K)
+""")
+
+CASE_PARAMS = HEAD.format(cls="dictionary", loc="constant",
+                          obj="caseParameters") + f"""// Read by createFields.H with READ_IF_PRESENT. The presence of goldak_af_m
+// (Goldak) or arc_rb_m (Ou surface Gaussian) is what switches the arc on --
+// never both; without this file arcSource stays identically
+// zero and the run is bit-identical to stock laserbeamFoam.
+
+{ARC_BLOCK}travel_speed_m_s  {TRAVEL};
 arc_x0_m          -0.010;           // torch start. Domain is x[-15,+35]
                                       // (50 mm, Zhao coupon); a 40 mm bead at
                                       // 20 mm/s runs -10 -> +30, leaving 5 mm

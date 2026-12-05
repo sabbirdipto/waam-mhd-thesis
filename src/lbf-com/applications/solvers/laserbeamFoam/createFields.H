@@ -339,8 +339,7 @@ scalar arcPower_ = 0.0, arc_af_ = 1.0, arc_ar_ = 1.0, arc_b_ = 1.0,
        // mirroring the way goldak_af_m switches the heat source on.
        arcI_ = 0.0, arcSigP_ = 0.002, arcPzMax_ = 0.003,
        // Ou surface Gaussian (arcOu only)
-       arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0,
-       arcQzMax_ = 0.003;
+       arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0;
 
 if (arcOn)
 {
@@ -419,9 +418,6 @@ if (arcOn)
         arc_eta_ = arcDict.lookupOrDefault<scalar>("arc_eta", 0.77); // Ou Table 1
         arcU_    = readScalar(arcDict.lookup("arc_voltage_V"));
         arcHd_   = readScalar(arcDict.lookup("arc_Hd_W"));
-        // Height gate for the surface flux: keeps it off droplets in flight
-        // (double-counting and pool-power modulation; updateArcSource.H).
-        arcQzMax_ = arcDict.lookupOrDefault<scalar>("arc_q_zmax_m", 0.003);
         // REQUIRED here even though the pressure block treats it as optional:
         // the power cannot be formed without it.
         const scalar ouI = readScalar(arcDict.lookup("arc_current_A"));
@@ -464,8 +460,8 @@ if (arcOn)
             << "     peak flux " << arcPower_/(2.0*M_PI*arc_rb_*arc_rb_)
             << " W/m2; radiation/convection NOT in Jh (TEqn.H applies them)"
             << nl
-            << "     applied for z < arc_z0 + " << arcQzMax_*1e3
-            << " mm (keeps the flux off droplets in flight)" << endl;
+            << "     CSF weight max(-dalpha/dz, 0): projected area (Ou 2021"
+            << " Eq. 5, A = top-surface area of the control volume)" << endl;
     }
 }
 else
@@ -482,8 +478,13 @@ const bool dropOn = arcDict.found("droplet_radius_m");
 scalar dropR_ = 0.0, dropV_ = 0.0, dropT_ = 0.0, dropGap_ = 0.0,
        dropVdot_ = 0.0, dropVdrop_ = 0.0, dropMass_ = 0.0, dropTau_ = 0.0,
        dropOwed_ = 0.0, dropImpactEnd_ = -1.0,
-       dropXc_ = 0.0, dropYc_ = 0.0, dropZc_ = 0.0;
+       dropXc_ = 0.0, dropYc_ = 0.0, dropZc_ = 0.0,
+       dropPmdot_ = 0.0;   // FULL-domain mass rate, kg/s (pressure mode)
 label dropNum_ = 0;
+// Droplet momentum: 'impulse' (default) -- discrete body force over 2r/v,
+// updateDropletSource.H. 'pressure' -- Ou 2021 Eq. 9 in momentum-flux form,
+// time-averaged, updateDropletPressure.H. Exactly one is active.
+bool dropPressure_ = false;
 
 if (dropOn)
 {
@@ -499,6 +500,19 @@ if (dropOn)
 
     dropVdrop_ = (4.0/3.0)*M_PI*dropR_*dropR_*dropR_*arcSym_;
     dropMass_  = dropVdrop_*rho1.value();
+
+    {
+        const word mode =
+            arcDict.lookupOrDefault<word>("droplet_momentum", "impulse");
+        if (mode == "pressure")      { dropPressure_ = true; }
+        else if (mode != "impulse")
+        {
+            FatalErrorInFunction
+                << "droplet_momentum must be 'impulse' or 'pressure', got '"
+                << mode << "'" << exit(FatalError);
+        }
+    }
+    dropPmdot_ = (dropVdot_/arcSym_)*rho1.value();
 
     // Impact duration: the time to pass one diameter at the impact speed.
     dropTau_ = (dropV_ > SMALL) ? 2.0*dropR_/dropV_ : 0.0;
@@ -521,6 +535,17 @@ if (dropOn)
         << "   time-averaged " << dropVdot_*rho1.value()*dropV_ << " N" << nl
         << "     standoff " << dropGap_*1e3 << " mm above the free surface"
         << endl;
+    if (dropPressure_)
+    {
+        Info<< "     momentum: PRESSURE, Ou 2021 Eq. 9 in momentum-flux form,"
+            << " m_dot*v/(pi r^2) = "
+            << dropPmdot_*dropV_/(M_PI*dropR_*dropR_) << " Pa over the disc"
+            << " (printed form lacks the droplet volume); impulse OFF" << endl;
+    }
+    else
+    {
+        Info<< "     momentum: IMPULSE body force over 2r/v (discrete)" << endl;
+    }
 }
 else
 {
@@ -976,6 +1001,22 @@ volScalarField pArc
         mesh,
         IOobject::NO_READ,
         IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("0", dimensionSet(1,-1,-2,0,0,0,0), 0.0)
+);
+
+// Droplet impact pressure (Ou 2021 Eq. 9, momentum-flux form). Zero unless
+// droplet_momentum is 'pressure'. Written for the same reason pArc is.
+volScalarField pDrop
+(
+    IOobject
+    (
+        "pDrop",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        dropPressure_ ? IOobject::AUTO_WRITE : IOobject::NO_WRITE
     ),
     mesh,
     dimensionedScalar("0", dimensionSet(1,-1,-2,0,0,0,0), 0.0)

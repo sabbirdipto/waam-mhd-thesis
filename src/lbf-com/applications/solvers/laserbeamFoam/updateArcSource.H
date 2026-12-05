@@ -82,15 +82,34 @@
 //     Jh = (I*U*eta - Hd)/(2*pi*rb^2) * exp(-(x^2 + y^2)/(2*rb^2))   [W/m2]
 //
 // A SURFACE flux, not a volumetric source. It enters arcSource (W/m3) through
-// the continuum-surface-force delta, the same one pArc uses (snGrad(alpha1)
-// on faces in pEqn.H) and that TEqn.H uses for radiation and convection
-// (mag(gradAlpha), cell-centred):
+// a continuum-surface-force delta weighted by PROJECTED area:
 //
-//     arcSource = Jh * |grad alpha| * clip(alpha, 0, 1)
+//     arcSource = Jh * max(-d(alpha)/dz, 0) * clip(alpha, 0, 1)
 //
-//   * |grad alpha| integrates to the interface AREA across a resolved band,
-//     so the flux lands on whatever metal surface sits under the torch.
-//     gradAlpha is current: UEqn.H recomputes it every outer iteration
+//   * Why projected, not true, area. Ou 2021's symbol list defines A as the
+//     "top-surface area of control volume", and Eq. 5 applies the flux as
+//     Jh*A/V. For a Cartesian cell A/V = 1/dz, so the power entering a
+//     column is Jh*dx*dy whatever the tilt of the surface -- a projected
+//     area. The CSF weight that reproduces this is -d(alpha)/dz: along any
+//     vertical line through a single-valued surface
+//         integral of -d(alpha)/dz dz = alpha(below) - alpha(above) = 1,
+//     so the weight integrates to the column's projected area dx*dy. The
+//     true-area delta |grad alpha| (what TEqn.H uses for radiation and
+//     convection, which DO scale with true area) would over-weight tilted
+//     surfaces by 1/cos(tilt) -- the flanks of the bead and the sides of a
+//     droplet.
+//   * max(., 0) keeps only upward-facing interface (metal below, gas above).
+//     Downward-facing interface -- the underside of a droplet or of an
+//     overhang -- gets nothing, rather than a negative source.
+//   * A droplet in flight therefore intercepts its projected disc, pi*R^2,
+//     not its full surface 4*pi*R^2. It is not excluded: its upper cap is an
+//     upward-facing surface, so a column through a droplet integrates to 2
+//     (cap + pool), not 1. 'intercepted' rising above ~100% of target while a
+//     droplet crosses the column is that signature.
+//   * No height gate. One was tried (arc_q_zmax_m, commit cc489ec) and
+//     removed: the droplet spawn height tracks the bead crown, so no fixed
+//     height separates the crown from droplets in flight.
+//   * gradAlpha is current: UEqn.H recomputes it every outer iteration
 //     (outside the momentumPredictor block, so it runs).
 //   * clip(alpha) is the metal gate carried over from Goldak: argon (rho 1.6,
 //     cp 520) must not receive arc power.
@@ -100,25 +119,6 @@
 //     is off the metal or the interface is under-resolved. 'metal side' is
 //     the gated integral and is ~50% even when everything is right, because
 //     the gate takes the metal half of a symmetric interface band.
-//   * z GATE: applied only for z < arc_z0 + arc_q_zmax_m (default 3 mm, the
-//     same height arc_p_zmax_m uses for arc pressure). This is NOT Goldak's
-//     dz > 0 cut, which exists because Goldak is volumetric. It exists
-//     because |grad alpha| is non-zero on EVERY interface, including a
-//     droplet in flight, and the droplet falls straight down the arc axis
-//     where Jh peaks. Without the gate, two things go wrong:
-//       - DOUBLE-COUNTING. The droplet already enters at droplet_T_K
-//         carrying Hd, and Hd is subtracted from I*U*eta for exactly that
-//         reason. Flux on the droplet in flight heats it a second time.
-//       - MODULATION. The source is renormalised to a FIXED target each
-//         step, so whatever a droplet intercepts is taken from the pool.
-//         |grad alpha| counts the droplet's whole surface, not its
-//         projected area, so the pool's heat input would dip each time a
-//         droplet crosses the column -- a modulation at the droplet
-//         frequency that is an artefact of the CSF, not arc physics.
-//     The gate is geometric. A droplet in its final approach below the
-//     gate height still receives flux, and a bead crown taller than the
-//     gate would lose it. Keep arc_q_zmax_m above the crown and below the
-//     droplet spawn height.
 //   * Ou's printed equation also carries radiation and convection loss terms.
 //     They are deliberately NOT here: TEqn.H already applies both on the same
 //     interface (Qrad_expl/Qrad_inpl, hConvSurf). Adding them would
@@ -143,15 +143,13 @@
         scalar raw = 0.0;           // metal-gated, W
         forAll(q, celli)
         {
-            // z gate -- droplets in flight; see the header comment.
-            if (Cc[celli].z() - arc_z0_ > arcQzMax_) { q[celli] = 0.0; continue; }
-
             const scalar dx = Cc[celli].x() - xc;
             const scalar dy = Cc[celli].y() - arc_y0_;
             const scalar e  = (dx*dx + dy*dy)/den;
             if (e > 30.0) { q[celli] = 0.0; continue; }   // exp(-30) ~ 1e-13
 
-            const scalar qCSF = kJ*Foam::exp(-e)*mag(gA[celli]);
+            // Projected-area weight; see the header comment.
+            const scalar qCSF = kJ*Foam::exp(-e)*Foam::max(-gA[celli].z(), 0.0);
             q[celli] = Foam::max(Foam::min(a1[celli], 1.0), 0.0)*qCSF;
 
             intercepted += qCSF*mesh.V()[celli];

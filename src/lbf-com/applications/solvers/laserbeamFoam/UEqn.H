@@ -63,6 +63,7 @@ pVap.correctBoundaryConditions();  // ADDED
 // effect, momentumPredictor being no -- runs later still. Here it is current
 // for both.
 #include "updateArcPressure.H"
+#include "updateDropletPressure.H"   // Ou Eq. 9; needs gradAlpha above
 
 
 if (mthd.valid())

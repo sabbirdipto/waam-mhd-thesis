@@ -35,7 +35,9 @@
           // THIS IS THE LIVE PATH. fvSolution has momentumPredictor no, so the
           // equivalent block in UEqn.H never executes and this face flux is
           // what actually moves the surface.
-          +(fvc::interpolate(pVap + pArc)*fvc::snGrad(alpha1)*fvc::interpolate(damper))
+          // pDrop: Ou 2021 Eq. 9 droplet momentum flux, same path; zero
+          // unless droplet_momentum is 'pressure'.
+          +(fvc::interpolate(pVap + pArc + pDrop)*fvc::snGrad(alpha1)*fvc::interpolate(damper))
           - ghf*fvc::snGrad(rho*rhok)
         )*rAUf*mesh.magSf()
     );
