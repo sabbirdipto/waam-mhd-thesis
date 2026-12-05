@@ -106,6 +106,11 @@ figure's own scale bar.
 Record the measured areas and the scale-bar reading, with a confidence, per the
 "do not invent comparison targets" rule in CLAUDE.md.
 
+**RESULT (2026-12-06): ERRATUM 5.** 8a 13.5–14.0 mm² (matches 63 mm/s);
+8b 20.2–24.4 and 8c 21.2–22.7 mm², i.e. wf 89–108 and 94–100 mm/s. Two
+independent readings agree. Details, uncertainty and the downstream H_d
+budget: `ou-fig8-deposit-areas.md`.
+
 ---
 
 ## The falsification test for the model

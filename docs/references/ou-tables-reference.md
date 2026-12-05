@@ -204,6 +204,11 @@ Caution: the 200 A / 22 V / 5 mm/s condition appears in Table 2 three times with
 three different wire feed rates -- 83 (Figs 3-5), 68 (Fig. 7 row, inferred from
 its range), 63 (Fig. 8 row). Use 63 when targeting Fig. 8 and say so.
 
+**SUPERSEDED 2026-12-06 — Erratum 5.** The Fig. 8 macrographs show 63 mm/s
+holds for 8a only; 8b and 8c deposits imply 89–108 and 94–100 mm/s. Fig. 7a
+and Fig. 8c are the same photograph. Use the measured per-condition wf:
+`docs/analysis/ou-fig8-deposit-areas.md`.
+
 ## Process conditions - Ou 2021 Tables 2 and 3
 
 Experiments (Table 2): 100 mm long, 5 hatches, 1 and 2 layers, H13 wire on
