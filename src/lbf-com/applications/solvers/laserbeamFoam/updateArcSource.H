@@ -100,9 +100,25 @@
 //     is off the metal or the interface is under-resolved. 'metal side' is
 //     the gated integral and is ~50% even when everything is right, because
 //     the gate takes the metal half of a symmetric interface band.
-//   * NO z-restriction. Goldak needed dz > 0 skipped because it is volumetric
-//     and its normalisation counts only the half below the surface. A surface
-//     flux exists only where |grad alpha| is non-zero.
+//   * z GATE: applied only for z < arc_z0 + arc_q_zmax_m (default 3 mm, the
+//     same height arc_p_zmax_m uses for arc pressure). This is NOT Goldak's
+//     dz > 0 cut, which exists because Goldak is volumetric. It exists
+//     because |grad alpha| is non-zero on EVERY interface, including a
+//     droplet in flight, and the droplet falls straight down the arc axis
+//     where Jh peaks. Without the gate, two things go wrong:
+//       - DOUBLE-COUNTING. The droplet already enters at droplet_T_K
+//         carrying Hd, and Hd is subtracted from I*U*eta for exactly that
+//         reason. Flux on the droplet in flight heats it a second time.
+//       - MODULATION. The source is renormalised to a FIXED target each
+//         step, so whatever a droplet intercepts is taken from the pool.
+//         |grad alpha| counts the droplet's whole surface, not its
+//         projected area, so the pool's heat input would dip each time a
+//         droplet crosses the column -- a modulation at the droplet
+//         frequency that is an artefact of the CSF, not arc physics.
+//     The gate is geometric. A droplet in its final approach below the
+//     gate height still receives flux, and a bead crown taller than the
+//     gate would lose it. Keep arc_q_zmax_m above the crown and below the
+//     droplet spawn height.
 //   * Ou's printed equation also carries radiation and convection loss terms.
 //     They are deliberately NOT here: TEqn.H already applies both on the same
 //     interface (Qrad_expl/Qrad_inpl, hConvSurf). Adding them would
@@ -127,6 +143,9 @@
         scalar raw = 0.0;           // metal-gated, W
         forAll(q, celli)
         {
+            // z gate -- droplets in flight; see the header comment.
+            if (Cc[celli].z() - arc_z0_ > arcQzMax_) { q[celli] = 0.0; continue; }
+
             const scalar dx = Cc[celli].x() - xc;
             const scalar dy = Cc[celli].y() - arc_y0_;
             const scalar e  = (dx*dx + dy*dy)/den;

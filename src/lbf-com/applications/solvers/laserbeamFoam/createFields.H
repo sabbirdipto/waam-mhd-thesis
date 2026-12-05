@@ -339,7 +339,8 @@ scalar arcPower_ = 0.0, arc_af_ = 1.0, arc_ar_ = 1.0, arc_b_ = 1.0,
        // mirroring the way goldak_af_m switches the heat source on.
        arcI_ = 0.0, arcSigP_ = 0.002, arcPzMax_ = 0.003,
        // Ou surface Gaussian (arcOu only)
-       arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0;
+       arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0,
+       arcQzMax_ = 0.003;
 
 if (arcOn)
 {
@@ -418,6 +419,9 @@ if (arcOn)
         arc_eta_ = arcDict.lookupOrDefault<scalar>("arc_eta", 0.77); // Ou Table 1
         arcU_    = readScalar(arcDict.lookup("arc_voltage_V"));
         arcHd_   = readScalar(arcDict.lookup("arc_Hd_W"));
+        // Height gate for the surface flux: keeps it off droplets in flight
+        // (double-counting and pool-power modulation; updateArcSource.H).
+        arcQzMax_ = arcDict.lookupOrDefault<scalar>("arc_q_zmax_m", 0.003);
         // REQUIRED here even though the pressure block treats it as optional:
         // the power cannot be formed without it.
         const scalar ouI = readScalar(arcDict.lookup("arc_current_A"));
@@ -459,7 +463,9 @@ if (arcOn)
             << arcSymWord << " -> target " << arcPower_*arcSym_ << " W" << nl
             << "     peak flux " << arcPower_/(2.0*M_PI*arc_rb_*arc_rb_)
             << " W/m2; radiation/convection NOT in Jh (TEqn.H applies them)"
-            << endl;
+            << nl
+            << "     applied for z < arc_z0 + " << arcQzMax_*1e3
+            << " mm (keeps the flux off droplets in flight)" << endl;
     }
 }
 else
