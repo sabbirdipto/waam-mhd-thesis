@@ -1,0 +1,75 @@
+waam-arc-01-A-ou-rb1p633 -- PROVENANCE
+Written 2026-12-06, before launch.
+
+WHAT IT IS
+  VERIFICATION of the Ou surface-Gaussian heat source on the thesis Al-5Mg
+  case. It is NOT a comparison against Goldak: C1 established that Goldak's
+  depth parameter is unconstrained and decisive, which is the reason for the
+  switch, and Phase 3 is a within-case field-on/field-off comparison in which
+  the heat source cancels. The Gaussian is adopted on physical grounds.
+  Questions: does the pool establish; does energy conserve; is the
+  renormalisation sane (~2.0 from the metal-fraction gate); what geometry
+  results. That geometry is the Phase 3 baseline.
+
+HOW IT WAS BUILT
+  Copied from waam-arc-01-C1-c1p6's git-tracked input files, NOT generated.
+  tools/make_waam_case.py cannot reproduce C1's hand-added arc Lorentz,
+  shielding gas, mushy Marangoni, surface convection and darcy_A/darcy_q
+  (docs/analysis/caseA-ou-swap-al.md sec. 7), and the thesis needs them.
+  The current solver binary reproduces C1 bit-for-bit to t = 0.02 s (150/150
+  field files; same doc, sec. 8).
+
+DIFFERENCES FROM C1-c1p6 (every other input byte-identical)
+  constant/caseParameters
+    goldak_af_m/ar_m/b_m/c_m  removed
+    arc_power_W   1113.7 -> 1073.849 = 135*16*0.85 - 762.151
+    arc_rb_m      0.001633   (new)
+    arc_eta       0.85       (new; ETA_TOTAL, the value every Goldak case used)
+    arc_voltage_V 16         (new)
+    arc_Hd_W      762.151    (new; a check -- the solver computes H_d itself
+                              as rho*Vdot*[int poly_cp dT 300->1506 K + L]
+                              and refuses a mismatch > 0.1%)
+    The surface power is LOWER than C1's 1113.7 W because C1's H_d (722 W,
+    Zhu Eq. 9 constants) omitted the 815-906 K mushy sensible heat: C1 really
+    put 0.8685*U*I into the workpiece. Case A puts in exactly 0.85*U*I
+    (1073.8 W surface + 762.2 W droplets = 1836 W).
+  constant/transportProperties
+    poly_cp (metal)  degree-5 fit -> degree-7 fit (materials/cp_fit.py).
+    C1's polynomial has a real root at 2583 K (cp < 0 above); a surface
+    source concentrates flux, so this case could reach it. Degree 7: no root
+    below 5000 K, worst local error 1.35% over 300-1600 K, integral
+    300-1506 K -0.016%, ~0.5 K offset at the solidus. C1's line is kept as a
+    comment beside it.
+  system/controlDict
+    endTime 2 -> 1.2. Single run, no restart planned (writeControl
+    adjustableRunTime, writeInterval 0.02 unchanged).
+  darcy_A stays 1.0e6 (C1's explicit entry). Full domain (sym full), 6 ranks
+  (6 1 1), 0.5 mm mesh, discrete droplets r 1.105 mm / v 0.9 m/s / 1506 K,
+  impulse momentum: all as C1.
+
+r_b = 1.633 mm -- TWO JUSTIFICATIONS (2026-12-06)
+  1. Energy-equivalence to Goldak's TRANSVERSE profile. Goldak's
+     exp(-3y^2/b^2) matched to Ou's exp(-y^2/(2 r_b^2)) needs
+     3/b^2 = 1/(2 r_b^2), so r_b = b/sqrt(6) = 4.000/2.449 = 1.633 mm. This
+     holds the lateral footprint fixed. CAVEAT: b = 4 mm was Zhao's choice,
+     not a measurement; this anchor inherits it.
+  2. Physical arc radius (the independent check). Measured GMAW arc flux
+     distribution radii at 100-200 A run roughly 1.5-3 mm. 1.633 mm is at
+     the low end but inside the band.
+  What else the swap changes: Goldak is asymmetric in x (a_f 3 / a_r 6 mm,
+  i.e. sigma 1.22 / 2.45 mm); Ou is circular (sigma 1.633 mm). The swap
+  removes the depth distribution AND symmetrises the footprint along travel.
+
+SOLVER
+  SOLVER_COMMIT fad9b1b: the commit the binary was built from (wmake
+  2026-12-06 04:18). No file under src/ has changed since (git diff
+  fad9b1b..HEAD -- src/ is empty).
+
+EARLY WARNINGS TO READ IN log.laserbeamFoam
+  "Arc (Ou, rb 1.633 mm ...): intercepted X W (~100% of target), metal side
+  Y W (~50%), renormalised x~2.0". Low intercepted -> source off the
+  workpiece; factor far from 2 -> interface band under-resolved.
+  "Droplet energy: ... run mean ... vs Hd 762.15 W" should scatter around
+  Hd and converge; overlap energy should stay ~0.
+  max(T): the old cp root was 2583 K; with degree 7 there is none below
+  5000 K, but vaporisation is off and nothing caps T.

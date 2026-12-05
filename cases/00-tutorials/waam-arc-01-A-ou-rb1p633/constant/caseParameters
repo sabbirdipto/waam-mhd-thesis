@@ -1,0 +1,69 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          caseParameters;
+}
+
+// Case A (2026-12-06): Ou surface Gaussian replaces Goldak. Only this arc
+// block (and poly_cp in transportProperties) differs from C1-c1p6.
+arc_power_W     1073.849;    // I*U*eta - Hd = 135*16*0.85 - 762.151
+arc_rb_m        0.001633;    // b/sqrt(6) = 4/2.449 mm; see PROVENANCE.txt
+arc_eta         0.85;        // ETA_TOTAL, as every Goldak case
+arc_voltage_V   16;
+arc_Hd_W        762.151;    // check value; the solver computes it
+
+
+
+
+
+travel_speed_m_s 0.02;
+
+arc_x0_m        -0.01;
+
+arc_y0_m        0;
+
+arc_z0_m        0;
+
+arc_current_A   135;
+
+sigma_p_m       0.002;
+
+arc_p_zmax_m    0.003;
+
+sym             full;
+
+droplet_radius_m 0.001105;
+
+droplet_v_impact_m_s 0.9;
+
+droplet_T_K     1506;
+
+wire_volume_rate_m3_s 1.69646e-07;
+
+droplet_standoff_m 0.0005;
+
+arc_lorentz     true;
+
+sigma_j_m       0.002;
+
+substrate_L_m   0.004;
+
+gas_Q_m3_s      0.000333333;
+
+gas_Rn_m        0.01;
+
+gas_Rw_m        0.0006;
+
+
+// ************************************************************************* //
