@@ -124,6 +124,25 @@ ARC_ETA_OU        = None    # None -> ETA_TOTAL, the SAME total efficiency the
                             # refuses an OU_CONDITION case without it. Left at
                             # 0.67 on aluminium it silently halves the arc.
 
+# --- mushy-zone Darcy damping: Carman-Kozeny, set 2026-12-06 -------------
+# The solver's sink is  darcy_A*(1-fl)^2/(fl^3 + darcy_q)  (UEqn.H), and the
+# Carman-Kozeny constant for a dendritic mush of primary/secondary spacing d is
+#     darcy_A = 180*mu/d^2
+# mu = nu*rho of the metal in MATS (Al-5Mg: 4.71698e-7*2650 = 1.25e-3 Pa.s).
+#   1e6  (solver/upstream default) -> d = sqrt(180*1.25e-3/1e6) = 474 um:
+#        the CELL SIZE, not a microstructure. Not a physical choice.
+#   1e7  (M3's other value)        -> d = 150 um. Also structureless.
+#   WAAM Al SDAS 5-20 um           -> 9.0e9 .. 5.6e8.
+#   d = 15 um                      -> 180*1.25e-3/(15e-6)^2 = 1.0e9   <- chosen
+# A SINGLE-VARIABLE CHANGE, kept out of the default build: None writes no
+# entry, so the generator's output is byte-identical to before and the solver
+# uses 1e6. Cases B and C (docs/analysis/caseA-ou-swap-al.md) set
+# DARCY_A = DARCY_A_CK, and the entry is then written EXPLICITLY, arithmetic
+# included. Never folded into the heat-source swap.
+DARCY_D_M  = 15e-6
+DARCY_A_CK = 1.0e9     # 180*1.25e-3/(15e-6)^2 = 1.0e9 (rounded from 0.99999976e9)
+DARCY_A    = None
+
 # --- filler droplets, Edit 4 ----------------------------------------------
 # The arc alone saturates at ~832 K: 17 K past the solidus, 74 K short of the
 # liquidus. No pool. In GMAW the melting energy arrives inside superheated
@@ -1032,6 +1051,23 @@ def main():
                  f"'electromagnetics' entries. Refusing to write a dictionary "
                  f"whose most expensive switch is ambiguous.")
 
+    if DARCY_A is not None:
+        if re.search(r"^\s*darcy_A\s", props, re.M):
+            sys.exit("ERROR: the materials file already sets darcy_A; refusing "
+                     "to write a second, ambiguous entry.")
+        _nu = float(re.search(r"\bnu\s+([-+0-9.eE]+)\s*;", props).group(1))
+        _rho = float(re.search(r"\brho\s+([-+0-9.eE]+)\s*;", props).group(1))
+        _mu = _nu*_rho
+        _d = (180.0*_mu/DARCY_A)**0.5
+        props = props.rstrip() + f"""
+
+// Carman-Kozeny mushy-zone damping, written by make_waam_case.py (DARCY_A).
+//   darcy_A = 180*mu/d^2, mu = nu*rho = {_nu:g}*{_rho:g} = {_mu:.4g} Pa.s
+//   {DARCY_A:.3g} -> d = sqrt(180*{_mu:.4g}/{DARCY_A:.3g}) = {_d*1e6:.1f} um
+//   (solver default 1e6 -> {(180*_mu/1e6)**0.5*1e6:.0f} um, the cell size.)
+darcy_A           {DARCY_A:.6g};
+"""
+        print(f"    darcy_A    {DARCY_A:.3g} explicit (d = {_d*1e6:.1f} um, mu {_mu:.4g})")
     (CASE / "constant" / "transportProperties").write_text(props)
 
     (CASE / "constant" / "caseParameters").write_text(CASE_PARAMS)

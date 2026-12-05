@@ -134,7 +134,8 @@ see below). The H_d identity, property files and Ou conditions are done:
   means more droplets, so 0.227 mm at 63 mm/s becomes 0.143 mm at 100 mm/s
   (spacing ~ 1/wf). Far under any affordable cell either way. Ou does not resolve droplets at all. Resolving them means a mismatch
   could come from the heat source or from the droplets.
-- **`darcy_A`: keep 1e6, or adopt Ou's published 1.6e11?**
+- **`darcy_A` for the parked Ou steel validation: 1e6, Carman-Kozeny, or
+  Ou's 1.6e11?** (Al-5Mg is decided: 1e9, cases B/C.)
 - **Which metal: H13 or AISI 1040?** The solver has ONE metal phase; Ou
   deposits H13 wire on a 1040 plate. Liquidus 1725 vs 1800 K; H_d 7%
   apart, through rho. `OU_MATERIAL` has no default.
@@ -241,6 +242,15 @@ In `docs/analysis/`:
   1e6 default is upstream laserbeamFoam's, not a chosen value. M3 showed a 10x
   change does nothing — but 10x leaves the mush soft either way, and 1.6e11 is
   160,000x. Testable with no recompile.
+- **M3's "A_Darcy is not the lever" holds ONLY for the range it tested.**
+  Carman-Kozeny: darcy_A = 180*mu/d^2 (mu = 1.25e-3 for Al-5Mg). M3 swept
+  1e6 -> 1e7, i.e. d = 474 -> 150 um: both structureless (474 um is the
+  cell size; 1e6 is the upstream default, not a choice). WAAM Al SDAS
+  5-20 um gives 9.0e9 .. 5.6e8. **1e9 (d = 15 um) is the Al-5Mg value
+  (decided 2026-12-06)**, a thousand-fold move into a regime M3 never
+  reached. Whether it behaves differently is an OPEN TEST, not a
+  prediction. Generator: `DARCY_A = DARCY_A_CK` writes it explicitly with
+  the arithmetic; default None writes nothing. Cases B and C only.
 - **The arc has no off-switch.** `x = arc_x0 + V*t` unconditionally, so
   `endTime` DEFINES the bead length. Running longer deposits past the plate edge.
 - **`writeControl runTime` counts from `startTime`**, so after a restart the
