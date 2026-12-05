@@ -585,14 +585,20 @@ else:
           f"(eta {ARC_ETA_OU}) - Hd {P_DROP:.0f} W = {ARC_POWER:.0f} W, "
           f"rb {ARC_RB*1e3:g} mm")
 
+_DC = (("Zhao Eq. 30 from the wire feed", "measured after separation, not fed",
+        "Zhao Table 3 velocity-inlet", "pi*(d/2)^2*Vw, halved by 'sym'")
+       if ARC_MODEL != "ou" else
+       ("OU_DROP_R -- open decision, see generator", "OU_DROP_V -- open decision",
+        "2673 K FIXED (Y&D 1999; not a free parameter)",
+        f"A_d*U_S, A_d measured {OU_AD*1e6:.2f} mm2 ({OU_CONDITION}, {OU_AD_PICK}); halved by 'sym'"))
 DROPLET_BLOCK = f"""
 // Droplets -- Edit 4. The PRESENCE of droplet_radius_m switches them on, the
 // same convention the arc uses. Delete these five lines and the case runs
 // arc-only, bit-comparably with everything before this edit.
-droplet_radius_m       {DROP_R};        // Zhao Eq. 30 from the wire feed
-droplet_v_impact_m_s   {DROP_V};        // measured after separation, not fed
-droplet_T_K            {DROP_T};        // Zhao Table 3 velocity-inlet
-wire_volume_rate_m3_s  {WIRE_VDOT:.6g};   // pi*(d/2)^2*Vw, halved by 'sym'
+droplet_radius_m       {DROP_R};        // {_DC[0]}
+droplet_v_impact_m_s   {DROP_V};        // {_DC[1]}
+droplet_T_K            {DROP_T};        // {_DC[2]}
+wire_volume_rate_m3_s  {WIRE_VDOT:.6g};   // {_DC[3]}
 droplet_standoff_m     {DROP_GAP};        // clear of existing metal
 droplet_momentum       {DROP_MOMENTUM};   // impulse | pressure (Ou Eq. 9, m_dot*v/(pi r^2))
 """ if DROPLETS else ""

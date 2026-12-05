@@ -50,10 +50,14 @@ def fit_cp(f, deg):
     Hp = lambda a, b: p.integ()(b) - p.integ()(a)
     h_exact, h_poly = H(T_REF, T_D), Hp(T_REF, T_D)
     cmin, cmax = p(T_CHECK).min(), p(T_CHECK).max()
+    # First temperature above 3000 K where the fit reaches zero: cp < 0
+    # beyond it, and with vaporisation off nothing caps T. Monitor max(T).
+    r = [z.real for z in p.roots() if abs(z.imag) < 1e-9 and z.real > 3000.0]
+    troot = min(r) if r else float("inf")
     if cmin <= 0:
         raise SystemExit(f"cp fit goes non-positive ({cmin:.0f}) inside 250-3500 K")
     stats = dict(deg=deg, max_rel=rel.max(), T_at=T_FIT[rel.argmax()],
-                 h_exact=h_exact, h_poly=h_poly, cmin=cmin, cmax=cmax)
+                 h_exact=h_exact, h_poly=h_poly, cmin=cmin, cmax=cmax, troot=troot)
     return p, stats
 
 
@@ -144,6 +148,9 @@ def header(name, a, st):
 |    ({100*(st['h_poly']/st['h_exact']-1):+.3f}%). The droplet enthalpy H_d is
 |    computed by the solver from THIS polynomial, so energy is conserved
 |    exactly against what the solver integrates, whatever the fit error.
+|    The fit's first zero above 3000 K is at {st['troot']:.0f} K: cp is NEGATIVE
+|    beyond it. With vaporisation off nothing caps T -- check max(T) stays
+|    well below that (iron boils at ~3134 K).
 |
 | 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
 |    point (~1040 K). mu0 below is right for the melt and the hot solid only.
@@ -272,7 +279,8 @@ def main():
         h_tot = st["h_poly"] + a["L"]
         print(f"{name:9s} -> {out.name}")
         print(f"   poly_cp deg {st['deg']}: worst {100*st['max_rel']:.2f}% at "
-              f"{st['T_at']:.0f} K; cp range {st['cmin']:.0f}-{st['cmax']:.0f} over 250-3500 K")
+              f"{st['T_at']:.0f} K; cp range {st['cmin']:.0f}-{st['cmax']:.0f} over 250-3500 K; "
+              f"first zero above 3000 K: {st['troot']:.0f} K")
         print(f"   int cp dT {T_REF:.0f}->{T_D:.0f} K: poly {st['h_poly']/1e6:.5f}, "
               f"exact {st['h_exact']/1e6:.5f} MJ/kg "
               f"({100*(st['h_poly']/st['h_exact']-1):+.3f}%)")

@@ -66,11 +66,16 @@ written up as a Zhao comparison and had to be rewritten.
    one parameter `r_b` instead of four, with droplet enthalpy `H_d` subtracted
    from I*V*eta, and no depth distribution). **Committed in `b4e0cf2`;
    projected-area CSF weight and Eq. 9 momentum-flux form in `df32077`.
-   Never yet run past 2 ms, never with a droplet in flight.**
+   H_d made an accounting identity (solver computes it) in `fad9b1b`.
+   Run to 30 ms with three droplets on a scratch test case (placeholder r_b
+   and droplet size), never yet in a real case.**
 2. Build H13 and AISI 1040 property files. **H13 from Ou 2021 Table 1;
    AISI 1040 from Ou 2018 Table 1 ONLY** — there are no substrate properties
    anywhere in the 2021 paper. Apply the liquidus/solidus transposition fix.
    All values and all four errata: `docs/references/ou-tables-reference.md`.
+   **DONE 2026-12-06** (`materials/make_transport_ou.py`), with the Ou
+   conditions in the generator and H_d made an accounting identity in the
+   solver: `docs/analysis/ou-hd-identity-and-materials.md`.
 3. Validate against Ou 2018 **Figs. 7-8**. Fit `r_b` on **Fig. 8c (4400 W)**
    alone — see the Facts entry on H_d for why not 8a or 8b — and PREDICT the
    other five conditions. Pre-register the expected `r_b` range before fitting.
@@ -85,17 +90,12 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
-Compute the droplet temperature `T_d` from Yang & DebRoy 1999
-(`docs/references/papers/1999MMTB_Yang.pdf`), the heat balance Ou 2018
-Assumption 3 cites, for each Fig. 8 condition at the MEASURED wire feeds
-(not 63). Show the balance and every input, flagged Ou / Y&D / chosen.
-Verify with a subagent that has not seen the derivation. Then re-run
-`tools/hd_budget.py` with the computed `T_d` instead of the 2300-2800 K
-sweep: `Jh` and `Jh/net` for all three conditions at eta 0.67 and 0.77.
-That result is most of what decides eta (open decision below).
-
-`tools/droplet_params.py` is NOT on the critical path — `H_d` needs wire feed
-rate and droplet temperature only, not droplet radius or velocity.
+**Waiting on the user: resolve droplets or time-average (open, below).** It
+decides what the first Ou case looks like, and the generator refuses an Ou
+case until `OU_DROP_R`/`OU_DROP_V` are set. After that: pre-register the
+r_b range, then build the first 8c case (H13 vs 1040 must also be chosen —
+see below). The H_d identity, property files and Ou conditions are done:
+`docs/analysis/ou-hd-identity-and-materials.md`.
 
 ### Decisions made — 2026-12-06 (by the user; do not reopen silently)
 
@@ -135,6 +135,14 @@ rate and droplet temperature only, not droplet radius or velocity.
   (spacing ~ 1/wf). Far under any affordable cell either way. Ou does not resolve droplets at all. Resolving them means a mismatch
   could come from the heat source or from the droplets.
 - **`darcy_A`: keep 1e6, or adopt Ou's published 1.6e11?**
+- **Which metal: H13 or AISI 1040?** The solver has ONE metal phase; Ou
+  deposits H13 wire on a 1040 plate. Liquidus 1725 vs 1800 K; H_d 7%
+  apart, through rho. `OU_MATERIAL` has no default.
+- **Where in the measured A_d range?** `OU_AD_PICK` defaults to `mid`, a
+  chosen point. 8b's range is the widest (8.6-24.3% of net across it).
+- **Vaporisation.** Ou 2021 has evaporative heat loss but no recoil; the
+  solver ties both to one Tvap factor, so Ou's combination needs a code
+  change. Off in both steel files.
 - **When does the remote PC come online?** It gates the 0.25 mm mesh
   sensitivity run and the ExaCA-ready production runs.
 
@@ -185,11 +193,15 @@ In `docs/analysis/`:
 - **`H_d` eats most of the arc power at low current.** `H_d` scales with wire
   feed, which is NOT fixed across Fig. 8 (Erratum 5: 60-62 / 89-108 /
   94-100 mm/s). At T_d = 2673 K and the measured feeds, the surface-flux
-  power `I*V*eta - H_d` is: at eta 0.77, positive everywhere (8c 42-53% of
-  net, 8b 8-34%, 8a 12-26%); at eta 0.67, 8c 33-46%, and 8a/8b go
-  NEGATIVE (-14 W, -115 W) only under the literal single-Cp reading of
-  Eq. A2. **Calibrate `r_b` on Fig. 8c.** Details:
-  `docs/analysis/ou-droplet-temperature-and-budget.md`, `tools/hd_budget.py`.
+  power `I*V*eta - H_d`, with the DECIDED staged enthalpy (H13, measured
+  A_d range, blind-checked 2026-12-06), is:
+  - eta 0.67: 8a 12.6-15.7%, 8b 8.6-24.3%, 8c 42.0-45.8% of net;
+  - eta 0.77: 8a 23.9-26.6%, 8b 20.5-34.1%, 8c 49.5-52.9%.
+  Nothing is negative. (Under the literal single-Cp reading, rejected, 8a/8b
+  went to -14 / -115 W at 0.67.) **Calibrate `r_b` on Fig. 8c.** The solver
+  now computes H_d itself from the injected droplets (`arc_Hd_W` is only a
+  check). Details: `docs/analysis/ou-hd-identity-and-materials.md`,
+  `docs/analysis/ou-droplet-temperature-and-budget.md`.
 - **Ou's T_d is not calculated anywhere.** Ou 2018 Assumption 3 says T_d is
   "calculated based on net heat balance [29]", but [29] (Yang & DebRoy 1999)
   calculates no T_d: it imports "about 2673 K", 2050 kJ/kg, from a
@@ -248,8 +260,10 @@ In `docs/analysis/`:
   **Every `results/*.pool_width*.txt` written before the fix holds the
   @fuse value under the `w liq max` heading.** On C1 the true max is larger
   at 84 of 97 writes (mean 2.10 vs 1.52 mm over 0.60-1.20 s);
-  `results/C1-c1p6.pool_width.2s.wliqfix.txt`. Still hardcodes the Al
-  solidus/liquidus (815/906 K) — must be changed for H13 cases.
+  `results/C1-c1p6.pool_width.2s.wliqfix.txt`. Solidus/liquidus are now
+  read from the case's `constant/transportProperties` (metal block), or
+  `--tsol=`/`--tliq=`; it refuses to run without them rather than default
+  to Al's 815/906 K. G2's scorecard `w liq` restated 0.098 -> 0.314 mm.
 - **`runstat.sh` picks the wrong log.** `ls ... | head -1` is alphabetical, not
   newest; use `ls -t`.
 - **`ripple`** measures bead-scale non-uniformity, NOT droplet periodicity.

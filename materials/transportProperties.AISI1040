@@ -21,6 +21,9 @@
 |    (-0.001%). The droplet enthalpy H_d is
 |    computed by the solver from THIS polynomial, so energy is conserved
 |    exactly against what the solver integrates, whatever the fit error.
+|    The fit's first zero above 3000 K is at 9220 K: cp is NEGATIVE
+|    beyond it. With vaporisation off nothing caps T -- check max(T) stays
+|    well below that (iron boils at ~3134 K).
 |
 | 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
 |    point (~1040 K). mu0 below is right for the melt and the hot solid only.
