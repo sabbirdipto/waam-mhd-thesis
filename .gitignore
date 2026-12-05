@@ -97,3 +97,6 @@ cases/**/zz-*/
 **/0/V
 cases/**/system/controlDict.*
 cases/**/bead_profile_*.csv
+
+# Published papers — copyright, do not commit
+docs/references/papers/

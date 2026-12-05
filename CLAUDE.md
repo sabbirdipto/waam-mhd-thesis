@@ -34,9 +34,16 @@ Auto mode runs lower-risk tool calls without asking. These are not lower-risk.
 Everything else now lives in the generator; do not hand-set dictionary values
 with `foamDictionary` and expect them to survive.
 
+## PUSH AT EVERY MILESTONE
+
+Not at session end — at every milestone. A commit that sits unpushed exists in
+exactly one place, and on 3-6 Dec the Ou heat source (`b4e0cf2`) sat local for
+three days while a separate review could not see it and reported the work as
+missing. `git push origin main` costs five seconds.
+
 ---
 
-## Status
+## Status — rev 2026-12-06
 
 **The Zhao 2021 replication is CLOSED AS A FINDING, not a success.** Nine
 documented errata; the parameters that decide the answer (`darcy_A`, gas-phase
@@ -45,38 +52,90 @@ properties, bead width) are never published. Every creep-immune quantity fails:
 thesis result in its own right: **a faithful replication of Zhao 2021 is not
 specified by Zhao 2021.**
 
-**Current plan**
+**Do not frame new results against Zhao.** The goal changed; C1 was initially
+written up as a Zhao comparison and had to be rewritten.
 
+### Current plan
+
+0. **FEASIBILITY GATE — do this before writing solver code.**
+   `docs/analysis/ou-feasibility-check.md`. Is Ou replicable, or is it Zhao
+   again? Two hours of arithmetic answers it. The gate is a ruler measurement
+   on Ou 2018 Fig. 8's macrographs; see Immediate task below.
 1. Replace Goldak with Ou's surface-Gaussian heat source (Ou 2021 Eq. 6 —
    one parameter `r_b` instead of four, with droplet enthalpy `H_d` subtracted
-   from I*V*eta in the formulation, and no depth distribution)
-2. Build H13 and AISI 1040 property files (Ou 2021 Table 1; note Ou 2018
-   Table 1 prints liquidus BELOW solidus for all three steels — use 2021)
-3. Validate against Ou 2018 Figs. 7-8, which publish fusion-zone macrographs
-   across travel speed (5-11.7 mm/s) and current (100-200 A). Calibrate `r_b`
-   on one condition, PREDICT the rest.
-4. Phase 3 — inject the welding current
+   from I*V*eta, and no depth distribution). **Committed in `b4e0cf2`.
+   Never yet run.** Still needs the projected-area CSF weight (see Facts).
+2. Build H13 and AISI 1040 property files. **H13 from Ou 2021 Table 1;
+   AISI 1040 from Ou 2018 Table 1 ONLY** — there are no substrate properties
+   anywhere in the 2021 paper. Apply the liquidus/solidus transposition fix.
+   All values and all four errata: `docs/references/ou-tables-reference.md`.
+3. Validate against Ou 2018 **Figs. 7-8**. Fit `r_b` on **Fig. 8c (4400 W)**
+   alone — see the Facts entry on H_d for why not 8a or 8b — and PREDICT the
+   other five conditions. Pre-register the expected `r_b` range before fitting.
+4. Phase 3 — inject the welding current.
+5. **Microstructure.** The thesis title is flow AND microstructure, and the
+   plan above never reaches grain structure. The ExaCA path exists
+   (`tools/export_exaca.py`, `tools/exaca_coverage.py`, `results/exaca_*`,
+   `docs/analysis/E1-ExaCA-Data-Explained.pdf`). ExaCA needs temperature data
+   at its own cell size, so a resampling step is required. **Phase 3 is not
+   finished until the field's effect reaches grain structure, not just
+   velocity.**
 
-**Immediate task:** `tools/droplet_params.py` per §8 of
-`docs/analysis/droplet-model-derivation.md`.
+### Immediate task
+
+Measure the deposit cross-sectional area of each of the three macrographs in
+Ou 2018 Fig. 8, above the original substrate line, using the figure's scale
+bar. Mass conservation gives `A_d = pi*rw^2*wf/US = 14.25 mm^2` for all three
+if Table 2's fixed 63 mm/s wire feed is real. If the areas scale with arc
+power instead, that is a fifth erratum, and `wf` is recoverable per condition
+by inverting the same formula. Report the three areas with the scale-bar
+reading and a confidence.
+
+That result decides whether the plan proceeds as written. Do not compile
+anything first.
+
+`tools/droplet_params.py` is NOT on the critical path — `H_d` needs wire feed
+rate and droplet temperature only, not droplet radius or velocity.
+
+### Decisions still open — do not let these be made silently
+
+- **eta = 0.67 (Ou 2018) or 0.77 (Ou 2021)?** Same group, same alloy,
+  unexplained. Validating against 2018's experiments argues 0.67. Note the
+  trap: Fig. 8a discriminates best between them (180 W against a ~270 W
+  signal) and is also the least trustworthy condition. Do not settle it there.
+- **Resolve droplets during the Ou validation, or time-average as Ou does?**
+  At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm, far under any affordable
+  cell. Ou does not resolve droplets at all. Resolving them means a mismatch
+  could come from the heat source or from the droplets.
+- **`darcy_A`: keep 1e6, or adopt Ou's published 1.6e11?**
+- **When does the remote PC come online?** It gates the 0.25 mm mesh
+  sensitivity run and the ExaCA-ready production runs.
 
 ---
 
 ## Read these before substantive work
 
+**Papers:** `docs/references/papers/` (gitignored — see
+`docs/references/README.md` for the one-time setup, including
+`sudo apt install poppler-utils`, without which no PDF in this repo is
+readable). Every Ou number we use is transcribed in
+`docs/references/ou-tables-reference.md`; prefer it over re-reading the PDF,
+because it records four errata the papers get wrong.
+
 In `docs/analysis/`:
 
 | file | what it settles |
 |---|---|
-| `Status-and-Plan-Rev5.pdf` | current state and next steps |
+| `ou-feasibility-check.md` | **is Ou replicable at all — read first** |
+| `C1-goldak-depth-c1p6.md` | why the heat source is changing |
 | `validation-scorecard-G2.md` | where we stand against Zhao, tier by tier |
 | `zhao-2021-vs-our-model-differences.md` | the nine errata |
 | `droplet-model-derivation.md` | droplet radius/velocity/frequency from first principles |
+| `plan-remote-pc-0p25mm-exaca-ready.md` | the 0.25 mm / remote-PC decision — see Mesh below |
+| `E1-ExaCA-Data-Explained.pdf` | what ExaCA consumes and the resampling step |
 | `M4-1512W-literal-eta-and-the-calibrated-heat-source.md` | why Goldak c=4mm fails |
-| `M3-darcy-sweep-and-the-creep-artifact.md` | why A_Darcy is not the lever |
-
-Papers are in the Claude project, not the repo (copyright): Zhao 2021,
-Ou 2018, Ou 2021, Kumar & Bhaduri 1995, Yang & DebRoy 1999.
+| `M3-darcy-sweep-and-the-creep-artifact.md` | why a 10x A_Darcy change is not the lever |
+| `Status-and-Plan-Rev5.pdf` | **STALE** — 11 Oct, predates the switch to Ou |
 
 ---
 
@@ -86,30 +145,62 @@ Ou 2018, Ou 2021, Kumar & Bhaduri 1995, Yang & DebRoy 1999.
   block in `UEqn.H` never executes. **Surface-pressure terms go in `phig` in
   `pEqn.H`; body forces go in the `UEqn` matrix**, which reaches the solution
   through `UEqn.H()` in `pEqn.H`.
+- **Ou's `A/V` is a PROJECTED area, not a true one.** The 2021 symbol list
+  defines A as "Top-surface area of control volume", so `A/V = 1/dz` and the
+  power per column is `Jh*dx*dy` whatever the surface tilt. A CSF weight of
+  `|grad alpha|` integrates to TRUE area instead and over-delivers to every
+  tilted surface, and gives a droplet its whole sphere, `4*pi*R^2`. The
+  faithful weight is `max(-d(alpha)/dz, 0)`, which integrates to the column's
+  projected area and gives a sphere `pi*R^2`, its shadow.
+- **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
+  existing metal, so spawn height tracks the bead crown and no fixed z
+  separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
+- **`H_d` eats most of the arc power at low current.** Fig. 8 holds wire feed
+  fixed while arc power varies 2.4x, so `H_d` (840-1300 W depending on the
+  unpublished droplet temperature and which Cp is used) is the SAME in all
+  three cases. The surface-flux numerator `I*V*eta - H_d` is 56-72% of net
+  power at Fig. 8c but only 0-33% at Fig. 8a, and goes NEGATIVE under one
+  combination. **Calibrate `r_b` on Fig. 8c.** Details and the script:
+  `docs/analysis/ou-feasibility-check.md`, `tools/hd_budget.py`.
 - **Zhao's printed Eqs. 22-24 have the radial and axial expressions
   transposed**, plus a factor-2 error in Eq. 23. `updateArcLorentz.H` uses the
   derived form. F_r = 5.10e4 N/m3 (pinch), F_z = 1.48e4.
 - **`droplet_v_impact_m_s = 0.9` is Zhao's INTERNAL CIRCULATION velocity**,
   not a translational impact speed, and it is an output of his simulation.
   Derived value is 0.711 m/s. See the derivation doc.
-- **A_Darcy = 1e6 is hardcoded** in `createFields.H` as `DarcyConstantlarge`,
-  not read from a dictionary. Carman-Kozeny puts the physical value at 1e7-1e8,
-  so 1e6 is already 100x softer than reality. M3 showed a 10x change does
-  nothing to the pool.
+- **`darcy_A` IS a dictionary key**, `createFields.H:1059`,
+  `lookupOrDefault<scalar>("darcy_A", 1.0e6)` — exposed by
+  `tools/patch_darcy_expose.py`. Earlier notes called it hardcoded; that is
+  out of date. **Ou 2021 publishes 1.6e11 for the same coefficient in the same
+  equation with identical units (verified against `UEqn.H` 2026-12-06).** The
+  1e6 default is upstream laserbeamFoam's, not a chosen value. M3 showed a 10x
+  change does nothing — but 10x leaves the mush soft either way, and 1.6e11 is
+  160,000x. Testable with no recompile.
 - **The arc has no off-switch.** `x = arc_x0 + V*t` unconditionally, so
   `endTime` DEFINES the bead length. Running longer deposits past the plate edge.
 - **`writeControl runTime` counts from `startTime`**, so after a restart the
   write grid is offset. This has corrupted two comparisons — an offset grid put
   a droplet boundary between two "matched" times and produced a 5% mass
   difference that looked like a physical result. Use `adjustableRunTime`.
+- **"placed 0 mm3" droplet log lines are RETRIES, not lost metal.** A spawn
+  blocked by tall metal under the torch is retried every step. All droplets are
+  eventually placed (36 in G1's 1.2 s, 60 in G2's 2.0 s — the exact 30 Hz
+  count). Droplet timing is irregular, not periodic.
 
 ## Tooling caveats — fix before quoting any number
 
+- **`pool_width.py`: the `w liq max` column is wrong.** It reports liquid width
+  at the plane where `w fuse` peaks, not the maximum across planes. **Fix this
+  before the Ou validation** — width is the primary Ou target.
+- **`runstat.sh` picks the wrong log.** `ls ... | head -1` is alphabetical, not
+  newest; use `ls -t`.
 - **`ripple`** measures bead-scale non-uniformity, NOT droplet periodicity.
   Detrending does not help; A(x) is a ~30 mm hump. Adjacent-station variation
   is ~4%, not the reported 50%.
 - **`E kept`** changed definition at rev 5 (alpha-weighted, latent included).
-  `results/*.txt` without a `.rev5` suffix are NOT comparable to those with it.
+  The `.rev5` suffix does NOT reliably tell you which definition a file used —
+  C1 and G2 files use rev5 without the suffix; `G1-gas.pool_stats.txt`
+  genuinely uses the old one. Check the file, not the name.
 - **Deposit length is threshold-sensitive**: 45.85 / 44.41 / 42.46 mm at
   h > 0.1 / 0.2 / 0.5 mm. Adopted criterion is **h > 0.2 mm**; quote it.
 - **Window-mean A is not mid-bead A.** Quote the plane, not the mean.
@@ -127,7 +218,29 @@ gravity     (0 0 -9.81) — written by the generator, never copied
 maxCo 0.1   inherited from the Plate2D tutorial, not chosen. Untested.
 ```
 
-Every case carries `SOLVER_COMMIT`. Keep doing that.
+Every case carries `SOLVER_COMMIT`. Keep doing that — and commit before
+building, so the recorded hash contains the source that was compiled.
+
+## Mesh — calibrate at 0.5 mm, document the dependence
+
+`docs/analysis/plan-remote-pc-0p25mm-exaca-ready.md` (19 Sep) says production
+runs move to a remote PC at 0.25 mm. **That shift has not happened.** The mesh
+decision and the hardware decision are the same decision: 0.25 mm is 8x the
+cells, and `maxCo 0.1` halves the timestep, so ~16x wall time — C1's 15.4 h
+becomes ~10 days. Not feasible locally.
+
+Calibrate `r_b` at 0.5 mm. Two reasons it is defensible rather than merely
+expedient: Ou's own convergence study settled on 0.4 mm, so 0.5 is the closer
+match of the two; and the 0.25 mm requirement came from ExaCA, which the same
+plan says needs resampling anyway.
+
+`r_b` calibration IS mesh-dependent — the CSF band thickness sets deposition
+depth, ~4 cells per `r_b` flattens the Gaussian peak, and the Marangoni term
+carries `mag(gradAlpha)` explicitly and is what sets pool width. So when the
+remote PC is available, run ONE condition at 0.25 mm with `r_b` UNCHANGED and
+report the shift as a mesh sensitivity. **Do not silently recalibrate** — that
+hides the dependence inside a parameter that is supposed to be a physical arc
+radius.
 
 ---
 
@@ -136,8 +249,9 @@ Every case carries `SOLVER_COMMIT`. Keep doing that.
 **Verify before concluding.** Read the actual file, run the arithmetic. Claims
 that did not survive checking in this project include the Lorentz force
 magnitude (wrong by 6x and the wrong component), the A_Darcy direction (wrong
-sign), and "Zhao's 8.2 mm width" (not in the paper — it is a parabolic
-inversion of Table 5, errata 1).
+sign), "Zhao's 8.2 mm width" (not in the paper — it is a parabolic inversion of
+Table 5, errata 1), and a "64x error in Ou's droplet kinetic energy" that was
+really 1.4x, because KE is (1/2)mv^2 and the masses were not held fixed.
 
 **Check the measurement before trusting the result.** Two findings here were
 artefacts of how a number was computed, not physics: a droplet-count confound
@@ -152,3 +266,18 @@ that only existed because of the premature stop.
 **Do not invent comparison targets.** If a number is not in the text, a table,
 or measurable from a figure, it does not exist. Mark inferences as inferences
 and figure readings with their confidence.
+
+**Verification must exercise the path it claims to verify.** The Ou heat source
+passed a 20-step check that ran entirely before any droplet was airborne, so it
+could not have caught the droplet-interception bug it was supposed to rule out.
+
+**Pre-register before fitting.** With one free parameter and six conditions,
+write the expected range down first, dated, in the case provenance. One free
+parameter can hide almost anything if it is judged after the answer is visible.
+
+**Write findings into `docs/analysis/` as they are found, not at session end.**
+Long sessions compact and in-session reasoning is lost; the files survive.
+
+**Verify thesis-bound results with a subagent (`/agents`) that has not seen the
+work being produced.** The 64x droplet-energy error was derived and reported by
+the same session, and was wrong by 15x.

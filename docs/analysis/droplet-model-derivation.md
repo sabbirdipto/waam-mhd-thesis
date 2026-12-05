@@ -306,12 +306,49 @@ velocities[33] at relatively lower currents (232 to 300 A)"*, so it is not a
 computed value either, and 405 A is well into streaming where the SFBT assumption
 fails. But the disagreement is 5x and we cannot account for it.
 
-**Ou's 4.5 m/s is unsupported.** Their Assumption 3 says it is *"calculated…using
-the formula provided by Kumar and Bhaduri"*, but with K&B's own constants the
-formula gives 0.49-0.57 m/s at their conditions — 8x lower. Table 1 marks the
-value "(estimated)". **Record as an errata against Ou**, with the note that a 8x
-velocity error is a 64x error in droplet kinetic energy, which propagates into
-their cavity depth through Eq. [A10].
+**Ou's 4.5 m/s is reproduced, not contradicted — RETRACTED erratum (2026-12-06).**
+An earlier revision of this section called Ou's 4.5 m/s unsupported, because the
+K&B chain gave 0.49–0.57 m/s at Ou's 150/200 A. That calculation did include the
+plasma-drag gain (Eqs. 20–22) and did use Ou's current and wire (1.2 mm), but it
+used **K&B's** drop radius (0.873–0.928 mm, §1.1), not **Ou's own** r_d = 0.3 mm.
+Eq. [19] gives v_detach = RHS/m with m ∝ R_d³, so the radius dominates. Rerun at
+Ou's radius (rho 7800, gamma 1.2, the sec. 2 constants, L_a = 5 mm; the wire feed,
+63 mm/s, does not enter the velocity):
+
+| Ou 200 A, 1.2 mm wire | R_d | v_detach | a_d (drag + g) | **v_pool** |
+|---|---|---|---|---|
+| K&B radius (the old row, sec. 5) | 0.873 mm | 0.295 | 24.4 m/s² | 0.575 m/s |
+| **Ou's radius** | **0.300 mm** | **4.825** | 52.1 m/s² | **4.88 m/s** |
+
+4.88 m/s against Ou's 4.5 m/s: an 8% difference, which is within the spread of
+the unknowns. Detachment dominates (v_detach = 4.83 m/s); the gain in the plasma
+adds 0.05 m/s. **There is no velocity erratum against Ou.** What remains open is
+the radius:
+
+- r_d = 0.3 mm is **smaller than the wire radius** (0.6 mm). Eq. [10]'s factor
+  (1 − R_w²/2R_d²) is then negative, so K&B's detachment drag is outside its
+  domain (it is small here: −3.7e-5 N against F_em = 4.0e-3 N).
+- At 63 mm/s feed, Ou Eq. [A13] gives D = **630 Hz** for r_d = 0.3 mm (26 Hz for
+  the K&B radius). 630 Hz from a 1.2 mm wire is spray transfer, not the globular
+  mode Ou's Assumption 3 asserts.
+- At 150 A (below I* = 174 A, sec. 4) the same chain at r_d = 0.3 mm gives a
+  **negative** v_detach: the drop does not detach. If Ou used 4.5 m/s at 150 A,
+  it is not from this chain.
+
+**The kinetic-energy figure in the earlier revision was also wrong.** It squared
+the 8x velocity ratio as if the mass were fixed. Ou's 0.3 mm droplet has 1/28 the
+volume of a 0.917 mm one, so per-droplet KE, ½mv², differs by:
+
+| Ou droplet (0.3 mm, 4.5 m/s) vs | KE ratio |
+|---|---|
+| Zhao-derived droplet (0.917 mm, 0.711 m/s), same density | 1.40x |
+| the same, with densities (7800 vs 2650 kg/m³) | 4.1x |
+| K&B at Ou's own 200 A (0.873 mm, 0.575 m/s) | 2.5x |
+
+The resulting cavity-depth difference through Eq. [A10] has not been checked
+here (Eq. A10 is not transcribed in this document).
+
+Script: the chain above as run, pending `tools/droplet_params.py`.
 
 **Arc length is assumed, not measured.** K&B take L_a = 5 mm; Zhao never states
 it; Ou give CTWD = 10 mm, which includes the wire extension, so the arc is
