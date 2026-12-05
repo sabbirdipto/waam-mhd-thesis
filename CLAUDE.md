@@ -31,8 +31,11 @@ Auto mode runs lower-risk tool calls without asking. These are not lower-risk.
 ## After every `--force`
 
 `endTime` and `maxDeltaT` revert to generator defaults and must be re-set.
-Everything else now lives in the generator; do not hand-set dictionary values
-with `foamDictionary` and expect them to survive.
+**The generator does NOT reproduce C1-c1p6 (found 2026-12-06).** C1 carries
+hand-added `arc_lorentz`, `sigma_j_m`, `substrate_L_m`, `gas_*` (caseParameters),
+`marangoni_mushy`, `h_conv_Wm2K 80`, `darcy_A 1e6`, `darcy_q 1e-3`
+(transportProperties) and patched U/p_rgh/T. Cases compared with C1 must be
+built by COPYING C1's inputs. `docs/analysis/caseA-ou-swap-al.md` sec. 7.
 
 ## PUSH AT EVERY MILESTONE
 
@@ -90,12 +93,17 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
-**Waiting on the user: resolve droplets or time-average (open, below).** It
-decides what the first Ou case looks like, and the generator refuses an Ou
-case until `OU_DROP_R`/`OU_DROP_V` are set. After that: pre-register the
-r_b range, then build the first 8c case (H13 vs 1040 must also be chosen —
-see below). The H_d identity, property files and Ou conditions are done:
-`docs/analysis/ou-hd-identity-and-materials.md`.
+**Ou steel validation PARKED (2026-12-06).** The thesis keeps Al-5Mg,
+135 A / 16 V, 20 mm/s, 0.5 mm. Two single-variable changes, separate cases:
+Goldak -> Ou surface Gaussian (r_b = 1.633 mm = b/sqrt(6)) and darcy_A
+1e6 -> 1e9 (Carman-Kozeny, 15 um). 2x2: C1 / B (Goldak, 1e9) / A (Ou, 1e6) /
+C (Ou, 1e9). **Case A NOT launched**: the Goldak and Ou paths give 1113.7
+vs 1073.7 W, because Goldak's H_d (Zhu constants) omits the mushy sensible
+heat that the solver's identity includes -- so C1 actually ran at an
+effective eta 0.869. Decision needed among options (a)/(b)/(c),
+`docs/analysis/caseA-ou-swap-al.md` sec. 2. The Al cp polynomial also
+changed (old degree 5 had a root at 2583 K), so a fresh Goldak reference
+is needed before comparing with C1 in any case.
 
 ### Decisions made — 2026-12-06 (by the user; do not reopen silently)
 
@@ -191,6 +199,10 @@ In `docs/analysis/`:
 - **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
   existing metal, so spawn height tracks the bead crown and no fixed z
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
+- **cp polynomials: no real root below 5000 K, by construction**
+  (`materials/cp_fit.py`, both generators). The Al-5Mg degree-5 fit used by
+  every case up to C1 crossed zero at 2583 K (C1 never exceeded 1506 K at a
+  write); now degree 3. H13 6 -> 4, 1040 3 -> 1.
 - **`H_d` eats most of the arc power at low current.** `H_d` scales with wire
   feed, which is NOT fixed across Fig. 8 (Erratum 5: 60-62 / 89-108 /
   94-100 mm/s). At T_d = 2673 K and the measured feeds, the surface-flux
