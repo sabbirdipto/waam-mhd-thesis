@@ -241,20 +241,31 @@ def main():
         footer()
         return
 
-    print(f"  {'time':>14}  {'w fuse max':>10}  {'w liq max':>9}  "
-          f"{'w melt max':>10}  {'x at max':>8}  {'vs Zhao':>8}")
-    print(f"  {'s':>14}  {'mm':>10}  {'mm':>9}  {'mm':>10}  {'mm':>8}  {'%':>8}")
-    print("  " + "-"*70)
+    # Each max is taken over x-planes INDEPENDENTLY, with its own location.
+    # Before 2026-12-06 the 'w liq max' column was the liquid width at the
+    # plane where w fuse peaks -- not a maximum at all. That value is kept as
+    # 'w liq @fuse' (it is what C1-goldak-depth-c1p6.md quotes as "w liq at
+    # the w fuse plane"); results files written before the fix hold it under
+    # the old, wrong heading.
+    print(f"  {'time':>14}  {'w fuse max':>10}  {'x fuse':>7}  "
+          f"{'w liq max':>9}  {'x liq':>7}  {'w liq @fuse':>11}  "
+          f"{'w melt max':>10}  {'vs Zhao':>8}")
+    print(f"  {'s':>14}  {'mm':>10}  {'mm':>7}  {'mm':>9}  {'mm':>7}  "
+          f"{'mm':>11}  {'mm':>10}  {'%':>8}")
+    print("  " + "-"*90)
     for t, d in ts:
         rows = measure(d)
         if not rows:
             continue
-        best = max(rows, key=lambda r: r[1])
+        best = max(rows, key=lambda r: r[1])      # plane of widest fusion
+        bliq = max(rows, key=lambda r: r[2])      # plane of widest liquid
         if best[1] <= 0 and max(r[3] for r in rows) <= 0:
             print(f"  {d.name:>14}  {'no fusion':>10}")
             continue
-        print(f"  {d.name:>14}  {best[1]:10.3f}  {best[2]:9.3f}  "
-              f"{max(r[3] for r in rows):10.3f}  {best[0]:8.2f}  "
+        xliq = f"{bliq[0]:7.2f}" if bliq[2] > 0 else f"{'-':>7}"
+        print(f"  {d.name:>14}  {best[1]:10.3f}  {best[0]:7.2f}  "
+              f"{bliq[2]:9.3f}  {xliq}  {best[2]:11.3f}  "
+              f"{max(r[3] for r in rows):10.3f}  "
               f"{100*(best[1]/ZHAO_W - 1):+8.1f}")
     footer()
 
@@ -268,7 +279,11 @@ def footer():
            below z = 0. This is the puddle the bead can spread across, and it
            is the number to put against Zhao's {ZHAO_W:g} mm bead width.
 
-  w liq    The same, but above the liquidus. The gap between w fuse and w liq
+  w liq max    Widest liquid extent at the plate surface over ALL x-planes,
+           and its x. w liq @fuse is the liquid width on the plane where w fuse
+           peaks (the only value printed before 2026-12-06, mislabelled 'max').
+
+  w liq    Above the liquidus rather than the solidus. The gap between w fuse and w liq
            is the mushy rim. If that rim is a large fraction of w fuse, the
            pool edge is slush rather than liquid, and slush does not flow --
            note that laserbeamFoam also zeroes the Marangoni force below the

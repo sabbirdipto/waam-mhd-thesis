@@ -57,14 +57,16 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Current plan
 
-0. **FEASIBILITY GATE — do this before writing solver code.**
-   `docs/analysis/ou-feasibility-check.md`. Is Ou replicable, or is it Zhao
-   again? Two hours of arithmetic answers it. The gate is a ruler measurement
-   on Ou 2018 Fig. 8's macrographs; see Immediate task below.
+0. **FEASIBILITY GATE — PASSED 2026-12-06.**
+   `docs/analysis/ou-fig8-deposit-areas.md`. Table 2's fixed 63 mm/s holds
+   for Fig. 8a only (Erratum 5); the macrographs give the wire feed per
+   condition: **8a 60-62, 8b 89-108, 8c 94-100 mm/s**. Two independent
+   readings agree. The plan proceeds with per-condition `wf`, not 63.
 1. Replace Goldak with Ou's surface-Gaussian heat source (Ou 2021 Eq. 6 —
    one parameter `r_b` instead of four, with droplet enthalpy `H_d` subtracted
-   from I*V*eta, and no depth distribution). **Committed in `b4e0cf2`.
-   Never yet run.** Still needs the projected-area CSF weight (see Facts).
+   from I*V*eta, and no depth distribution). **Committed in `b4e0cf2`;
+   projected-area CSF weight and Eq. 9 momentum-flux form in `df32077`.
+   Never yet run past 2 ms, never with a droplet in flight.**
 2. Build H13 and AISI 1040 property files. **H13 from Ou 2021 Table 1;
    AISI 1040 from Ou 2018 Table 1 ONLY** — there are no substrate properties
    anywhere in the 2021 paper. Apply the liquidus/solidus transposition fix.
@@ -83,16 +85,14 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
-Measure the deposit cross-sectional area of each of the three macrographs in
-Ou 2018 Fig. 8, above the original substrate line, using the figure's scale
-bar. Mass conservation gives `A_d = pi*rw^2*wf/US = 14.25 mm^2` for all three
-if Table 2's fixed 63 mm/s wire feed is real. If the areas scale with arc
-power instead, that is a fifth erratum, and `wf` is recoverable per condition
-by inverting the same formula. Report the three areas with the scale-bar
-reading and a confidence.
-
-That result decides whether the plan proceeds as written. Do not compile
-anything first.
+Compute the droplet temperature `T_d` from Yang & DebRoy 1999
+(`docs/references/papers/1999MMTB_Yang.pdf`), the heat balance Ou 2018
+Assumption 3 cites, for each Fig. 8 condition at the MEASURED wire feeds
+(not 63). Show the balance and every input, flagged Ou / Y&D / chosen.
+Verify with a subagent that has not seen the derivation. Then re-run
+`tools/hd_budget.py` with the computed `T_d` instead of the 2300-2800 K
+sweep: `Jh` and `Jh/net` for all three conditions at eta 0.67 and 0.77.
+That result is most of what decides eta (open decision below).
 
 `tools/droplet_params.py` is NOT on the critical path — `H_d` needs wire feed
 rate and droplet temperature only, not droplet radius or velocity.
@@ -104,8 +104,10 @@ rate and droplet temperature only, not droplet radius or velocity.
   trap: Fig. 8a discriminates best between them (180 W against a ~270 W
   signal) and is also the least trustworthy condition. Do not settle it there.
 - **Resolve droplets during the Ou validation, or time-average as Ou does?**
-  At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm, far under any affordable
-  cell. Ou does not resolve droplets at all. Resolving them means a mismatch
+  At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm at 63 mm/s feed, and
+  SMALLER at the measured feeds: more volume per second at fixed droplet size
+  means more droplets, so 0.227 mm at 63 mm/s becomes 0.143 mm at 100 mm/s
+  (spacing ~ 1/wf). Far under any affordable cell either way. Ou does not resolve droplets at all. Resolving them means a mismatch
   could come from the heat source or from the droplets.
 - **`darcy_A`: keep 1e6, or adopt Ou's published 1.6e11?**
 - **When does the remote PC come online?** It gates the 0.25 mm mesh
@@ -155,13 +157,23 @@ In `docs/analysis/`:
 - **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
   existing metal, so spawn height tracks the bead crown and no fixed z
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
-- **`H_d` eats most of the arc power at low current.** Fig. 8 holds wire feed
-  fixed while arc power varies 2.4x, so `H_d` (840-1300 W depending on the
-  unpublished droplet temperature and which Cp is used) is the SAME in all
-  three cases. The surface-flux numerator `I*V*eta - H_d` is 56-72% of net
-  power at Fig. 8c but only 0-33% at Fig. 8a, and goes NEGATIVE under one
-  combination. **Calibrate `r_b` on Fig. 8c.** Details and the script:
-  `docs/analysis/ou-feasibility-check.md`, `tools/hd_budget.py`.
+- **`H_d` eats most of the arc power at low current.** `H_d` scales with wire
+  feed, which is NOT fixed across Fig. 8 (Erratum 5: 60-62 / 89-108 /
+  94-100 mm/s). At the measured feeds, over Td 2300-2800 K and either Cp
+  reading, the surface-flux numerator `I*V*eta - H_d` is 30-63% of net power
+  at Fig. 8c, -11..+48% at 8b and -6..+42% at 8a; 8a and 8b go NEGATIVE at
+  eta 0.67 under some combinations. **Calibrate `r_b` on Fig. 8c**, the only
+  condition positive under every combination. Details:
+  `docs/analysis/ou-fig8-deposit-areas.md`, `tools/hd_budget.py`.
+- **Ou 2018 Fig. 7a and Fig. 8c are the SAME photograph** (and the same
+  computed contour) — one experiment, 200 A / 22 V / 5 mm/s. Table 2 gives
+  it three different wire feeds, **83 (Figs. 3-5), 68 (Fig. 7), 63
+  (Fig. 8)**, and none matches the 94-100 mm/s its measured deposit implies.
+- **Ou 2018 Figs. 7-8 plot axes are anisotropic: 55.7 px/mm in width,
+  63.5 px/mm in depth.** The photos are isotropic at their scale bars
+  (64-67 px/mm), so the figures draw the experimental half ~15% wide relative
+  to the computed half. **Read widths from the scale bar only, never the plot
+  axes.**
 - **Zhao's printed Eqs. 22-24 have the radial and axial expressions
   transposed**, plus a factor-2 error in Eq. 23. `updateArcLorentz.H` uses the
   derived form. F_r = 5.10e4 N/m3 (pinch), F_z = 1.48e4.
@@ -189,9 +201,14 @@ In `docs/analysis/`:
 
 ## Tooling caveats — fix before quoting any number
 
-- **`pool_width.py`: the `w liq max` column is wrong.** It reports liquid width
-  at the plane where `w fuse` peaks, not the maximum across planes. **Fix this
-  before the Ou validation** — width is the primary Ou target.
+- **`pool_width.py` `w liq max` — FIXED 2026-12-06.** It used to report the
+  liquid width at the plane where `w fuse` peaks. It is now the true maximum
+  over x-planes, with its x; the old quantity is printed as `w liq @fuse`.
+  **Every `results/*.pool_width*.txt` written before the fix holds the
+  @fuse value under the `w liq max` heading.** On C1 the true max is larger
+  at 84 of 97 writes (mean 2.10 vs 1.52 mm over 0.60-1.20 s);
+  `results/C1-c1p6.pool_width.2s.wliqfix.txt`. Still hardcodes the Al
+  solidus/liquidus (815/906 K) — must be changed for H13 cases.
 - **`runstat.sh` picks the wrong log.** `ls ... | head -1` is alphabetical, not
   newest; use `ls -t`.
 - **`ripple`** measures bead-scale non-uniformity, NOT droplet periodicity.
