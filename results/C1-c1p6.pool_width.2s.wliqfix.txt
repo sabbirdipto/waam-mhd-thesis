@@ -1,6 +1,7 @@
+  solidus 815 K, liquidus 906 K  (from constant/transportProperties)
   mesh: 88,200 cells from 0/  (98 x-planes, 50 y-planes)
   substrate surface layer at z = -0.250 mm, 4,900 cells
-  solidus 815 K; Zhao bead width 8.2 mm
+  Zhao bead width 8.2 mm (reference column shown)
 
             time  w fuse max   x fuse  w liq max    x liq  w liq @fuse  w melt max   vs Zhao
                s          mm       mm         mm       mm           mm          mm         %

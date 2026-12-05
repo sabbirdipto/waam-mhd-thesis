@@ -66,12 +66,21 @@ USAGE
     cd <case>
     python3 pool_width.py            # every written time, summary per time
     python3 pool_width.py 0.44       # per-x profile at one time
+    python3 pool_width.py --tsol=1585 --tliq=1725   # override the case's values
+
+SOLIDUS / LIQUIDUS come from the CASE: constant/transportProperties, the
+'metal' sub-dictionary's Tsolidus and Tliquidus. Until 2026-12-06 they were
+hardcoded to Al-5Mg's 815 / 906 K, which would have produced silent nonsense
+on the first H13 or AISI 1040 case. If neither the case nor a flag supplies
+them, the tool refuses to run rather than guess. The 'vs Zhao' column is only
+printed for the Zhao alloy (815 / 906 K).
 """
 import gzip, re, sys
 from pathlib import Path
 
 CASE = Path.cwd()
-TSOL, TLIQ = 815.0, 906.0
+TSOL = TLIQ = None          # set in main() from the case or the flags
+ZHAO_TSOL, ZHAO_TLIQ = 815.0, 906.0
 SNAP_TOL = 1e-7
 ZHAO_W = 8.2
 
@@ -167,8 +176,44 @@ def width(ys, Ts, level):
     return (edge(ys, Ts, jpk, +1, level) - edge(ys, Ts, jpk, -1, level))*1e3
 
 
+def case_melt_range(case=CASE):
+    """Tsolidus/Tliquidus from the metal sub-dictionary of the case's
+    constant/transportProperties, or (None, None) if absent."""
+    f = case / "constant" / "transportProperties"
+    if not f.exists():
+        return None, None
+    txt = re.sub(r"//[^\n]*", "", f.read_text())
+    txt = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
+    m = re.search(r"\bmetal\s*\{", txt)
+    if not m:
+        return None, None
+    depth, i = 1, m.end()
+    while depth and i < len(txt):
+        depth += {"{": 1, "}": -1}.get(txt[i], 0); i += 1
+    block = txt[m.end():i]
+    def grab(key):
+        k = re.search(r"\b" + key + r"\s+([-+0-9.eE]+)\s*;", block)
+        return float(k.group(1)) if k else None
+    return grab("Tsolidus"), grab("Tliquidus")
+
+
 def main():
-    want = float(sys.argv[1]) if len(sys.argv) > 1 else None
+    global TSOL, TLIQ
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+    want = float(args[0]) if args else None
+    cs, cl = case_melt_range()
+    TSOL = float(flags["tsol"]) if "tsol" in flags else cs
+    TLIQ = float(flags["tliq"]) if "tliq" in flags else cl
+    if TSOL is None or TLIQ is None:
+        sys.exit("ERROR: no Tsolidus/Tliquidus in constant/transportProperties "
+                 "(metal sub-dictionary) and no --tsol=/--tliq= given. Refusing "
+                 "to guess: the old default was aluminium's 815/906 K.")
+    if not TLIQ > TSOL:
+        sys.exit(f"ERROR: liquidus {TLIQ:g} K is not above solidus {TSOL:g} K "
+                 "(Ou 2018 Table 1 prints them transposed -- Erratum 1).")
+    src = "flags" if ("tsol" in flags or "tliq" in flags) else "constant/transportProperties"
+    print(f"  solidus {TSOL:g} K, liquidus {TLIQ:g} K  (from {src})")
     ts = times()
     if not ts:
         sys.exit("ERROR: no time directories here. Run this inside the case.")
@@ -197,7 +242,9 @@ def main():
           f"({len(xs)} x-planes, {len(ys)} y-planes)")
     print(f"  substrate surface layer at z = {zsub*1e3:.3f} mm, "
           f"{len(surf):,} cells")
-    print(f"  solidus {TSOL:g} K; Zhao bead width {ZHAO_W:g} mm\n")
+    zhao = (TSOL, TLIQ) == (ZHAO_TSOL, ZHAO_TLIQ)
+    print(f"  Zhao bead width {ZHAO_W:g} mm (reference column shown)\n" if zhao
+          else "  not the Zhao alloy: 'vs Zhao' column omitted\n")
 
     def measure(d):
         T = fit(read_field(d / "T"), n)
@@ -249,9 +296,9 @@ def main():
     # the old, wrong heading.
     print(f"  {'time':>14}  {'w fuse max':>10}  {'x fuse':>7}  "
           f"{'w liq max':>9}  {'x liq':>7}  {'w liq @fuse':>11}  "
-          f"{'w melt max':>10}  {'vs Zhao':>8}")
+          f"{'w melt max':>10}" + (f"  {'vs Zhao':>8}" if zhao else ""))
     print(f"  {'s':>14}  {'mm':>10}  {'mm':>7}  {'mm':>9}  {'mm':>7}  "
-          f"{'mm':>11}  {'mm':>10}  {'%':>8}")
+          f"{'mm':>11}  {'mm':>10}" + (f"  {'%':>8}" if zhao else ""))
     print("  " + "-"*90)
     for t, d in ts:
         rows = measure(d)
@@ -265,8 +312,8 @@ def main():
         xliq = f"{bliq[0]:7.2f}" if bliq[2] > 0 else f"{'-':>7}"
         print(f"  {d.name:>14}  {best[1]:10.3f}  {best[0]:7.2f}  "
               f"{bliq[2]:9.3f}  {xliq}  {best[2]:11.3f}  "
-              f"{max(r[3] for r in rows):10.3f}  "
-              f"{100*(best[1]/ZHAO_W - 1):+8.1f}")
+              f"{max(r[3] for r in rows):10.3f}"
+              + (f"  {100*(best[1]/ZHAO_W - 1):+8.1f}" if zhao else ""))
     footer()
 
 

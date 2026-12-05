@@ -97,12 +97,37 @@ That result is most of what decides eta (open decision below).
 `tools/droplet_params.py` is NOT on the critical path — `H_d` needs wire feed
 rate and droplet temperature only, not droplet radius or velocity.
 
+### Decisions made — 2026-12-06 (by the user; do not reopen silently)
+
+- **eta = 0.67** (Ou 2018, the paper whose experiments we validate against),
+  with **0.77** (Ou 2021) run as the sensitivity pair. Not settled on Fig. 8a.
+- **Droplet enthalpy: the STAGED integral**, ∫Cp dT from T_a to T_d plus
+  latent heat, not the literal single-Cp reading of Ou 2018 Eq. A2. The
+  literal form is a notation artifact, not an alternative interpretation:
+  1. Ou's own Table 1 (2018 and 2021) gives SEPARATE solid and liquid Cp for
+     every alloy. A single "C_P" in Eq. A2 cannot be one number without
+     discarding half of Ou's own property data; it is shorthand for ∫Cp dT.
+  2. Either literal choice contradicts Ou's table. Liquid Cp over the whole
+     range gives cold solid H13 824 J/kg.K where Ou's polynomial gives 459
+     (+80%). Solid Cp understates the melt instead. The ambiguity is itself
+     the evidence that the symbol was never meant literally.
+  3. Energy conservation. Our droplets enter at T_d carrying the solver's
+     own ∫cp dT + L. For I*V*eta to be conserved, H_d must be that same
+     integral. Any other reading creates or destroys energy by construction.
+  Supporting, not decisive: Y&D's 2050 kJ/kg at 2673 K is closer to the
+  staged integral of their properties (2.00 MJ/kg) than to the literal
+  form (2.18).
+  Consequence: in the budget, nothing goes negative at eta 0.67 (8a +12-15%,
+  8b +8-25%, 8c +42-46% of net); see
+  `docs/analysis/ou-droplet-temperature-and-budget.md`.
+- **T_d = 2673 K, FIXED, at all three Fig. 8 currents.** It is the only value
+  Ou's citation supplies (Y&D 1999, from a Tichelaar et al. measurement). It is
+  an EXTRAPOLATION from 405 A streaming transfer to 100-200 A globular, with
+  no current dependence. **It is NOT a free parameter.** With `r_b` free, a
+  second free parameter kills the falsification test. Do not tune it.
+
 ### Decisions still open — do not let these be made silently
 
-- **eta = 0.67 (Ou 2018) or 0.77 (Ou 2021)?** Same group, same alloy,
-  unexplained. Validating against 2018's experiments argues 0.67. Note the
-  trap: Fig. 8a discriminates best between them (180 W against a ~270 W
-  signal) and is also the least trustworthy condition. Do not settle it there.
 - **Resolve droplets during the Ou validation, or time-average as Ou does?**
   At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm at 63 mm/s feed, and
   SMALLER at the measured feeds: more volume per second at fixed droplet size

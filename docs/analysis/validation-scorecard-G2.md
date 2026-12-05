@@ -63,7 +63,7 @@ comparable.
 |---|---|---|---|---|---|
 | `w fuse` — melted substrate width | — | **5.68 mm** | **3.531 mm** | **−37.8%** | ✘ FAIL |
 | `d fuse` — melted substrate depth | — | **1.60 mm** | **1.75 mm** | +9.4% | ✔ PASS |
-| `w liq` — liquid width | — | **3.42 mm** | **0.098 mm** | **−97.1%** | ✘ FAIL |
+| `w liq` — liquid width | — | **3.42 mm** | **0.314 mm** (was 0.098†) | **−90.8%** (was −97.1%) | ✘ FAIL |
 | `d liq` — liquid depth | — | **1.22 mm** | **0.00 mm** (7 of 11 writes) | **−100%** | ✘ FAIL |
 | pool length | — | **10.07 mm** | not yet measured | — | open |
 | solidification front behind arc | — | 8.82 mm (solidus) / 6.95 (liquidus) | **5.8 mm** | −34% / −17% | ✘ FAIL |
@@ -71,6 +71,18 @@ comparable.
 These cannot be faked by the enthalpy-porosity creep, because unmelted metal
 cannot be spread by a numerical artefact. They are the quantities the
 calibration must hit.
+
+† **Restated 2026-12-06.** `pool_width.py`'s "w liq max" column was the
+liquid width at the x-plane where `w fuse` peaks, not the maximum over
+planes. With the fix, over the same 11 writes (t = 1.80–2.00 s):
+- **Mean `w liq`: 0.314 mm**, against the 0.098 mm originally reported.
+- **Non-zero at 4 of 11 writes**, not 2 (1.80: 0.93, 1.82: 1.06, 1.86: 0.81,
+  1.88: 0.65 mm).
+- `w fuse` 3.531 mm is unchanged.
+
+The verdict stands (−90.8%, FAIL), and "non-zero at every write" still
+fails. Source: `results/G2-yopen.pool_width.2s.wliqfix.txt`; the old file
+is kept.
 
 ### Tier 2 — mass-conserved. Should pass if the injector is right.
 
@@ -147,7 +159,7 @@ In priority order, with the target and the current value:
 
 | # | criterion | target | now | status |
 |---|---|---|---|---|
-| 1 | `w liq` — a **sustained** liquid pool, non-zero at every write | 3.42 mm | 0.098 mm | `c` bracket running |
+| 1 | `w liq` — a **sustained** liquid pool, non-zero at every write | 3.42 mm | 0.314 mm† | `c` bracket running |
 | 2 | `w fuse` | 5.68 mm ± 15% | 3.531 mm | `c` bracket + R0 mesh |
 | 3 | creep per side | ≤ 0.5 mm | 1.97 mm | follows from 1 and 2 |
 | 4 | `d fuse` held | 1.60 mm ± 15% | 1.75 mm | must not degrade |
