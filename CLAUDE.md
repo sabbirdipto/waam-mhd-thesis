@@ -159,12 +159,20 @@ In `docs/analysis/`:
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
 - **`H_d` eats most of the arc power at low current.** `H_d` scales with wire
   feed, which is NOT fixed across Fig. 8 (Erratum 5: 60-62 / 89-108 /
-  94-100 mm/s). At the measured feeds, over Td 2300-2800 K and either Cp
-  reading, the surface-flux numerator `I*V*eta - H_d` is 30-63% of net power
-  at Fig. 8c, -11..+48% at 8b and -6..+42% at 8a; 8a and 8b go NEGATIVE at
-  eta 0.67 under some combinations. **Calibrate `r_b` on Fig. 8c**, the only
-  condition positive under every combination. Details:
-  `docs/analysis/ou-fig8-deposit-areas.md`, `tools/hd_budget.py`.
+  94-100 mm/s). At T_d = 2673 K and the measured feeds, the surface-flux
+  power `I*V*eta - H_d` is: at eta 0.77, positive everywhere (8c 42-53% of
+  net, 8b 8-34%, 8a 12-26%); at eta 0.67, 8c 33-46%, and 8a/8b go
+  NEGATIVE (-14 W, -115 W) only under the literal single-Cp reading of
+  Eq. A2. **Calibrate `r_b` on Fig. 8c.** Details:
+  `docs/analysis/ou-droplet-temperature-and-budget.md`, `tools/hd_budget.py`.
+- **Ou's T_d is not calculated anywhere.** Ou 2018 Assumption 3 says T_d is
+  "calculated based on net heat balance [29]", but [29] (Yang & DebRoy 1999)
+  calculates no T_d: it imports "about 2673 K", 2050 kJ/kg, from a
+  MEASUREMENT (Tichelaar et al., IIW Doc. 212-411-77) at 405 A, 1.6 mm
+  wire, streaming transfer. Neither Ou paper prints T_d. 2673 K is the only
+  value the citation supplies; using it at 100-200 A is an extrapolation.
+  Y&D's own arc/droplet split is worded additively but its "40 pct" only
+  works subtractively. Verified by a blind re-reading.
 - **Ou 2018 Fig. 7a and Fig. 8c are the SAME photograph** (and the same
   computed contour) — one experiment, 200 A / 22 V / 5 mm/s. Table 2 gives
   it three different wire feeds, **83 (Figs. 3-5), 68 (Fig. 7), 63

@@ -139,6 +139,11 @@ still 11–17% short of the measured 21.2–22.7 mm².
 
 ## What this changes downstream
 
+**Superseded by `ou-droplet-temperature-and-budget.md`**, which fixes T_d
+at 2673 K and corrects the staged enthalpy (the table below omits the
+mushy-range sensible heat, so its staged bounds overstate the surface term
+by ~60–100 W).
+
 **H_d is no longer the same in all three cases.** At the measured feeds
 (`tools/hd_budget.py` model, Td 2300–2800 K, staged or single Cp), the
 surface-flux numerator I·V·η − H_d becomes:

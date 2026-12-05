@@ -340,8 +340,10 @@ chosen and why, in the dictionary comment. 0.77 is the obvious sensitivity pair.
 - emissivity `epsilon`
 - surface tension `gamma` (only its temperature derivative is given)
 - latent heat of fusion for AISI 1040
-- droplet temperature `T_d` (computed from the Yang & DebRoy 1999 heat balance,
-  never printed)
+- droplet temperature `T_d` (Ou says "calculated based on net heat balance
+  [29]", never printed). **CORRECTION 2026-12-06:** [29], Yang & DebRoy 1999,
+  calculates no T_d; it imports ~2673 K (2050 kJ/kg) from a measurement at
+  405 A. See `docs/analysis/ou-droplet-temperature-and-budget.md`.
 
 ---
 
