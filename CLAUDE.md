@@ -177,6 +177,14 @@ In `docs/analysis/`:
   computed contour) — one experiment, 200 A / 22 V / 5 mm/s. Table 2 gives
   it three different wire feeds, **83 (Figs. 3-5), 68 (Fig. 7), 63
   (Fig. 8)**, and none matches the 94-100 mm/s its measured deposit implies.
+- **Erratum 7: Ou's computed sections do not match its own macrographs at
+  200 A / 5 mm/s.** Fig. 7a = 8c: computed deposit 9.50 mm wide at the
+  substrate vs 6.88 mm photographed (+38%), area +22-31%. 7b, 7c, 8b widths
+  agree within error; 8a +12% wide, -15% high. Computed penetration exceeds
+  the photographed fusion line in all six panels. Ou claims only "agreed
+  well". `docs/analysis/ou-erratum7-computed-vs-experimental.md`,
+  `tools/ou_plot_vs_photo.py`. Target the EXPERIMENT (per
+  ou-feasibility-check.md), not Ou's computed width.
 - **Ou 2018 Figs. 7-8 plot axes are anisotropic: 55.7 px/mm in width,
   63.5 px/mm in depth.** The photos are isotropic at their scale bars
   (64-67 px/mm), so the figures draw the experimental half ~15% wide relative
