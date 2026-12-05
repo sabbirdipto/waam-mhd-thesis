@@ -79,8 +79,10 @@ metal
     poly_kappa      (-4.838673e+02 5.576118e+00 -2.106271e-02 4.257154e-05 -4.834328e-08 3.054932e-11 -9.992168e-15 1.316819e-18);
 
     // [CONSTR] anchored on pure Al; Neumann-Kopp for 5% Mg shifts it +0.7%.
-    // Max fit error 1.6% over 300-2000 K.
-    poly_cp         (1.092350e+03 -1.799618e+00 5.469633e-03 -5.762850e-06 2.611187e-09 -4.336337e-13 0 0);
+    // Degree 3, chosen by materials/cp_fit.py: no real root below 5000 K,
+    // int cp dT 300-1506 K +0.019%, worst local 3.20% at 300 K,
+    // worst enthalpy-curve error 1.57%.
+    poly_cp         (5.744262e+02 1.209314e+00 -7.819197e-04 1.645375e-07 0 0 0 0);
 
     // [CONSTR] liquidus value. See limitation 1 -- this is not a constant in
     // reality, and the solid is 4.5x higher.

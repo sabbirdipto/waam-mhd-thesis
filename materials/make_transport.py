@@ -21,7 +21,20 @@ cp = np.array([mp.cp(t) for t in T])
 
 # kappa: weight the SOLID branch 20x. Justification in the header comment below.
 ck = np.polyfit(T, k, 7, w=np.where(T <= 815, 20.0, 1.0))[::-1]
-ccp = np.polyfit(T, cp, 5)[::-1]
+# cp: degree chosen under HARD constraints (materials/cp_fit.py): no real root
+# below 5000 K, int cp dT 300 -> 1506 K (the droplet enthalpy) within 0.1%,
+# lowest degree that passes. The degree-5 fit used until 2026-12-06 crossed
+# zero at 2583 K. Same fitter as before (np.polyfit on this grid).
+spec2 = importlib.util.spec_from_file_location("cpf", HERE / "cp_fit.py")
+cpf = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(cpf)
+T_DROP = 1506.0          # K, Zhao Table 3 droplet inlet (generator DROP_T)
+ccp, CP_DEG, CP_ROWS = cpf.select(np.vectorize(mp.cp), T, T_DROP,
+                                  lambda x, y, d: np.polyfit(x, y, d)[::-1])
+_cr = [r for r in CP_ROWS if r["deg"] == CP_DEG][0]
+CP_NOTE = (f"Degree {CP_DEG}, chosen by materials/cp_fit.py: no real root below 5000 K,\n"
+           f"    // int cp dT 300-1506 K {100*_cr['int_err']:+.3f}%, worst local {100*_cr['max_local']:.2f}% "
+           f"at {_cr['T_local']:.0f} K,\n"
+           f"    // worst enthalpy-curve error {100*_cr['max_hcurve']:.2f}%.")
 fmt = lambda c, n: " ".join(f"{c[i]:.6e}" if i < len(c) else "0" for i in range(n))
 
 # argon, 300 K 1 atm
@@ -108,7 +121,7 @@ metal
     poly_kappa      ({fmt(ck, 8)});
 
     // [CONSTR] anchored on pure Al; Neumann-Kopp for 5% Mg shifts it +0.7%.
-    // Max fit error 1.6% over 300-2000 K.
+    // {CP_NOTE}
     poly_cp         ({fmt(ccp, 8)});
 
     // [CONSTR] liquidus value. See limitation 1 -- this is not a constant in
@@ -215,3 +228,4 @@ TRef                TRef [0 0 0 1 0 0 0] 300;
 
 open(HERE / "transportProperties", "w").write(DOC)
 print(DOC)
+print(cpf.table(CP_ROWS, "Al-5Mg", 300.0, T_DROP))

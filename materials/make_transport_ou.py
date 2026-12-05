@@ -42,9 +42,20 @@ def piecewise_cp(TS, TL, cps, cpl):
     return f
 
 
-def fit_cp(f, deg):
+import importlib.util as _ilu
+_s = _ilu.spec_from_file_location("cpf", HERE / "cp_fit.py")
+cpf = _ilu.module_from_spec(_s); _s.loader.exec_module(cpf)
+
+
+def fit_cp(f, name):
+    # Degree chosen under HARD constraints (materials/cp_fit.py): no real root
+    # below 5000 K, int cp dT TRef -> T_D within 0.1%, lowest degree passing.
+    # Until 2026-12-06 H13 used degree 6, which crosses zero at 4009 K.
+    c, deg, rows = cpf.select(f, T_FIT, T_D, lambda x, y, d: P.fit(x, y, d).convert().coef,
+                              Tref=T_REF)
+    print(cpf.table(rows, name, T_REF, T_D))
+    p = P(c)
     y = f(T_FIT)
-    p = P.fit(T_FIT, y, deg).convert()
     rel = np.abs(p(T_FIT) - y)/y
     H = lambda a, b: np.trapezoid(f(np.linspace(a, b, 200001)), np.linspace(a, b, 200001))
     Hp = lambda a, b: p.integ()(b) - p.integ()(a)
@@ -85,7 +96,7 @@ ALLOYS = {
                                              "enhancement NOT applied",
         cps=lambda T: 394.8 + 0.2142*T, cpl=823.96, cp_src="[OU21] Table 1",
         dgdT=-0.43e-3, dgdT_src="[OU21] Table 1",
-        deg=6),
+        deg=None),
     "AISI1040": dict(
         title="AISI 1040 plain-carbon steel (Ou 2018 substrate)",
         rho=7290.0, rho_src="[OU18] Table 1",
@@ -99,7 +110,7 @@ ALLOYS = {
         cps=lambda T: 696.3 + 0.0*T, cpl=700.4, cp_src="[OU18] Table 1 (constants; "
                                                        "Ou gives no T-dependence)",
         dgdT=-0.40e-3, dgdT_src="[OU18] Table 1",
-        deg=3),
+        deg=None),
 }
 
 # ---- values Ou does not publish, common to both steels ---------------------
@@ -148,9 +159,10 @@ def header(name, a, st):
 |    ({100*(st['h_poly']/st['h_exact']-1):+.3f}%). The droplet enthalpy H_d is
 |    computed by the solver from THIS polynomial, so energy is conserved
 |    exactly against what the solver integrates, whatever the fit error.
-|    The fit's first zero above 3000 K is at {st['troot']:.0f} K: cp is NEGATIVE
-|    beyond it. With vaporisation off nothing caps T -- check max(T) stays
-|    well below that (iron boils at ~3134 K).
+|    Degree chosen by materials/cp_fit.py under HARD constraints: no real
+|    root below 5000 K (cp < 0 makes T fall as energy is added; with
+|    vaporisation off nothing caps T), integral error < 0.1%, lowest degree
+|    that passes. First zero above 3000 K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}.
 |
 | 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
 |    point (~1040 K). mu0 below is right for the melt and the hot solid only.
@@ -273,14 +285,14 @@ TRef                TRef [0 0 0 1 0 0 0] {T_REF:g};
 def main():
     for name, a in ALLOYS.items():
         f = piecewise_cp(a["TS"], a["TL"], a["cps"], a["cpl"])
-        p, st = fit_cp(f, a["deg"])
+        p, st = fit_cp(f, name)
         out = HERE / f"transportProperties.{name}"
         out.write_text(header(name, a, st) + body(name, a, p))
         h_tot = st["h_poly"] + a["L"]
         print(f"{name:9s} -> {out.name}")
         print(f"   poly_cp deg {st['deg']}: worst {100*st['max_rel']:.2f}% at "
               f"{st['T_at']:.0f} K; cp range {st['cmin']:.0f}-{st['cmax']:.0f} over 250-3500 K; "
-              f"first zero above 3000 K: {st['troot']:.0f} K")
+              f"first zero above 3000 K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}")
         print(f"   int cp dT {T_REF:.0f}->{T_D:.0f} K: poly {st['h_poly']/1e6:.5f}, "
               f"exact {st['h_exact']/1e6:.5f} MJ/kg "
               f"({100*(st['h_poly']/st['h_exact']-1):+.3f}%)")
