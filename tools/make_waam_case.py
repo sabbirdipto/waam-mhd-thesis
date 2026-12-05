@@ -77,16 +77,17 @@ ETA_TOTAL    = 0.85   # TOTAL arc efficiency. Zhu [32] states 0.60-0.85 for
 # turn wire at T0 = 300 K into a 1506 K droplet. The reference is the WIRE, so
 # a hotter substrate does not change it; what slows as the plate heats is
 # conduction OUT of the pool, which the solution already captures.
-RHO_M   = 2650.0      # kg/m3, materials/transportProperties
-T_AMB   = 300.0       # K, Zhu T0
-T_SOL   = 815.0       # K, Mills [33]
-T_LIQ   = 906.0       # K, Mills [33]
-LATENT  = 3.58e5      # J/kg, Zhao Table 4
-CP_S    = 1050.0      # J/kgK, cp(T) averaged 300-815 K. cp is temperature
-CP_L    = 1180.0      # J/kgK, liquid.   dependent in transportProperties;
-                      # these are integral averages for Zhu Eq. 9 only and do
-                      # NOT feed the solver. +-10% on CP_S moves eta_2 by
-                      # about +-0.016, i.e. ~35 W on the Goldak source.
+#
+# H_d IS THE SOLVER'S OWN ENTHALPY INTEGRAL, ON BOTH PATHS (2026-12-06):
+#     H_d = rho * Vdot * [ int_TRef^Td poly_cp dT + LatentHeat ]
+# read from the materials file the case uses (see _metal_props below). Until
+# then the Goldak path used Zhu Eq. 9 with hand constants,
+#     1050*(815-300) + 1180*(1506-906) + 3.58e5 = 1.6068 MJ/kg  ->  722 W,
+# which has NO sensible heat across the 815-906 K freezing range (104.5 kJ/kg).
+# The droplets the solver injects carry 1.6958 MJ/kg -> 762 W, so every Goldak
+# case to date subtracted 40 W too little: the workpiece received
+# 1113.7 + 762.3 = 1876 W = 0.8685*U*I, not 0.85. Two enthalpy calculations in
+# one generator was the trap; there is now one.
 AF, AR, BB, CC    = 0.003, 0.006, 0.004, 0.004
 TRAVEL            = 0.02                 # m/s  = 120 cm/min
 
@@ -571,15 +572,18 @@ if ARC_MODEL != "ou" and abs(_DROP_F - 30.0) > 1.0:   # Zhao's 30 Hz; not Ou
              f"30 Hz. Zhao Eq. 30 ties r_d to the wire feed; check DROP_R, "
              f"WIRE_D, WIRE_V.")
 
-H_DROP    = CP_S*(T_SOL - T_AMB) + CP_L*(DROP_T - T_LIQ) + LATENT   # J/kg
-P_DROP    = WIRE_VDOT*RHO_M*H_DROP                                  # W
+_rho, _L, _cp, _tref = _metal_props(MATS)
+_int   = lambda T: sum(c*T**(k + 1)/(k + 1) for k, c in enumerate(_cp))
+T_AMB  = _tref
+H_DROP = (_int(DROP_T) - _int(_tref)) + _L                          # J/kg
+P_DROP = _rho*WIRE_VDOT*H_DROP                                      # W
 ETA_2     = P_DROP/(ARC_U*ARC_I)
 ETA_1     = ETA_TOTAL - ETA_2
 if ETA_1 <= 0.0:
     sys.exit(f"ERROR: eta_1 = eta - eta_2 = {ETA_TOTAL} - {ETA_2:.3f} = "
              f"{ETA_1:.3f} <= 0. The droplets alone would exceed the total arc "
              f"efficiency. Check DROP_T, WIRE_V or ETA_TOTAL.")
-ARC_POWER = ETA_1*ARC_U*ARC_I                                       # ~790 W
+ARC_POWER = ETA_1*ARC_U*ARC_I              # Al-5Mg: 1073.7 W (was 1113.7, Zhu H_d)
 
 if ARC_MODEL == "ou":
     if ARC_RB is None or ARC_RB <= 0.0:
@@ -596,13 +600,8 @@ if ARC_MODEL == "ou":
     # from the SAME dictionary the solver reads -- the staged integral
     # (CLAUDE.md decision), evaluated on the solver's own cp. The solver
     # recomputes this and refuses arc_Hd_W if it differs by more than 0.1%.
-    # Zhu Eq. 9 (P_DROP above, Al constants) belongs to the Goldak path only.
-    _rho, _L, _cp, _tref = _metal_props(MATS)
-    _int = lambda T: sum(c*T**(k + 1)/(k + 1) for k, c in enumerate(_cp))
-    H_DROP = (_int(DROP_T) - _int(_tref)) + _L                     # J/kg
-    P_DROP = _rho*WIRE_VDOT*H_DROP                                  # W
-    ETA_2  = P_DROP/(ARC_U*ARC_I)
-    T_AMB  = _tref
+    # P_DROP above is the same integral; the Goldak path now uses it too, so
+    # the two sources give the same surface power by construction.
     if OU_STEEL:
         print(f"  Ou {OU_CONDITION}: I {ARC_I:g} A, U {ARC_U:g} V, US {TRAVEL*1e3:g} mm/s, "
               f"A_d {OU_AD*1e6:.2f} mm2 ({OU_AD_PICK} of {OU_CONDITIONS[OU_CONDITION]['Ad_mm2']}) "

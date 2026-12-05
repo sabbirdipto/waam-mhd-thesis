@@ -6,13 +6,16 @@ follow their leading term and can cross zero. Negative cp means adding energy
 LOWERS temperature: the enthalpy-temperature relation reverses sign and the
 cell runs away. With vaporisation off nothing caps T.
 
-Rules, applied to degrees 1-7:
+Rules, applied to degrees 1-7 (revised 2026-12-06):
   1. REJECT any polynomial with a real root in (0, 5000) K.
   2. REJECT if the integral int_TRef^Td cp dT -- the sensible part of the
      droplet enthalpy H_d -- is off the exact piecewise integral by >= 0.1%.
-  3. Of those that pass, take the LOWEST degree.
-Local error at the kink is reported but does not decide: the energy balance
-sees the integral.
+  3. Among those that pass, take the BEST ACCURACY over the VISITED range
+     (worst local cp error over [TRef, T_visit]), preferring the LOWER degree
+     when comparable: within 10% (relative) of the best.
+The first version took the lowest passing degree outright; for Al-5Mg that was
+degree 3 (3.20% worst local error over 300-1600 K) where degree 7 passes with
+1.35% and a smaller integral error.
 
 The root is NOT monotonic in degree (H13: 4 and 5 clean, 6 and 7 not; the old
 Al-5Mg degree 5 crosses zero at 2583 K), so a sweep is needed, not a rule of
@@ -29,9 +32,16 @@ def _exact_integral(f, a, b, n=400001):
     return np.trapezoid(f(t), t)
 
 
-def select(f, T, Td, fit, Tref=300.0, degrees=range(1, 8)):
+COMPARABLE = 1.10
+
+
+def select(f, T, Td, fit, Tref=300.0, T_visit=None, degrees=range(1, 8)):
     """f: exact cp(T) (vectorised). T: fit grid. Td: droplet temperature.
+    T_visit: top of the temperature range the solution visits (default Td).
     fit(T, y, d) -> ascending coefficients. Returns (coeffs, deg, rows)."""
+    T_visit = Td if T_visit is None else T_visit
+    Tv = np.linspace(Tref, T_visit, 20001)
+    yv = f(Tv)
     y = f(T)
     h_ex = _exact_integral(f, Tref, Td)
     tt = np.linspace(max(400.0, Tref), Td, 300)
@@ -41,17 +51,20 @@ def select(f, T, Td, fit, Tref=300.0, degrees=range(1, 8)):
         c = np.asarray(fit(T, y, d), float)
         p = np.polynomial.Polynomial(c)
         P = p.integ()
-        loc = np.abs(p(T) - y)/y
+        loc = np.abs(p(Tv) - yv)/yv
         ie = (P(Td) - P(Tref))/h_ex - 1.0
         hcur = np.abs((P(tt) - P(Tref))/hc - 1.0).max()
         roots = sorted(z.real for z in p.roots()
                        if abs(z.imag) <= 1e-6*max(1.0, abs(z)) and 0.0 < z.real < T_ROOT_MAX)
         ok = not roots and abs(ie) < INT_TOL
-        rows.append(dict(deg=d, max_local=loc.max(), T_local=T[loc.argmax()],
+        rows.append(dict(deg=d, max_local=loc.max(), T_local=Tv[loc.argmax()],
                          int_err=ie, max_hcurve=hcur,
                          root=roots[0] if roots else None, ok=ok, coeffs=c))
-        if ok and chosen is None:
-            chosen = rows[-1]
+    passing = [r for r in rows if r["ok"]]
+    if passing:
+        best = min(r["max_local"] for r in passing)
+        chosen = min((r for r in passing if r["max_local"] <= COMPARABLE*best),
+                     key=lambda r: r["deg"])
     if chosen is None:
         raise SystemExit("cp fit: NO degree 1-7 passes (no real root below "
                          f"{T_ROOT_MAX:.0f} K and integral error < {100*INT_TOL:g}%). "
@@ -59,15 +72,16 @@ def select(f, T, Td, fit, Tref=300.0, degrees=range(1, 8)):
     return chosen["coeffs"], chosen["deg"], rows
 
 
-def table(rows, name, Tref, Td):
-    out = [f"{name}: poly_cp degree sweep (int err = int cp dT {Tref:.0f}->{Td:.0f} K)",
+def table(rows, name, Tref, Td, T_visit=None, chosen_deg=None):
+    T_visit = Td if T_visit is None else T_visit
+    out = [f"{name}: poly_cp degree sweep (local error over {Tref:.0f}-{T_visit:.0f} K, "
+           f"int err = int cp dT {Tref:.0f}->{Td:.0f} K)",
            f"  {'deg':>3} {'max local':>10} {'at':>7} {'int err':>9} {'max H(T) err':>12} "
            f"{'first root <5000 K':>19}  verdict"]
-    first = True
     for r in rows:
         v = "PASS" if r["ok"] else "reject"
-        if r["ok"] and first:
-            v, first = "PASS  <- chosen (lowest passing)", False
+        if r["deg"] == chosen_deg:
+            v = "PASS  <- chosen (best visited-range accuracy, lower degree if within 10%)"
         out.append(f"  {r['deg']:3d} {100*r['max_local']:9.2f}% {r['T_local']:6.0f}K "
                    f"{100*r['int_err']:+8.3f}% {100*r['max_hcurve']:11.2f}% "
                    f"{('%.0f K' % r['root']) if r['root'] else 'none':>19}  {v}")

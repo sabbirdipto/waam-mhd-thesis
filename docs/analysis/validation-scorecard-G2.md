@@ -1,7 +1,7 @@
 # Validation scorecard: Zhao experiment vs Zhao simulation vs our G2
 
 **Date:** 2026-09-24. G2 = `waam-arc-01-G2-yopen`, converged at t = 2.0 s,
-0.5 mm mesh, arc 1113.7 W, `darcy_A` 1e6, Lorentz on, Eq. 28 shielding gas,
+0.5 mm mesh, arc 1113.7 W‡, `darcy_A` 1e6, Lorentz on, Eq. 28 shielding gas,
 air y-faces open.
 
 **Bar used:** Zhao's own claimed accuracy, §5 Conclusion (1) — *"maximum
@@ -187,3 +187,31 @@ what makes "our model reproduces Zhao" a statement rather than a tautology.
   (`x_arc_on + 5 mm` to `x_tail`) before they go into the thesis.
 - **Zhao's Table 5 bead length** was never extracted; it is one of only two
   experimental numbers he publishes and should be read off the paper.
+
+---
+
+‡ **Effective arc efficiency was 0.8685, not 0.85 (found 2026-12-06).**
+
+- **How the 1113.7 W was set.** It came from η·U·I − H_d with Zhu Eq. 9's
+  hand constants: H_d = 722 W. That form omits the sensible heat across the
+  815–906 K freezing range (104.5 kJ/kg).
+- **What the droplets actually carried.** The solver's own energy equation
+  carries the injected droplets at ∫poly_cp dT + L = 1.6958 MJ/kg, i.e.
+  762 W.
+- **Consequence.** The workpiece received 1113.7 + 762.3 = 1876 W =
+  0.8685·U·I. This applies to every Goldak case to date (G1, G2, C1, …).
+  The generator now uses the solver's integral on both source paths, which
+  gives 1073.8 W at η = 0.85 (`docs/analysis/caseA-ou-swap-al.md` §2).
+
+**The conclusion is unchanged.** Correcting this lowers the surface power
+by 40 W (3.6%), so it pushes the Zhao failures slightly further into
+failure:
+- The heat-input-sized failures are all UNDER-predictions: `w fuse` −38%,
+  `w liq` −91%, `d liq` −100%, solidification front −34% / −17%. Less heat
+  moves each of them further from Zhao.
+- `d fuse` (+9.4%, PASS) would move toward Zhao's 1.60 mm.
+- The creep-driven shape rows (`w toe`, creep per side) are not monotonic
+  in arc power, and no direction is claimed for them.
+
+No re-run was made to quantify any of this.
+

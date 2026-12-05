@@ -23,8 +23,8 @@
 |    exactly against what the solver integrates, whatever the fit error.
 |    Degree chosen by materials/cp_fit.py under HARD constraints: no real
 |    root below 5000 K (cp < 0 makes T fall as energy is added; with
-|    vaporisation off nothing caps T), integral error < 0.1%, lowest degree
-|    that passes. First zero above 3000 K: none.
+|    vaporisation off nothing caps T), integral error < 0.1%, then best
+|    accuracy over 300-2673 K, lower degree if within 10%. First zero above 3000 K: none.
 |
 | 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
 |    point (~1040 K). mu0 below is right for the melt and the hot solid only.

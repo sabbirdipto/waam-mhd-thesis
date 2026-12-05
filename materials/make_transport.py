@@ -21,19 +21,21 @@ cp = np.array([mp.cp(t) for t in T])
 
 # kappa: weight the SOLID branch 20x. Justification in the header comment below.
 ck = np.polyfit(T, k, 7, w=np.where(T <= 815, 20.0, 1.0))[::-1]
-# cp: degree chosen under HARD constraints (materials/cp_fit.py): no real root
-# below 5000 K, int cp dT 300 -> 1506 K (the droplet enthalpy) within 0.1%,
-# lowest degree that passes. The degree-5 fit used until 2026-12-06 crossed
-# zero at 2583 K. Same fitter as before (np.polyfit on this grid).
+# cp: degree chosen by materials/cp_fit.py: no real root below 5000 K, int cp
+# dT 300 -> 1506 K (the droplet enthalpy) within 0.1%, then best accuracy over
+# the visited 300-1600 K. The degree-5 fit used until 2026-12-06 crossed zero
+# at 2583 K. Same fitter as before (np.polyfit on this grid).
 spec2 = importlib.util.spec_from_file_location("cpf", HERE / "cp_fit.py")
 cpf = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(cpf)
 T_DROP = 1506.0          # K, Zhao Table 3 droplet inlet (generator DROP_T)
+T_VISIT = 1600.0         # K, top of the range an Al-5Mg pool visits (C1 peak 1506)
 ccp, CP_DEG, CP_ROWS = cpf.select(np.vectorize(mp.cp), T, T_DROP,
-                                  lambda x, y, d: np.polyfit(x, y, d)[::-1])
+                                  lambda x, y, d: np.polyfit(x, y, d)[::-1],
+                                  T_visit=T_VISIT)
 _cr = [r for r in CP_ROWS if r["deg"] == CP_DEG][0]
 CP_NOTE = (f"Degree {CP_DEG}, chosen by materials/cp_fit.py: no real root below 5000 K,\n"
            f"    // int cp dT 300-1506 K {100*_cr['int_err']:+.3f}%, worst local {100*_cr['max_local']:.2f}% "
-           f"at {_cr['T_local']:.0f} K,\n"
+           f"at {_cr['T_local']:.0f} K (300-1600 K),\n"
            f"    // worst enthalpy-curve error {100*_cr['max_hcurve']:.2f}%.")
 fmt = lambda c, n: " ".join(f"{c[i]:.6e}" if i < len(c) else "0" for i in range(n))
 
@@ -228,4 +230,4 @@ TRef                TRef [0 0 0 1 0 0 0] 300;
 
 open(HERE / "transportProperties", "w").write(DOC)
 print(DOC)
-print(cpf.table(CP_ROWS, "Al-5Mg", 300.0, T_DROP))
+print(cpf.table(CP_ROWS, "Al-5Mg", 300.0, T_DROP, T_VISIT, CP_DEG))

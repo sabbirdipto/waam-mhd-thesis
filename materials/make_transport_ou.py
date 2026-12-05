@@ -53,7 +53,7 @@ def fit_cp(f, name):
     # Until 2026-12-06 H13 used degree 6, which crosses zero at 4009 K.
     c, deg, rows = cpf.select(f, T_FIT, T_D, lambda x, y, d: P.fit(x, y, d).convert().coef,
                               Tref=T_REF)
-    print(cpf.table(rows, name, T_REF, T_D))
+    print(cpf.table(rows, name, T_REF, T_D, None, deg))
     p = P(c)
     y = f(T_FIT)
     rel = np.abs(p(T_FIT) - y)/y
@@ -161,8 +161,8 @@ def header(name, a, st):
 |    exactly against what the solver integrates, whatever the fit error.
 |    Degree chosen by materials/cp_fit.py under HARD constraints: no real
 |    root below 5000 K (cp < 0 makes T fall as energy is added; with
-|    vaporisation off nothing caps T), integral error < 0.1%, lowest degree
-|    that passes. First zero above 3000 K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}.
+|    vaporisation off nothing caps T), integral error < 0.1%, then best
+|    accuracy over 300-{T_D:.0f} K, lower degree if within 10%. First zero above 3000 K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}.
 |
 | 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
 |    point (~1040 K). mu0 below is right for the melt and the hot solid only.

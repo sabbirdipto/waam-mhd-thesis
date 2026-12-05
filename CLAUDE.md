@@ -93,17 +93,16 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
-**Ou steel validation PARKED (2026-12-06).** The thesis keeps Al-5Mg,
-135 A / 16 V, 20 mm/s, 0.5 mm. Two single-variable changes, separate cases:
-Goldak -> Ou surface Gaussian (r_b = 1.633 mm = b/sqrt(6)) and darcy_A
-1e6 -> 1e9 (Carman-Kozeny, 15 um). 2x2: C1 / B (Goldak, 1e9) / A (Ou, 1e6) /
-C (Ou, 1e9). **Case A NOT launched**: the Goldak and Ou paths give 1113.7
-vs 1073.7 W, because Goldak's H_d (Zhu constants) omits the mushy sensible
-heat that the solver's identity includes -- so C1 actually ran at an
-effective eta 0.869. Decision needed among options (a)/(b)/(c),
-`docs/analysis/caseA-ou-swap-al.md` sec. 2. The Al cp polynomial also
-changed (old degree 5 had a root at 2583 K), so a fresh Goldak reference
-is needed before comparing with C1 in any case.
+**Ou steel validation PARKED (2026-12-06). Goldak comparison DROPPED.** The
+thesis keeps Al-5Mg, 135 A / 16 V, 20 mm/s, 0.5 mm, discrete droplets. The Ou
+surface Gaussian (r_b = 1.633 mm = b/sqrt(6)) is adopted on PHYSICAL grounds,
+not benchmarked against Goldak: C1 showed Goldak's depth parameter is
+unconstrained and decisive, and Phase 3 is a within-case field-on/field-off
+comparison where the heat source cancels. **Case A** (Ou, darcy_A 1e6,
+1073.8 W, copied from C1's inputs) is VERIFICATION: does the pool establish,
+does energy conserve, is the renormalisation ~2.0, what geometry results.
+That geometry is the Phase 3 baseline. darcy_A 1e9 (Carman-Kozeny) is a
+separate later case. `docs/analysis/caseA-ou-swap-al.md`.
 
 ### Decisions made — 2026-12-06 (by the user; do not reopen silently)
 
@@ -199,10 +198,17 @@ In `docs/analysis/`:
 - **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
   existing metal, so spawn height tracks the bead crown and no fixed z
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
-- **cp polynomials: no real root below 5000 K, by construction**
-  (`materials/cp_fit.py`, both generators). The Al-5Mg degree-5 fit used by
-  every case up to C1 crossed zero at 2583 K (C1 never exceeded 1506 K at a
-  write); now degree 3. H13 6 -> 4, 1040 3 -> 1.
+- **cp polynomial rule** (`materials/cp_fit.py`, both generators): REJECT
+  any degree with a real root below 5000 K (and integral error >= 0.1%);
+  among those passing, take the BEST ACCURACY over the visited range,
+  preferring the lower degree when comparable (within 10%). The Al-5Mg
+  degree-5 fit used by every case up to C1 crossed zero at 2583 K (C1 never
+  exceeded 1506 K at a write); now degree 7 (1.35% worst over 300-1600 K,
+  -0.016% integral, ~0.5 K at the solidus). H13 6 -> 4, 1040 3 -> 1.
+- **H_d is the solver's enthalpy integral on BOTH source paths** (2026-12-06).
+  The Goldak path's old Zhu Eq. 9 constants omitted the mushy sensible heat:
+  every Goldak case to date ran at effective eta 0.8685, not 0.85 (1113.7 W
+  surface + 762 W droplets). Now 1073.8 W at eta 0.85 for Al-5Mg.
 - **`H_d` eats most of the arc power at low current.** `H_d` scales with wire
   feed, which is NOT fixed across Fig. 8 (Erratum 5: 60-62 / 89-108 /
   94-100 mm/s). At T_d = 2673 K and the measured feeds, the surface-flux
