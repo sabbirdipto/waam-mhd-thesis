@@ -407,20 +407,76 @@ if (arcOn)
         // Hd is SUBTRACTED from I*U*eta: the droplets carry Hd into the pool
         // as mass at droplet_T_K, so eta is the TOTAL arc efficiency and the
         // surface flux is what is left. Treating eta as pool-only counts Hd
-        // twice -- errata 5 against Zhao. arc_Hd_W is the generator's Zhu
-        // Eq. 9 droplet enthalpy rate (the eta_2*U*I term), for the FULL arc.
+        // twice -- errata 5 against Zhao.
+        //
+        // Hd IS AN ACCOUNTING IDENTITY, computed here from the droplets this
+        // solver actually injects (2026-12-06). Before, it was arc_Hd_W, a
+        // number imported from the generator; nothing tied it to what the
+        // droplet block puts in the domain. Now:
+        //     Hd = rho1 * wire_volume_rate * [int_TRef^Td poly_cp dT + L]
+        // with every factor read from the same entries the droplet block and
+        // TEqn use: the metal's rho, the injected volume rate (FULL domain),
+        // the injection temperature droplet_T_K, the metal's own poly_cp
+        // (the cp TEqn integrates) and LatentHeat (released through
+        // epsilon1). Relative to TRef, this is exactly the energy the
+        // injected metal carries in the solver's own energy equation, so
+        // I*U*eta is conserved by construction: what the droplets bring is
+        // what the surface flux gives up. It is the staged integral
+        // (CLAUDE.md decision) on the solver's cp polynomial.
+        // arc_Hd_W, if given, is now a CHECK and must agree within 0.1%.
+        // With droplets off, Hd = 0 and the whole I*U*eta is surface flux.
         //
         // arc_rb_m HAS NO PUBLISHED VALUE in Ou 2018 or Ou 2021. It is the
         // one free parameter of this source. It is to be calibrated against
         // Ou 2018 Figs. 7-8 on ONE condition and then held fixed to predict
         // the others.
         arc_rb_  = readScalar(arcDict.lookup("arc_rb_m"));
-        arc_eta_ = arcDict.lookupOrDefault<scalar>("arc_eta", 0.77); // Ou Table 1
+        // REQUIRED. It used to default to 0.77 (Ou 2021); the decided value
+        // is 0.67 (Ou 2018), so a silent default would now be the wrong one.
+        arc_eta_ = readScalar(arcDict.lookup("arc_eta"));
         arcU_    = readScalar(arcDict.lookup("arc_voltage_V"));
-        arcHd_   = readScalar(arcDict.lookup("arc_Hd_W"));
         // REQUIRED here even though the pressure block treats it as optional:
         // the power cannot be formed without it.
         const scalar ouI = readScalar(arcDict.lookup("arc_current_A"));
+
+        const bool ouDrops = arcDict.found("droplet_radius_m");
+        scalar ouVdot = 0.0, ouTd = 0.0, ouHspec = 0.0;
+        if (ouDrops)
+        {
+            // The SAME key polycp_m is built from further down; it does not
+            // exist yet at this point in the file.
+            const Polynomial<8> cpHd(transportPropertiesMetal.lookup("poly_cp"));
+            ouTd    = readScalar(arcDict.lookup("droplet_T_K"));
+            ouVdot  = readScalar(arcDict.lookup("wire_volume_rate_m3_s"));
+            ouHspec = cpHd.integral(TRef.value(), ouTd) + LatentHeat1.value();
+            arcHd_  = rho1.value()*ouVdot*ouHspec;
+        }
+        else
+        {
+            arcHd_ = 0.0;
+        }
+        if (arcDict.found("arc_Hd_W"))
+        {
+            const scalar given = readScalar(arcDict.lookup("arc_Hd_W"));
+            if
+            (
+                (!ouDrops && mag(given) > SMALL)
+             || (ouDrops && mag(given - arcHd_) > 1e-3*arcHd_)
+            )
+            {
+                FatalErrorInFunction
+                    << "Ou arc: arc_Hd_W " << given << " W disagrees with the"
+                    << " droplet enthalpy this solver injects, "
+                    << arcHd_ << " W"
+                    << (ouDrops ? "" : " (droplets are OFF)") << nl
+                    << "    Hd = rho*Vdot*[int poly_cp dT + L] = "
+                    << rho1.value() << " * " << ouVdot << " * " << ouHspec
+                    << " J/kg (TRef " << TRef.value() << " K -> " << ouTd
+                    << " K)" << nl
+                    << "    Regenerate the case; do not edit arc_Hd_W by hand."
+                    << exit(FatalError);
+            }
+        }
 
         arcPower_ = ouI*arcU_*arc_eta_ - arcHd_;
 
@@ -443,18 +499,21 @@ if (arcOn)
                     << " I*U*eta - Hd = " << arcPower_ << " W" << exit(FatalError);
             }
         }
-        if (arcHd_ > SMALL && !arcDict.found("droplet_radius_m"))
-        {
-            WarningInFunction
-                << "Ou arc: Hd = " << arcHd_ << " W is subtracted but droplets"
-                << " are OFF, so that energy enters the domain nowhere." << endl;
-        }
 
         Info<< "Arc: Ou surface Gaussian (Ou 2018 Eq. 4 / Ou 2021 Eq. 6)" << nl
             << "     rb=" << arc_rb_*1e3 << "mm  [FREE PARAMETER -- unpublished,"
             << " calibrate against Ou 2018 Figs. 7-8]" << nl
             << "     I=" << ouI << " A  U=" << arcU_ << " V  eta=" << arc_eta_
-            << "  Hd=" << arcHd_ << " W  travel=" << arcV_ << " m/s" << nl
+            << "  travel=" << arcV_ << " m/s" << nl
+            << (ouDrops
+                ? "     Hd = rho*Vdot*[int poly_cp dT + L] (identity over the"
+                  " injected droplets)"
+                : "     Hd = 0: DROPLETS OFF, the whole I*U*eta is surface flux")
+            << nl
+            << "        = " << rho1.value() << " kg/m3 * " << ouVdot
+            << " m3/s * " << ouHspec << " J/kg  (TRef " << TRef.value()
+            << " K -> droplet_T_K " << ouTd << " K)  = " << arcHd_ << " W"
+            << nl
             << "     power I*U*eta - Hd = " << arcPower_ << " W, domain "
             << arcSymWord << " -> target " << arcPower_*arcSym_ << " W" << nl
             << "     peak flux " << arcPower_/(2.0*M_PI*arc_rb_*arc_rb_)
@@ -481,6 +540,14 @@ scalar dropR_ = 0.0, dropV_ = 0.0, dropT_ = 0.0, dropGap_ = 0.0,
        dropXc_ = 0.0, dropYc_ = 0.0, dropZc_ = 0.0,
        dropPmdot_ = 0.0;   // FULL-domain mass rate, kg/s (pressure mode)
 label dropNum_ = 0;
+// Energy actually carried in by the droplets, this domain, since this solver
+// started (not restart-persistent; diagnostic only). dropHinj_ is the new
+// metal (argon fraction replaced at droplet_T_K), the quantity Hd accounts
+// for. dropHclip_ is metal ALREADY THERE that a sphere overlapped and reset
+// to droplet_T_K -- energy Hd does NOT account for; the standoff should keep
+// it near zero, and the log says if it does not.
+scalar dropHinj_ = 0.0, dropHclip_ = 0.0;
+const scalar dropT0_ = runTime.value();
 // Droplet momentum: 'impulse' (default) -- discrete body force over 2r/v,
 // updateDropletSource.H. 'pressure' -- Ou 2021 Eq. 9 in momentum-flux form,
 // time-averaged, updateDropletPressure.H. Exactly one is active.

@@ -103,8 +103,10 @@ ARC_MODEL         = "goldak"
 ARC_RB            = None    # m. UNPUBLISHED in Ou 2018 and 2021 -- the one free
                             # parameter. Calibrate on ONE Ou 2018 Fig. 7-8
                             # condition, then hold fixed. Must be set for "ou".
-ARC_ETA_OU        = 0.77    # Ou 2021 Table 1. Total efficiency; Hd is taken
-                            # out of it, not added on top.
+ARC_ETA_OU        = 0.67    # Ou 2018 (the paper whose experiments we validate
+                            # against); 0.77 (Ou 2021) is the sensitivity pair.
+                            # DECIDED 2026-12-06 (CLAUDE.md). Total efficiency;
+                            # Hd is taken out of it, not added on top.
 
 # --- filler droplets, Edit 4 ----------------------------------------------
 # The arc alone saturates at ~832 K: 17 K past the solidus, 74 K short of the
@@ -138,6 +140,61 @@ DROP_MOMENTUM     = "impulse"
 DROP_GAP          = 0.5e-3               # standoff above the free surface,
                                          # one cell: the sphere must not be
                                          # created inside existing metal
+
+# --- Ou 2018 Fig. 8 validation conditions (ARC_MODEL "ou" only) -----------
+# I and V back-solved from Fig. 8's 1800/3000/4400 W and Table 2's ranges;
+# travel 5 mm/s (Table 2). The DEPOSIT AREA is MEASURED from Ou's own
+# macrographs (docs/analysis/ou-fig8-deposit-areas.md, Erratum 5): Table 2's
+# fixed 63 mm/s wire feed holds for 8a only. Mass conservation gives the wire
+# volume rate directly as A_d*U_S, and the implied feed is printed:
+#     8a 60-62, 8b 89-108, 8c 94-100 mm/s
+# 8c is the EXPERIMENTAL deposit, not Ou's computed section (which implies
+# ~123 mm/s, Erratum 7): the feed mismatch is what explains Ou's own +22-31%
+# area overprediction at 8c, and we match the experiment, not Ou's simulation.
+# 8b is a bracket (crown hidden by a ruler) and the weakest target.
+OU_CONDITIONS = {
+    "8a": dict(I=100.0, U=18.0, US=5.0e-3, Ad_mm2=(13.5, 14.0)),
+    "8b": dict(I=150.0, U=20.0, US=5.0e-3, Ad_mm2=(20.2, 24.4)),
+    "8c": dict(I=200.0, U=22.0, US=5.0e-3, Ad_mm2=(21.2, 22.7)),
+}
+OU_CONDITION      = None    # "8a" | "8b" | "8c". r_b is fitted on 8c ONLY.
+OU_AD_PICK        = "mid"   # where in the measured A_d range: lo | mid | hi.
+                            # A chosen point, not a measured one -- record it.
+OU_MATERIAL       = None    # "H13" | "AISI1040". THE SOLVER HAS ONE METAL
+                            # PHASE: Ou deposits H13 wire on a 1040 plate and a
+                            # case can hold only one. A decision; no default.
+OU_WIRE_R         = 0.6e-3  # m, Ou 2018 Table 2 (1.2 mm wire)
+OU_DROP_T         = 2673.0  # K. FIXED, NOT A FREE PARAMETER (CLAUDE.md,
+                            # 2026-12-06): Yang & DebRoy 1999's value, from a
+                            # 405 A streaming-transfer measurement, applied at
+                            # 100-200 A as an extrapolation.
+# Droplet radius and velocity at Ou's conditions -- and whether droplets are
+# resolved at all or time-averaged as Ou does -- are an OPEN DECISION
+# (CLAUDE.md). The generator refuses an Ou case until both are set. H_d does
+# not depend on them: it is mass rate x enthalpy only.
+OU_DROP_R         = None    # m
+OU_DROP_V         = None    # m/s
+
+if ARC_MODEL == "ou":
+    for _k, _v in (("OU_CONDITION", OU_CONDITION), ("OU_MATERIAL", OU_MATERIAL),
+                   ("OU_DROP_R", OU_DROP_R), ("OU_DROP_V", OU_DROP_V)):
+        if _v is None:
+            sys.exit(f"ERROR: ARC_MODEL 'ou' needs {_k} set explicitly. "
+                     f"See the comment above OU_CONDITIONS for why each is a "
+                     f"decision rather than a default.")
+    if OU_CONDITION not in OU_CONDITIONS:
+        sys.exit(f"ERROR: OU_CONDITION must be one of {sorted(OU_CONDITIONS)}")
+    if OU_AD_PICK not in ("lo", "mid", "hi"):
+        sys.exit("ERROR: OU_AD_PICK must be 'lo', 'mid' or 'hi'")
+    _c = OU_CONDITIONS[OU_CONDITION]
+    _lo, _hi = _c["Ad_mm2"]
+    OU_AD = {"lo": _lo, "mid": 0.5*(_lo + _hi), "hi": _hi}[OU_AD_PICK]*1e-6  # m2
+    # Everything the Zhao/Goldak path sets, overridden for the Ou condition.
+    ARC_I, ARC_U, TRAVEL = _c["I"], _c["U"], _c["US"]
+    MATS    = HOME / f"thesis/materials/transportProperties.{OU_MATERIAL}"
+    WIRE_D  = 2.0*OU_WIRE_R
+    WIRE_V  = OU_AD*TRAVEL/(3.141592653589793*OU_WIRE_R**2)   # implied feed
+    DROP_R, DROP_V, DROP_T = OU_DROP_R, OU_DROP_V, OU_DROP_T
 # --- half or full domain --------------------------------------------------
 # "half"  y from 0 to +25 mm, a symmetryPlane at y = 0. Half the cells, so
 #         half the cost. VALID ONLY for B = 0 or B along y.
@@ -236,6 +293,9 @@ EXPAND    = 2.0             # coarsest/finest cell within a graded section.
 END_TIME, WRITE_EVERY, DT = 0.5, 0.02, 1e-5
 
 SIGMA_E_GAS = 3.65             # metal 3.65e6 * the 1e-6 baseline ratio
+if ARC_MODEL == "ou":          # same 1e-6 ratio, against the steel's own value
+    SIGMA_E_GAS = 1e-6*float(re.search(
+        r"Elec_conductivity\s+([-+0-9.eE]+)\s*;", MATS.read_text()).group(1))
 
 # Solve the magnetic module, or not. WRITTEN EXPLICITLY, NEVER OMITTED.
 #
@@ -435,6 +495,24 @@ FIELDS = {
 # ============================================================ constant/
 import math as _math
 WIRE_VDOT = _math.pi*(WIRE_D/2.0)**2*WIRE_V      # 1.696e-7 m3/s, full domain
+if ARC_MODEL == "ou":
+    WIRE_VDOT = OU_AD*TRAVEL     # rho*A_d*U_S is the mass rate; identical to
+                                 # pi*rw^2*wf by construction of WIRE_V above
+
+
+def _metal_props(path):
+    """rho, LatentHeat, poly_cp and TRef as the SOLVER will read them: from the
+    metal { } block and the top level of the case's transportProperties."""
+    txt = re.sub(r"/\*.*?\*/", "", Path(path).read_text(), flags=re.S)
+    txt = re.sub(r"//[^\n]*", "", txt)
+    i = re.search(r"^\s*metal\s*\{", txt, re.M).end() - 1; d, j = 1, i + 1
+    while d:
+        d += {"{": 1, "}": -1}.get(txt[j], 0); j += 1
+    metal, top = txt[i:j], txt[:i] + txt[j:]
+    num = lambda key, src: float(re.search(rf"\b{key}\s+([-+0-9.eE]+)\s*;", src).group(1))
+    cp = [float(x) for x in re.search(r"\bpoly_cp\s*\(([^)]*)\)", metal).group(1).split()]
+    tref = float(re.search(r"\bTRef\s+TRef\s+\[[^]]*\]\s*([-+0-9.eE]+)", top).group(1))
+    return num("rho", metal), num("LatentHeat", metal), cp, tref
 
 # --- eta_2 and the Goldak power, from Zhu Eq. 9 ---------------------------
 # Zhu writes the eta_2 numerator as droplet volume x frequency. There is no
@@ -444,7 +522,7 @@ WIRE_VDOT = _math.pi*(WIRE_D/2.0)**2*WIRE_V      # 1.696e-7 m3/s, full domain
 # and cross-check it against Zhao's 30 Hz rather than assuming.
 _DROP_VOL = 4.0/3.0*_math.pi*DROP_R**3
 _DROP_F   = WIRE_VDOT/_DROP_VOL                  # Hz; Zhao Eq. 30 gives 30
-if abs(_DROP_F - 30.0) > 1.0:
+if ARC_MODEL != "ou" and abs(_DROP_F - 30.0) > 1.0:   # Zhao's 30 Hz; not Ou
     sys.exit(f"ERROR: implied droplet frequency {_DROP_F:.2f} Hz is not Zhao's "
              f"30 Hz. Zhao Eq. 30 ties r_d to the wire feed; check DROP_R, "
              f"WIRE_D, WIRE_V.")
@@ -465,6 +543,28 @@ if ARC_MODEL == "ou":
                  "set it explicitly and record where the value came from.")
     # Ou: the TOTAL efficiency less the droplet enthalpy, which the droplets
     # carry in as mass. ETA_TOTAL and ETA_1 belong to the Goldak path only.
+    #
+    # Hd is an ACCOUNTING IDENTITY over the droplets actually injected, not an
+    # imported constant: the solver places metal at droplet_T_K at the rate
+    # wire_volume_rate_m3_s with density rho, and its energy equation carries
+    # that metal as int(poly_cp dT) + LatentHeat above TRef. So
+    #     Hd = rho * Vdot * [ int_TRef^Td poly_cp dT + LatentHeat ]
+    # from the SAME dictionary the solver reads -- the staged integral
+    # (CLAUDE.md decision), evaluated on the solver's own cp. The solver
+    # recomputes this and refuses arc_Hd_W if it differs by more than 0.1%.
+    # Zhu Eq. 9 (P_DROP above, Al constants) belongs to the Goldak path only.
+    _rho, _L, _cp, _tref = _metal_props(MATS)
+    _int = lambda T: sum(c*T**(k + 1)/(k + 1) for k, c in enumerate(_cp))
+    H_DROP = (_int(DROP_T) - _int(_tref)) + _L                     # J/kg
+    P_DROP = _rho*WIRE_VDOT*H_DROP                                  # W
+    ETA_2  = P_DROP/(ARC_U*ARC_I)
+    T_AMB  = _tref
+    print(f"  Ou {OU_CONDITION}: I {ARC_I:g} A, U {ARC_U:g} V, US {TRAVEL*1e3:g} mm/s, "
+          f"A_d {OU_AD*1e6:.2f} mm2 ({OU_AD_PICK} of {OU_CONDITIONS[OU_CONDITION]['Ad_mm2']}) "
+          f"-> wf {WIRE_V*1e3:.1f} mm/s, {_rho*WIRE_VDOT*1e3:.4f} g/s")
+    print(f"            material {OU_MATERIAL}: Hd = rho*Vdot*[int cp dT "
+          f"{_tref:g}->{DROP_T:g} K + L] = {_rho:g} x {WIRE_VDOT:.4e} x "
+          f"{H_DROP/1e6:.4f} MJ/kg = {P_DROP:.1f} W")
     ARC_POWER = ARC_I*ARC_U*ARC_ETA_OU - P_DROP
     if ARC_POWER <= 0.0:
         sys.exit(f"ERROR: I*U*eta - Hd = {ARC_I*ARC_U*ARC_ETA_OU:.0f} - "
@@ -513,10 +613,13 @@ goldak_c_m        {CC};             // depth, z -- HALF ellipsoid below surface
 arc_rb_m          {ARC_RB};         // Ou Eq. 6 radius. UNPUBLISHED: free
                                     // parameter, calibrated on one Ou 2018
                                     // Fig. 7-8 condition, then held fixed.
-arc_eta           {ARC_ETA_OU};             // Ou 2021 Table 1, total efficiency
+arc_eta           {ARC_ETA_OU};             // total efficiency. 0.67 Ou 2018 (decided),
+                                    // 0.77 Ou 2021 the sensitivity pair. REQUIRED.
 arc_voltage_V     {ARC_U:g};
-arc_Hd_W          {P_DROP:.3f};    // droplet enthalpy rate, Zhu Eq. 9 numerator
-                                    // (wire at {T_AMB:.0f} K -> droplet at {DROP_T:.0f} K)
+arc_Hd_W          {P_DROP:.3f};    // CHECK VALUE ONLY. The solver computes Hd itself
+                                    // = rho*Vdot*[int poly_cp dT + L], TRef {T_AMB:.0f} K
+                                    // -> droplet_T_K {DROP_T:.0f} K, and refuses this
+                                    // if it differs by > 0.1%.
 """)
 
 CASE_PARAMS = HEAD.format(cls="dictionary", loc="constant",

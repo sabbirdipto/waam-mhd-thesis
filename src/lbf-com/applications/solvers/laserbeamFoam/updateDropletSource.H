@@ -87,6 +87,11 @@
         scalarField& rhoCpo = rhoCp.oldTime().primitiveFieldRef();
         const scalar rhoDrop   = rho1.value();
         const scalar rhoCpDrop = rhoDrop*polycp_m.value(dropT_);
+        // Specific enthalpy of the injected metal relative to TRef, in the
+        // solver's own terms: int polycp_m dT + latent (TEqn releases it
+        // through epsilon1). The SAME expression createFields.H uses for Hd.
+        const scalar hDrop =
+            polycp_m.integral(TRef.value(), dropT_) + LatentHeat1.value();
 
         // ---- is a droplet due? ------------------------------------------
         // Accumulate owed volume rather than firing on a clock, so that
@@ -118,7 +123,7 @@
             dropXc_ = xc;
             dropYc_ = yc;
 
-            scalar placed = 0.0;
+            scalar placed = 0.0, hNew = 0.0, hClip = 0.0;
             label  nCell  = 0;
             forAll(Cc, celli)
             {
@@ -131,6 +136,13 @@
                     // whole cell would over-report whenever a sphere clips
                     // metal that was already present.
                     placed += (1.0 - a1[celli])*Vc[celli];
+                    // Energy bookkeeping, BEFORE the cell is overwritten.
+                    hNew += (1.0 - a1[celli])*Vc[celli]*rhoDrop*hDrop;
+                    hClip += a1[celli]*Vc[celli]*rhoDrop
+                           *(
+                                polycp_m.integral(Tf[celli], dropT_)
+                              + LatentHeat1.value()*(1.0 - e1[celli])
+                            );
                     a1[celli]  = 1.0;   a1o[celli]  = 1.0;
                     Tf[celli]  = dropT_; Tfo[celli] = dropT_;
                     e1[celli]  = 1.0;   e1o[celli]  = 1.0;
@@ -145,6 +157,10 @@
             }
             reduce(placed, sumOp<scalar>());
             reduce(nCell,  sumOp<label>());
+            reduce(hNew,   sumOp<scalar>());
+            reduce(hClip,  sumOp<scalar>());
+            dropHinj_  += hNew;
+            dropHclip_ += hClip;
 
             dropOwed_ -= placed;
             dropImpactEnd_ = tNow + dropTau_;
@@ -161,6 +177,26 @@
                 << "  placed " << placed*1e9 << " mm^3"
                 << " of " << dropVdrop_*1e9 << " nominal"
                 << "  (carried " << dropOwed_*1e9 << " mm^3)" << endl;
+            {
+                // Running mean over the whole run, scaled to the FULL arc so
+                // it compares with Hd directly. It converges on Hd as the
+                // owed-volume carry becomes small against the total.
+                const scalar span = tNow - dropT0_;
+                Info<< "Droplet energy: " << hNew << " J new metal, "
+                    << hClip << " J reheating overlapped metal";
+                if (span > SMALL)
+                {
+                    Info<< "  | run mean " << dropHinj_/arcSym_/span
+                        << " W new (+" << dropHclip_/arcSym_/span
+                        << " W overlap)";
+                    if (arcHd_ > SMALL)
+                    {
+                        Info<< " vs Hd " << arcHd_ << " W subtracted from"
+                            << " the arc";
+                    }
+                }
+                Info<< endl;
+            }
 
             if (nCell < 4)
             {

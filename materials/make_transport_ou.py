@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Emit transportProperties for the Ou 2018 validation alloys: H13 and AISI 1040.
+
+    python3 materials/make_transport_ou.py      # writes transportProperties.H13
+                                                 #    and transportProperties.AISI1040
+
+Every value comes from docs/references/ou-tables-reference.md and carries a tag:
+    [OU21]    Ou et al. 2021 Table 1 / Sec. 2.1
+    [OU18]    Ou et al. 2018 Table 1, Erratum 1 (liquidus/solidus) applied
+    [CHOSEN]  not published by Ou; our value, with the reason beside it
+    [SWITCH]  a numerical switch, not a property
+    [FIT]     fitted here from tagged data; fit error printed below and in the file
+
+THE SOLVER HAS ONE METAL PHASE (phases (metal gas)). Ou deposits H13 wire on an
+AISI 1040 plate; this solver cannot hold both. Each file below is a whole-domain
+material. Which one a case uses is a decision, not a default -- the case
+generator refuses an Ou case until it is made (tools/make_waam_case.py,
+OU_MATERIAL).
+
+Polynomials are fitted here, not typed, so the dictionary and the property
+tables cannot drift apart (same rule as make_transport.py).
+"""
+import numpy as np
+from numpy.polynomial import Polynomial as P
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+T_FIT = np.linspace(300.0, 3000.0, 27001)   # covers the 2673 K droplet; the
+T_CHECK = np.linspace(250.0, 3500.0, 3251)  # fit is checked well past both ends
+T_D = 2673.0                                 # droplet temperature (CLAUDE.md, decided)
+T_REF = 300.0                                # solver TRef: the H_d lower bound
+
+
+def piecewise_cp(TS, TL, cps, cpl):
+    """Solid branch to TS, linear ramp across the mushy range, liquid from TL.
+    The ramp integrates to the trapezoid 0.5*(cps(TS)+cpl)*(TL-TS) -- the
+    mushy-range sensible heat used by tools/hd_budget.py."""
+    def f(T):
+        T = np.asarray(T, float)
+        ramp = cps(TS) + (cpl - cps(TS))*(T - TS)/(TL - TS)
+        return np.where(T <= TS, cps(T), np.where(T >= TL, cpl, ramp))
+    return f
+
+
+def fit_cp(f, deg):
+    y = f(T_FIT)
+    p = P.fit(T_FIT, y, deg).convert()
+    rel = np.abs(p(T_FIT) - y)/y
+    H = lambda a, b: np.trapezoid(f(np.linspace(a, b, 200001)), np.linspace(a, b, 200001))
+    Hp = lambda a, b: p.integ()(b) - p.integ()(a)
+    h_exact, h_poly = H(T_REF, T_D), Hp(T_REF, T_D)
+    cmin, cmax = p(T_CHECK).min(), p(T_CHECK).max()
+    if cmin <= 0:
+        raise SystemExit(f"cp fit goes non-positive ({cmin:.0f}) inside 250-3500 K")
+    stats = dict(deg=deg, max_rel=rel.max(), T_at=T_FIT[rel.argmax()],
+                 h_exact=h_exact, h_poly=h_poly, cmin=cmin, cmax=cmax)
+    return p, stats
+
+
+def coeffs(p, n=8):
+    c = list(p.coef) + [0.0]*(n - len(p.coef))
+    return " ".join("0" if v == 0.0 else f"{v:.10e}" for v in c[:n])
+
+
+def lin(a, b):
+    return f"{a:.6e} {b:.6e} 0 0 0 0 0 0"
+
+
+# ============================================================ the two alloys
+ALLOYS = {
+    "H13": dict(
+        title="H13 tool steel (Ou 2018/2021 wire)",
+        rho=7800.0, rho_src="[OU21] Table 1",
+        mu=5.7e-3, mu_src="[OU21] Table 1, molecular. Ou multiplies by 10 as a "
+                          "turbulence surrogate; NOT applied (we resolve the flow)",
+        TS=1585.0, TL=1725.0, T_src="[OU21] Table 1 (Ou 2018 Table 1 prints them "
+                                     "transposed, Erratum 1)",
+        L=2.74e5, L_src="[OU21] Table 1",
+        ks=(18.39, 7.52e-3), kl=30.96, k_src="[OU21] Table 1, exact (linear solid, "
+                                             "constant liquid). Ou's x8 liquid "
+                                             "enhancement NOT applied",
+        cps=lambda T: 394.8 + 0.2142*T, cpl=823.96, cp_src="[OU21] Table 1",
+        dgdT=-0.43e-3, dgdT_src="[OU21] Table 1",
+        deg=6),
+    "AISI1040": dict(
+        title="AISI 1040 plain-carbon steel (Ou 2018 substrate)",
+        rho=7290.0, rho_src="[OU18] Table 1",
+        mu=6.4e-3, mu_src="[OU18] Table 1, molecular. Ou's enhanced 29.6e-3 NOT applied",
+        TS=1745.0, TL=1800.0, T_src="[OU18] Table 1 WITH ERRATUM 1: the table prints "
+                                     "liquidus 1745 / solidus 1800, which is impossible",
+        L=2.7e5, L_src="[CHOSEN] NOT PUBLISHED by Ou. ~2.7e5 J/kg is the usual value "
+                       "for a 0.4%C plain-carbon steel. Ours, not Ou's",
+        ks=(25.3, 0.0), kl=34.0, k_src="[OU18] Table 1, constants. Ou's enhanced 253 "
+                                       "NOT applied",
+        cps=lambda T: 696.3 + 0.0*T, cpl=700.4, cp_src="[OU18] Table 1 (constants; "
+                                                       "Ou gives no T-dependence)",
+        dgdT=-0.40e-3, dgdT_src="[OU18] Table 1",
+        deg=3),
+}
+
+# ---- values Ou does not publish, common to both steels ---------------------
+# Each is a choice. None of them is a fitting knob: they are set once here and
+# r_b is the only parameter fitted against Ou's macrographs.
+CHOSEN = dict(
+    sigma=(1.2, "N/m [CHOSEN] Ou publishes only dgamma/dT. 1.2 N/m is a typical "
+                "liquid-steel value, the same one used for the cavity-depth "
+                "estimate in ou-tables-reference.md"),
+    beta=(1.0e-4, "1/K [CHOSEN] Ou's Eq. 2 has rho*g*beta*(T-TL) but never gives "
+                  "beta. 1e-4 is a typical liquid-steel volumetric expansion. "
+                  "Buoyancy is a minor force here (Ou: 'to a much lesser extent')"),
+    emS=(0.4, "[CHOSEN] Ou lists epsilon in the 2021 symbol table but gives no "
+              "value. 0.4/0.1 are the upstream laserbeamFoam steel tutorial's"),
+    emL=(0.1, "[CHOSEN] see emS"),
+    sigma_e=(7.7e5, "S/m [CHOSEN] liquid steel, ~7.7e5. Liquidus value by the same "
+                    "rule as the Al file (the melt carries the MHD). Unused while "
+                    "electromagnetics is false; matters in Phase 3"),
+    h_conv=(8.0, "W/m2.K [OU21] Sec. 2.1, metal-gas surface (natural convection). "
+                 "Ou's 80 inside the arc radius and 8.4 on the domain boundary are "
+                 "NOT representable by this single key"),
+)
+
+
+def header(name, a, st):
+    return f"""/*--------------------------------*- C++ -*----------------------------------*\\
+| transportProperties -- {a['title']}
+| Generated by materials/make_transport_ou.py. Do not hand-edit: regenerate.
+|
+| Tags: [OU21] Ou 2021 Table 1/Sec. 2.1   [OU18] Ou 2018 Table 1 (Erratum 1
+| applied)   [CHOSEN] not published by Ou   [SWITCH] numerical switch
+| [FIT] fitted from tagged data. Source of every Ou number:
+| docs/references/ou-tables-reference.md
+|
+| LIMITATIONS -- read before using.
+|
+| 1. ONE METAL PHASE. Ou deposits H13 wire on an AISI 1040 plate. This solver
+|    has phases (metal gas), so a case is all-H13 or all-1040. Their liquidus
+|    differs by 75 K (1725 vs 1800), which moves the fusion line.
+|
+| 2. poly_cp is ONE polynomial, and Ou's Cp is piecewise with a kink at the
+|    liquidus. Degree-{st['deg']} fit, 300-3000 K: worst local error
+|    {100*st['max_rel']:.2f}% at {st['T_at']:.0f} K. The quantity that matters for the energy
+|    balance is the integral: int cp dT over {T_REF:.0f}-{T_D:.0f} K is
+|    {st['h_poly']/1e6:.5f} MJ/kg against {st['h_exact']/1e6:.5f} exact
+|    ({100*(st['h_poly']/st['h_exact']-1):+.3f}%). The droplet enthalpy H_d is
+|    computed by the solver from THIS polynomial, so energy is conserved
+|    exactly against what the solver integrates, whatever the fit error.
+|
+| 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below the Curie
+|    point (~1040 K). mu0 below is right for the melt and the hot solid only.
+|    Irrelevant while electromagnetics is false; Phase 3 must deal with it.
+|
+| 4. VAPORISATION IS OFF (Tvap switch). Ou 2021 includes vaporisation HEAT
+|    LOSS (Langmuir, multicomponent) but ignores recoil pressure (assumption
+|    3). This solver ties both to one factor, so Ou's combination -- loss on,
+|    recoil off -- cannot be set from this dictionary. OPEN, not decided.
+|
+| 5. darcy_A is NOT SET here, so the solver default 1e6 applies. Ou publishes
+|    1.6e11. That is an open decision (CLAUDE.md); add  darcy_A 1.6e11;  at
+|    top level to test it.
+\\*---------------------------------------------------------------------------*/
+"""
+
+
+def body(name, a, p_cp):
+    C = CHOSEN
+    ks0, ks1 = a["ks"]
+    # Fallback single poly_kappa for an unpatched solver: a fit across the step.
+    kf = lambda T: np.where(T <= a["TS"], ks0 + ks1*T,
+                            np.where(T >= a["TL"], a["kl"],
+                                     (ks0 + ks1*a["TS"]) + (a["kl"] - ks0 - ks1*a["TS"])
+                                     *(T - a["TS"])/(a["TL"] - a["TS"])))
+    pk = P.fit(T_FIT, kf(T_FIT), 5).convert()
+    return f"""FoamFile
+{{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      transportProperties;
+}}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+interfaceTrackingScheme isoAdvector;
+
+electromagnetics    false;     // the case generator rewrites this line
+
+phases (metal gas);
+
+metal
+{{
+    transportModel  Newtonian;
+
+    // mu/rho = {a['mu']:g}/{a['rho']:g}. {a['mu_src']}.
+    nu              {a['mu']/a['rho']:.6e};
+
+    rho             {a['rho']:g};      // kg/m3 {a['rho_src']}
+
+    // {a['T_src']}
+    Tsolidus        {a['TS']:g};
+    Tliquidus       {a['TL']:g};
+    LatentHeat      {a['L']:g};   // J/kg {a['L_src']}
+    beta            {C['beta'][0]:g};   // {C['beta'][1]}
+
+    // {a['k_src']}. Blended by liquid fraction in updateKappaCp.H.
+    poly_kappa_solid    ({lin(ks0, ks1)});
+    poly_kappa_liquid   ({lin(a['kl'], 0.0)});
+    // Fallback for an unpatched solver only (single fit across the step).
+    poly_kappa      ({coeffs(pk)});
+
+    // [FIT] to the piecewise {a['cp_src']}: solid branch to Tsolidus, linear
+    // across the mushy range, liquid constant above Tliquidus. See header,
+    // limitation 2, for the fit error.
+    poly_cp         ({coeffs(p_cp)});
+
+    Elec_conductivity   {C['sigma_e'][0]:g};   // {C['sigma_e'][1]}
+    Mag_permitivity     1.25664e-6;  // mu0 -- see header, limitation 3
+}}
+
+gas
+{{
+    transportModel  Newtonian;
+
+    // argon at 300 K, 1 atm: mu 2.23e-5 Pa.s, rho 1.6228 kg/m3 (as the Al file)
+    nu              {2.23e-5/1.6228:.5e};
+    rho             1.6228;
+
+    Tsolidus        1.0;    // dummy: gas always "liquid"
+    Tliquidus       10.0;
+    LatentHeat      1;
+    beta            3.33e-3;
+
+    poly_kappa      ({lin(0.0084, 3.10e-5)});
+    poly_cp         (520.3 0 0 0 0 0 0 0);
+
+    // Filled by the case generator as 1e-6 x the metal value above.
+    Elec_conductivity   @sigma_e_gas@;
+    Mag_permitivity     1.25664e-6;
+}}
+
+sigma               {C['sigma'][0]:g};    // {C['sigma'][1]}
+Marangoni_Constant  {a['dgdT']:g};   // N/m.K {a['dgdT_src']}
+
+p0                  101300;
+
+// Vaporisation OFF -- see header, limitation 4. Tvap is a SWITCH here. The
+// iron values for Mm and LatentHeatVap are kept so that setting Tvap to the
+// real ~3134 K restores a physical (if not Ou's) evaporation model. Do NOT zero
+// LatentHeatVap to disable it (it sits inside the pVap exponent).
+Tvap                1.0e6;      // K    [SWITCH]
+Mm                  0.05585;    // kg/mol  iron
+LatentHeatVap       6.09e6;     // J/kg    iron
+
+emS                 {C['emS'][0]:g};        // {C['emS'][1]}
+emL                 {C['emL'][0]:g};        // {C['emL'][1]}
+
+h_conv_Wm2K         {C['h_conv'][0]:g};        // {C['h_conv'][1]}
+
+// Solver ambient AND the lower bound of the droplet enthalpy H_d. Ou's gas
+// boundary is 298 K [OU21]; 2 K x ~460 J/kg.K is ~1 kJ/kg of ~2 MJ/kg.
+TRef                TRef [0 0 0 1 0 0 0] {T_REF:g};
+
+// ************************************************************************* //
+"""
+
+
+def main():
+    for name, a in ALLOYS.items():
+        f = piecewise_cp(a["TS"], a["TL"], a["cps"], a["cpl"])
+        p, st = fit_cp(f, a["deg"])
+        out = HERE / f"transportProperties.{name}"
+        out.write_text(header(name, a, st) + body(name, a, p))
+        h_tot = st["h_poly"] + a["L"]
+        print(f"{name:9s} -> {out.name}")
+        print(f"   poly_cp deg {st['deg']}: worst {100*st['max_rel']:.2f}% at "
+              f"{st['T_at']:.0f} K; cp range {st['cmin']:.0f}-{st['cmax']:.0f} over 250-3500 K")
+        print(f"   int cp dT {T_REF:.0f}->{T_D:.0f} K: poly {st['h_poly']/1e6:.5f}, "
+              f"exact {st['h_exact']/1e6:.5f} MJ/kg "
+              f"({100*(st['h_poly']/st['h_exact']-1):+.3f}%)")
+        print(f"   droplet enthalpy at {T_D:.0f} K (int cp + L): {h_tot/1e6:.4f} MJ/kg")
+
+
+if __name__ == "__main__":
+    main()
