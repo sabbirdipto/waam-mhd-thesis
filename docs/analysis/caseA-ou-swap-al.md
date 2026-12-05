@@ -273,9 +273,27 @@ surface convection and the Zhao darcy_q. **Case A must be built by
 copying C1's input files**, not from the generator. This also means the
 Goldak bit-identity check above verifies the generator, not C1's inputs.
 
-## 8. Solver bit-identity against C1 itself
+## 8. Solver bit-identity against C1 itself — PASSES
 
-See the addendum below, which records the result of the 0.02 s run.
+**Question.** Does the solver built at HEAD (`fad9b1b` sources) reproduce
+C1, which ran on `6612ce9`? Everything since then is supposed to be off on
+the Goldak path: the Ou source, the projected CSF weight, droplet pressure
+mode, the H_d identity and the droplet energy tally.
+
+**Test.** I copied C1's own inputs (`0.orig`, `constant/` without
+polyMesh, `system/`, `Allrun`) to the scratchpad and set endTime to 0.02.
+The run used the same 6-rank (6 1 1) decomposition, ran 2000 steps and
+ended cleanly. I then compared every field file in `processor*/0.02/`
+against C1's own `processor*/0.02/`.
+
+**Result: 150 of 150 files are byte-identical** (25 fields × 6
+processors, `uniform/` excluded). The first arc line matches to the last
+digit: "1091.752586 W in metal below the surface, renormalised
+x1.020102919 to 1113.7 W".
+
+The current binary is therefore a valid stand-in for C1's on the Goldak
+path. A Goldak reference run today (C1′) differs from C1 only in what its
+inputs change.
 
 ## 9. Recipe for case A, once §2 is decided
 
