@@ -100,13 +100,29 @@ TRAVEL            = 0.02                 # m/s  = 120 cm/min
 #           exists. Hd is the droplet enthalpy rate (P_DROP below).
 # The solver refuses a case with both sets of keys, so only one is written.
 ARC_MODEL         = "goldak"
-ARC_RB            = None    # m. UNPUBLISHED in Ou 2018 and 2021 -- the one free
-                            # parameter. Calibrate on ONE Ou 2018 Fig. 7-8
-                            # condition, then hold fixed. Must be set for "ou".
-ARC_ETA_OU        = 0.67    # Ou 2018 (the paper whose experiments we validate
-                            # against); 0.77 (Ou 2021) is the sensitivity pair.
-                            # DECIDED 2026-12-06 (CLAUDE.md). Total efficiency;
-                            # Hd is taken out of it, not added on top.
+ARC_RB            = 1.633e-3  # m. Set 2026-12-06 for the Al-5Mg swap (case A),
+                            # TWO anchors (docs/analysis/caseA-ou-swap-al.md):
+                            # (1) energy-equivalent to Goldak's TRANSVERSE profile:
+                            #     exp(-3y^2/b^2) = exp(-y^2/(2rb^2)) needs
+                            #     rb = b/sqrt(6) = 4/2.449 = 1.633 mm, so the
+                            #     lateral footprint is held and only the depth
+                            #     distribution changes. b = 4 mm was ZHAO'S CHOICE,
+                            #     not a measurement -- this anchor inherits it.
+                            # (2) independent check: measured GMAW arc flux radii
+                            #     at 100-200 A are ~1.5-3 mm; 1.633 is low but in.
+                            # Goldak is asymmetric in x (af 3 / ar 6 mm, i.e.
+                            # sigma 1.22 / 2.45 mm); Ou is circular. The swap
+                            # removes the depth distribution AND symmetrises the
+                            # footprint along travel.
+                            # For the Ou STEEL validation rb is instead the one
+                            # free parameter, fitted on Fig. 8c only.
+ARC_ETA_OU        = None    # None -> ETA_TOTAL, the SAME total efficiency the
+                            # Goldak path uses, so swapping the source cannot
+                            # change the energy budget. 0.67 (Ou 2018, decided
+                            # 2026-12-06) is for Ou's OWN steel conditions ONLY
+                            # and must be set explicitly there: the generator
+                            # refuses an OU_CONDITION case without it. Left at
+                            # 0.67 on aluminium it silently halves the arc.
 
 # --- filler droplets, Edit 4 ----------------------------------------------
 # The arc alone saturates at ~832 K: 17 K past the solidus, 74 K short of the
@@ -175,7 +191,16 @@ OU_DROP_T         = 2673.0  # K. FIXED, NOT A FREE PARAMETER (CLAUDE.md,
 OU_DROP_R         = None    # m
 OU_DROP_V         = None    # m/s
 
-if ARC_MODEL == "ou":
+# Ou SOURCE vs Ou STEEL VALIDATION. ARC_MODEL "ou" alone swaps the heat source
+# and keeps every Zhao/Al-5Mg condition (case A). Setting OU_CONDITION also
+# switches to Ou 2018's steel conditions, material and droplets.
+OU_STEEL = ARC_MODEL == "ou" and OU_CONDITION is not None
+_ETA_OU  = ETA_TOTAL if ARC_ETA_OU is None else ARC_ETA_OU
+if OU_STEEL and ARC_ETA_OU is None:
+    sys.exit("ERROR: an OU_CONDITION (steel) case needs ARC_ETA_OU set "
+             "explicitly -- 0.67 is the decided value (Ou 2018). It does not "
+             "default, because the default (ETA_TOTAL) is the aluminium one.")
+if OU_STEEL:
     for _k, _v in (("OU_CONDITION", OU_CONDITION), ("OU_MATERIAL", OU_MATERIAL),
                    ("OU_DROP_R", OU_DROP_R), ("OU_DROP_V", OU_DROP_V)):
         if _v is None:
@@ -293,7 +318,7 @@ EXPAND    = 2.0             # coarsest/finest cell within a graded section.
 END_TIME, WRITE_EVERY, DT = 0.5, 0.02, 1e-5
 
 SIGMA_E_GAS = 3.65             # metal 3.65e6 * the 1e-6 baseline ratio
-if ARC_MODEL == "ou":          # same 1e-6 ratio, against the steel's own value
+if OU_STEEL:                   # same 1e-6 ratio, against the steel's own value
     SIGMA_E_GAS = 1e-6*float(re.search(
         r"Elec_conductivity\s+([-+0-9.eE]+)\s*;", MATS.read_text()).group(1))
 
@@ -495,7 +520,7 @@ FIELDS = {
 # ============================================================ constant/
 import math as _math
 WIRE_VDOT = _math.pi*(WIRE_D/2.0)**2*WIRE_V      # 1.696e-7 m3/s, full domain
-if ARC_MODEL == "ou":
+if OU_STEEL:
     WIRE_VDOT = OU_AD*TRAVEL     # rho*A_d*U_S is the mass rate; identical to
                                  # pi*rw^2*wf by construction of WIRE_V above
 
@@ -559,15 +584,16 @@ if ARC_MODEL == "ou":
     P_DROP = _rho*WIRE_VDOT*H_DROP                                  # W
     ETA_2  = P_DROP/(ARC_U*ARC_I)
     T_AMB  = _tref
-    print(f"  Ou {OU_CONDITION}: I {ARC_I:g} A, U {ARC_U:g} V, US {TRAVEL*1e3:g} mm/s, "
-          f"A_d {OU_AD*1e6:.2f} mm2 ({OU_AD_PICK} of {OU_CONDITIONS[OU_CONDITION]['Ad_mm2']}) "
-          f"-> wf {WIRE_V*1e3:.1f} mm/s, {_rho*WIRE_VDOT*1e3:.4f} g/s")
-    print(f"            material {OU_MATERIAL}: Hd = rho*Vdot*[int cp dT "
+    if OU_STEEL:
+        print(f"  Ou {OU_CONDITION}: I {ARC_I:g} A, U {ARC_U:g} V, US {TRAVEL*1e3:g} mm/s, "
+              f"A_d {OU_AD*1e6:.2f} mm2 ({OU_AD_PICK} of {OU_CONDITIONS[OU_CONDITION]['Ad_mm2']}) "
+              f"-> wf {WIRE_V*1e3:.1f} mm/s, {_rho*WIRE_VDOT*1e3:.4f} g/s")
+    print(f"            material {OU_MATERIAL or MATS.name}: Hd = rho*Vdot*[int cp dT "
           f"{_tref:g}->{DROP_T:g} K + L] = {_rho:g} x {WIRE_VDOT:.4e} x "
           f"{H_DROP/1e6:.4f} MJ/kg = {P_DROP:.1f} W")
-    ARC_POWER = ARC_I*ARC_U*ARC_ETA_OU - P_DROP
+    ARC_POWER = ARC_I*ARC_U*_ETA_OU - P_DROP
     if ARC_POWER <= 0.0:
-        sys.exit(f"ERROR: I*U*eta - Hd = {ARC_I*ARC_U*ARC_ETA_OU:.0f} - "
+        sys.exit(f"ERROR: I*U*eta - Hd = {ARC_I*ARC_U*_ETA_OU:.0f} - "
                  f"{P_DROP:.0f} W <= 0.")
 elif ARC_MODEL != "goldak":
     sys.exit(f"ERROR: ARC_MODEL must be 'goldak' or 'ou', got {ARC_MODEL!r}")
@@ -581,13 +607,13 @@ if ARC_MODEL == "goldak":
     print(f"            arc source (eta_1 {ETA_1:.3f}) {ARC_POWER:.0f} W, "
           f"unmodelled losses {(1-ETA_TOTAL)*ARC_U*ARC_I:.0f} W")
 else:
-    print(f"            arc source Ou: I*U*eta {ARC_I*ARC_U*ARC_ETA_OU:.0f} W "
-          f"(eta {ARC_ETA_OU}) - Hd {P_DROP:.0f} W = {ARC_POWER:.0f} W, "
+    print(f"            arc source Ou: I*U*eta {ARC_I*ARC_U*_ETA_OU:.0f} W "
+          f"(eta {_ETA_OU}) - Hd {P_DROP:.0f} W = {ARC_POWER:.0f} W, "
           f"rb {ARC_RB*1e3:g} mm")
 
 _DC = (("Zhao Eq. 30 from the wire feed", "measured after separation, not fed",
         "Zhao Table 3 velocity-inlet", "pi*(d/2)^2*Vw, halved by 'sym'")
-       if ARC_MODEL != "ou" else
+       if not OU_STEEL else
        ("OU_DROP_R -- open decision, see generator", "OU_DROP_V -- open decision",
         "2673 K FIXED (Y&D 1999; not a free parameter)",
         f"A_d*U_S, A_d measured {OU_AD*1e6:.2f} mm2 ({OU_CONDITION}, {OU_AD_PICK}); halved by 'sym'"))
@@ -619,8 +645,9 @@ goldak_c_m        {CC};             // depth, z -- HALF ellipsoid below surface
 arc_rb_m          {ARC_RB};         // Ou Eq. 6 radius. UNPUBLISHED: free
                                     // parameter, calibrated on one Ou 2018
                                     // Fig. 7-8 condition, then held fixed.
-arc_eta           {ARC_ETA_OU};             // total efficiency. 0.67 Ou 2018 (decided),
-                                    // 0.77 Ou 2021 the sensitivity pair. REQUIRED.
+arc_eta           {_ETA_OU};             // total efficiency, REQUIRED. Default
+                                    // ETA_TOTAL (the Goldak path's); 0.67 only
+                                    // as an explicit override on Ou's steel.
 arc_voltage_V     {ARC_U:g};
 arc_Hd_W          {P_DROP:.3f};    // CHECK VALUE ONLY. The solver computes Hd itself
                                     // = rho*Vdot*[int poly_cp dT + L], TRef {T_AMB:.0f} K
