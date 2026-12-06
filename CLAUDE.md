@@ -58,7 +58,20 @@ specified by Zhao 2021.**
 **Do not frame new results against Zhao.** The goal changed; C1 was initially
 written up as a Zhao comparison and had to be rewritten.
 
-### Current plan
+### Current plan — Ti-6Al-4V + IN625 (rev 2026-12-06)
+
+1. **Validate on Ti-6Al-4V** against Ayed et al. 2020 via Ou 2021 Fig. 7
+   (width and height vs travel speed). **BLOCKED on the supervisor: Ayed
+   fixes the condition and the plate thickness. Build no validation case
+   until it lands.**
+2. **MHD (Phase 3) on Ti AND IN625 at the same arc**, so `r_b` transfers.
+3. **ExaCA on IN625** (shipped coefficients). Ti joins only if a published
+   IRF set turns up; one alloy with sound coefficients beats two with one
+   invented. `docs/analysis/exaca-inputs-irf.md`.
+4. IN625 liquid properties wait on **Mills (from the supervisor)**:
+   `grep -n 'BORROWED-IN718\|ASSUMED' materials/transportProperties.IN625`.
+
+### Steel plan — PARKED (history; numbering kept for references)
 
 0. **FEASIBILITY GATE — PASSED 2026-12-06.**
    `docs/analysis/ou-fig8-deposit-areas.md`. Table 2's fixed 63 mm/s holds
@@ -93,12 +106,14 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
-**AL-5MG RETIRED (user, 2026-12-06). The thesis alloy is now Ti-6Al-4V,
-against Ou 2021** (Fig. 7 = Ayed et al. 2020 experiments; paper NOT yet in
-hand). The new mesh carries the plate-end wall patch and ~12 mm headroom; no
-Al case gets patched. Ti property file BLOCKED: Ou's Ti cp has a 58% step at
-the solidus that no single poly_cp fits. Decisions and blockers:
-`docs/analysis/ti64-start.md`. The Al text below is history.
+**AL-5MG RETIRED (user, 2026-12-06). The thesis alloys are Ti-6Al-4V
+(validated against Ou 2021 Fig. 7 = Ayed et al. 2020, paper NOT yet in hand)
+and IN625 (second alloy, for MHD and ExaCA).** The new mesh carries the
+plate-end wall patch and ~12 mm headroom; no Al case gets patched. Property
+files exist for both (`materials/transportProperties.{Ti64,IN625}`, two-branch
+cp). Decisions, blockers and the new-mesh spec: `docs/analysis/ti64-start.md`.
+Waiting on the supervisor for **Ayed** (Ti condition, plate) and **Mills**
+(IN625 liquid properties). The Al text below is history.
 
 
 **Ou steel validation PARKED (2026-12-06). Goldak comparison DROPPED.** The
@@ -117,8 +132,28 @@ renorm 1.99995 median, no drift. `docs/analysis/caseA-results-verification.md`.
 
 ### Decisions made — 2026-12-06 (by the user; do not reopen silently)
 
-- **eta = 0.67** (Ou 2018, the paper whose experiments we validate against),
-  with **0.77** (Ou 2021) run as the sensitivity pair. Not settled on Fig. 8a.
+Ti-6Al-4V and IN625:
+- **IN625, not IN718**, as the second alloy. Ou modelled no nickel alloy, so
+  neither inherits anything from the validated paper; ExaCA ships IN625
+  coefficients, and coefficients cannot be invented while properties can be
+  improved. Stand-ins tagged `[BORROWED-IN718]` (L, mu, dgamma/dT, beta) and
+  `[ASSUMED]` (liquid cp, k) for one-pass replacement from Mills.
+- **eta = 0.77**, sensitivity **0.70 and 0.86** (Häelsig's measured band).
+  `docs/analysis/eta-haelsig-decision.md`.
+- **Droplets time-averaged** for both alloys (`droplet_momentum pressure`,
+  Ou Eq. 9 momentum-flux form). **CODE GAP:** this averages the momentum
+  only; mass and enthalpy still enter as discrete spheres of
+  `droplet_radius_m`, which at Ou's Ti spray radius (0.3 mm) is smaller than
+  one 0.5 mm cell. A time-averaged mass/enthalpy source does not exist yet.
+- **Ti T_d = 2876 K**: steel's 2673 K superheat over a 1725 K liquidus
+  (948 K) applied to Ti's 1928 K liquidus. A LOWER BOUND: Ti's resistivity is
+  ~2x steel's, so more resistive heating. Not a free parameter.
+- **Plate: all-Ti-6Al-4V, 6 mm thick, PROVISIONAL** pending Ayed.
+
+Steel (Ou 2018 validation, PARKED):
+- **eta = 0.67** (Ou 2018's own value), with **0.77** (Ou 2021) run as the
+  sensitivity pair. 0.67 is unsupported by its citation (Erratum 8,
+  `docs/references/ou-errata.md`); it stays only as Ou's value.
 - **Droplet enthalpy: the STAGED integral**, ∫Cp dT from T_a to T_d plus
   latent heat, not the literal single-Cp reading of Ou 2018 Eq. A2. The
   literal form is a notation artifact, not an alternative interpretation:
@@ -146,7 +181,13 @@ renorm 1.99995 median, no drift. `docs/analysis/caseA-results-verification.md`.
 
 ### Decisions still open — do not let these be made silently
 
-- **Resolve droplets during the Ou validation, or time-average as Ou does?**
+- **Ti: `darcy_A`** (1e6 default, Carman-Kozeny, or Ou's 1.6e11) and
+  **vaporisation** (Ti boils ~3560 K; Ou-scale peaks ~2950 K).
+- **Ti [CHOSEN] values** unverified: surface tension 1.5, emissivity 0.4/0.3,
+  sigma_e 5.6e5 (matters in Phase 3).
+- **How to time-average the droplet mass and enthalpy** (code gap above).
+- **Erratum 6 numbering** (assigned in `ou-errata.md`, confirm).
+- **(Steel, parked) Resolve droplets during the Ou validation, or time-average as Ou does?**
   At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm at 63 mm/s feed, and
   SMALLER at the measured feeds: more volume per second at fixed droplet size
   means more droplets, so 0.227 mm at 63 mm/s becomes 0.143 mm at 100 mm/s
@@ -180,7 +221,12 @@ In `docs/analysis/`:
 
 | file | what it settles |
 |---|---|
-| `ou-feasibility-check.md` | **is Ou replicable at all — read first** |
+| `ti64-start.md` | **Ti/IN625 state: decisions, blockers, new-mesh spec — read first** |
+| `../references/ou-errata.md` | **all nine Ou errata in one place (a thesis result)** |
+| `eta-haelsig-decision.md` | eta 0.77 (0.70/0.86); why Ou's 0.67 is unsupported |
+| `mukherjee-crosscheck-ti64-in625.md` | Ti values vs Ou's source; IN625 sourcing and tags |
+| `exaca-inputs-irf.md` | ExaCA IRF form, inputs, shipped alloys, pipeline mismatches |
+| `ou-feasibility-check.md` | is Ou replicable at all (steel) |
 | `C1-goldak-depth-c1p6.md` | why the heat source is changing |
 | `validation-scorecard-G2.md` | where we stand against Zhao, tier by tier |
 | `zhao-2021-vs-our-model-differences.md` | the nine errata |
@@ -224,6 +270,13 @@ In `docs/analysis/`:
   Häelsig 2015; `docs/analysis/eta-haelsig-decision.md`). Ou 2018's 0.67 for
   steel is BELOW every calorimetric eta_eff in its own citation (a choice,
   not a derivation); it stays only for the parked steel validation.
+- **ExaCA (master aaf79ed) needs temperature data AT THE CA CELL SIZE**
+  (µm); our 0.5 mm data must be resampled, and the resampler does not exist.
+  Material files ship for IN625 (cubic and quadratic), SS316 variants and
+  AlSi10Mg; **none for Ti-6Al-4V or IN718**. `freezing_range` only sets the
+  run length (`CAtemperature.hpp:826`), not growth. `tools/export_exaca.py`
+  still hard-codes Al's 906/815 K and drops tm = -1 restart events.
+  `docs/analysis/exaca-inputs-irf.md`.
 - **H_d is the solver's enthalpy integral on BOTH source paths** (2026-12-06).
   The Goldak path's old Zhu Eq. 9 constants omitted the mushy sensible heat:
   every Goldak case to date ran at effective eta 0.8685, not 0.85 (1113.7 W
