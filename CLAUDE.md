@@ -63,7 +63,8 @@ written up as a Zhao comparison and had to be rewritten.
 **Ti is DROPPED as the validation alloy**: Ayed 2020 used CMT (contact
 transfer, intermittent arc); a DC model cannot be validated against it. Ou
 2018's own experiments are DC MIG/MAG. **Fig. 7: 200 A / 22 V at 5 / 8.3 /
-11.7 mm/s. Fit r_b on 7a (= 8c, A_d 21.2-22.7), PREDICT 7b and 7c.**
+11.7 mm/s. Fit r_b on 7b (A_d 13.06-13.30, measured to +-0.9%), PREDICT
+7a and 7c** (switched from 7a, user 2026-12-07; setup doc sec. 7).
 Everything is in `docs/analysis/ou-fig7-validation-setup.md`. Decided
 (user, 2026-12-07): AISI1040 baseline (H13 sensitivity); OU_AD_PICK mid
 (chosen point); eta 0.77 (0.70/0.86); droplet_momentum pressure with K&B

@@ -305,3 +305,40 @@ Implied wf = A_d · U_S / (π · 0.6²).
 - The fit target, width at the substrate line, is NOT affected (6.83–6.88).
 
 **Not decided here.** The 7a run launched at the user-specified 21.2–22.7.
+
+## 7. The fit moves to 7b (user, 2026-12-07)
+
+**7a was stopped at t = 0.0412 s.** Its partial output is not a result. 7a
+and 7c become PREDICTIONS with the fitted r_b. **r_b = 2.0 mm and the
+registered σ ∈ [1, 3] mm are unchanged:** they were set before any result
+and do not move because the target condition changed.
+
+**Why 7b.**
+- All three conditions run at 200 A / 22 V, so I·U·η = 3388 W in each. Only
+  the wire feed differs, and it sets how much H_d removes.
+- 7b shares 7a's ~97 mm/s feed, so its surface fraction is 54.7% against
+  54.5%.
+- But its A_d is measured far tighter.
+
+Like-for-like half-range uncertainty:
+
+| | A_d | surface power | (full range) |
+|---|---|---|---|
+| 7a | ±3.42% | ±2.85% | (5.70%) |
+| 7b | ±0.91% | ±0.76% | (1.51%) |
+| 7c | ±2.88% | ±4.93% | (9.87%) |
+
+7c leaves only 36.8% of the arc as surface flux. The request compared 7a's
+full range (~5.4–5.7%) with 7b's half-range (0.8%). The like-for-like gain
+is 3.8×, not ~7×, and the choice stands. 7a also carries the crown-band
+question in sec. 6.
+
+**Cost.** 361k steps, 25–33 h.
+
+**Target.** Width at the substrate line: 7.35 mm (reading 1), 7.34–7.37
+(blind), ±0.05 mm.
+
+**Thermal margin.** L²/α for 4 mm of AISI 1040 is 3.2 s, against 3.614 s
+simulated. The plateau of `w fuse max` over the last 0.5 s (writes at
+3.1–3.6 s) has to be CHECKED, not assumed. There is also an interim report
+at t = 1.2–1.5 s.

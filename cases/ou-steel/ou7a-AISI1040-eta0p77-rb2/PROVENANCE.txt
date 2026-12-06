@@ -43,3 +43,8 @@ value fitted on 7a land inside it?
 FIT TARGET (proposed): fused width at z = 0 on a quasi-steady plane,
  6.88 +- 0.15 mm (photo, scale bar; blind 6.94). Checks: A_d (mass-fixed),
  crown 3.74-3.84 mm, penetration soft.
+
+=== STOPPED 2026-12-07 ~00:45 at t = 0.0412 s (user) ===
+The r_b FIT moved to Fig. 7b (cases/ou-steel/ou7b-AISI1040-eta0p77-rb2).
+7a becomes a PREDICTION case: it will be rebuilt with the fitted r_b, under
+a new directory name. This directory's partial output is not a result.

@@ -1,0 +1,68 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  waam-arc-01 -- built by make_waam_case.py. Concrete values, no tokens.
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      caseParameters;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Read by createFields.H with READ_IF_PRESENT. The presence of goldak_af_m
+// (Goldak) or arc_rb_m (Ou surface Gaussian) is what switches the arc on --
+// never both; without this file arcSource stays identically
+// zero and the run is bit-identical to stock laserbeamFoam.
+
+arc_power_W       1852.040;  // I*U*eta - Hd. The solver recomputes it
+                                    // and refuses a mismatch > 0.1%.
+arc_rb_m          0.002;         // Ou Eq. 6 radius. UNPUBLISHED: free
+                                    // parameter, calibrated on one Ou 2018
+                                    // Fig. 7-8 condition, then held fixed.
+arc_eta           0.77;             // total efficiency, REQUIRED. Default
+                                    // ETA_TOTAL (the Goldak path's); 0.67 only
+                                    // as an explicit override on Ou's steel.
+arc_voltage_V     22;
+arc_Hd_W          1535.960;    // CHECK VALUE ONLY. The solver computes Hd itself
+                                    // = rho*Vdot*[int poly_cp dT + L], TRef 300 K
+                                    // -> droplet_T_K 2673 K, and refuses this
+                                    // if it differs by > 0.1%.
+travel_speed_m_s  0.0083;
+arc_x0_m          -0.005;           // torch start. Domain x[-20,40] mm; the arc
+                                    // runs -5 -> 24.9962 mm over 3.614 s.
+                                    // NO OFF-SWITCH: endTime sets the track.
+arc_y0_m          0;
+arc_z0_m          0;                // substrate top surface
+
+// Arc pressure, Zhao Eq. 25:  P = mu0*I^2/(8*pi*sp^2) * exp(-r^2/(2*sp^2))
+// sp = r_b. Peak 500.0 Pa, surface integral 4.00 mN.
+arc_current_A     200;
+sigma_p_m         0.002;        // = arc_rb_m (one column radius, user 2026-12-07)
+arc_p_zmax_m      0.012;           // UNGATED within the domain. The 3 mm gate
+                                    // of the Al cases would cut the pressure
+                                    // off a 3.8 mm steel crown, and no fixed z
+                                    // separates crown from droplet (droplets
+                                    // spawn 0.5 mm above the crown). Cost: an
+                                    // airborne droplet feels the pressure for
+                                    // ~10 ms of each ~25 ms cycle (~5% of the
+                                    // arc force, recorded in PROVENANCE).
+
+// Arc Lorentz force, Zhao Eqs. 22-24 (derived form), in the SUBSTRATE slab
+// z0-L .. z0 only (updateArcLorentz.H): none in the deposit above z = 0.
+arc_lorentz       true;
+sigma_j_m         0.00282843;        // = sqrt(2)*arc_rb_m: same sigma as the heat
+substrate_L_m     0.004;          // Ou's 4 mm plate
+// No gas_* keys: no shielding-gas jet (Ou has no gas phase).
+sym               full;            // full domain -> target 1852.04 W
+
+// Droplets -- Edit 4. The PRESENCE of droplet_radius_m switches them on, the
+// same convention the arc uses. Delete these five lines and the case runs
+// arc-only, bit-comparably with everything before this edit.
+droplet_radius_m       0.000873;        // K&B PIT radius at this current (droplet-model-derivation.md sec. 5)
+droplet_v_impact_m_s   0.575;        // K&B velocity chain, NOT validated (ibid. sec. 7); momentum only via pressure
+droplet_T_K            2673.0;        // 2673 K FIXED (Y&D 1999; not a free parameter)
+wire_volume_rate_m3_s  1.09394e-07;   // A_d*U_S, A_d measured 13.18 mm2 (7b, mid); halved by 'sym'
+droplet_standoff_m     0.0005;        // clear of existing metal
+droplet_momentum       pressure;   // impulse | pressure (Ou Eq. 9, m_dot*v/(pi r^2))

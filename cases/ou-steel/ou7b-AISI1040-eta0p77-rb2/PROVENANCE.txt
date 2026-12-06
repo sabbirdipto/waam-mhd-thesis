@@ -1,0 +1,56 @@
+ou7b-AISI1040-eta0p77-rb2 -- Ou 2018 Fig. 7b: THE r_b FIT CONDITION, run 1
+Built 2026-12-07 by:  python3 tools/make_waam_case.py --ou 7b
+Solver: laserbeamFoam built from 28a5eb3 (unchanged since). Full record:
+docs/analysis/ou-fig7-validation-setup.md (sec. 7: why 7b)
+
+CONDITION   200 A, 22 V, 8.3 mm/s. A_d 13.18 mm2 = mid of the MEASURED
+            13.06-13.30 (blind face-only .. outer; a CHOSEN point) -> wf 96.7
+            mm/s, Vdot 1.0939e-7 m3/s. endTime 3.614 s = 30 mm track,
+            arc -5 -> +25 mm.
+ENERGY      eta 0.77. Hd 1536.0 W, surface 1852.04 W (54.7% of 3388 W).
+EVERYTHING ELSE identical to 7a (cases/ou-steel/ou7a-AISI1040-eta0p77-rb2/
+            PROVENANCE.txt): AISI1040; K&B droplets 0.873 mm / 0.575 m/s,
+            momentum as Eq. 9 pressure, mass+enthalpy discrete spheres;
+            darcy_A 5.12e9; one column radius (sigma_p = r_b, sigma_j =
+            sqrt(2) r_b), Lorentz in the substrate slab only, arc pressure
+            ungated (airborne droplets ~5%); no gas jet; h_conv 8, walls 8.4;
+            MESH_V2 179,200 cells.
+
+=== WHY THE FIT MOVED FROM 7a TO 7b (user, 2026-12-07) ===
+All three Fig. 7 conditions are 200 A / 22 V, so I*U*eta = 3388 W in each;
+only the wire feed differs, and it sets how much H_d removes. 7b shares 7a's
+~97 mm/s feed (surface fraction 54.7% vs 54.5%) but its deposit area is
+measured far tighter. Surface-power uncertainty from the A_d range, like for
+like (half-range; full range in brackets):
+    7a  A_d +-3.42% -> surface power +-2.85%  (full 5.70%)
+    7b  A_d +-0.91% -> surface power +-0.76%  (full 1.51%)
+    7c  A_d +-2.88% -> surface power +-4.93%  (full 9.87%; 135 mm/s feed
+        leaves only 36.8% of the arc as surface flux)
+(The request quoted 7a's FULL range, 5.4-5.7%, against 7b's half-range,
+0.8%; the like-for-like ratio is 3.8x, not 7x. The conclusion stands.) 7a
+also carries the unresolved crown-band question (A_d 19.8 if the band is not
+section: a further -10%). Cost: ~361k steps, 25-33 h vs 7a's 41-54 h.
+7a and 7c become PREDICTIONS with the fitted r_b.
+
+=== PRE-REGISTRATION of r_b -- UNCHANGED, written 2026-12-07 before any result ===
+Set before any fitted result and NOT moved because the target condition
+changed. Text as registered for 7a (cases/ou-steel/ou7a-.../PROVENANCE.txt):
+r_b = sigma of Ou 2018 Eq. 4, Jh ~ exp(-r^2/(2 r_b^2)).
+REGISTERED RANGE: sigma in [1, 3] mm (user). Test: does the fitted value land
+inside it?
+ Upper 3 mm: most of the heat must fall inside the melted metal; 8c/7a
+   substrate-line width 6.88 mm (half 3.44), 50% inside at sigma = 2.92 mm.
+   NOTE: "95% within 2.45 sigma" would give 1.40 mm; 3 mm is the 50% rule.
+ Lower 1 mm: narrower than the Goldak transverse profile (NOTE: b = 4 mm is
+   sigma 1.633 mm; 1 mm is looser than its stated reasoning).
+ First run r_b = 2.0 mm: 1.633 mm scaled by I^0.3-0.5 (135 -> 200 A).
+FIT TARGET for 7b: width at the substrate line, 7.35 mm (reading 1),
+ 7.34-7.37 (blind), +-0.05 mm. Measured as pool_width.py 'w fuse max' once
+ it has PLATEAUED (top substrate cell layer, z = -0.25 mm, T >= 1745 K).
+ Checks, not targets: A_d (mass-fixed), crown 2.72-2.74 mm, penetration soft.
+
+=== WATCH: thermal margin ===
+L^2/alpha for the 4 mm AISI 1040 plate = 16e-6/4.99e-6 = 3.2 s, against
+3.614 s simulated. The plateau of w fuse over the LAST 0.5 s must be CHECKED
+(writes every 0.1 s: 3.1-3.6 s), not assumed; report if still climbing.
+Interim report of w fuse at t = 1.2-1.5 s.
