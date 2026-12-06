@@ -301,6 +301,98 @@ auto readMetalKappa = [&](const word& key) -> Polynomial<8>
 const Polynomial<8> polykappa_mS(readMetalKappa("poly_kappa_solid"));
 const Polynomial<8> polykappa_mL(readMetalKappa("poly_kappa_liquid"));
 
+// --- Two-branch metal cp (WAAM-MHD thesis addition, 2026-12-06) ------------
+// Ou 2021 Table 1 publishes SOLID and LIQUID cp separately for every alloy,
+// and one Polynomial<8> cannot hold the step between them: for Ti-6Al-4V it
+// is 525 -> 831 J/kg.K across 50 K and every single fit of degree 1-7 is
+// 25-30% wrong at the solidus; for H13 the best passing fit is 5% wrong at
+// the liquidus. poly_cp_solid / poly_cp_liquid are blended by the SAME
+// T-derived liquid fraction as poly_kappa_solid/liquid (Zhao Eq. 8), so cp
+// stays a pure function of T and int cp dT is path-independent. Every user
+// of the metal cp goes through cpMetal / cpMetalIntegral below, so H_d
+// (createFields Ou block, updateDropletSource.H) is the exact integral of
+// what TEqn integrates.
+// poly_cp_solid present: two-branch, and poly_cp is NOT read (an unpatched
+// solver then fails loudly on the missing poly_cp instead of silently using
+// a fit). Absent: the legacy single poly_cp, bit-identical to before.
+const bool twoBranchCp = transportPropertiesMetal.found("poly_cp_solid");
+const Polynomial<8> polycp_m
+(
+    twoBranchCp
+  ? transportPropertiesMetal.lookup("poly_cp_solid")
+  : transportPropertiesMetal.lookup("poly_cp")
+);
+const Polynomial<8> polycp_mL
+(
+    twoBranchCp
+  ? transportPropertiesMetal.lookup("poly_cp_liquid")
+  : transportPropertiesMetal.lookup("poly_cp")
+);
+const scalar cpTsol(readScalar(transportPropertiesMetal.lookup("Tsolidus")));
+const scalar cpTliq(readScalar(transportPropertiesMetal.lookup("Tliquidus")));
+
+// Metal cp at T. Legacy: polycp_m.value(T), exactly as before.
+auto cpMetal = [=](const scalar Tc) -> scalar
+{
+    if (!twoBranchCp)
+    {
+        return polycp_m.value(Tc);
+    }
+    const scalar eL = max(min((Tc - cpTsol)/(cpTliq - cpTsol), 1.0), 0.0);
+    return eL*polycp_mL.value(Tc) + (1.0 - eL)*polycp_m.value(Tc);
+};
+
+// int_a^b cpMetal dT. Solid and liquid pieces analytic; the mushy piece is
+// eL(T)*cpL(T) + (1-eL(T))*cpS(T), a polynomial of degree <= 8, integrated
+// EXACTLY by 5-point Gauss-Legendre (exact to degree 9).
+auto cpMetalIntegral = [=](const scalar a, const scalar b) -> scalar
+{
+    if (!twoBranchCp)
+    {
+        return polycp_m.integral(a, b);
+    }
+    // Signed, like Polynomial::integral: updateDropletSource.H calls it with
+    // a cell temperature that can exceed the droplet temperature.
+    const scalar sgn = (b < a) ? -1.0 : 1.0;
+    const scalar lo = min(a, b), hi = max(a, b);
+    scalar sum = 0.0;
+    // solid piece
+    if (lo < cpTsol)
+    {
+        sum += polycp_m.integral(lo, min(hi, cpTsol));
+    }
+    // liquid piece
+    if (hi > cpTliq)
+    {
+        sum += polycp_mL.integral(max(lo, cpTliq), hi);
+    }
+    // mushy piece
+    const scalar m0 = max(lo, cpTsol), m1 = min(hi, cpTliq);
+    if (m1 > m0)
+    {
+        static const scalar gx[5] =
+            {-0.9061798459386640, -0.5384693101056831, 0.0,
+              0.5384693101056831,  0.9061798459386640};
+        static const scalar gw[5] =
+            { 0.2369268850561891,  0.4786286704993665, 0.5688888888888889,
+              0.4786286704993665,  0.2369268850561891};
+        const scalar hm = 0.5*(m1 - m0), cm = 0.5*(m1 + m0);
+        for (label i = 0; i < 5; ++i)
+        {
+            const scalar Tc = cm + hm*gx[i];
+            const scalar eL = (Tc - cpTsol)/(cpTliq - cpTsol);
+            sum += hm*gw[i]
+                  *(eL*polycp_mL.value(Tc) + (1.0 - eL)*polycp_m.value(Tc));
+        }
+    }
+    return sgn*sum;
+};
+Info<< "Metal cp: "
+    << (twoBranchCp
+        ? "two-branch (poly_cp_solid/poly_cp_liquid blended by liquid fraction)"
+        : "single poly_cp (legacy)")
+    << endl;
+
 // --- Goldak arc heat source (WAAM-MHD thesis addition) ---------------------
 // Read from constant/caseParameters, which generate_cases.py writes from
 // caseMatrix.csv. Absent, or lacking goldak_af_m, the arc is simply off.
@@ -443,12 +535,11 @@ if (arcOn)
         scalar ouVdot = 0.0, ouTd = 0.0, ouHspec = 0.0;
         if (ouDrops)
         {
-            // The SAME key polycp_m is built from further down; it does not
-            // exist yet at this point in the file.
-            const Polynomial<8> cpHd(transportPropertiesMetal.lookup("poly_cp"));
+            // cpMetalIntegral: the SAME cp TEqn integrates (single poly_cp
+            // or the two-branch blend), defined above.
             ouTd    = readScalar(arcDict.lookup("droplet_T_K"));
             ouVdot  = readScalar(arcDict.lookup("wire_volume_rate_m3_s"));
-            ouHspec = cpHd.integral(TRef.value(), ouTd) + LatentHeat1.value();
+            ouHspec = cpMetalIntegral(TRef.value(), ouTd) + LatentHeat1.value();
             arcHd_  = rho1.value()*ouVdot*ouHspec;
         }
         else
@@ -718,7 +809,7 @@ Info<< "Metal kappa: "
     << endl;
 
 
-const Polynomial<8> polycp_m(transportPropertiesMetal.lookup("poly_cp"));
+// polycp_m (metal) is defined with the two-branch cp block near the top.
 const Polynomial<8> polycp_g(transportPropertiesGas.lookup("poly_cp"));
 
 volScalarField cp

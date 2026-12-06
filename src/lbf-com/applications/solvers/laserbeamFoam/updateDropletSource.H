@@ -86,12 +86,12 @@
         scalarField& rhoo   = rho.oldTime().primitiveFieldRef();
         scalarField& rhoCpo = rhoCp.oldTime().primitiveFieldRef();
         const scalar rhoDrop   = rho1.value();
-        const scalar rhoCpDrop = rhoDrop*polycp_m.value(dropT_);
+        const scalar rhoCpDrop = rhoDrop*cpMetal(dropT_);
         // Specific enthalpy of the injected metal relative to TRef, in the
         // solver's own terms: int polycp_m dT + latent (TEqn releases it
         // through epsilon1). The SAME expression createFields.H uses for Hd.
         const scalar hDrop =
-            polycp_m.integral(TRef.value(), dropT_) + LatentHeat1.value();
+            cpMetalIntegral(TRef.value(), dropT_) + LatentHeat1.value();
 
         // ---- is a droplet due? ------------------------------------------
         // Accumulate owed volume rather than firing on a clock, so that
@@ -140,7 +140,7 @@
                     hNew += (1.0 - a1[celli])*Vc[celli]*rhoDrop*hDrop;
                     hClip += a1[celli]*Vc[celli]*rhoDrop
                            *(
-                                polycp_m.integral(Tf[celli], dropT_)
+                                cpMetalIntegral(Tf[celli], dropT_)
                               + LatentHeat1.value()*(1.0 - e1[celli])
                             );
                     a1[celli]  = 1.0;   a1o[celli]  = 1.0;

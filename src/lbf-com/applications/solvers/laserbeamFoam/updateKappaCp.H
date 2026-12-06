@@ -39,15 +39,25 @@
             (aM*kappaMetal)
           + ((1.0 - aM)*polykappa_g.value(TI[celli]));
 
-        cpI[celli] =
-            (
-                max(min(alpha1I[celli], 1.0), 0.0)
-               *polycp_m.value(TI[celli])
-            )
-          + (
-                (1.0 - max(min(alpha1I[celli], 1.0), 0.0))
-               *polycp_g.value(TI[celli])
-            );
+        if (twoBranchCp)
+        {
+            cpI[celli] =
+                aM*cpMetal(TI[celli])
+              + (1.0 - aM)*polycp_g.value(TI[celli]);
+        }
+        else
+        {
+            // EXACTLY the original expression (bit-identical legacy path).
+            cpI[celli] =
+                (
+                    max(min(alpha1I[celli], 1.0), 0.0)
+                   *polycp_m.value(TI[celli])
+                )
+              + (
+                    (1.0 - max(min(alpha1I[celli], 1.0), 0.0))
+                   *polycp_g.value(TI[celli])
+                );
+        }
     }
 
     kappa.correctBoundaryConditions();
