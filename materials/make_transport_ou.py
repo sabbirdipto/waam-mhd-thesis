@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""Emit transportProperties for the Ou alloys: H13, AISI 1040 and Ti-6Al-4V.
+"""Emit transportProperties for H13, AISI 1040, Ti-6Al-4V and Inconel 625.
 
     python3 materials/make_transport_ou.py      # writes transportProperties.H13,
-                                                 #    .AISI1040 and .Ti64
+                                                 #    .AISI1040, .Ti64, .IN625
 
 Every value comes from docs/references/ou-tables-reference.md and carries a tag:
     [OU21]    Ou et al. 2021 Table 1 / Sec. 2.1
     [OU18]    Ou et al. 2018 Table 1, Erratum 1 (liquidus/solidus) applied
+    [MUK18]   Mukherjee, Wei, De, DebRoy 2018, Comput. Mater. Sci. 150, 369,
+              Table 1 (Ou 2021's ref [36]); itself from Mills 2002
+    [SMC]     Special Metals, INCONEL alloy 625 datasheet, Tables 2-3
+    [PROXY]   a value for a DIFFERENT alloy, used because no source for this
+              one is in hand; named in the comment
+    [ASSUMED] no source at all; the assumption is stated
     [CHOSEN]  not published by Ou; our value, with the reason beside it
     [SWITCH]  a numerical switch, not a property
     [FIT]     fitted here from tagged data; fit error printed below and in the file
@@ -47,34 +53,45 @@ _s = _ilu.spec_from_file_location("cpf", HERE / "cp_fit.py")
 cpf = _ilu.module_from_spec(_s); _s.loader.exec_module(cpf)
 
 
-def fit_cp(f, name, a=None):
-    # Degree chosen under HARD constraints (materials/cp_fit.py): no real root
-    # below 5000 K, int cp dT TRef -> T_D within 0.1%, lowest degree passing.
-    # Until 2026-12-06 H13 used degree 6, which crosses zero at 4009 K.
-    a = a or {}
-    t_fit = a.get("T_fit", T_FIT)
+def two_branch(name, a):
+    """cp as the solver now takes it: poly_cp_solid + poly_cp_liquid, blended
+    by eL = (T-TS)/(TL-TS) clipped to [0,1] (createFields.H cpMetal). The
+    source-given branches are written EXACTLY; only the mushy band is an
+    interpolation, and the source convention there (piecewise_cp's linear
+    ramp) differs from the solver's blend by the number reported here.
+    Also re-runs the OLD single-polynomial selection, for comparison only."""
+    cps, cpl, TS, TL = P(a["cps_c"]), a["cpl"], a["TS"], a["TL"]
     td = a.get("Td_check", T_D)
-    tv = a.get("T_visit")
-    c, deg, rows = cpf.select(f, t_fit, td, lambda x, y, d: P.fit(x, y, d).convert().coef,
-                              Tref=T_REF, T_visit=tv)
-    print(cpf.table(rows, name, T_REF, td, tv, deg))
-    p = P(c)
-    y = f(t_fit)
-    rel = np.abs(p(t_fit) - y)/y
-    H = lambda a, b: np.trapezoid(f(np.linspace(a, b, 200001)), np.linspace(a, b, 200001))
-    Hp = lambda a, b: p.integ()(b) - p.integ()(a)
-    h_exact, h_poly = H(T_REF, td), Hp(T_REF, td)
-    cmin, cmax = p(T_CHECK).min(), p(T_CHECK).max()
-    # First temperature above 3000 K where the fit reaches zero: cp < 0
-    # beyond it, and with vaporisation off nothing caps T. Monitor max(T).
-    r = [z.real for z in p.roots() if abs(z.imag) < 1e-9 and z.real > t_fit[-1]]
-    troot = min(r) if r else float("inf")
-    if cmin <= 0:
-        raise SystemExit(f"cp fit goes non-positive ({cmin:.0f}) inside 250-3500 K")
-    stats = dict(deg=deg, max_rel=rel.max(), T_at=t_fit[rel.argmax()], td=td,
-                 t_hi=t_fit[-1],
-                 h_exact=h_exact, h_poly=h_poly, cmin=cmin, cmax=cmax, troot=troot)
-    return p, stats
+    tv = a.get("T_visit", T_D)
+    rs, rl = cpf.branch_roots(cps.coef, [cpl], TS, TL)
+    if rs or rl:
+        raise SystemExit(f"{name}: cp branch root in its active range: solid {rs}, liquid {rl}")
+    eL = lambda T: np.clip((T - TS)/(TL - TS), 0.0, 1.0)
+    blend = lambda T: eL(T)*cpl + (1.0 - eL(T))*cps(T)
+    ramp = piecewise_cp(TS, TL, cps, cpl)
+    Tv = np.linspace(T_REF, tv, 400001)
+    dev = np.abs(blend(Tv) - ramp(Tv))/ramp(Tv)
+    integ = lambda f: np.trapezoid(f(np.linspace(T_REF, td, 400001)), np.linspace(T_REF, td, 400001))
+    h_blend, h_ramp = integ(blend), integ(ramp)
+    old = "none passes (refused)"
+    try:
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            c, deg, rows = cpf.select(ramp, a.get("T_fit", T_FIT), td,
+                                      lambda x, y, d: P.fit(x, y, d).convert().coef,
+                                      Tref=T_REF, T_visit=a.get("T_visit"))
+        r = [q for q in rows if q["deg"] == deg][0]
+        old = f"degree {deg}, worst {100*r['max_local']:.2f}% at {r['T_local']:.0f} K"
+    except SystemExit:
+        # report the best that WOULD have been taken with the local limit off
+        best = None
+        for d in range(1, 8):
+            p = P.fit(a.get("T_fit", T_FIT), ramp(a.get("T_fit", T_FIT)), d).convert()
+            e = (np.abs(p(Tv) - ramp(Tv))/ramp(Tv)).max()
+            best = e if best is None else min(best, e)
+        old = f"none passes; best degree 1-7 is {100*best:.1f}% wrong locally"
+    return cps, dict(dev=dev.max(), dev_at=Tv[dev.argmax()], td=td, tv=tv,
+                     h_blend=h_blend, h_ramp=h_ramp, old=old)
 
 
 def coeffs(p, n=8):
@@ -82,8 +99,8 @@ def coeffs(p, n=8):
     return " ".join("0" if v == 0.0 else f"{v:.10e}" for v in c[:n])
 
 
-def lin(a, b, *more):
-    c = [a, b, *more]
+def lin(*c):
+    c = list(c)
     return " ".join(f"{v:.6e}" for v in c) + " 0"*(8 - len(c))
 
 
@@ -100,7 +117,7 @@ ALLOYS = {
         ks=(18.39, 7.52e-3), kl=30.96, k_src="[OU21] Table 1, exact (linear solid, "
                                              "constant liquid). Ou's x8 liquid "
                                              "enhancement NOT applied",
-        cps=lambda T: 394.8 + 0.2142*T, cpl=823.96, cp_src="[OU21] Table 1",
+        cps_c=(394.8, 0.2142), cpl=823.96, cp_src="[OU21] Table 1",
         dgdT=-0.43e-3, dgdT_src="[OU21] Table 1",
         deg=None),
     "AISI1040": dict(
@@ -113,7 +130,7 @@ ALLOYS = {
                        "for a 0.4%C plain-carbon steel. Ours, not Ou's",
         ks=(25.3, 0.0), kl=34.0, k_src="[OU18] Table 1, constants. Ou's enhanced 253 "
                                        "NOT applied",
-        cps=lambda T: 696.3 + 0.0*T, cpl=700.4, cp_src="[OU18] Table 1 (constants; "
+        cps_c=(696.3,), cpl=700.4, cp_src="[OU18] Table 1 (constants; "
                                                        "Ou gives no T-dependence)",
         dgdT=-0.40e-3, dgdT_src="[OU18] Table 1",
         deg=None),
@@ -125,20 +142,25 @@ ALLOYS = {
                             "room-temperature solid is ~4400. Taken as published",
         mu=4.0e-3, mu_src="[OU21] Table 1, molecular. Ou's x10 NOT applied",
         TS=1878.0, TL=1928.0, T_src="[OU21] Table 1",
-        L=2.86e5, L_src="[OU21] Table 1",
+        L=2.86e5, L_src="[OU21] Table 1. ERRATUM CANDIDATE: Ou's cited source "
+                        "[MUK18] Table 1 prints 2.84e5 (-0.7%). Ou's value kept: it is "
+                        "the model being replicated, and the difference is immaterial",
         ks=(1.57, 1.6e-2, -1.0e-6), kl=34.60,
-        k_src="[OU21] Table 1, exact (quadratic solid, constant liquid). Ou's x8 "
-              "liquid enhancement NOT applied",
-        cps=lambda T: 492.4 + 2.5e-2*T - 4.18e-6*T**2, cpl=831.08,
-        cp_src="[OU21] Table 1. The solid polynomial gives ~500 J/kg.K at 300 K "
-               "and 525 at the solidus, then a 58% step to 831 across the 50 K "
-               "mushy range; taken as published",
+        k_src="[OU21] Table 1 = [MUK18] for the solid, exact (quadratic). Liquid "
+              "34.60 is [OU21] ONLY: [MUK18] gives no liquid values and Ou's other "
+              "cited source [37] is a stainless-steel paper. Ou's x8 NOT applied",
+        cps_c=(492.4, 2.5e-2, -4.18e-6), cpl=831.08,
+        cp_src="[OU21] Table 1; solid = [MUK18]; liquid 831.08 is [OU21] ONLY (no "
+               "liquid value in [MUK18]). Solid 525 at the solidus steps 58% to the "
+               "liquid across 50 K: the case two-branch cp exists for",
         dgdT=-0.26e-3, dgdT_src="[OU21] Table 1",
         deg=None,
         # Ti pools run hotter than steel (Ou Table 4 peak ~2950 K is H13); fit
         # and judge the polynomial to 3500 K, just under Ti's ~3560 K boiling
         # point. Integral check to 3000 K: T_d is NOT published for Ti.
-        T_fit=np.linspace(300.0, 3500.0, 32001), Td_check=3000.0, T_visit=3500.0,
+        # T_d = 2876 K (decided 2026-12-06: steel's 2673 K superheat over its
+        # 1725 K liquidus, matched; a LOWER BOUND, Ti's resistivity is ~2x).
+        T_fit=np.linspace(300.0, 3500.0, 32001), Td_check=2876.0, T_visit=3500.0,
         lim1="""| 1. ONE METAL PHASE. Ou 2021 names no substrate for its Ti-6Al-4V cases,
 |    and the Fig. 7 experiments (Ayed et al. 2020) are not in hand. This file
 |    assumes an all-Ti-6Al-4V domain (wire = plate). VERIFY the plate.""",
@@ -147,9 +169,8 @@ ALLOYS = {
         chosen=dict(
             sigma=(1.5, "N/m [CHOSEN] Ou publishes only dgamma/dT. ~1.5 N/m is the "
                         "usual liquid Ti-6Al-4V value near the liquidus"),
-            beta=(5.0e-5, "1/K [CHOSEN] Ou never gives beta. A generic liquid-metal "
-                          "volumetric expansion; buoyancy is minor (Ou: 'to a much "
-                          "lesser extent')"),
+            beta=(2.5e-5, "1/K [MUK18] Table 1, volumetric expansion (Ou 2021 gives "
+                          "none)"),
             emS=(0.4, "[CHOSEN] Ou gives no emissivity. Generic Ti-alloy value; "
                       "radiation was ~1 W of ~1,800 W in the Al run"),
             emL=(0.3, "[CHOSEN] see emS"),
@@ -158,6 +179,50 @@ ALLOYS = {
                             "where it sets the induced currents"),
         ),
         vap=dict(Mm=0.04787, Lv_s="8.88e6", name="titanium", Tb=3560),
+    ),
+    # Added 2026-12-06. PROVISIONAL. Mukherjee 2018 (Ou's [36]) has IN 718,
+    # NOT IN 625, so the intended primary source does not cover this alloy.
+    # The solid side is the Special Metals datasheet; the liquid side has NO
+    # source in hand and uses IN718 proxies from [MUK18] or stated assumptions.
+    "IN625": dict(
+        title="Inconel 625 -- PROVISIONAL (liquid properties unsourced)",
+        rho=8440.0, rho_src="[SMC] Table 2, 8.44 g/cc (room temperature). [MUK18] "
+                            "IN718 is 8100",
+        mu=5.0e-3, mu_src="[PROXY] [MUK18] IN 718 value; no IN625 source in hand",
+        TS=1563.15, TL=1623.15, T_src="[SMC] Table 2 melting range 1290-1350 C",
+        L=2.09e5, L_src="[PROXY] [MUK18] IN 718 value; no IN625 source in hand",
+        # [SMC] Table 3 conductivity, -18..982 C, quadratic fit (1.40% worst);
+        # extrapolated 308 K from 1255 K to the solidus.
+        ks=(6.15667716, 1.17865300e-02, 2.53e-06), kl=31.9,
+        k_src="[SMC] Table 3, quadratic fit -18..982 C (worst 1.40%), extrapolated "
+              "to the solidus. Liquid 31.9 = the solid fit at the liquidus "
+              "[ASSUMED: no step on melting; no source]",
+        # [SMC] Table 2 specific heat ('calculated'), -18..1093 C, linear fit
+        # (worst 0.35%); extrapolated 197 K to the solidus.
+        cps_c=(338.938443, 0.24373643), cpl=734.5,
+        cp_src="[SMC] Table 2 (marked 'calculated'), linear fit -18..1093 C, worst "
+               "0.35%, extrapolated to the solidus. Liquid 734.5 = the solid fit at "
+               "the liquidus [ASSUMED: no step; no source]",
+        dgdT=-0.37e-3, dgdT_src="[PROXY] [MUK18] IN 718 value",
+        deg=None,
+        lim1="""| 1. PROVISIONAL. Mukherjee 2018 (Ou's ref [36]) covers IN 718, NOT IN 625.
+|    Solid properties: Special Metals datasheet. Latent heat, viscosity,
+|    dgamma/dT: IN 718 proxies [MUK18]. Liquid cp and k: assumed continuous
+|    at melting. Surface tension, emissivity: chosen. Find an IN625 liquid
+|    source (e.g. Mills 2002, [MUK18]'s own source) before thesis use.""",
+        lim3="""| 3. MAGNETIC PERMEABILITY. [SMC]: permeability 1.0006 at 200 Oe, Curie
+|    point -196 C. Non-magnetic at all process temperatures: mu0 is right.""",
+        chosen=dict(
+            sigma=(1.8, "N/m [CHOSEN] typical liquid Ni-base superalloy; no source "
+                        "in hand"),
+            beta=(4.8e-5, "1/K [PROXY] [MUK18] IN 718 volumetric expansion"),
+            emS=(0.4, "[CHOSEN] no source in hand"),
+            emL=(0.3, "[CHOSEN] see emS"),
+            sigma_e=(7.46e5, "S/m [SMC] Table 3, resistivity 134 micro-ohm.cm at "
+                             "1093 C (the highest tabulated); liquid not given"),
+        ),
+        vap=dict(Mm=0.05869, Lv_s="6.43e6", name="nickel", Tb=3186),
+        T_fit=np.linspace(300.0, 3200.0, 29001), Td_check=2600.0, T_visit=3000.0,
     ),
 }
 
@@ -198,25 +263,26 @@ def header(name, a, st):
 |
 | Tags: [OU21] Ou 2021 Table 1/Sec. 2.1   [OU18] Ou 2018 Table 1 (Erratum 1
 | applied)   [CHOSEN] not published by Ou   [SWITCH] numerical switch
-| [FIT] fitted from tagged data. Source of every Ou number:
+| [FIT] fitted from tagged data   [MUK18] Mukherjee et al. 2018, Comput.
+| Mater. Sci. 150:369, Table 1 (Ou 2021 ref. [36])   [SMC] Special Metals
+| INCONEL 625 datasheet   [PROXY] another alloy's value, stand-in
+| [ASSUMED] no source; stated assumption. Source of every Ou number:
 | docs/references/ou-tables-reference.md
 |
 | LIMITATIONS -- read before using.
 |
 {a.get('lim1', _LIM1_STEEL)}
 |
-| 2. poly_cp is ONE polynomial, and Ou's Cp is piecewise with a kink at the
-|    liquidus. Degree-{st['deg']} fit, 300-{st['t_hi']:.0f} K: worst local error
-|    {100*st['max_rel']:.2f}% at {st['T_at']:.0f} K. The quantity that matters for the energy
-|    balance is the integral: int cp dT over {T_REF:.0f}-{st['td']:.0f} K is
-|    {st['h_poly']/1e6:.5f} MJ/kg against {st['h_exact']/1e6:.5f} exact
-|    ({100*(st['h_poly']/st['h_exact']-1):+.3f}%). The droplet enthalpy H_d is
-|    computed by the solver from THIS polynomial, so energy is conserved
-|    exactly against what the solver integrates, whatever the fit error.
-|    Degree chosen by materials/cp_fit.py under HARD constraints: no real
-|    root below 5000 K (cp < 0 makes T fall as energy is added; with
-|    vaporisation off nothing caps T), integral error < 0.1%, then best
-|    accuracy over 300-{a.get('T_visit', T_D):.0f} K, lower degree if within 10%. First zero above {st['t_hi']:.0f} K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}.
+| 2. cp is TWO-BRANCH (poly_cp_solid / poly_cp_liquid), as the source gives
+|    solid and liquid separately, blended in the solver by the T-derived liquid fraction. Both branches
+|    are the source's own expressions, EXACT outside the mushy band. Inside
+|    it the solver's blend differs from a linear ramp by at most
+|    {100*st['dev']:.2f}% (at {st['dev_at']:.0f} K); int cp dT {T_REF:.0f}-{st['td']:.0f} K: blend
+|    {st['h_blend']/1e6:.5f} vs ramp {st['h_ramp']/1e6:.5f} MJ/kg. H_d is computed by
+|    the solver from the SAME blend, so energy is conserved exactly. No
+|    branch has a real root in its active range. REQUIRES the solver with
+|    two-branch cp (28a5eb3 on); an older build stops on the missing
+|    poly_cp. Old single-polynomial result: {st['old']}.
 |
 {a.get('lim3', _LIM3_STEEL)}
 |
@@ -232,7 +298,7 @@ def header(name, a, st):
 """
 
 
-def body(name, a, p_cp):
+def body(name, a):
     C = {**CHOSEN, **a.get("chosen", {})}
     ks = a["ks"]
     ks0 = ks[0]
@@ -282,10 +348,10 @@ metal
     // Fallback for an unpatched solver only (single fit across the step).
     poly_kappa      ({coeffs(pk)});
 
-    // [FIT] to the piecewise {a['cp_src']}: solid branch to Tsolidus, linear
-    // across the mushy range, liquid constant above Tliquidus. See header,
-    // limitation 2, for the fit error.
-    poly_cp         ({coeffs(p_cp)});
+    // Two-branch cp, {a['cp_src']}. Blended by liquid
+    // fraction in the solver (createFields.H cpMetal); header limitation 2.
+    poly_cp_solid       ({lin(*a['cps_c'])});
+    poly_cp_liquid      ({lin(a['cpl'], 0.0)});
 
     Elec_conductivity   {C['sigma_e'][0]:g};   // {C['sigma_e'][1]}
     Mag_permitivity     1.25664e-6;  // mu0 -- see header, limitation 3
@@ -340,28 +406,20 @@ TRef                TRef [0 0 0 1 0 0 0] {T_REF:g};
 
 def main():
     for name, a in ALLOYS.items():
-        f = piecewise_cp(a["TS"], a["TL"], a["cps"], a["cpl"])
         try:
-            p, st = fit_cp(f, name, a)
+            p, st = two_branch(name, a)
         except SystemExit as e:
-            # Refusal is per alloy, so one unrepresentable cp does not block
-            # regenerating the others. Ti64 (2026-12-06): Ou's solid cp is
-            # 525 J/kg.K at the solidus and the liquid 831, a 58% step across
-            # 50 K; every degree 1-7 is 25-30% wrong at the solidus. See
-            # docs/analysis/ti64-start.md.
             print(f"{name:9s} -> NOT WRITTEN: {e}")
             continue
         out = HERE / f"transportProperties.{name}"
-        out.write_text(header(name, a, st) + body(name, a, p))
-        h_tot = st["h_poly"] + a["L"]
+        out.write_text(header(name, a, st) + body(name, a))
+        h_tot = st["h_blend"] + a["L"]
         print(f"{name:9s} -> {out.name}")
-        print(f"   poly_cp deg {st['deg']}: worst {100*st['max_rel']:.2f}% at "
-              f"{st['T_at']:.0f} K; cp range {st['cmin']:.0f}-{st['cmax']:.0f} over 250-3500 K; "
-              f"first zero above 3000 K: {('%.0f K' % st['troot']) if st['troot'] < 1e30 else 'none'}")
-        print(f"   int cp dT {T_REF:.0f}->{st['td']:.0f} K: poly {st['h_poly']/1e6:.5f}, "
-              f"exact {st['h_exact']/1e6:.5f} MJ/kg "
-              f"({100*(st['h_poly']/st['h_exact']-1):+.3f}%)")
-        print(f"   droplet enthalpy at {st['td']:.0f} K (int cp + L): {h_tot/1e6:.4f} MJ/kg")
+        print(f"   two-branch cp: exact outside {a['TS']:.0f}-{a['TL']:.0f} K; blend vs ramp "
+              f"{100*st['dev']:.2f}% worst (at {st['dev_at']:.0f} K)")
+        print(f"   old single poly_cp: {st['old']}")
+        print(f"   int cp dT {T_REF:.0f}->{st['td']:.0f} K: blend {st['h_blend']/1e6:.5f}, "
+              f"ramp {st['h_ramp']/1e6:.5f} MJ/kg; with L {h_tot/1e6:.4f} MJ/kg")
 
 
 if __name__ == "__main__":

@@ -37,6 +37,21 @@ CP_NOTE = (f"Degree {CP_DEG}, chosen by materials/cp_fit.py: no real root below 
            f"    // int cp dT 300-1506 K {100*_cr['int_err']:+.3f}%, worst local {100*_cr['max_local']:.2f}% "
            f"at {_cr['T_local']:.0f} K (300-1600 K),\n"
            f"    // worst enthalpy-curve error {100*_cr['max_hcurve']:.2f}%.")
+# Two-branch cp (solver 28a5eb3 on): the make_props.cp branches written
+# EXACTLY, blended in the solver by eL = clip((T-Ts)/(Tl-Ts), 0, 1).
+CPS_C, CPL = (763.0, 0.457), 1180.0
+_rs, _rl = cpf.branch_roots(list(CPS_C), [CPL], mp.Ts, mp.Tl)
+assert not _rs and not _rl, (_rs, _rl)
+_Tv = np.linspace(300.0, T_VISIT, 130001)
+_eL = np.clip((_Tv - mp.Ts)/(mp.Tl - mp.Ts), 0.0, 1.0)
+_blend = _eL*CPL + (1.0 - _eL)*(CPS_C[0] + CPS_C[1]*_Tv)
+_ref = np.vectorize(mp.cp)(_Tv)
+_dev = np.abs(_blend - _ref)/_ref
+_m = _Tv <= T_DROP
+_hb, _hr = np.trapezoid(_blend[_m], _Tv[_m]), np.trapezoid(_ref[_m], _Tv[_m])
+CP2_NOTE = (f"Exact outside {mp.Ts:.0f}-{mp.Tl:.0f} K. Inside, the solver's blend differs from\n"
+            f"    // make_props.cp's linear ramp by {100*_dev.max():.2f}% at most ({_Tv[_dev.argmax()]:.0f} K);\n"
+            f"    // int cp dT 300-1506 K {100*(_hb-_hr)/_hr:+.4f}%. No branch has a root.")
 fmt = lambda c, n: " ".join(f"{c[i]:.6e}" if i < len(c) else "0" for i in range(n))
 
 # argon, 300 K 1 atm
@@ -123,7 +138,13 @@ metal
     poly_kappa      ({fmt(ck, 8)});
 
     // [CONSTR] anchored on pure Al; Neumann-Kopp for 5% Mg shifts it +0.7%.
-    // {CP_NOTE}
+    // Two-branch, blended by liquid fraction (createFields.H cpMetal):
+    // {CP2_NOTE}
+    poly_cp_solid       ({fmt(CPS_C, 8)});
+    poly_cp_liquid      ({fmt((CPL,), 8)});
+
+    // Fallback for a solver without two-branch cp (before 28a5eb3). IGNORED
+    // when poly_cp_solid is present. {CP_NOTE}
     poly_cp         ({fmt(ccp, 8)});
 
     // [CONSTR] liquidus value. See limitation 1 -- this is not a constant in
@@ -231,3 +252,4 @@ TRef                TRef [0 0 0 1 0 0 0] 300;
 open(HERE / "transportProperties", "w").write(DOC)
 print(DOC)
 print(cpf.table(CP_ROWS, "Al-5Mg", 300.0, T_DROP, T_VISIT, CP_DEG))
+print("two-branch cp:", CP2_NOTE.replace("\n    //", ""))

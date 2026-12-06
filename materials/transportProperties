@@ -79,7 +79,15 @@ metal
     poly_kappa      (-4.838673e+02 5.576118e+00 -2.106271e-02 4.257154e-05 -4.834328e-08 3.054932e-11 -9.992168e-15 1.316819e-18);
 
     // [CONSTR] anchored on pure Al; Neumann-Kopp for 5% Mg shifts it +0.7%.
-    // Degree 7, chosen by materials/cp_fit.py: no real root below 5000 K,
+    // Two-branch, blended by liquid fraction (createFields.H cpMetal):
+    // Exact outside 815-906 K. Inside, the solver's blend differs from
+    // make_props.cp's linear ramp by 0.90% at most (860 K);
+    // int cp dT 300-1506 K +0.0472%. No branch has a root.
+    poly_cp_solid       (7.630000e+02 4.570000e-01 0 0 0 0 0 0);
+    poly_cp_liquid      (1.180000e+03 0 0 0 0 0 0 0);
+
+    // Fallback for a solver without two-branch cp (before 28a5eb3). IGNORED
+    // when poly_cp_solid is present. Degree 7, chosen by materials/cp_fit.py: no real root below 5000 K,
     // int cp dT 300-1506 K -0.016%, worst local 1.35% at 906 K (300-1600 K),
     // worst enthalpy-curve error 0.11%.
     poly_cp         (2.639527e+02 5.569007e+00 -2.057349e-02 4.186740e-05 -4.639080e-08 2.812485e-11 -8.789044e-15 1.108572e-18);
