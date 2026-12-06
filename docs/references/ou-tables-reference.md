@@ -13,7 +13,7 @@ version so no PDF reader is needed for the numbers.
 
 **H13 -> Ou 2021 Table 1. AISI 1040 substrate -> Ou 2018 Table 1 ONLY.**
 
-Ou 2021 Table 1 contains H13 and Ti-6Al-4V and nothing else. There are no
+Ou 2021 Table 1 contains H13 and Ti-6Al-4V and nothing else (Ti section below). There are no
 substrate properties anywhere in the 2021 paper. An earlier version of
 CLAUDE.md said "use 2021, not 2018" because of the liquidus/solidus transposition
 below; that is right for H13 and impossible for AISI 1040.
@@ -172,6 +172,75 @@ transportProperties.lookupOrDefault<scalar>("darcy_A", 1.0e6)
 So `darcy_A 1.6e11;` in transportProperties tests it with no recompile.
 (CLAUDE.md said this was hardcoded. It was; `tools/patch_darcy_expose.py`
 exposed it. The 1e6 is the upstream laserbeamFoam default, not a chosen value.)
+
+---
+
+## Ti-6Al-4V - Ou 2021 Table 1 (added 2026-12-06)
+
+Transcribed from the PDF text layer and checked against the rendered page.
+
+```
+Liquidus                1928        K
+Solidus                 1878        K
+k_solid(T)              1.57 + 1.6e-2*T - 1e-6*T^2      W/m.K
+Cp_solid(T)             492.4 + 2.5e-2*T - 4.18e-6*T^2  J/kg.K
+k_liquid                34.60       W/m.K
+Cp_liquid               831.08      J/kg.K
+Latent heat of fusion   2.86e5      J/kg
+Density                 4000        kg/m3     (near the liquid value; RT solid ~4400)
+Viscosity               4.0e-3      kg/m.s
+dgamma/dT              -0.26e-3     N/m.K
+Arc efficiency          0.77
+Wire radius             0.6e-3      m
+Feeding rate            86.7        mm/s    (Erratum 2: printed "m/s")
+Droplet radius          0.3e-3      m    "(estimated)"  -- spray-sized, as for H13
+Droplet velocity        4.5         m/s  "(estimated)"
+```
+
+- **Cp step.** The solid polynomial gives 500 J/kg.K at 300 K and 524.6 at
+  the solidus. The liquid is 831.08, a **58% step across the 50 K mushy
+  range**.
+  - No single poly_cp of degree 1-7 represents it: each is 25-30% wrong at
+    the solidus.
+  - See `docs/analysis/ti64-start.md`.
+- **Not published:** substrate material, droplet temperature T_d, surface
+  tension, beta, emissivity, electrical conductivity, r_b.
+
+### Ou 2021 Table 3, Ti rows (all 1 hatch / 1 layer except Figs. 15, 17)
+
+```
+Fig 7  (Ti64)        150 A  20 V  13.0 mm/s  133.0 mm/s WFS   -- vs Ayed et al. 2020 experiments
+Fig 8  (Ti64)        150 A  20 V   5.0 mm/s   87.3 mm/s WFS
+Fig 15,17 (Ti64)     150 A  23 V   6.7 mm/s  182.0 mm/s WFS   2 hatch, 2 layer
+Fig 16a (Ti64)       200 A  20 V   5.0 mm/s   86.7 mm/s WFS
+```
+
+### Fig. 7: the only Ti EXPERIMENT in Ou 2021
+
+Single-track Ti-6Al-4V deposit height and width against travel speed, 5 to
+13 mm/s. The experimental points are **Ayed et al. 2020**, ref [33]:
+Springer, *Advances in Materials, Mechanics and Manufacturing*, pp. 26-35,
+doi 10.1007/978-3-030-24247-3_4. **That paper is NOT in
+docs/references/papers.** Its process conditions are therefore known only
+through Ou.
+
+Ou's Table 3 lists ONE condition for Fig. 7 (13 mm/s, WFS 133), but the
+figure has nine speeds. A mass balance supports WFS 133 for the whole sweep.
+This is an inference, not a published value:
+- A_d = pi.rw^2.133/U;
+- the parabolic-cap area (2/3)wh read from the points follows it within
+  -6 to +9% at all nine speeds;
+- there is no 8b/8c-style mismatch.
+
+Experimental points, read VISUALLY from the page rendered at 300 ppi, about
+±0.15 mm. Plan-grade: re-measure with a script and a blind reading before
+using them as a target.
+
+```
+U (mm/s)       5     6     7     8     9     10    11    12    13
+width (mm)    9.5   8.65  8.13  7.25  7.0   6.56  6.27  6.04  5.97
+height (mm)   5.2   4.11  3.98  3.64  3.54  3.63  3.19  3.00  2.87
+```
 
 ---
 

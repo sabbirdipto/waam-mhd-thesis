@@ -93,6 +93,14 @@ written up as a Zhao comparison and had to be rewritten.
 
 ### Immediate task
 
+**AL-5MG RETIRED (user, 2026-12-06). The thesis alloy is now Ti-6Al-4V,
+against Ou 2021** (Fig. 7 = Ayed et al. 2020 experiments; paper NOT yet in
+hand). The new mesh carries the plate-end wall patch and ~12 mm headroom; no
+Al case gets patched. Ti property file BLOCKED: Ou's Ti cp has a 58% step at
+the solidus that no single poly_cp fits. Decisions and blockers:
+`docs/analysis/ti64-start.md`. The Al text below is history.
+
+
 **Ou steel validation PARKED (2026-12-06). Goldak comparison DROPPED.** The
 thesis keeps Al-5Mg, 135 A / 16 V, 20 mm/s, 0.5 mm, discrete droplets. The Ou
 surface Gaussian (r_b = 1.633 mm = b/sqrt(6)) is adopted on PHYSICAL grounds,
@@ -201,7 +209,8 @@ In `docs/analysis/`:
 - **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
   existing metal, so spawn height tracks the bead crown and no fixed z
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
-- **cp polynomial rule** (`materials/cp_fit.py`, both generators): REJECT
+- **cp polynomial rule** (`materials/cp_fit.py`, both generators; GAP: no
+  local-error ceiling, see ti64-start.md): REJECT
   any degree with a real root below 5000 K (and integral error >= 0.1%);
   among those passing, take the BEST ACCURACY over the visited range,
   preferring the lower degree when comparable (within 10%). The Al-5Mg
