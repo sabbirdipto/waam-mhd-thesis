@@ -1,0 +1,1 @@
+Arc: 1084.051158 W in metal below the surface, renormalised x1.027350039 to 1113.7 W (raw 97.33780715% of target)

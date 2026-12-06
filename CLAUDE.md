@@ -58,7 +58,25 @@ specified by Zhao 2021.**
 **Do not frame new results against Zhao.** The goal changed; C1 was initially
 written up as a Zhao comparison and had to be rewritten.
 
-### Current plan — Ti-6Al-4V + IN625 (rev 2026-12-06)
+### CURRENT PLAN — Ou 2018 Fig. 7 steel validation (rev 2026-12-07, user)
+
+**Ti is DROPPED as the validation alloy**: Ayed 2020 used CMT (contact
+transfer, intermittent arc); a DC model cannot be validated against it. Ou
+2018's own experiments are DC MIG/MAG. **Fig. 7: 200 A / 22 V at 5 / 8.3 /
+11.7 mm/s. Fit r_b on 7a (= 8c, A_d 21.2-22.7), PREDICT 7b and 7c.**
+Everything is in `docs/analysis/ou-fig7-validation-setup.md`. Decided
+(user, 2026-12-07): AISI1040 baseline (H13 sensitivity); OU_AD_PICK mid
+(chosen point); eta 0.77 (0.70/0.86); droplet_momentum pressure with K&B
+droplets 0.873 mm / 0.575 m/s (Ou's 0.3 mm deposits NOTHING on a 0.5 mm
+mesh: zero-cell spawns, geometric certainty); darcy_A Carman-Kozeny 5.12e9
+(d 15 um); Lorentz + arc pressure with ONE column radius (sigma_p = r_b,
+sigma_j = sqrt(2) r_b), no gas jet; h_conv 8, walls 8.4. **r_b
+PRE-REGISTERED sigma in [1, 3] mm, first run 2.0 mm** (case PROVENANCE).
+New mesh MESH_V2 (z to +12, plateEnds wall patch): `make_waam_case.py --ou
+7a`. Steel cases live in `cases/ou-steel/` — a cases/ subdir whose name
+starts with 1-9 is gitignored whole. The Ti plan below is history.
+
+### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
 1. **Validate on Ti-6Al-4V** against Ayed et al. 2020 via Ou 2021 Fig. 7
    (width and height vs travel speed). **BLOCKED on the supervisor: Ayed

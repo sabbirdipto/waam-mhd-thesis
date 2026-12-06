@@ -188,10 +188,33 @@ DROP_GAP          = 0.5e-3               # standoff above the free surface,
 # ~123 mm/s, Erratum 7): the feed mismatch is what explains Ou's own +22-31%
 # area overprediction at 8c, and we match the experiment, not Ou's simulation.
 # 8b is a bracket (crown hidden by a ruler) and the weakest target.
+#
+# FIG. 7 (2026-12-07, user): the validation moved to Fig. 7 -- one current,
+# three travel speeds, so r_b fitted on 7a carries to 7b/7c at the SAME arc.
+# 7a IS 8c: the same photograph and the same computed contour (Erratum 7
+# note), so it carries 8c's measured A_d. 7b/7c A_d are measured from their
+# macrographs (docs/analysis/ou-fig7-deposit-areas.md); None until then, and
+# the generator refuses to build them.
+#
+# Droplet radius and velocity per current: Kumar & Bhaduri PIT radius and the
+# full K&B velocity chain at Ou's current and 1.2 mm wire
+# (docs/analysis/droplet-model-derivation.md sec. 5, rows "Ou 200 A H13" and
+# "Ou 150 A H13"; radius branch validated to 3% on K&B Weld B, velocity branch
+# NOT validated). Ou 2021's own 0.3 mm "(estimated)" droplet CANNOT be used on
+# this mesh: a 0.3 mm sphere centred droplet_standoff + R above a 0.5 mm-cell
+# crown contains no cell centre for any torch position, so every spawn is
+# blocked and no metal is ever deposited (ou-fig7-validation-setup.md sec. 3).
+_KB200 = dict(drop_R=0.873e-3, drop_V=0.575)
+_KB150 = dict(drop_R=0.928e-3, drop_V=0.49)
 OU_CONDITIONS = {
-    "8a": dict(I=100.0, U=18.0, US=5.0e-3, Ad_mm2=(13.5, 14.0)),
-    "8b": dict(I=150.0, U=20.0, US=5.0e-3, Ad_mm2=(20.2, 24.4)),
-    "8c": dict(I=200.0, U=22.0, US=5.0e-3, Ad_mm2=(21.2, 22.7)),
+    "8a": dict(I=100.0, U=18.0, US=5.0e-3,  Ad_mm2=(13.5, 14.0)),
+    "8b": dict(I=150.0, U=20.0, US=5.0e-3,  Ad_mm2=(20.2, 24.4), **_KB150),
+    "8c": dict(I=200.0, U=22.0, US=5.0e-3,  Ad_mm2=(21.2, 22.7), **_KB200),
+    "7a": dict(I=200.0, U=22.0, US=5.0e-3,  Ad_mm2=(21.2, 22.7), **_KB200),
+    # 7b/7c MEASURED 2026-12-07 (ou-fig7-validation-setup.md sec. 6): range =
+    # blind face-only .. outer outline, two readings. wf 95.8-97.6 / 130.9-138.6.
+    "7b": dict(I=200.0, U=22.0, US=8.3e-3,  Ad_mm2=(13.06, 13.30), **_KB200),
+    "7c": dict(I=200.0, U=22.0, US=11.7e-3, Ad_mm2=(12.65, 13.40), **_KB200),
 }
 OU_CONDITION      = None    # "8a" | "8b" | "8c". r_b is fitted on 8c ONLY.
 OU_AD_PICK        = "mid"   # where in the measured A_d range: lo | mid | hi.
@@ -208,8 +231,46 @@ OU_DROP_T         = 2673.0  # K. FIXED, NOT A FREE PARAMETER (CLAUDE.md,
 # resolved at all or time-averaged as Ou does -- are an OPEN DECISION
 # (CLAUDE.md). The generator refuses an Ou case until both are set. H_d does
 # not depend on them: it is mass rate x enthalpy only.
-OU_DROP_R         = None    # m
-OU_DROP_V         = None    # m/s
+OU_DROP_R         = None    # m    (None -> the condition's K&B value)
+OU_DROP_V         = None    # m/s  (None -> the condition's K&B value)
+
+# --- command-line selection of an Ou steel case (2026-12-07) --------------
+#     make_waam_case.py --ou 7a [--eta 0.77] [--material AISI1040]
+#                       [--rb 2.0e-3] [--end 6.0] [--case DIR]
+# --ou switches on ARC_MODEL "ou", the Fig. 7 decisions (user, 2026-12-07,
+# docs/analysis/ou-fig7-validation-setup.md) and the NEW MESH (MESH_V2):
+#   eta 0.77 (sensitivity 0.70 / 0.86, Haelsig's measured eta_eff band);
+#   AISI1040 (substrate solidus 1745 K sets width at the substrate line;
+#     H13 is the sensitivity pair); OU_AD_PICK mid (a CHOSEN point);
+#   droplet_momentum pressure (Ou Eq. 9, time-averaged momentum ONLY --
+#     mass and enthalpy are still discrete spheres);
+#   darcy_A Carman-Kozeny at d = 15 um from the case's own viscosity;
+#   arc Lorentz + arc pressure with ONE column radius (= r_b), no gas jet.
+# Without --ou nothing below changes and the Al-5Mg build is as before.
+def _argval(flag, cast=str):
+    if flag in sys.argv:
+        i = sys.argv.index(flag)
+        if i + 1 >= len(sys.argv):
+            sys.exit(f"ERROR: {flag} needs a value")
+        return cast(sys.argv[i + 1])
+    return None
+
+MESH_V2  = False
+ARC_X0   = -0.010
+CASE_CLI = _argval("--case", Path)
+if _argval("--ou") is not None:
+    ARC_MODEL     = "ou"
+    OU_CONDITION  = _argval("--ou")
+    ARC_ETA_OU    = _argval("--eta", float) or 0.77
+    OU_MATERIAL   = _argval("--material") or "AISI1040"
+    ARC_RB        = _argval("--rb", float) or 2.0e-3   # first 7a run (user)
+    OU_AD_PICK    = _argval("--ad") or "mid"
+    DROP_MOMENTUM = "pressure"
+    DARCY_A       = "CK"          # 180*mu/DARCY_D_M^2 from the case's metal
+    MESH_V2       = True
+    if OU_CONDITION in OU_CONDITIONS:
+        OU_DROP_R = OU_DROP_R or OU_CONDITIONS[OU_CONDITION].get("drop_R")
+        OU_DROP_V = OU_DROP_V or OU_CONDITIONS[OU_CONDITION].get("drop_V")
 
 # Ou SOURCE vs Ou STEEL VALIDATION. ARC_MODEL "ou" alone swaps the heat source
 # and keeps every Zhao/Al-5Mg condition (case A). Setting OU_CONDITION also
@@ -232,6 +293,11 @@ if OU_STEEL:
     if OU_AD_PICK not in ("lo", "mid", "hi"):
         sys.exit("ERROR: OU_AD_PICK must be 'lo', 'mid' or 'hi'")
     _c = OU_CONDITIONS[OU_CONDITION]
+    if _c["Ad_mm2"] is None:
+        sys.exit(f"ERROR: {OU_CONDITION} has no measured deposit area yet. Measure "
+                 f"it from the macrograph (tools/macrograph_area.py + a blind "
+                 f"check) and enter it in OU_CONDITIONS; Table 2's range is "
+                 f"not a value.")
     _lo, _hi = _c["Ad_mm2"]
     OU_AD = {"lo": _lo, "mid": 0.5*(_lo + _hi), "hi": _hi}[OU_AD_PICK]*1e-6  # m2
     # Everything the Zhao/Goldak path sets, overridden for the Ou condition.
@@ -337,6 +403,46 @@ EXPAND    = 2.0             # coarsest/finest cell within a graded section.
 
 END_TIME, WRITE_EVERY, DT = 0.5, 0.02, 1e-5
 
+# --- NEW MESH (MESH_V2), 2026-12-07: the Ou steel validation ---------------
+# Spec: docs/analysis/ti64-start.md "New mesh", applied to Ou 2018 Fig. 7.
+#  * HEADROOM: top at +12 mm (24 cells of 0.5 mm). Case A froze spatter at
+#    its +5 mm ceiling and the spawns under it were blocked; a steel crown of
+#    3.7-3.8 mm (Fig. 7a = 8c, measured) plus standoff 0.5 plus a 1.75 mm
+#    K&B droplet already reaches ~6 mm.
+#  * PLATE ENDS on their own WALL patch (plateEnds). The substrate's x-end
+#    faces used to belong to 'outlet', where inletOutlet T/alpha flip on
+#    round-off phi: a 300 K sink (~125 W late in case A, its largest loss)
+#    and a metal leak (16.7 mm3 by 1.2 s). Two blocks stacked at z = 0 so
+#    the end faces split exactly at the substrate surface; 'outlet' keeps
+#    only the gas above it.
+#  * SUBSTRATE 4 mm: Ou's plate (250 x 150 x 4 mm AISI 1040).
+#  * ARC START clear of the ends: >= 3*r_b + pool length (ti64-start.md).
+#    Arc -5 -> +25 mm over 6 s at 5 mm/s; x-ends 15 mm beyond both, i.e.
+#    5 r_b at r_b = 3 mm (the pre-registered upper bound).
+#  * y +-15 mm, fine to +-6 mm: Ou's widest section (7a computed) is 9.5 mm.
+#    The y and x faces are TRUNCATIONS of Ou's 250 x 150 mm plate, not its
+#    edges, so they carry Ou 2021's domain-boundary h = 8.4 W/m2K.
+H_WALL = 80.0                  # Zhao Table 3 Eq. 29 (Al-5Mg cases)
+if MESH_V2:
+    X0, X1   = -0.020, 0.040
+    FX0, FX1 = -0.012, 0.033
+    Z0, Z1   = -0.004, 0.012
+    ARC_X0   = -0.005
+    H_WALL   = 8.4             # Ou 2021 Sec. 2.1, domain boundary
+    # The arc has no off-switch: endTime DEFINES the track. Fix the TRACK
+    # (30 mm), not the time, so 7b/7c at 8.3/11.7 mm/s stay on the plate.
+    TRACK    = 0.030
+    END_TIME = _argval("--end", float) or round(TRACK/TRAVEL, 3)
+    if ARC_X0 + TRAVEL*END_TIME > X1 - 0.010:
+        sys.exit(f"ERROR: arc ends at x = {1e3*(ARC_X0 + TRAVEL*END_TIME):.1f} mm, "
+                 f"within 10 mm of the plate end at {1e3*X1:g} mm.")
+    WRITE_EVERY = 0.1
+    _tag = lambda v: f"{v:g}".replace(".", "p")
+    CASE = (HOME / "thesis/cases/ou-steel" /
+            f"ou{OU_CONDITION}-{OU_MATERIAL}-eta{_tag(ARC_ETA_OU)}-rb{_tag(ARC_RB*1e3)}")
+if CASE_CLI is not None:
+    CASE = CASE_CLI.resolve()
+
 SIGMA_E_GAS = 3.65             # metal 3.65e6 * the 1e-6 baseline ratio
 if OU_STEEL:                   # same 1e-6 ratio, against the steel's own value
     SIGMA_E_GAS = 1e-6*float(re.search(
@@ -414,7 +520,10 @@ def walls(body):
     effects landed in the same number with no way to separate them. Only T
     distinguishes them; every other field treats them alike.
     """
-    return {"substrateBottom": dict(body), "farField": dict(body)}
+    w = {"substrateBottom": dict(body), "farField": dict(body)}
+    if MESH_V2:
+        w["plateEnds"] = dict(body)
+    return w
 
 
 def vol(obj, cls, dims, internal, patches, loc="0"):
@@ -493,14 +602,14 @@ FIELDS = {
      **symm(),
      # written separately, not via walls(), because they remain independently
      # variable for sensitivity runs even though both now carry Eq. 29
-     "substrateBottom": {"type": "externalWallHeatFluxTemperature",
-                         "mode": "coefficient", "h": "uniform 80",
-                         "Ta": "uniform 300", "kappaMethod": "lookup",
-                         "kappa": "kappa", "value": "uniform 300"},
-     "farField":        {"type": "externalWallHeatFluxTemperature",
-                         "mode": "coefficient", "h": "uniform 80",
-                         "Ta": "uniform 300", "kappaMethod": "lookup",
-                         "kappa": "kappa", "value": "uniform 300"}}),
+     # h = H_WALL: 80 (Zhao Eq. 29) on the Al mesh; 8.4 (Ou 2021 domain
+     # boundary) on MESH_V2, where these faces are truncations of Ou's plate.
+     **{k: {"type": "externalWallHeatFluxTemperature",
+            "mode": "coefficient", "h": f"uniform {H_WALL:g}",
+            "Ta": "uniform 300", "kappaMethod": "lookup",
+            "kappa": "kappa", "value": "uniform 300"}
+        for k in (("substrateBottom", "farField", "plateEnds") if MESH_V2
+                  else ("substrateBottom", "farField"))}}),
 
  "p_rgh": vol("p_rgh", "volScalarField", "[1 -1 -2 0 0 0 0]", "0", {
      "inlet":    {"type": "totalPressure", "p0": "uniform 0",
@@ -555,9 +664,44 @@ def _metal_props(path):
         d += {"{": 1, "}": -1}.get(txt[j], 0); j += 1
     metal, top = txt[i:j], txt[:i] + txt[j:]
     num = lambda key, src: float(re.search(rf"\b{key}\s+([-+0-9.eE]+)\s*;", src).group(1))
-    cp = [float(x) for x in re.search(r"\bpoly_cp\s*\(([^)]*)\)", metal).group(1).split()]
+    poly = lambda key: [float(x) for x in
+                        re.search(rf"\b{key}\s*\(([^)]*)\)", metal).group(1).split()]
     tref = float(re.search(r"\bTRef\s+TRef\s+\[[^]]*\]\s*([-+0-9.eE]+)", top).group(1))
-    return num("rho", metal), num("LatentHeat", metal), cp, tref
+    P = lambda c: (lambda T: sum(ck*T**k for k, ck in enumerate(c)))
+    Pint = lambda c: (lambda a, b: sum(ck*(b**(k + 1) - a**(k + 1))/(k + 1)
+                                       for k, ck in enumerate(c)))
+    if not re.search(r"\bpoly_cp_solid\s*\(", metal):
+        cp = poly("poly_cp")              # legacy single polynomial
+        return num("rho", metal), num("LatentHeat", metal), Pint(cp), tref
+    # TWO-BRANCH cp, exactly as createFields.H cpMetalIntegral: solid and
+    # liquid pieces analytic, the mushy blend eL*cpL + (1-eL)*cpS by 5-point
+    # Gauss-Legendre (exact to degree 9). Until 2026-12-07 this function read
+    # only poly_cp and crashed on every two-branch file, so the Ou steel H_d
+    # path had never run from the generator.
+    cs, cl = poly("poly_cp_solid"), poly("poly_cp_liquid")
+    TS, TL = num("Tsolidus", metal), num("Tliquidus", metal)
+    gxw = ((-0.9061798459386640, 0.2369268850561891),
+           (-0.5384693101056831, 0.4786286704993665),
+           ( 0.0,                0.5688888888888889),
+           ( 0.5384693101056831, 0.4786286704993665),
+           ( 0.9061798459386640, 0.2369268850561891))
+    def integral(a, b):
+        sgn = -1.0 if b < a else 1.0
+        lo, hi = min(a, b), max(a, b)
+        tot = 0.0
+        if lo < TS:
+            tot += Pint(cs)(lo, min(hi, TS))
+        if hi > TL:
+            tot += Pint(cl)(max(lo, TL), hi)
+        m0, m1 = max(lo, TS), min(hi, TL)
+        if m1 > m0:
+            hm, cm = 0.5*(m1 - m0), 0.5*(m1 + m0)
+            for x, w in gxw:
+                T = cm + hm*x
+                eL = min(max((T - TS)/(TL - TS), 0.0), 1.0)
+                tot += hm*w*(eL*P(cl)(T) + (1.0 - eL)*P(cs)(T))
+        return sgn*tot
+    return num("rho", metal), num("LatentHeat", metal), integral, tref
 
 # --- eta_2 and the Goldak power, from Zhu Eq. 9 ---------------------------
 # Zhu writes the eta_2 numerator as droplet volume x frequency. There is no
@@ -572,10 +716,9 @@ if ARC_MODEL != "ou" and abs(_DROP_F - 30.0) > 1.0:   # Zhao's 30 Hz; not Ou
              f"30 Hz. Zhao Eq. 30 ties r_d to the wire feed; check DROP_R, "
              f"WIRE_D, WIRE_V.")
 
-_rho, _L, _cp, _tref = _metal_props(MATS)
-_int   = lambda T: sum(c*T**(k + 1)/(k + 1) for k, c in enumerate(_cp))
+_rho, _L, _cpint, _tref = _metal_props(MATS)
 T_AMB  = _tref
-H_DROP = (_int(DROP_T) - _int(_tref)) + _L                          # J/kg
+H_DROP = _cpint(_tref, DROP_T) + _L                                 # J/kg
 P_DROP = _rho*WIRE_VDOT*H_DROP                                      # W
 ETA_2     = P_DROP/(ARC_U*ARC_I)
 ETA_1     = ETA_TOTAL - ETA_2
@@ -632,7 +775,8 @@ else:
 _DC = (("Zhao Eq. 30 from the wire feed", "measured after separation, not fed",
         "Zhao Table 3 velocity-inlet", "pi*(d/2)^2*Vw, halved by 'sym'")
        if not OU_STEEL else
-       ("OU_DROP_R -- open decision, see generator", "OU_DROP_V -- open decision",
+       ("K&B PIT radius at this current (droplet-model-derivation.md sec. 5)",
+        "K&B velocity chain, NOT validated (ibid. sec. 7); momentum only via pressure",
         "2673 K FIXED (Y&D 1999; not a free parameter)",
         f"A_d*U_S, A_d measured {OU_AD*1e6:.2f} mm2 ({OU_CONDITION}, {OU_AD_PICK}); halved by 'sym'"))
 DROPLET_BLOCK = f"""
@@ -701,6 +845,48 @@ arc_p_zmax_m      0.003;            // applied below arc_z0 + this. Keeps the
                                     // 228 Pa is ~6x a droplet's own weight.
 sym               {SYM};            // {SYM} domain -> target {ARC_POWER*(0.5 if SYM=="half" else 1.0):g} W
 {DROPLET_BLOCK}"""
+
+if MESH_V2:
+    # Ou steel (user, 2026-12-07): ONE arc-column radius for heat, pressure
+    # and current, so the fit keeps one free parameter. No shielding-gas jet
+    # (Ou has no gas phase; its gas cooling is folded into h_c). Each scalar
+    # below is rewritten from r_b, so arc pressure and Lorentz MOVE when r_b
+    # is fitted; both scale as I^2, 2.2x Zhao's 135 A at 200 A.
+    #
+    # CONVENTIONS DIFFER, so "same radius" means the same Gaussian SIGMA:
+    #   heat      exp(-r^2/(2 rb^2))   updateArcSource.H     -> sigma = rb
+    #   pressure  exp(-r^2/(2 sp^2))   updateArcPressure.H   -> sp = rb
+    #   current   exp(-r^2/sj^2)       updateArcLorentz.H    -> sj = sqrt(2) rb
+    _SP = ARC_RB
+    _SJ = _math.sqrt(2.0)*ARC_RB
+    _mech_old = CASE_PARAMS[CASE_PARAMS.index("arc_x0_m"):CASE_PARAMS.index("sym ")]
+    _mech_new = f"""arc_x0_m          {ARC_X0};           // torch start. Domain x[{X0*1e3:g},{X1*1e3:g}] mm; the arc
+                                    // runs {ARC_X0*1e3:g} -> {(ARC_X0+TRAVEL*END_TIME)*1e3:g} mm over {END_TIME:g} s.
+                                    // NO OFF-SWITCH: endTime sets the track.
+arc_y0_m          0;
+arc_z0_m          0;                // substrate top surface
+
+// Arc pressure, Zhao Eq. 25:  P = mu0*I^2/(8*pi*sp^2) * exp(-r^2/(2*sp^2))
+// sp = r_b. Peak {5e-8*ARC_I*ARC_I/_SP**2:.1f} Pa, surface integral {1e-7*ARC_I*ARC_I*1e3:.2f} mN.
+arc_current_A     {ARC_I:g};
+sigma_p_m         {_SP:.6g};        // = arc_rb_m (one column radius, user 2026-12-07)
+arc_p_zmax_m      {Z1:g};           // UNGATED within the domain. The 3 mm gate
+                                    // of the Al cases would cut the pressure
+                                    // off a 3.8 mm steel crown, and no fixed z
+                                    // separates crown from droplet (droplets
+                                    // spawn 0.5 mm above the crown). Cost: an
+                                    // airborne droplet feels the pressure for
+                                    // ~10 ms of each ~25 ms cycle (~5% of the
+                                    // arc force, recorded in PROVENANCE).
+
+// Arc Lorentz force, Zhao Eqs. 22-24 (derived form), in the SUBSTRATE slab
+// z0-L .. z0 only (updateArcLorentz.H): none in the deposit above z = 0.
+arc_lorentz       true;
+sigma_j_m         {_SJ:.6g};        // = sqrt(2)*arc_rb_m: same sigma as the heat
+substrate_L_m     {-Z0:g};          // Ou's 4 mm plate
+// No gas_* keys: no shielding-gas jet (Ou has no gas phase).
+"""
+    CASE_PARAMS = CASE_PARAMS.replace(_mech_old, _mech_new)
 
 G_DICT = HEAD.format(cls="uniformDimensionedVectorField", loc="constant",
                      obj="g") + """// WRITTEN, NOT COPIED, and that distinction is the point of this file.
@@ -814,6 +1000,9 @@ def blockmesh():
         ysym = "    symmetry        { type symmetryPlane; faces ((0 1 5 4)); }\n"
         yfar = "((3 2 6 7))"
 
+    if MESH_V2:
+        return _blockmesh_v2(nx, ny, gx, gy, ysym)
+
     s = HEAD.format(cls="dictionary", loc="system", obj="blockMeshDict")
     s += f"""convertToMeters 1;
 
@@ -855,6 +1044,73 @@ mergePatchPairs ();
 // ************************************************************* //
 """
     return s, nx*ny*nz, (nx, ny, nz)
+
+
+def _blockmesh_v2(nx, ny, gx, gy, ysym):
+    """MESH_V2: two blocks stacked at z = 0, identical x/y grading so the
+    shared face is conformal. The split exists only so the substrate's x-end
+    faces (z < 0) can be the WALL patch plateEnds while the gas above them
+    stays on the open 'outlet'. Uniform CELL in z throughout."""
+    if SYM != "full":
+        sys.exit("ERROR: MESH_V2 is written for the full domain only.")
+    nzl, nzu = round(-Z0/CELL), round(Z1/CELL)
+    if abs(nzl*CELL + Z0) > 1e-12 or abs(nzu*CELL - Z1) > 1e-12:
+        sys.exit("ERROR: MESH_V2 needs Z0 and Z1 on whole cells.")
+    s = HEAD.format(cls="dictionary", loc="system", obj="blockMeshDict")
+    s += f"""convertToMeters 1;
+
+// MESH_V2 (make_waam_case.py, 2026-12-07): substrate block z[{Z0*1e3:g},0] mm
+// and gas block z[0,{Z1*1e3:g}] mm. plateEnds = substrate x-ends (wall).
+vertices
+(
+    ({X0} {Y0} {Z0})
+    ({X1} {Y0} {Z0})
+    ({X1} {Y1} {Z0})
+    ({X0} {Y1} {Z0})
+    ({X0} {Y0} 0)
+    ({X1} {Y0} 0)
+    ({X1} {Y1} 0)
+    ({X0} {Y1} 0)
+    ({X0} {Y0} {Z1})
+    ({X1} {Y0} {Z1})
+    ({X1} {Y1} {Z1})
+    ({X0} {Y1} {Z1})
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ({nx} {ny} {nzl})
+    simpleGrading
+    (
+        {gx}
+        {gy}
+        1
+    )
+    hex (4 5 6 7 8 9 10 11) ({nx} {ny} {nzu})
+    simpleGrading
+    (
+        {gx}
+        {gy}
+        1
+    )
+);
+
+edges ();
+
+boundary
+(
+    inlet           {{ type patch; faces ((8 9 10 11)); }}
+    outlet          {{ type patch; faces ((4 7 11 8) (5 6 10 9)); }}
+    plateEnds       {{ type wall;  faces ((0 3 7 4) (1 2 6 5)); }}
+    substrateBottom {{ type wall;  faces ((0 1 2 3)); }}
+    farField        {{ type wall;  faces ((3 2 6 7) (0 1 5 4) (7 6 10 11) (4 5 9 8)); }}
+);
+
+mergePatchPairs ();
+
+// ************************************************************* //
+"""
+    return s, nx*ny*(nzl + nzu), (nx, ny, nzl + nzu)
 
 
 SETFIELDS = HEAD.format(cls="dictionary", loc="system", obj="setFieldsDict") + """// Everything starts as argon; every cell below z = 0 becomes metal. The box is
@@ -973,6 +1229,7 @@ runApplication -s cellVolumes postProcess -func writeCellVolumes -time 0
 
 # ============================================================ build
 def main():
+    global DARCY_A        # "CK" is resolved against the case's own viscosity
     force = "--force" in sys.argv
 
     # A half domain is a mirror about y = 0. A field along x or z is not
@@ -1057,6 +1314,8 @@ def main():
         _nu = float(re.search(r"\bnu\s+([-+0-9.eE]+)\s*;", props).group(1))
         _rho = float(re.search(r"\brho\s+([-+0-9.eE]+)\s*;", props).group(1))
         _mu = _nu*_rho
+        if DARCY_A == "CK":       # Carman-Kozeny at DARCY_D_M, this metal's mu
+            DARCY_A = 180.0*_mu/DARCY_D_M**2
         _d = (180.0*_mu/DARCY_A)**0.5
         props = props.rstrip() + f"""
 
@@ -1164,7 +1423,7 @@ darcy_A           {DARCY_A:.6g};
       ./Allrun
 
   GATE -- what to check in log.laserbeamFoam:
-    1.  "Arc: Goldak double ellipsoid"  with af=3mm ar=6mm b=4mm c=4mm
+    1.  {"Arc (Ou, rb ...)" if ARC_MODEL == "ou" else '"Arc: Goldak double ellipsoid"  with af=3mm ar=6mm b=4mm c=4mm'}
     2.  "Arc: ... W in metal below the surface, renormalised x..."
         raw should be NEAR 100% of target. Well below means the ellipsoid is
         hanging off the plate -- widen the domain, do not adjust the power.

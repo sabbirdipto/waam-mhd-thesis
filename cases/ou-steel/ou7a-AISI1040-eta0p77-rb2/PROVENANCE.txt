@@ -1,0 +1,45 @@
+ou7a-AISI1040-eta0p77-rb2 -- Ou 2018 Fig. 7a (= Fig. 8c) r_b FIT, run 1
+Built 2026-12-07 by:  python3 tools/make_waam_case.py --ou 7a
+Solver: laserbeamFoam built from 28a5eb3 (binary 2026-12-06 14:28:42, 30 s after
+that commit; no src/ change since). Full record: docs/analysis/ou-fig7-validation-setup.md
+
+CONDITION   200 A, 22 V, 5 mm/s. A_d 21.95 mm2 = mid of the MEASURED 21.2-22.7
+            (a CHOSEN point) -> wf 97.0 mm/s, Vdot 1.0975e-7 m3/s.
+MATERIAL    AISI1040, one metal phase (H13 is the sensitivity pair).
+ENERGY      eta 0.77 (sens. 0.70/0.86). Hd = 1541.0 W (T_d 2673 K fixed,
+            staged two-branch int cp + L 2.7e5 [CHOSEN]). Surface 1847.04 W.
+DROPLETS    K&B R 0.873 mm, v 0.575 m/s. droplet_momentum pressure: momentum
+            time-averaged (Ou Eq. 9); MASS AND ENTHALPY STILL DISCRETE SPHERES
+            (39.4 Hz, 39 J each, spacing 0.127 mm). Setup doc sec. 3.
+MUSH        darcy_A 5.12e9 = Carman-Kozeny 180*mu/d^2, mu 6.4e-3, d 15 um.
+ARC FORCES  ONE column radius: sigma_p = r_b, sigma_j = sqrt(2) r_b (the Lorentz
+            code uses exp(-r^2/sj^2)). Arc pressure and Lorentz therefore MOVE
+            whenever r_b is fitted, and both scale as I^2: 2.2x Zhao's 135 A.
+            Lorentz acts in the substrate slab only. arc_p_zmax at the domain
+            top (no gate): airborne droplets feel ~5% of the arc force.
+            No shielding-gas jet (Ou has no gas phase).
+CONVECTION  h_conv 8 W/m2K on the free surface: Ou 2021 uses 8 (natural) and 80
+            within the arc radius; this solver takes ONE value, so the radial
+            variation is not reproducible without a code change (~24 W scale).
+            Walls (bottom, farField, plateEnds) h = 8.4 (Ou 2021 domain boundary).
+MESH        MESH_V2: x[-20,40] y[-15,15] z[-4,12] mm, 112x50x32 = 179,200 cells,
+            0.5 mm core; plateEnds wall patch; arc -5 -> +25 mm over 6.0 s.
+
+=== PRE-REGISTRATION of r_b -- written 2026-12-07, BEFORE any fitted result ===
+r_b = sigma of Ou 2018 Eq. 4, Jh ~ exp(-r^2/(2 r_b^2)).
+REGISTERED RANGE: sigma in [1, 3] mm (user, 2026-12-07). The test: does the
+value fitted on 7a land inside it?
+ Upper 3 mm: a source depositing most of its heat outside the metal it melted
+   is not physical. 8c/7a section width at the substrate line 6.88 mm (half
+   3.44). Fraction of power inside a = 1 - exp(-a^2/2sigma^2) is 50% at
+   sigma = 2.92 mm.  NOTE: the "95% within 2.45 sigma" criterion would give
+   sigma <= 1.40 mm instead; the registered 3 mm follows the 50% criterion.
+ Lower 1 mm: narrower than the Goldak transverse profile that produced
+   comparable pools in our cases. NOTE: Goldak b = 4 mm is sigma 1.633 mm, so
+   that reasoning literally gives 1.63; 1 mm is looser than its reasoning.
+ First run r_b = 2.0 mm: Goldak-equivalent 1.633 mm (135 A, Al) scaled by
+   I^0.3-0.5 from 135 to 200 A (x1.13-1.22) -> 1.84-1.99 mm.
+ Withdrawn: "2-4 mm from GMAW arc-flux measurements" (no convention, unsourced).
+FIT TARGET (proposed): fused width at z = 0 on a quasi-steady plane,
+ 6.88 +- 0.15 mm (photo, scale bar; blind 6.94). Checks: A_d (mass-fixed),
+ crown 3.74-3.84 mm, penetration soft.

@@ -53,8 +53,10 @@ def bg_white_blue(c):            # Fig 8a: white card (~190) or blue backing
     return min(c) > 160 or (c[2]-c[0] > 10 and c[2] >= c[1])
 def bg_white_blue_dark(c):       # Fig 8b: dimmer white (~165), weak blue, dark shadow
     return min(c) > 145 or (c[2]-c[0] > 6 and c[2] >= c[1]) or max(c) < 95
-def bg_black(c):                 # Fig 8c / 7a: black backing
+def bg_black(c):                 # Fig 8c / 7a / 7c: black backing
     return max(c) < 75
+def bg_dark_grey(c):             # Fig 7b: dark grey backing (~35-75) with ruler
+    return sum(c)/3.0 < 90       # stripes (<75); bead face ~120-140; 90 ~ half-max
 
 # xc: first photo column (centreline); ys: substrate-line row; ytop: first row
 # scanned (below any ruler); xr: right scan limit; bar: scale-bar length, px per 3 mm
@@ -63,6 +65,12 @@ PANELS = {
     "8b 3000 W": dict(img="fig8-000.ppm", xc=463, ys=945,  ytop=734,  xr=808, bar=193, f=bg_white_blue_dark, ys_unc=7, cap=True),
     "8c 4400 W": dict(img="fig8-000.ppm", xc=464, ys=1618, ytop=1364, xr=766, bar=192, f=bg_black,           ys_unc=2),
     "7a (= 8c photo)": dict(img="fig7-001.ppm", xc=485, ys=280, ytop=18, xr=785, bar=200, f=bg_black,         ys_unc=2),
+    # Fig. 7b/7c (2026-12-07): bars by HALF-MAX ends, 612.3-819.6 and 619.0-824.1 at rows
+    # 1194-1203 / 1904-1913 (half-max ends); substrate line = first light row
+    # right of the toe (7b: 972-975 across x 750-810) / last black row (7c:
+    # 1677-1679 across x 730-820). Travel speeds from the Fig. 7 caption.
+    "7b 8.3 mm/s": dict(img="fig7-001.ppm", xc=492, ys=973,  ytop=780,  xr=815, bar=207.3, f=bg_dark_grey,  ys_unc=3, US=8.3),
+    "7c 11.7 mm/s": dict(img="fig7-001.ppm", xc=503, ys=1679, ytop=1462, xr=824, bar=205.1, f=bg_black,   ys_unc=3, US=11.7),
 }
 
 
@@ -116,8 +124,8 @@ def write_overlay(img, p, F, out, scale=2, pad=20):
 
 def main():
     d = Path(sys.argv[1]); ov = "--overlay" in sys.argv
-    RW, US = 0.6, 5.0                                   # mm, mm/s (Table 2)
-    print(f"mass conservation at 63 mm/s: A_d = pi*rw^2*wf/US = {math.pi*RW*RW*63/US:.2f} mm2\n")
+    RW, US0 = 0.6, 5.0                                  # mm, mm/s (Table 2)
+    print(f"mass conservation at 63 mm/s: A_d = pi*rw^2*wf/US = {math.pi*RW*RW*63/US0:.2f} mm2 (at 5 mm/s)\n")
     print(f"{'panel':16s} {'px/mm':>6s} {'A_d mm2':>9s} {'h mm':>6s} {'w_base':>7s} {'+-ys':>5s} {'+-bar':>6s} {'implied wf mm/s':>16s}")
     imgs = {}
     for name, p in PANELS.items():
@@ -128,6 +136,7 @@ def main():
         top = min(y for y in F if F[y])
         wb = 2*(F[p["ys"]-1]-p["xc"])/k
         dys = wb*p["ys_unc"]/k; dbar = A*2*2/p["bar"]
+        US = p.get("US", US0)
         wf = lambda a: a*US/(math.pi*RW*RW)
         print(f"{name:16s} {k:6.1f} {A:9.2f} {(p['ys']-top)/k:6.2f} {wb:7.2f} {dys:5.2f} {dbar:6.2f} {wf(A):16.1f}")
         if p.get("cap"):

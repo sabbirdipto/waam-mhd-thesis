@@ -1,0 +1,307 @@
+# Ou 2018 Fig. 7 validation: setup, decisions, droplet gap, pre-registration
+
+**Date:** 2026-12-07. **Supersedes** the Ti-6Al-4V plan in `ti64-start.md`
+as the validation route. The Ou steel validation is UNPARKED.
+
+## 1. Why Fig. 7, and why steel (user, 2026-12-07)
+
+- **Ti is dropped as the validation alloy.** Ayed et al. 2020, the only Ti
+  experiment Ou uses, ran **CMT**. CMT is contact transfer with an
+  intermittent arc, so validating a DC model against it would mean switching
+  off the terms that make it a DC model.
+- **Ou 2018's experiments are DC MIG/MAG on a Panasonic source**, the same
+  process family as this solver.
+- **Fig. 7 is one current at three travel speeds:** (a) 5, (b) 8.3,
+  (c) 11.7 mm/s, all at 200 A / 22 V (Ou 2018 Table 2 and the Fig. 7
+  caption). `r_b` is fitted on 7a and then PREDICTS 7b and 7c at the same
+  arc.
+- **7a IS 8c.** It is the same photograph and the same computed contour
+  (`ou-fig8-deposit-areas.md`). It therefore carries 8c's measured
+  A_d = 21.2–22.7 mm².
+- **7b and 7c need their own A_d.** Table 2 collapses their wire feeds into
+  "68–143 mm/s", so the feed has to come from the macrographs (sec. 6).
+
+## 2. Decisions (user, 2026-12-07)
+
+| item | decision | note |
+|---|---|---|
+| material | **AISI1040** baseline, **H13** sensitivity | The primary target is width at the substrate line, set by the substrate solidus (1745 K). All-H13 would melt it 160 K early (1585 K). One metal phase, so the H13 run bounds the one-phase error. |
+| A_d pick | **mid** | a CHOSEN point within the measured range, not a measured value |
+| η | **0.77**, sensitivity **0.70 / 0.86** | Häelsig's measured η_eff band for steel GMAW; Ou's 0.67 sits below all of it (Erratum 8) |
+| droplet momentum | **pressure** (Ou Eq. 9, momentum-flux form) | time-averages the MOMENTUM only (sec. 3) |
+| droplet R, v | **K&B: 0.873 mm, 0.575 m/s** at 200 A | `droplet-model-derivation.md` sec. 5. Ou's 0.3 mm cannot deposit on this mesh (sec. 3) |
+| darcy_A | **Carman–Kozeny 5.12e9** | 180·μ/d², μ = 6.4e-3 Pa·s (AISI 1040), d = 15 µm, the same d as the Al decision. Ou's 1.6e11 would imply d = 2.7 µm |
+| arc forces | **Lorentz + arc pressure, ONE column radius = r_b, no gas jet** | Ou has no gas phase. Pressure and Lorentz MOVE when r_b is fitted, and both scale as I²: 2.2× Zhao's 135 A at 200 A |
+| h_c | **8 W/m²K** on the free surface (`h_conv_Wm2K`) | Ou 2021 uses 8 (natural) and 80 within the arc radius (forced, shielding gas). The solver takes ONE value, so the radial variation cannot be reproduced without a code change. Second-order: convective loss was ~24 W in case A |
+| walls | **h = 8.4 W/m²K** on substrateBottom, farField, plateEnds | Ou 2021 domain boundary. The y and x faces truncate Ou's 250 × 150 mm plate; they are not its edges |
+
+### One column radius: the conventions differ
+
+The three distributions are written in different conventions, so "the same
+radius" has to mean the same Gaussian σ:
+
+| term | solver form | key |
+|---|---|---|
+| heat | exp(−r²/(2·r_b²)) | `arc_rb_m` = r_b |
+| pressure | exp(−r²/(2·σ_p²)) | `sigma_p_m` = r_b |
+| current | exp(−r²/σ_j²) | `sigma_j_m` = √2·r_b |
+
+At r_b = 2 mm:
+- the arc-pressure peak is 500 Pa;
+- its surface integral is μ0·I²/(4π) = 4.0 mN.
+
+### Arc-pressure height gate removed
+
+`arc_p_zmax_m` is set to the domain top.
+- The Al cases' 3 mm gate would cut the pressure off a 3.8 mm crown.
+- No fixed z can separate crown from droplet, because droplets spawn 0.5 mm
+  above the crown. This is the same reason `arc_q_zmax_m` was abandoned.
+
+**Cost: some momentum is counted twice.**
+- An airborne droplet is under the pressure for roughly 4–10 ms of each
+  25 ms cycle.
+- 500 Pa on πR² = 2.39 mm² gives about 1.2 mN, against a weight of 0.2 mN.
+- It reaches the pool at about 0.26 m/s instead of about 0.1 m/s.
+- That adds a momentum of about 5e-6 N·s per droplet, which at 39 Hz is
+  about 0.2 mN. That is about 5% of the 4 mN arc force, on top of the Eq. 9
+  pressure, which already carries the droplet momentum.
+
+### The Lorentz force acts only in the substrate slab
+
+`updateArcLorentz.H` applies the Lorentz force for z0 − L ≤ z ≤ z0 only.
+The deposit above z = 0 gets none. This is unchanged from C1; recorded
+here.
+
+## 3. Step 3: the droplet time-averaging gap — VERIFIED, and what it means
+
+**Verified in code (`updateDropletSource.H`, solver `28a5eb3`).**
+- `droplet_momentum pressure` only skips the impulse body force. The
+  momentum then goes through `updateDropletPressure.H` as Eq. 9.
+- **Mass and enthalpy still arrive as discrete spheres.**
+  - Every cell whose CENTRE lies inside a sphere of `droplet_radius_m` is set
+    to α = 1 and T = T_d, at both time levels.
+  - The centre is at (torch x, 0, z_top + standoff + R). z_top is the highest
+    metal cell centre within R of the axis.
+  - The volume owed is carried between spheres, so the MEAN mass rate is
+    exact.
+- The gap recorded in `45fc8cd` stands. No time-averaged mass/enthalpy
+  source exists.
+
+**At 7a (A_d 21.95 mm², 5 mm/s):** V̇ = 109.75 mm³/s, which is a wire feed
+of 97.0 mm/s. The two candidate droplets behave very differently.
+
+### (i) Ou 2021's 0.3 mm droplet deposits NOTHING on this mesh, ever
+
+- z_top is a cell-centre height, so the sphere centre sits at
+  z_top + 0.5 + 0.3 = z_top + 0.8 mm.
+- The nearest centre layers are 0.3 mm and 0.2 mm away in z.
+  - The first is inside only if it is exactly aligned in plan.
+  - The second needs a plan distance ≤ √(0.3² − 0.2²) = 0.224 mm.
+- On the full domain y = 0 is a cell FACE, so the nearest centres are at
+  |y| = 0.25 mm > 0.224.
+- So every spawn catches zero cells. Every step is a blocked retry, and the
+  owed volume grows without bound.
+- H_d (1541 W, 45% of I·U·η) is still subtracted from the arc.
+- The run would then have neither deposit nor droplet heat. This is a
+  geometric certainty, not a resolution degradation.
+
+### (ii) The K&B 0.873 mm droplet works mechanically
+
+- Sphere volume 2.787 mm³ ≈ 22 cells.
+- f = 39.4 Hz, a period of 25.4 ms.
+- 39.1 J per droplet (1541 W / 39.4 Hz).
+- **Spacing 5/39.4 = 0.127 mm**, a quarter of a cell.
+
+What sub-cell spacing means for discrete spheres:
+
+1. **It is not a resolution failure.** Each sphere is resolved, and the
+   carry keeps the mass and enthalpy rates exact. Along x the deposition is
+   continuous at mesh scale: about 8 droplets per 1 mm, roughly 80 per
+   10 mm of pool. The pool sees a near-continuous supply, pulsed at 39 Hz
+   in 39 J lumps.
+2. **The heat goes to a different place from Ou's.**
+   - Ou adds the droplet heat S_V in a cylindrical CAVITY inside the pool,
+     down to the depth h_c of 2018 Eq. A10. This is a sub-surface volumetric
+     source.
+   - Here it arrives as 2673 K metal ON TOP of the crown, at the axis, in a
+     1.75 mm sphere.
+   - This is a model difference, not a numerical one. It mainly affects
+     PENETRATION, which Ou itself attributes to its droplet assumptions
+     (Ou 2021 Sec. 4.2) and which is a soft target here.
+   - Width at the substrate line, the primary target, is less exposed. But a
+     fitted r_b will absorb whatever part of it does reach width.
+3. **Momentum is mostly time-averaged.** In pressure mode the sphere is
+   born at rest. It gains the small extra momentum described in sec. 2 while
+   it falls.
+4. **Airborne interception.** While a droplet falls it shadows πR² of the
+   arc at the axis. At r_b = 2 mm that is 1 − exp(−R²/2r_b²) = 9.1% of the
+   surface power, for about 16% of each cycle, so about 1.5% time-averaged.
+   The energy lands in the pool with the droplet, so it is conserved.
+
+**Conclusion.** The validation can run on discrete K&B spheres. What it
+cannot claim is Ou's droplet-heat distribution. Building a time-averaged
+mass/enthalpy source (wire volume rate at T_d over the arc footprint, with
+H_d still an identity) would close the difference. It is NOT built, and it
+is not needed for the run to be valid as a model of its own.
+
+## 4. PRE-REGISTRATION of r_b — written 2026-12-07, BEFORE any fitted run
+
+r_b is σ in Ou 2018 Eq. 4, Jh ∝ exp(−r²/(2·r_b²)). It is the solver's
+`arc_rb_m`.
+
+**Registered range: σ ∈ [1, 3] mm (user, 2026-12-07).** The test is whether
+the value fitted on 7a lands inside it.
+
+- An earlier statement, "2–4 mm from GMAW arc-flux measurements at
+  100–200 A", is WITHDRAWN. It was given without a convention and cannot be
+  sourced tightly enough to pre-register.
+
+**Upper bound, 3 mm.** A source that deposits most of its heat outside the
+metal it melted is not physical. The width of the photographed 8c/7a
+section at the substrate line is 6.88 mm, a half-width of 3.44 mm
+(`ou-erratum7-computed-vs-experimental.md`; blind 6.94).
+- The fraction of a surface Gaussian's power inside radius a is
+  1 − exp(−a²/(2σ²)).
+- It is 50% at σ = 3.44/√(2 ln 2) = **2.92 mm**, which gives the 3 mm bound.
+- **Consistency note (added by Claude, for the user to check).** The stated
+  reasoning also invokes "95% of the power within 2.45σ". That criterion
+  gives σ ≤ 3.44/2.45 = **1.40 mm**, not 3. The registered 3 mm follows from
+  the 50% ("most of its heat") criterion, not the 95% one. Under the 95%
+  criterion the first run (2.0 mm) would lie outside the range.
+- The bound also uses the fitting target's own width, which makes it a
+  plausibility bound rather than an independent one.
+
+**Lower bound, 1 mm.** Below this the source is narrower than the Goldak
+transverse profile that produced comparable pools in our own cases.
+- **Consistency note.** Goldak b = 4 mm corresponds to σ = b/√6 = 1.633 mm.
+  So "narrower than Goldak" literally gives 1.63 mm. The registered 1 mm is
+  looser than its stated reasoning.
+
+**First run: r_b = 2.0 mm.**
+- Energy-equivalence to Goldak's b = 4 mm gives σ = 1.633 mm, but that
+  anchor is 135 A on aluminium.
+- Arc radius grows roughly as I^0.3–0.5. From 135 to 200 A that scales it by
+  1.13–1.22, giving 1.84–1.99 mm.
+
+**Fit target (proposed; to be confirmed before the second run).**
+- **Primary: fused width at the substrate line** (z = 0) on a quasi-steady
+  plane, 6.88 ± 0.15 mm.
+- **Checks, not targets:**
+  - deposit area, which mass conservation fixes;
+  - crown height, 3.74–3.84 mm;
+  - penetration, soft (Ou Sec. 4.2).
+
+**Predictions.** 7b and 7c are run with the fitted r_b unchanged and every
+other input fixed. The only differences are the travel speed and their
+measured A_d.
+
+## 5. New mesh (MESH_V2) and the 7a case
+
+`tools/make_waam_case.py --ou 7a` (the generator now takes
+`--ou/--eta/--material/--rb/--ad/--end/--case`).
+
+**Domain.**
+- x[−20, +40] mm, fine [−12, +33] mm.
+- y ±15 mm, fine ±6 mm.
+- z[−4, +12] mm, uniform 0.5 mm.
+- 112 × 50 × 32 = **179,200 cells**, 2.03× case A.
+
+**Blocks and patches.**
+- Two blocks are stacked at z = 0.
+- The substrate's x-ends are the WALL patch `plateEnds` (800 faces).
+- `outlet` keeps only the gas above them (2400 faces).
+
+**Track.**
+- The arc runs −5 → +25 mm.
+- The generator fixes the TRACK (30 mm), not the time, so endTime is 6.0 s
+  at 5 mm/s, 3.614 s at 8.3 and 2.564 s at 11.7.
+- Both x-ends are 15 mm beyond the arc: 5 r_b at the registered upper
+  bound.
+
+**Energy.**
+- H_d = 7290 × 1.0975e-7 × 1.9260 MJ/kg = **1541.0 W**. This is the
+  two-branch ∫cp dT from 300 to 2673 K, 1.6560 MJ/kg, plus L = 0.27 MJ/kg
+  ([CHOSEN], unpublished for 1040).
+- Surface power is 3388 − 1541 = **1847.0 W** (54.5% of net).
+- The solver recomputes H_d and accepted the value.
+
+**Two generator bugs found and fixed while building.**
+1. `_metal_props` read only `poly_cp`. It crashed on every two-branch file,
+   so the steel H_d path had never run from the generator. It now
+   integrates exactly as `cpMetalIntegral` does: solid and liquid pieces
+   analytic, the mushy blend by 5-point Gauss–Legendre.
+2. A case directory under `cases/` whose name starts with 1–9 is IGNORED
+   whole by `.gitignore` (`**/[1-9][0-9]*/`, meant for time directories).
+   The steel cases therefore live in `cases/ou-steel/`.
+
+**Cost.** 0.26 s/step on 6 ranks at dt = 1e-5 (the capillary limit is
+~8e-6 s at 0.5 mm). A 6 s run is ~600k steps, so **≈ 45–60 h**.
+
+**One claim from the task statement does not match our measurement.** The
+task says the Fig. 7a bead is ~4.8 mm tall. Our measurements are 3.84 mm
+(reading 1) and 3.74 mm (blind) (`ou-fig8-deposit-areas.md`). The +12 mm
+headroom is ample either way.
+
+## 6. Fig. 7b / 7c deposit areas — MEASURED 2026-12-07
+
+**Method.** `tools/macrograph_area.py` (panels 7b and 7c added), with a
+blind re-measurement by an agent given only the PDF. The blind reader's
+scripts are in the session scratchpad, not the repo.
+
+**Scale bars.** Both readings use the half-max ends. The first pass used
+threshold-run lengths, which were 1–2 px short.
+
+| panel | bar | px/mm |
+|---|---|---|
+| 7b | 612.3–819.6 = 207.3 px | 69.1 |
+| 7c | 619.0–824.1 = 205.1 px | 68.4 |
+
+Blind: 207.3 and 205.2 px.
+
+**Substrate line.**
+- 7b: the first light row right of the toe, 972–975 across x 750–810; 973
+  adopted. Blind 971.2 ± 1.5.
+- 7c: the last black row, 1677–1679; 1679 adopted. Blind 1678.4 ± 1.5.
+
+| | reading 1 (outer) | blind outer / face-only / best | **adopted A_d** (mm²) | **implied wf** (mm/s) | height (mm) | base width (mm) |
+|---|---|---|---|---|---|---|
+| 7b, 8.3 mm/s | 13.27 | 13.30 / 13.06 / 13.18 ± 0.27 | **13.06 – 13.30** | **95.8 – 97.6** | 2.74 / 2.72 | 7.35 / 7.34–7.37 |
+| 7c, 11.7 mm/s | 13.40 | 13.26 / 12.65 / 12.96 ± 0.37 | **12.65 – 13.40** | **130.9 – 138.6** | 3.07 / 3.01–3.04 | 6.51 / 6.39 face, 6.48 outer |
+
+Implied wf = A_d · U_S / (π · 0.6²).
+
+- **Table 2's single "68–143 mm/s" Fig. 7 entry hides two feeds.** 7b (and
+  7a under the outer reading) is about 97 mm/s; 7c is about 135 mm/s.
+  Neither is 68.
+- **7c plate tilt** (blind). The plate line drops from row 1675.3 near the
+  toe to 1679.7 at the edge. If that tilt were real and carried back to the
+  centreline, the area would fall by about 0.5 mm². It is not in the range,
+  since there is no evidence of photo rotation.
+- **Shared systematic: the centreline.** One pixel of crop offset moves the
+  full area by 0.067 mm² (7b) and 0.076 mm² (7c).
+
+### A new disagreement on 7a (= 8c): the crown band
+
+**What the blind reader sees.**
+- A thick band of about 30 px (0.45 mm) between the polished face and the
+  background ON THE CROWN of 7a.
+- It is lilac-grey with specular glints against the olive face.
+- It thins to a 3–5 px rim on the flank, which is how a free surface behind
+  the cut plane, seen slightly from above, would project.
+
+**Its measurement, excluding the band.**
+- **19.8 ± 0.5 mm²**: face-only 19.49, band removed but rim kept 20.04.
+- Crown height **3.27 mm** to the face (3.71 to the band's outer edge).
+- Base width 6.83 mm, which is unaffected.
+
+**What this changes.**
+- The adopted 7a/8c range (21.2–22.7) came from reading 1's outer outline
+  and an earlier blind face-only value. The earlier reader drew the face
+  boundary at a thin highlight and kept this band.
+- If the band is not section, 7a's A_d is 19.5–20.0. Then wf is 86–88 mm/s,
+  not 94–100, and H_d is about 1.40 kW, not 1.54. That adds about +150 W
+  (+8%) of surface power, and the crown target becomes about 3.3 mm, not
+  3.8.
+- The fit target, width at the substrate line, is NOT affected (6.83–6.88).
+
+**Not decided here.** The 7a run launched at the user-specified 21.2–22.7.
