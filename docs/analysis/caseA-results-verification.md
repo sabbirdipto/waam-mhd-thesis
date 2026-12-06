@@ -6,6 +6,48 @@ surface power 1073.849 W (I·U·η − H_d at η = 0.85), darcy_A 1e6, full doma
 endTime 1.2. Copied from C1-c1p6's inputs; changes listed in its PROVENANCE.txt.
 This is **verification**, not comparison. C1 columns below are context only.
 
+## 0. Addendum (later on 2026-12-06): the plate-end defect is ruled out as the cause
+
+Question: does the plate-end defect (heat through ends acting as a 300 K
+wall, plus enthalpy leaving with the 16.7 mm³ of eroded metal) account for
+the residual?
+
+- **The 300 K-wall conduction was already in the audit.** It is the
+  inlet/outlet conduction term, 125-150 W late in the run. The blind check
+  got 125 J from it, and its end-column control volume closes to 0.3 J, so
+  the sampling is adequate. The −188 J residual was AFTER this term.
+- **Metal enthalpy advected out was missing.** Only argon outflow was
+  counted. It is now added to `tools/energy_audit.py` (`2c95d7a`).
+  - Sampled at writes, upwind α/T/ε1 on outflow faces, it adds 4.3 J by
+    1.2 s. **Residual −188.0 → −183.8 J (−8.35%).**
+  - Hard upper bound, independent of flux sampling: metal cannot flow back
+    in (inletOutlet brings α = 0), so at most the 16.7 mm³ deficit left.
+    The hottest metal ever seen in an outlet cell was 837 K, at t = 0.04,
+    α 0.45, with h ≤ 637 kJ/kg including latent heat. So at most **28 J**
+    left with the metal. Outlet-cell metal averages ≤ 40 kJ/kg (about
+    340 K), which makes the realistic figure **1-2 J**.
+  - The 22-60 J estimate assumed the eroded metal left near melting
+    temperature. It left cold: the x = +35 end never warms, and the x = −15
+    end sits at 340-480 K.
+- Even at the bound the residual stays ≥ 156 J (7.1%). **The plate-end
+  defect does not explain it.** The loss is in the near-surface interior
+  (sec. 6), and the same TEqn will run every Ti case.
+
+**Second finding: spatter frozen to the domain ceiling.** Metal reaches the
+top cell layer (z = 4.25-4.75 mm), separated from the bead by a 1.5-2 mm gas
+gap.
+- At t = 0.18 it was a 1,452 K blob.
+- By t = 0.74-1.20 it is cold (340 K), stationary metal at α 0.8-0.9 around
+  x ≈ −7 mm. That is 1.05 mm³ above z = 3 mm at t = 1.0, plus a patch at the
+  y = −15 edge.
+- **This is what blocked the droplet spawns.** zTop is the highest metal
+  within dropR_ of the torch axis. Whenever ceiling metal sat under the torch
+  (writes 0.18, 0.24, 0.26, 0.38, 0.40, 0.44, 0.78, 0.80, 0.98), zTop was
+  4.75 mm and the centre went to 6.355 mm, outside the domain.
+- The log message now says so (sec. 7). The Ti mesh's extra headroom will
+  reduce this, but metal reaching the ceiling at all is unexplained (upward
+  gas velocities reach 3.5 m/s at 0.18 s).
+
 ## Run status
 
 - Launched 05:44. The solver printed `End` and `Finalising parallel run` at
@@ -278,8 +320,10 @@ enthalpy into interface cells.
 - **Energy residual.** A per-step solver-side log of ∫ρh dV and of every
   source and boundary flux. That locates the loss without write-time
   sampling, and needs a small code addition.
-- **Droplet warning text.** Reword it to say "spawn blocked, retrying" when
-  the centre is outside the domain.
+- **Droplet warning text. DONE (`2c95d7a`).** Zero-cell spawns now print
+  `Droplet: spawn BLOCKED, retrying next step (not a resolution problem ...)`
+  with zTop, the centre z and the domain top. The resolution warning is kept
+  for 1-3 cells only. Binary rebuilt.
 
 ## 8. Per write
 

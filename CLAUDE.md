@@ -276,8 +276,11 @@ In `docs/analysis/`:
   `tools/energy_audit.py`, blind-checked: residual −8.5% of input at 1.2 s
   in case A, −7.9% in C1. Inputs are exact (arcSource 1073.849 W, droplets
   761.6 vs H_d 762.2 W); the loss is in the top 0.5 mm + deposit (deep
-  substrate closes). Cause unproven; suspect the temperature-form TEqn with
-  volume-weighted mixture cp at the moving interface.
+  substrate closes). NOT the plate-end defect: its 300 K-wall conduction was
+  already counted, and metal enthalpy outflow adds 4.3 J (hard bound 28 J);
+  residual −183.8 J, −8.35%. Cause unproven; suspect the temperature-form
+  TEqn with volume-weighted mixture cp at the moving interface. Same TEqn
+  runs every Ti case.
 - **The substrate x-ends are on the open `outlet` patch.** inletOutlet T/alpha
   flip on round-off phi: a 300 K sink (~125 W late in the run, the largest
   loss channel) and a metal leak (16.7 mm³ by 1.2 s in A, 18.4 in C1, top
@@ -288,6 +291,10 @@ In `docs/analysis/`:
   write grid is offset. This has corrupted two comparisons — an offset grid put
   a droplet boundary between two "matched" times and produced a 5% mass
   difference that looked like a physical result. Use `adjustableRunTime`.
+- **Zero-cell droplet spawns are BLOCKED SPAWNS** (message reworded in
+  `2c95d7a`; older logs say "the mesh cannot resolve a 2.21 mm droplet",
+  which is wrong). Cause in case A/C1: spatter frozen at the domain ceiling
+  under the torch puts the centre above the domain.
 - **"placed 0 mm3" droplet log lines are RETRIES, not lost metal.** A spawn
   blocked by tall metal under the torch is retried every step. All droplets are
   eventually placed (36 in G1's 1.2 s, 60 in G2's 2.0 s — the exact 30 Hz
