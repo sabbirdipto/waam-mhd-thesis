@@ -1,0 +1,105 @@
+  solidus 815 K, liquidus 906 K  (from constant/transportProperties)
+  mesh: 88,200 cells from 0/  (98 x-planes, 50 y-planes)
+  substrate surface layer at z = -0.250 mm, 4,900 cells
+  Zhao bead width 8.2 mm (reference column shown)
+
+            time  w fuse max   x fuse  w liq max    x liq  w liq @fuse  w melt max   vs Zhao
+               s          mm       mm         mm       mm           mm          mm         %
+  ------------------------------------------------------------------------------------------
+            0.04       0.830   -10.25      0.000        -        0.000       0.830     -89.9
+            0.08       1.964    -9.25      0.000        -        0.000       1.964     -76.0
+             0.1       1.668    -8.75      0.000        -        0.000       1.668     -79.7
+            0.12       2.659    -8.25      0.000        -        0.000       2.659     -67.6
+            0.14       2.977    -8.25      1.862    -8.25        1.862       2.977     -63.7
+            0.16       2.893    -7.75      0.000        -        0.000       2.893     -64.7
+            0.18       3.565    -7.25      1.861    -6.75        1.815       3.565     -56.5
+             0.2       3.279    -7.25      1.309    -6.25        0.000       3.279     -60.0
+            0.22       3.724    -6.25      1.182    -5.75        0.519       3.724     -54.6
+            0.24       3.796    -5.75      2.579    -5.25        2.446       3.796     -53.7
+            0.26       3.675    -5.75      0.000        -        0.000       3.675     -55.2
+            0.28       3.913    -5.25      1.856    -4.75        1.772       3.913     -52.3
+             0.3       3.769    -4.75      2.834    -4.75        2.834       3.769     -54.0
+            0.32       3.910    -4.75      0.000        -        0.000       3.910     -52.3
+            0.34       4.000    -3.75      2.760    -3.75        2.760       4.000     -51.2
+            0.36       4.020    -3.75      0.474    -2.75        0.000       4.020     -51.0
+            0.38       4.034    -3.25      2.067    -2.75        1.459       4.034     -50.8
+             0.4       4.029    -3.25      0.140    -2.25        0.000       4.029     -50.9
+            0.42       3.721    -2.75      2.213    -2.25        2.120       3.721     -54.6
+            0.44       3.910    -2.25      1.072    -1.25        0.000       3.910     -52.3
+            0.46       3.842    -1.75      2.413    -0.75        1.143       3.842     -53.2
+            0.48       4.500    -0.75      2.509    -0.25        2.248       4.500     -45.1
+             0.5       4.343    -0.25      3.318    -0.25        3.318       4.343     -47.0
+            0.52       4.642    -0.75      1.975     0.25        0.000       4.642     -43.4
+            0.54       4.595    -0.25      2.421    -0.25        2.421       4.595     -44.0
+            0.56       4.423    -0.25      0.000        -        0.000       4.423     -46.1
+            0.58       4.158     0.25      2.419     1.75        0.000       4.158     -49.3
+             0.6       4.239     0.75      0.786     1.75        0.000       4.239     -48.3
+            0.62       4.156     1.25      2.280     2.25        0.000       4.156     -49.3
+            0.64       4.485     2.25      2.273     2.75        2.254       4.485     -45.3
+            0.66       4.355     2.25      1.815     2.75        1.082       4.355     -46.9
+            0.68       4.710     2.25      2.267     3.25        1.901       4.710     -42.6
+             0.7       4.615     2.25      1.326     3.75        0.000       4.615     -43.7
+            0.72       4.695     3.25      1.583     4.25        0.000       4.695     -42.7
+            0.74       4.874     3.75      2.798     4.25        2.797       4.874     -40.6
+            0.76       4.686     4.25      1.494     4.75        0.952       4.686     -42.9
+            0.78       4.665     4.75      2.637     5.75        2.431       4.665     -43.1
+             0.8       4.672     4.75      1.541     5.75        0.000       4.672     -43.0
+            0.82       4.337     4.75      2.675     5.75        0.000       4.337     -47.1
+            0.84       4.257     5.75      2.284     6.25        1.880       4.257     -48.1
+            0.86       4.407     6.25      1.597     7.25        0.000       4.407     -46.3
+            0.88       4.413     6.75      2.465     6.75        2.465       4.413     -46.2
+             0.9       4.518     6.75      0.391     7.75        0.000       4.518     -44.9
+            0.92       4.698     7.25      2.685     8.25        1.626       4.698     -42.7
+            0.94       4.727     7.75      2.619     8.75        2.521       4.727     -42.4
+            0.96       4.724     8.25      2.157     8.75        1.315       4.724     -42.4
+            0.98       4.774     8.25      2.740     9.25        1.720       4.774     -41.8
+               1       4.730     8.75      1.591     9.75        0.000       4.730     -42.3
+            1.02       4.671     8.75      2.814    10.25        0.000       4.671     -43.0
+            1.04       4.696    10.25      2.939    10.25        2.939       4.696     -42.7
+            1.06       4.697     9.75      2.425    10.75        0.000       4.697     -42.7
+            1.08       4.804    10.75      3.180    11.25        2.964       4.804     -41.4
+             1.1       4.743    10.75      2.489    11.25        2.272       4.743     -42.2
+            1.12       4.587    11.25      2.798    12.25        1.983       4.587     -44.1
+            1.14       4.595    11.75      2.439    12.25        2.385       4.595     -44.0
+            1.16       4.523    11.75      2.420    12.75        1.176       4.523     -44.8
+            1.18       4.668    12.25      2.452    13.75        1.791       4.668     -43.1
+             1.2       4.708    12.75      2.060    13.75        0.649       4.708     -42.6
+
+  HOW TO READ THIS
+
+  w fuse   Transverse extent of MELTED SUBSTRATE at the plate surface --
+           substrate metal above the 815 K solidus, in the topmost cell layer
+           below z = 0. This is the puddle the bead can spread across, and it
+           is the number to put against Zhao's 8.2 mm bead width.
+
+  w liq max    Widest liquid extent at the plate surface over ALL x-planes,
+           and its x. w liq @fuse is the liquid width on the plane where w fuse
+           peaks (the only value printed before 2026-12-06, mislabelled 'max').
+
+  w liq    Above the liquidus rather than the solidus. The gap between w fuse and w liq
+           is the mushy rim. If that rim is a large fraction of w fuse, the
+           pool edge is slush rather than liquid, and slush does not flow --
+           note that laserbeamFoam also zeroes the Marangoni force below the
+           liquidus, so the rim gets no outward drive either.
+
+  w melt   Widest molten extent at ANY depth in the substrate. Wider than
+           w fuse means the pool is undercut -- broader below the surface than
+           at it. That is the shape the Lorentz force is supposed to produce,
+           so it is worth having a before-and-after number for it.
+
+  THE READING
+
+    w fuse near 8.2 mm, bead w toe near 6.5 mm
+        The substrate melts as wide as Zhao's and the metal is NOT spreading
+        into it. A force problem. Eqs. 22-24 are the right next job.
+
+    w fuse near 6.5 mm, matching w toe
+        The bead already fills its puddle. No body force widens a bead beyond
+        the metal it can wet, so neither the Lorentz force nor mesh refinement
+        addresses this, and the heat input distribution -- Goldak b, the
+        eta_1 split, or both -- is what needs re-examining.
+
+    w fuse near ZERO
+        The arc is not melting the plate at all and the deposit is sitting on
+        solid metal. Everything downstream of that is a wetting problem, not a
+        welding one.
