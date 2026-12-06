@@ -44,7 +44,8 @@ Findings:
    [37] is a stainless-steel paper. They may come from Mills 2002, which is
    Mukherjee's own source (inference; Mills 2002 is not in hand). They are
    kept, tagged `[OU21]` with the provenance gap stated, because they are
-   the values Ou's model ran with.
+   the values Ou's model ran with. **Recorded as Erratum 9**
+   (`docs/references/ou-errata.md`).
    - These are the numbers that create the 58% cp step. Under the
      two-branch cp they are written exactly, so whether they are right is
      now a sourcing question, not a fitting one.
@@ -88,10 +89,10 @@ What exists for IN625:
 | k solid | 6.1567 + 1.17865e-2 T + 2.53e-6 T² (worst 1.40%) | [SMC], extrapolated above 1255 K |
 | k liquid | 31.9 = solid fit at the liquidus | [ASSUMED] no step |
 | σ_e | 7.46e5 S/m (134 µΩ·cm, 1093 °C) | [SMC], liquid not given |
-| L | 2.09e5 | [PROXY] Mukherjee IN718 |
-| μ | 5e-3 | [PROXY] Mukherjee IN718 |
-| dγ/dT | −0.37e-3 | [PROXY] Mukherjee IN718 |
-| β | 4.8e-5 | [PROXY] Mukherjee IN718 |
+| L | 2.09e5 | [BORROWED-IN718] Mukherjee |
+| μ | 5e-3 | [BORROWED-IN718] Mukherjee |
+| dγ/dT | −0.37e-3 | [BORROWED-IN718] Mukherjee |
+| β | 4.8e-5 | [BORROWED-IN718] Mukherjee |
 | γ | 1.8 N/m | [CHOSEN] |
 | emissivity | 0.4 / 0.3 | [CHOSEN] |
 
@@ -106,7 +107,13 @@ and the liquid cp and k are assumptions. Before IN625 is thesis-bound, it
 needs a liquid-property source (Mills 2002 is the natural one, because it is
 Mukherjee's own source).
 
-**Decision for the user:**
-- **IN718** gives full consistency with Ou's property source, but it has no
-  ExaCA coefficient set.
-- **IN625** has the ExaCA coefficients, but its properties are a patchwork.
+**Decision (user, 2026-12-06): IN625, not IN718.** The case for IN718
+rested on matching Ou's property source. But Ou never modelled a nickel
+alloy, so neither choice inherits anything from the paper we validate
+against. ExaCA coefficients cannot be invented; properties can be improved.
+Mills (2002) is expected from the supervisor and likely covers IN625. Every
+stand-in is tagged so it can be replaced in one pass:
+- `[BORROWED-IN718]` for L, μ, dγ/dT and β;
+- `[ASSUMED]` for liquid cp and k.
+
+Find them with `grep -n 'BORROWED-IN718\|ASSUMED' materials/transportProperties.IN625`.

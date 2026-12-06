@@ -7,6 +7,9 @@ version so no PDF reader is needed for the numbers.
 - Ou, Mukherjee, Knapp, Wei, DebRoy, *Int. J. Heat Mass Transf.* **127** (2018) 1084-1094
 - Ou, Knapp, Mukherjee, Wei, DebRoy, *Int. J. Heat Mass Transf.* **167** (2021) 120835
 
+**All errata (1-9) are listed in ONE place: `ou-errata.md`.** Errata 1-4
+are also written out in full below, next to the tables they correct.
+
 ---
 
 ## WHICH PAPER FOR WHICH ALLOY
@@ -202,7 +205,12 @@ Droplet velocity        4.5         m/s  "(estimated)"
   range**.
   - No single poly_cp of degree 1-7 represents it: each is 25-30% wrong at
     the solidus.
-  - See `docs/analysis/ti64-start.md`.
+  - **RESOLVED 2026-12-06** by two-branch cp in the solver (`28a5eb3`).
+    `materials/transportProperties.Ti64` writes both branches exactly.
+- **Liquid cp 831.08 and liquid k 34.60 are in neither cited source**
+  ([36] Mukherjee 2018 stops at the solidus; [37] is stainless steel).
+  This is Erratum 9. Ou's L 2.86e5 differs from [36]'s 2.84e5 (−0.7%,
+  immaterial). See `ou-errata.md`.
 - **Not published:** substrate material, droplet temperature T_d, surface
   tension, beta, emissivity, electrical conductivity, r_b.
 
@@ -393,14 +401,16 @@ back on for Phase 3 would isolate the variable. Not yet decided.
 
 ---
 
-## Arc efficiency conflict - DECISION NEEDED
+## Arc efficiency - SETTLED 2026-12-06 (Erratum 8)
 
 2018 gives eta = 0.67 for H13 and for AISI 1040, crediting Haelsig et al.
 calorimetry. 2021 gives eta = 0.77 for H13 and Ti-6Al-4V, citing nothing for the
 change. Same group, same rig, same alloy, unexplained.
 
-Validating against 2018's experiments argues for **0.67**. Record whichever is
-chosen and why, in the dictionary comment. 0.77 is the obvious sensitivity pair.
+**0.67 is below every plate efficiency Häelsig measured (Erratum 8).** Ti:
+eta = 0.77, with 0.70 and 0.86 as the sensitivity pair (Häelsig's measured
+band). The parked steel validation keeps 0.67 as Ou 2018's own value,
+flagged. See `../analysis/eta-haelsig-decision.md`.
 
 ## Not published in either paper
 

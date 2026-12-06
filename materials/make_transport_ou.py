@@ -10,8 +10,9 @@ Every value comes from docs/references/ou-tables-reference.md and carries a tag:
     [MUK18]   Mukherjee, Wei, De, DebRoy 2018, Comput. Mater. Sci. 150, 369,
               Table 1 (Ou 2021's ref [36]); itself from Mills 2002
     [SMC]     Special Metals, INCONEL alloy 625 datasheet, Tables 2-3
-    [PROXY]   a value for a DIFFERENT alloy, used because no source for this
-              one is in hand; named in the comment
+    [BORROWED-IN718]  an IN 718 value [MUK18] standing in for IN 625, which
+              has no source in hand. Replace all in one pass when Mills
+              arrives:  grep -n 'BORROWED-IN718\|ASSUMED' transportProperties.IN625
     [ASSUMED] no source at all; the assumption is stated
     [CHOSEN]  not published by Ou; our value, with the reason beside it
     [SWITCH]  a numerical switch, not a property
@@ -185,37 +186,40 @@ ALLOYS = {
     # The solid side is the Special Metals datasheet; the liquid side has NO
     # source in hand and uses IN718 proxies from [MUK18] or stated assumptions.
     "IN625": dict(
-        title="Inconel 625 -- PROVISIONAL (liquid properties unsourced)",
+        title="Inconel 625 -- PROVISIONAL (awaiting Mills: borrowed and assumed values tagged)",
         rho=8440.0, rho_src="[SMC] Table 2, 8.44 g/cc (room temperature). [MUK18] "
                             "IN718 is 8100",
-        mu=5.0e-3, mu_src="[PROXY] [MUK18] IN 718 value; no IN625 source in hand",
+        mu=5.0e-3, mu_src="[BORROWED-IN718] [MUK18]; no IN625 source in hand",
         TS=1563.15, TL=1623.15, T_src="[SMC] Table 2 melting range 1290-1350 C",
-        L=2.09e5, L_src="[PROXY] [MUK18] IN 718 value; no IN625 source in hand",
+        L=2.09e5, L_src="[BORROWED-IN718] [MUK18]; no IN625 source in hand",
         # [SMC] Table 3 conductivity, -18..982 C, quadratic fit (1.40% worst);
         # extrapolated 308 K from 1255 K to the solidus.
         ks=(6.15667716, 1.17865300e-02, 2.53e-06), kl=31.9,
         k_src="[SMC] Table 3, quadratic fit -18..982 C (worst 1.40%), extrapolated "
               "to the solidus. Liquid 31.9 = the solid fit at the liquidus "
-              "[ASSUMED: no step on melting; no source]",
+              "[ASSUMED] no step on melting; no source",
         # [SMC] Table 2 specific heat ('calculated'), -18..1093 C, linear fit
         # (worst 0.35%); extrapolated 197 K to the solidus.
         cps_c=(338.938443, 0.24373643), cpl=734.5,
         cp_src="[SMC] Table 2 (marked 'calculated'), linear fit -18..1093 C, worst "
                "0.35%, extrapolated to the solidus. Liquid 734.5 = the solid fit at "
-               "the liquidus [ASSUMED: no step; no source]",
-        dgdT=-0.37e-3, dgdT_src="[PROXY] [MUK18] IN 718 value",
+               "the liquidus [ASSUMED] no step on melting; no source",
+        dgdT=-0.37e-3, dgdT_src="[BORROWED-IN718] [MUK18]",
         deg=None,
         lim1="""| 1. PROVISIONAL. Mukherjee 2018 (Ou's ref [36]) covers IN 718, NOT IN 625.
-|    Solid properties: Special Metals datasheet. Latent heat, viscosity,
-|    dgamma/dT: IN 718 proxies [MUK18]. Liquid cp and k: assumed continuous
-|    at melting. Surface tension, emissivity: chosen. Find an IN625 liquid
-|    source (e.g. Mills 2002, [MUK18]'s own source) before thesis use.""",
+|    IN625 is the thesis' second alloy (user decision 2026-12-06: ExaCA
+|    ships IN625 coefficients; Ou modelled no nickel alloy, so IN718 would
+|    inherit nothing from the validated paper). Solid properties: Special
+|    Metals datasheet. [BORROWED-IN718]: latent heat, viscosity, dgamma/dT,
+|    beta. [ASSUMED]: liquid cp and k (continuous at melting). [CHOSEN]:
+|    surface tension, emissivity. All are to be replaced from Mills when it
+|    arrives; grep the two tags to find them.""",
         lim3="""| 3. MAGNETIC PERMEABILITY. [SMC]: permeability 1.0006 at 200 Oe, Curie
 |    point -196 C. Non-magnetic at all process temperatures: mu0 is right.""",
         chosen=dict(
             sigma=(1.8, "N/m [CHOSEN] typical liquid Ni-base superalloy; no source "
                         "in hand"),
-            beta=(4.8e-5, "1/K [PROXY] [MUK18] IN 718 volumetric expansion"),
+            beta=(4.8e-5, "1/K [BORROWED-IN718] [MUK18] volumetric expansion"),
             emS=(0.4, "[CHOSEN] no source in hand"),
             emL=(0.3, "[CHOSEN] see emS"),
             sigma_e=(7.46e5, "S/m [SMC] Table 3, resistivity 134 micro-ohm.cm at "
@@ -265,7 +269,7 @@ def header(name, a, st):
 | applied)   [CHOSEN] not published by Ou   [SWITCH] numerical switch
 | [FIT] fitted from tagged data   [MUK18] Mukherjee et al. 2018, Comput.
 | Mater. Sci. 150:369, Table 1 (Ou 2021 ref. [36])   [SMC] Special Metals
-| INCONEL 625 datasheet   [PROXY] another alloy's value, stand-in
+| INCONEL 625 datasheet   [BORROWED-IN718] IN718 value [MUK18] standing in
 | [ASSUMED] no source; stated assumption. Source of every Ou number:
 | docs/references/ou-tables-reference.md
 |

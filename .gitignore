@@ -18,6 +18,8 @@ ext/
 **/*.foam
 **/constant/polyMesh/
 log.*
+# Allrun's stdout: only the stage list; the record is in log.*
+allrun.out
 
 # time directories (0.001, 1.5, 10, 200 ...) but KEEP initial conditions
 **/[0-9]*.[0-9]*/

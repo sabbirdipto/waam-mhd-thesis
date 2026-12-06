@@ -6,7 +6,7 @@
 | applied)   [CHOSEN] not published by Ou   [SWITCH] numerical switch
 | [FIT] fitted from tagged data   [MUK18] Mukherjee et al. 2018, Comput.
 | Mater. Sci. 150:369, Table 1 (Ou 2021 ref. [36])   [SMC] Special Metals
-| INCONEL 625 datasheet   [PROXY] another alloy's value, stand-in
+| INCONEL 625 datasheet   [BORROWED-IN718] IN718 value [MUK18] standing in
 | [ASSUMED] no source; stated assumption. Source of every Ou number:
 | docs/references/ou-tables-reference.md
 |

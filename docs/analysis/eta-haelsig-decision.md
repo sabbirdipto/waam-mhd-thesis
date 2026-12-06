@@ -66,7 +66,9 @@ and I have not re-read them pixel by pixel.
 
 ## Titanium: decision
 
-**η = 0.77 for Ti-6Al-4V, with 0.70 as the sensitivity pair.**
+**η = 0.77 for Ti-6Al-4V, with 0.70 and 0.86 as the sensitivity pair**
+(user decision, 2026-12-06: the pair spans Häelsig's measured band rather
+than a single low value).
 
 Reasoning:
 1. **0.77 is the value of the model we validate against.** Ou 2021
@@ -80,10 +82,15 @@ Reasoning:
    difference that applies to Ti: Ti is shielded with pure Ar, and Häelsig
    says CO2 raises efficiency. The steel numbers are therefore an upper side
    for Ti (inference about direction, not magnitude).
-4. **0.70 as the low pair.** It is Häelsig's spray η_eff mean, and it is
-   also close to the pure-Ar accumulated measurement (0.69 average). It
-   brackets point 3 from below. This replaces "0.67 / 0.77" for Ti: 0.67
-   has no support in the source.
+4. **0.70 and 0.86 as the sensitivity pair: the measured band.**
+   - 0.70 is Häelsig's spray η_eff mean, and it is close to the pure-Ar
+     accumulated measurement (0.69 average). It covers point 3 from below.
+   - 0.86 is the top of Häelsig's plate calorimetry: the short-arc points at
+     2-4 m/min (figure reading), against a printed short-arc mean of 0.85.
+   - Häelsig gives a measured band, not a point, so the sensitivity spans
+     the band.
+   - This replaces "0.67 / 0.77" for Ti. 0.67 has no support in the source
+     (Erratum 8, `docs/references/ou-errata.md`).
 5. **Not a free parameter.** η stays fixed while `r_b` is fitted. Any η
    change is reported as a sensitivity, never tuned (the same discipline
    as T_d).
@@ -99,8 +106,9 @@ V̇ = 150.4 mm³/s): ρ = 4000; staged ∫cp from 300 to 2876 K = 1.6325 MJ/kg
 |---|---|---|
 | 0.77 | 2310 W | 1156 W (50%) |
 | 0.70 | 2100 W | 946 W (45%) |
+| 0.86 | 2580 W | 1426 W (55%) |
 
-Positive in both cases. T_d = 2876 K is a lower bound (CLAUDE.md, Ti
+Positive in all three cases. T_d = 2876 K is a lower bound (CLAUDE.md, Ti
 decisions), so H_d is a lower bound and the surface power an upper bound.
 
 ## Status of the earlier "0.67 primary" decision
