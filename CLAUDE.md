@@ -103,6 +103,9 @@ comparison where the heat source cancels. **Case A** (Ou, darcy_A 1e6,
 does energy conserve, is the renormalisation ~2.0, what geometry results.
 That geometry is the Phase 3 baseline. darcy_A 1e9 (Carman-Kozeny) is a
 separate later case. `docs/analysis/caseA-ou-swap-al.md`.
+**Case A RAN 2026-12-06** (1.2 s, clean): pool 31/31 writes over 0.60-1.20 s,
+w fuse 4.59, w liq max 2.19 mm, ONE CELL SHALLOWER than C1 (d liq 0.25),
+renorm 1.99995 median, no drift. `docs/analysis/caseA-results-verification.md`.
 
 ### Decisions made — 2026-12-06 (by the user; do not reopen silently)
 
@@ -269,6 +272,16 @@ In `docs/analysis/`:
   reached. Whether it behaves differently is an OPEN TEST, not a
   prediction. Generator: `DARCY_A = DARCY_A_CK` writes it explicitly with
   the arithmetic; default None writes nothing. Cases B and C only.
+- **Energy does NOT close, in any case to date (found 2026-12-06).**
+  `tools/energy_audit.py`, blind-checked: residual −8.5% of input at 1.2 s
+  in case A, −7.9% in C1. Inputs are exact (arcSource 1073.849 W, droplets
+  761.6 vs H_d 762.2 W); the loss is in the top 0.5 mm + deposit (deep
+  substrate closes). Cause unproven; suspect the temperature-form TEqn with
+  volume-weighted mixture cp at the moving interface.
+- **The substrate x-ends are on the open `outlet` patch.** inletOutlet T/alpha
+  flip on round-off phi: a 300 K sink (~125 W late in the run, the largest
+  loss channel) and a metal leak (16.7 mm³ by 1.2 s in A, 18.4 in C1, top
+  layer at both ends). Pre-existing in every case built from this mesh.
 - **The arc has no off-switch.** `x = arc_x0 + V*t` unconditionally, so
   `endTime` DEFINES the bead length. Running longer deposits past the plate edge.
 - **`writeControl runTime` counts from `startTime`**, so after a restart the
@@ -292,6 +305,8 @@ In `docs/analysis/`:
   read from the case's `constant/transportProperties` (metal block), or
   `--tsol=`/`--tliq=`; it refuses to run without them rather than default
   to Al's 815/906 K. G2's scorecard `w liq` restated 0.098 -> 0.314 mm.
+- **`pool_stats_waam.py` E kept is NOT an energy budget**: constant cp 940,
+  Zhu droplet enthalpy (722 W), no losses. Use `tools/energy_audit.py`.
 - **`runstat.sh` picks the wrong log.** `ls ... | head -1` is alphabetical, not
   newest; use `ls -t`.
 - **`ripple`** measures bead-scale non-uniformity, NOT droplet periodicity.
