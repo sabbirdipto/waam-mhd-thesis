@@ -25,6 +25,7 @@ WHAT IT DOES, at every written time
               in/out:   sum phi rho2 cp2 (T_face - TRef) over inlet and outlet faces
                         (argon enthalpy leaving; inflow enters at TRef and contributes 0)
                         PLUS conduction kappa (T_cell - T_face)/d |Sf| on the same faces
+                        PLUS metal enthalpy phi+ alpha rho1 (H1(T) + L eps) on outflow faces
 
     Rates are integrated by the trapezoid rule between writes. The residual
 
@@ -317,6 +318,20 @@ def main():
                 dn = np.abs(np.einsum("ij,ij->i", nf[s:s+k], Cf[s:s+k] - C[oc]))
                 P_cond += float(np.sum(kap[oc]*(T[oc] - Tb)/dn*magSf[s:s+k]))
         P_out += P_cond
+        # METAL enthalpy advected out (added 2026-12-06, after case A).
+        # inletOutlet brings alpha = 0 on inflow, so metal only ever LEAVES;
+        # upwind alpha, T, epsilon1 of the owner cell on outflow faces. This
+        # is a write-time sample of a flickering flux: see the bound in
+        # docs/analysis/caseA-results-verification.md sec. 3 before trusting it.
+        P_met = 0.0
+        if ftxt:
+            for pname in ("inlet", "outlet"):
+                s, k = patches[pname]
+                oc = own[s:s+k]
+                ph = np.maximum(patch_value(ftxt, pname, k), 0.0)
+                hm = (P1(T[oc]) - P1(TR)) + d["L1"]*np.where(a[oc] > 0.05, e1[oc], 0.0)
+                P_met += float(np.sum(ph*a[oc]*d["rho1"]*hm))
+        P_out += P_met
         loss = P_wall + P_if + P_out
         if prev is not None:
             dt = t - prev[0]

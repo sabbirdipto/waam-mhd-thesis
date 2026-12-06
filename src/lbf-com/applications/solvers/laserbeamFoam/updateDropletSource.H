@@ -198,7 +198,35 @@
                 Info<< endl;
             }
 
-            if (nCell < 4)
+            // ZERO cells is a blocked spawn, not a resolution problem
+            // (2026-12-06). The old single message said "the mesh cannot
+            // resolve a 2.21 mm droplet" for both cases and sent three
+            // investigations the wrong way. In case A all 7,158 zero-cell
+            // lines were retries: spatter frozen at the domain ceiling
+            // (z = 4.25-4.75 mm) sat within dropR_ of the torch axis, so zTop
+            // was the ceiling and the centre landed at z = 6.355 mm, outside
+            // the 5 mm domain. The owed volume carries; nothing is lost.
+            if (nCell == 0)
+            {
+                const scalar zDomTop = mesh.bounds().max().z();
+                Info<< "Droplet: spawn BLOCKED, retrying next step (not a"
+                    << " resolution problem; owed volume carries over)."
+                    << " Highest metal within " << 1000.0*dropR_
+                    << " mm of the torch axis is at z = " << 1000.0*zTop
+                    << " mm, so the centre z = " << 1000.0*dropZc_ << " mm ";
+                if (dropZc_ - dropR_ >= zDomTop)
+                {
+                    Info<< "puts the sphere wholly above the domain top (z = "
+                        << 1000.0*zDomTop << " mm): detached metal under the"
+                        << " torch, typically spatter at the ceiling.";
+                }
+                else
+                {
+                    Info<< "leaves no cell centre inside the sphere.";
+                }
+                Info<< endl;
+            }
+            else if (nCell < 4)
             {
                 Info<< "Droplet: WARNING only " << nCell << " cells in the"
                     << " sphere -- the mesh cannot resolve a "
