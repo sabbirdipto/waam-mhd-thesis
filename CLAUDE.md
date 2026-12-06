@@ -209,14 +209,21 @@ In `docs/analysis/`:
 - **A height gate on the arc flux cannot work.** Droplets spawn 0.5 mm above
   existing metal, so spawn height tracks the bead crown and no fixed z
   separates droplet from pool. `arc_q_zmax_m` was built and abandoned for this.
-- **cp polynomial rule** (`materials/cp_fit.py`, both generators; GAP: no
-  local-error ceiling, see ti64-start.md): REJECT
-  any degree with a real root below 5000 K (and integral error >= 0.1%);
-  among those passing, take the BEST ACCURACY over the visited range,
-  preferring the lower degree when comparable (within 10%). The Al-5Mg
-  degree-5 fit used by every case up to C1 crossed zero at 2583 K (C1 never
-  exceeded 1506 K at a write); now degree 7 (1.35% worst over 300-1600 K,
-  -0.016% integral, ~0.5 K at the solidus). H13 6 -> 4, 1040 3 -> 1.
+- **cp is TWO-BRANCH (solver `28a5eb3`, files `57eebd4`).** `poly_cp_solid` /
+  `poly_cp_liquid`, blended by the T-derived liquid fraction like kappa;
+  H_d uses the same blend (`cpMetalIntegral`). Branches are written EXACTLY
+  from the source; error lives only inside the mushy band (blend vs linear
+  ramp: H13 0.96%, Al 0.90%, IN625 0.50%, Ti 0.02%). Old single fits were
+  H13 deg 4 5.19% at 1725 K, Al deg 7 1.34% at 906 K. Legacy `poly_cp`
+  files run bit-identically (25/25 fields, case A inputs, 0.02 s).
+  **Single-polynomial rule** (`materials/cp_fit.py`, fallback only): REJECT
+  any degree with a real root below 5000 K, integral error >= 0.1%, or
+  **local error >= 2% anywhere in the visited range (LOCAL_TOL)**; among
+  those passing, take the best accuracy, lower degree if within 10%.
+- **eta for Ti-6Al-4V = 0.77, sensitivity 0.70** (decided 2026-12-06 from
+  Häelsig 2015; `docs/analysis/eta-haelsig-decision.md`). Ou 2018's 0.67 for
+  steel is BELOW every calorimetric eta_eff in its own citation (a choice,
+  not a derivation); it stays only for the parked steel validation.
 - **H_d is the solver's enthalpy integral on BOTH source paths** (2026-12-06).
   The Goldak path's old Zhu Eq. 9 constants omitted the mushy sensible heat:
   every Goldak case to date ran at effective eta 0.8685, not 0.85 (1113.7 W
