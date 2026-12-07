@@ -96,11 +96,13 @@ times = sorted((d.name for d in case.iterdir()
                 and float(d.name) > tmin), key=float)
 
 print(f"\n  case  {case.name}   {len(C)} cells   times > {tmin}")
-print("  classes: metal alpha>0.95 | interface 0.05-0.95 | bulk gas alpha<0.05\n")
-print(f"    {'time':>6} {'nBulk':>7} {'nIface':>7} | {'bulk max':>9} {'bulk p99':>9}"
-      f" | {'ifc max':>8} {'ifc p99':>8} |  overall max is in...")
-print("    " + "-" * 100)
+print("  classes: metal alpha>0.95 | interface 0.05-0.95 | bulk gas alpha<0.05")
+print("  (metal added 2026-12-07: a timestep collapse can come from any of the three)\n")
+print(f"    {'time':>6} | {'metal max':>9} {'p99':>6} | {'ifc max':>8} {'p99':>6} |"
+      f" {'gas max':>8} {'p99':>6} |  overall max is in...")
+print("    " + "-" * 112)
 
+TOP = []
 for t in times:
     U = _parse(_read(case, t, "U"), "vector")
     A = _parse(_read(case, t, "alpha.metal"), "scalar")
@@ -110,28 +112,30 @@ for t in times:
     if len(A) == 1:
         A = A * len(C)
 
-    bulk, ifc, best = [], [], (0.0, None, None)
+    cls_v = {"metal": [], "INTERFACE": [], "bulk-gas": []}
+    best = (0.0, None, None)
     for i, a in enumerate(A):
         u = math.sqrt(U[i][0] ** 2 + U[i][1] ** 2 + U[i][2] ** 2)
-        if a < 0.05:
-            bulk.append(u); cls = "bulk-gas"
-        elif a <= 0.95:
-            ifc.append(u); cls = "INTERFACE"
-        else:
-            continue                      # metal: not a gas velocity
+        cls = "bulk-gas" if a < 0.05 else ("INTERFACE" if a <= 0.95 else "metal")
+        cls_v[cls].append(u)
         if u > best[0]:
             best = (u, i, (cls, a))
+        TOP.append((u, t, i, cls, a))
+    TOP = sorted(TOP, reverse=True)[:12]
 
     i = best[1]
-    if i is None:
-        print(f"    {t:>6}  -- no gas cells")
-        continue
     x, y, z = (1000 * v for v in C[i])
     cls, a = best[2]
-    print(f"    {t:>6} {len(bulk):>7} {len(ifc):>7} |"
-          f" {max(bulk) if bulk else 0:>9.3f} {p99(bulk):>9.3f} |"
-          f" {max(ifc) if ifc else 0:>8.3f} {p99(ifc):>8.3f} |"
-          f"  {cls:<9} alpha {a:5.3f}  x {x:7.2f}  y {y:6.2f}  z {z:6.2f} mm")
+    m, f, g = cls_v["metal"], cls_v["INTERFACE"], cls_v["bulk-gas"]
+    print(f"    {t:>6} | {max(m) if m else 0:>9.3f} {p99(m):>6.3f} |"
+          f" {max(f) if f else 0:>8.3f} {p99(f):>6.3f} |"
+          f" {max(g) if g else 0:>8.3f} {p99(g):>6.3f} |"
+          f"  {cls:<9} {best[0]:6.2f} m/s alpha {a:5.3f}  x {x:7.2f}  y {y:6.2f}  z {z:6.2f} mm")
+
+print("\n  fastest cells over all times:")
+for u, t, i, cls, a in TOP:
+    x, y, z = (1000 * v for v in C[i])
+    print(f"    t {t:>5}  {u:6.2f} m/s  {cls:<9} alpha {a:5.3f}  x {x:7.2f}  y {y:6.2f}  z {z:6.2f} mm")
 
 print("""
   HOW TO READ THIS

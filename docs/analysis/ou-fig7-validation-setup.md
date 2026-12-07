@@ -363,7 +363,7 @@ time 3.2 s). It is not a fit result, and r_b stays at 2.0 mm until the
 final plateau check. Read only as: the right neighbourhood, not off by a
 factor.
 
-### 7.2 PRE-REGISTERED r_b correction rule — written 2026-12-07 18:5x, BEFORE the plateau is known
+### 7.2 PRE-REGISTERED r_b correction rule — committed 2026-12-07 18:34 (116af4e), BEFORE the plateau is known
 
 Rule set by the user, with the arithmetic checked here. At the time of
 writing, 7b is at t ≈ 1.7 s of 3.614 s. The plateau verdict
@@ -477,3 +477,83 @@ either number suggests.
   mesh determines, and ExaCA consumes exactly those.
   **ExaCA coupling therefore needs a finer mesh than validation does.** It is
   flagged for Phase 3 in `exaca-inputs-irf.md` sec. 5.
+
+### 7.4 The t = 0.5–0.9 s timestep collapse — diagnosed (2026-12-07)
+
+**Method.** The 0.1–1.0 s writes were reconstructed (U, alpha.metal and T
+only) into a SCRATCH case that symlinks the running case's
+`processor*/constant/system/0`. Nothing was written into the running case.
+`tools/gas_velocity_probe.py` was then extended with a metal class, so it now
+reports the maximum speed and the 99th percentile for metal (α > 0.95),
+interface (0.05–0.95) and bulk gas (α < 0.05), and lists the 12 fastest
+cells.
+
+**Which limit bit.** The log shows the mesh Courant number at its 0.1
+ceiling throughout 0.15–0.9 s. The interface Courant number stayed at
+0.05–0.07, except for brief touches of 0.10–0.125 at t ≈ 0.35, 0.5, 0.75
+and 1.05. So the fastest cells are mostly NOT interface cells. The writes
+confirm it exactly:
+- t = 0.7 s: dt = 6.77e-6 s, implying U = 0.1 × 0.5 mm / dt = 7.38 m/s.
+  The fastest cell holds 7.44 m/s.
+- t = 0.6 s: implied 7.04 m/s, measured 6.94 m/s.
+
+The ~11 m/s implied by the minimum dt (4.6e-6 s at t ≈ 0.75–0.85) falls
+between writes.
+
+| t (s) | metal max / p99 (m/s) | interface max / p99 | bulk gas max / p99 | fastest cell |
+|---|---|---|---|---|
+| 0.4 | 0.26 / 0.00 | 0.83 / 0.36 | **5.09** / 0.46 | gas, (−5.75, −5.25, 0.75) mm |
+| 0.5 | 0.25 / 0.00 | 0.41 / 0.32 | **4.53** / 0.49 | gas, (−4.75, −6.24, 0.75) |
+| 0.6 | 0.36 / 0.00 | 0.73 / 0.39 | **6.94** / 0.58 | gas, (−4.75, −5.25, 1.25) |
+| 0.7 | 0.76 / 0.00 | 0.94 / 0.62 | **7.44** / 0.59 | gas, (−4.75, −5.25, 1.25) |
+| 0.8 | 0.66 / 0.06 | 0.78 / 0.58 | **3.93** / 0.63 | gas, (−3.75, −5.75, 1.25) |
+| 0.9 | 0.30 / 0.06 | 0.35 / 0.32 | **4.69** / 0.51 | gas, (−5.25, −5.25, 1.25) |
+| 1.0 | 0.33 / 0.08 | 0.80 / 0.33 | 3.80 / 0.54 | gas, (−5.25, −5.75, 0.75) |
+
+**Where the speed is.**
+- **It is in BULK GAS (α ≤ 0.001), not in metal or at the interface.** Metal
+  never exceeds 0.76 m/s and interface cells never exceed 0.94 m/s.
+- **It is one localised feature.** All 12 fastest cells over the window sit
+  at x ≈ −4.75 mm, y = −5.25 to −7.8 mm and z = 0.75–1.25 mm. That is the
+  START end of the bead (the arc started at x = −5 mm), 5–6 mm behind the
+  arc, off-axis on the −y side, just above the plate. The flow is a jet down
+  onto the plate (U = (0.05, 0.02, −7.44) m/s at z = 1.25 mm) that turns
+  outward along −y (U_y = −7.25 m/s at y = −6.24 mm, z = 0.75 mm).
+- **It sits over a frozen metal overhang with gas trapped under it.** In the
+  column at (−4.75, −5.25) mm, α = 1.00 / 1.00 / **0.07** / **0.55** / 0.00
+  at z = −0.75 / −0.25 / 0.25 / 0.75 / 1.25 mm. Metal sits above a gas
+  pocket, and that metal is static (Darcy-locked, T < solidus). At the
+  mirror position (+5.25 mm) the column reads 0.10 / 0.09 with no overhang,
+  and the gas there moves at 0.6–1.6 m/s.
+- **There is no physical driver for 7 m/s of gas.** There is no gas jet, and
+  the arc pressure 6 mm from the arc is exp(−36/8) ≈ 1% of its peak.
+  **Inference, not proven:** this is a parasitic current. The CSF
+  surface-tension force acts in gas cells next to a sharply curved, frozen
+  interface, at gas density, while the metal side cannot respond because
+  Darcy holds it.
+- **Why it stopped near t = 0.9 s:** not established. At 1.0 s the same spot
+  still carries 3.8 m/s.
+
+**What it costs and what it does not.**
+- **Cost:** about 12% more steps over the run so far (12,761 extra by
+  t = 1.05 s).
+- **Physics:** the gas is about 1/7000 of the metal's density, so its
+  momentum against the metal is negligible. The jet does carry heat from
+  1300 K gas onto the frozen flange at the bead start, but that is 11 mm
+  behind the w fuse plane and outside the measurement.
+- **Effect on the fit target:** none expected. The fit target is the
+  steady-state width, 3–4 mm behind the arc, at t > 3 s.
+
+**Side finding: y-symmetry is broken from early on, and cannot serve as a
+diagnostic in this run.**
+- The mesh is mirror-symmetric to 1e-11 m, the ASCII precision, and every
+  droplet spawns at y = 0. Even so, the maximum |α(y) − α(−y)| is already
+  0.30 at t = 0.1 s, 0.77 at 0.2 s and 0.6–0.85 thereafter. The maximum
+  |ΔT| between mirror cells is 0.65–2.1 kK.
+- The x-only decomposition keeps the arithmetic mirror-consistent, but it
+  does not stop round-off from being amplified by unstable droplet impacts.
+  The overhang above exists on one side only.
+- Consequence: `w fuse max` takes the full extent across ±y, so it averages
+  the two sides. A one-sided feature at the pool edge would show up as a
+  difference between half-widths. pool_width.py does not currently report
+  that difference.
