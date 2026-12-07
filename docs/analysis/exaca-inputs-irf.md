@@ -106,3 +106,34 @@ else. The CFD keeps the datasheet 60 K for the latent-heat release.
 Items 2, 4, 5 and 6 are exporter bugs or stale text. Item 1 is the missing
 tool. Item 8 is the material gap, and it is now the main reason to weigh
 IN625 against IN718 (`mukherjee-crosscheck-ti64-in625.md`).
+
+## 5. Mesh resolution needed for coupling (flagged for Phase 3, 2026-12-07)
+
+**The 0.5 mm validation mesh does not resolve the mushy zone**, so it cannot
+supply the solidification inputs ExaCA needs. Measured on Ou 7b (AISI 1040,
+ΔT = 55 K), t = 1.5 s, top substrate layer:
+- the pool edge falls 180 K across ONE cell, a gradient of 3.6–3.7e5 K/m;
+- exactly one cell per side is mushy;
+- the solidus-to-liquidus rim is 0.26–0.29 mm by interpolation;
+- the physical width at the simulated gradient is about 0.15 mm, or 0.3 cells;
+- the two cell pairs either side of the solidus give G = 4e4 and 3.6e5 K/m,
+  a factor of 9.
+
+Full record: `ou-fig7-validation-setup.md` sec. 7.3.
+
+**Consequences.**
+- G and R taken from the 0.5 mm runs are not mesh-determined.
+- Resampling to the CA cell size (sec. 4) does not fix this. It interpolates
+  a profile the CFD never resolved.
+- Coupling needs a mesh that puts at least a few cells across the mushy band.
+  At 3.6e5 K/m that means about 0.05 mm locally, far finer than the 0.25 mm
+  of `plan-remote-pc-0p25mm-exaca-ready.md`.
+
+**The ExaCA mesh requirement is therefore set by the mushy band, not by
+validation.** That makes it a Phase 3 and remote-PC question. The 0.5 mm
+validation does not answer it and is not invalidated by it. Possible routes,
+NOT yet evaluated:
+- local refinement near the fusion line;
+- a sub-model run in a box around the pool, with boundary conditions taken
+  from the 0.5 mm run;
+- an analytic G and R from the resolved isotherm geometry.

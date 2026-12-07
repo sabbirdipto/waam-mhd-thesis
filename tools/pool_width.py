@@ -72,17 +72,21 @@ SOLIDUS / LIQUIDUS come from the CASE: constant/transportProperties, the
 'metal' sub-dictionary's Tsolidus and Tliquidus. Until 2026-12-06 they were
 hardcoded to Al-5Mg's 815 / 906 K, which would have produced silent nonsense
 on the first H13 or AISI 1040 case. If neither the case nor a flag supplies
-them, the tool refuses to run rather than guess. The 'vs Zhao' column is only
-printed for the Zhao alloy (815 / 906 K).
+them, the tool refuses to run rather than guess.
+
+THE VALIDATION TARGET comes from the CASE too: its PROVENANCE.txt (see
+case_target()). Until 2026-12-07 every report compared against Zhao's 8.2 mm
+Al-5Mg bead, a hardcoded constant that was wrong for every Ou steel run. A
+case with no target line gets no comparison; --target=W[,LO,HI] overrides,
+--target=none suppresses.
 """
 import gzip, re, sys
 from pathlib import Path
 
 CASE = Path.cwd()
 TSOL = TLIQ = None          # set in main() from the case or the flags
-ZHAO_TSOL, ZHAO_TLIQ = 815.0, 906.0
 SNAP_TOL = 1e-7
-ZHAO_W = 8.2
+TARGET = None               # (w, lo, hi, source) in mm, set in main()
 
 
 def slurp(path):
@@ -197,8 +201,37 @@ def case_melt_range(case=CASE):
     return grab("Tsolidus"), grab("Tliquidus")
 
 
+def case_target(case):
+    """The case's own validation target for w fuse max, from PROVENANCE.txt.
+
+    Preferred form, one line (the generator writes it for Ou conditions):
+        VALIDATION TARGET: w_fuse_max 6.51 mm, range 6.39-6.51 mm (source...)
+    Legacy form, accepted because 7b's record predates the reader:
+        FIT TARGET for 7b: width at the substrate line, 7.35 mm (reading 1),
+         7.34-7.37 (blind), +-0.05 mm. ...
+    Returns (w, lo, hi, source) in mm, or None. Never a default: a case with
+    no recorded target is compared against nothing."""
+    f = case / "PROVENANCE.txt"
+    if not f.exists():
+        return None
+    txt = f.read_text(errors="replace")
+    m = re.search(r"^VALIDATION TARGET:\s*w_fuse_max\s+([\d.]+)\s*mm,\s*range\s+"
+                  r"([\d.]+)\s*-\s*([\d.]+)\s*mm", txt, re.M)
+    if m:
+        w, lo, hi = map(float, m.groups())
+        return w, lo, hi, "PROVENANCE.txt, VALIDATION TARGET line"
+    m = re.search(r"^((?:FIT|PREDICTION) TARGET[^\n:]*):\s*width at the substrate "
+                  r"line,\s*([\d.]+)\s*mm(.*?)(?=\n\S|\Z)", txt, re.M | re.S)
+    if m:
+        w = float(m.group(2))
+        u = re.search(r"\+-\s*([\d.]+)\s*mm", m.group(3))
+        u = float(u.group(1)) if u else 0.0
+        return w, w - u, w + u, f"PROVENANCE.txt, '{m.group(1)}'"
+    return None
+
+
 def main():
-    global TSOL, TLIQ
+    global TSOL, TLIQ, TARGET
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
     want = float(args[0]) if args else None
@@ -214,6 +247,14 @@ def main():
                  "(Ou 2018 Table 1 prints them transposed -- Erratum 1).")
     src = "flags" if ("tsol" in flags or "tliq" in flags) else "constant/transportProperties"
     print(f"  solidus {TSOL:g} K, liquidus {TLIQ:g} K  (from {src})")
+    tf = flags.get("target")
+    if tf == "none":
+        TARGET = None
+    elif tf:
+        v = [float(x) for x in tf.split(",")]
+        TARGET = (v[0], v[0], v[0], "--target flag") if len(v) == 1 else (*v[:3], "--target flag")
+    else:
+        TARGET = case_target(CASE)
     ts = times()
     if not ts:
         sys.exit("ERROR: no time directories here. Run this inside the case.")
@@ -242,9 +283,10 @@ def main():
           f"({len(xs)} x-planes, {len(ys)} y-planes)")
     print(f"  substrate surface layer at z = {zsub*1e3:.3f} mm, "
           f"{len(surf):,} cells")
-    zhao = (TSOL, TLIQ) == (ZHAO_TSOL, ZHAO_TLIQ)
-    print(f"  Zhao bead width {ZHAO_W:g} mm (reference column shown)\n" if zhao
-          else "  not the Zhao alloy: 'vs Zhao' column omitted\n")
+    tgt = TARGET is not None
+    print(f"  validation target: w fuse {TARGET[0]:.2f} mm, range {TARGET[1]:.2f}-"
+          f"{TARGET[2]:.2f} mm  (from {TARGET[3]})\n" if tgt else
+          "  no validation target recorded in PROVENANCE.txt: comparison omitted\n")
 
     def measure(d):
         T = fit(read_field(d / "T"), n)
@@ -285,7 +327,7 @@ def main():
         print("  " + "-"*40)
         for x, wf, wl, wm in rows:
             print(f"  {x:8.2f}  {wf:8.3f}  {wl:8.3f}  {wm:8.3f}")
-        footer()
+        footer((hit[0][1].name, max(r[1] for r in rows)) if rows else None)
         return
 
     # Each max is taken over x-planes INDEPENDENTLY, with its own location.
@@ -296,10 +338,11 @@ def main():
     # the old, wrong heading.
     print(f"  {'time':>14}  {'w fuse max':>10}  {'x fuse':>7}  "
           f"{'w liq max':>9}  {'x liq':>7}  {'w liq @fuse':>11}  "
-          f"{'w melt max':>10}" + (f"  {'vs Zhao':>8}" if zhao else ""))
+          f"{'w melt max':>10}" + (f"  {'vs target':>9}  {'':>6}" if tgt else ""))
     print(f"  {'s':>14}  {'mm':>10}  {'mm':>7}  {'mm':>9}  {'mm':>7}  "
-          f"{'mm':>11}  {'mm':>10}" + (f"  {'%':>8}" if zhao else ""))
-    print("  " + "-"*90)
+          f"{'mm':>11}  {'mm':>10}" + (f"  {'mm':>9}  {'%':>6}" if tgt else ""))
+    print("  " + "-"*(108 if tgt else 90))
+    last = None
     for t, d in ts:
         rows = measure(d)
         if not rows:
@@ -313,18 +356,21 @@ def main():
         print(f"  {d.name:>14}  {best[1]:10.3f}  {best[0]:7.2f}  "
               f"{bliq[2]:9.3f}  {xliq}  {best[2]:11.3f}  "
               f"{max(r[3] for r in rows):10.3f}"
-              + (f"  {100*(best[1]/ZHAO_W - 1):+8.1f}" if zhao else ""))
-    footer()
+              + (f"  {best[1] - TARGET[0]:+9.3f}  {100*(best[1]/TARGET[0] - 1):+6.1f}"
+                 if tgt else ""))
+        last = (d.name, best[1])
+    footer(last)
 
 
-def footer():
+def footer(last=None):
     print(f"""
   HOW TO READ THIS
 
   w fuse   Transverse extent of MELTED SUBSTRATE at the plate surface --
            substrate metal above the {TSOL:g} K solidus, in the topmost cell layer
            below z = 0. This is the puddle the bead can spread across, and it
-           is the number to put against Zhao's {ZHAO_W:g} mm bead width.
+           is the number compared with the measured width at the substrate
+           line (the case's validation target, below).
 
   w liq max    Widest liquid extent at the plate surface over ALL x-planes,
            and its x. w liq @fuse is the liquid width on the plane where w fuse
@@ -341,22 +387,27 @@ def footer():
            at it. That is the shape the Lorentz force is supposed to produce,
            so it is worth having a before-and-after number for it.
 
-  THE READING
-
-    w fuse near {ZHAO_W:g} mm, bead w toe near 6.5 mm
-        The substrate melts as wide as Zhao's and the metal is NOT spreading
-        into it. A force problem. Eqs. 22-24 are the right next job.
-
-    w fuse near 6.5 mm, matching w toe
-        The bead already fills its puddle. No body force widens a bead beyond
-        the metal it can wet, so neither the Lorentz force nor mesh refinement
-        addresses this, and the heat input distribution -- Goldak b, the
-        eta_1 split, or both -- is what needs re-examining.
-
-    w fuse near ZERO
-        The arc is not melting the plate at all and the deposit is sitting on
-        solid metal. Everything downstream of that is a wetting problem, not a
-        welding one.""")
+  THE READING""")
+    if TARGET is None:
+        print("""
+    No validation target is recorded in this case's PROVENANCE.txt, so there
+    is nothing to compare w fuse against. Add a line of the form
+      VALIDATION TARGET: w_fuse_max <w> mm, range <lo>-<hi> mm (<source>)
+    or pass --target=W[,LO,HI].""")
+        return
+    w, lo, hi, src = TARGET
+    print(f"""
+    Target: w fuse {w:.2f} mm, measured range {lo:.2f}-{hi:.2f} mm
+            ({src}).""")
+    if last:
+        print(f"""    At t = {last[0]} s: w fuse {last[1]:.3f} mm, {last[1] - w:+.3f} mm
+            ({100*(last[1]/w - 1):+.1f}%) from the target.""")
+    print("""
+    Compare only a PLATEAUED w fuse. While heat is still diffusing through
+    the plate the instantaneous value keeps climbing, and an early reading
+    says where r_b is, not what it is. tools/watch_wfuse.sh final gives the
+    plateau verdict; the r_b correction rule and acceptance band are
+    pre-registered in docs/analysis/ou-fig7-validation-setup.md sec. 7.2.""")
 
 
 if __name__ == "__main__":

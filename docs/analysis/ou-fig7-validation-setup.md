@@ -362,3 +362,118 @@ This is a TRANSIENT reading at 42% of the simulated time (thermal diffusion
 time 3.2 s). It is not a fit result, and r_b stays at 2.0 mm until the
 final plateau check. Read only as: the right neighbourhood, not off by a
 factor.
+
+### 7.2 PRE-REGISTERED r_b correction rule — written 2026-12-07 18:5x, BEFORE the plateau is known
+
+Rule set by the user, with the arithmetic checked here. At the time of
+writing, 7b is at t ≈ 1.7 s of 3.614 s. The plateau verdict
+(`watch_wfuse.sh final`) does not exist yet.
+
+**Model (threshold crossing).** The surface Gaussian, integrated along the
+travel direction, gives energy per unit area at transverse position y that is
+proportional to (P_s/V)/(√(2π)·r_b) · exp(−y²/(2r_b²)). The fused edge sits
+where this equals a fixed threshold. Solving for that edge:
+
+    y_m = r_b · sqrt(−2 ln(C·r_b)),   w = 2·y_m,   C = √(2π)·V·e_crit / P_s
+
+**Calibration.** At r_b = 2.0 mm, w = 6.773 mm (the interim reading at
+t = 1.5 s), so y_m = 3.3865 mm. Then C·r_b = exp(−(y_m/r_b)²/2) = 0.23846,
+which gives **C = 0.1192 mm⁻¹**. Writing u = −ln(C·r_b) gives u = 1.4335.
+
+**Linearised rule.** d ln w / d ln r_b = 1 − 1/(2u) = 0.651, so
+
+    dr_b / r_b = 1.54 · dw / w
+
+The user stated the coefficient as **1.6**. The model as calibrated gives
+**1.54** (1/0.6512 = 1.536). The 4% difference moves the first iterate by
+0.01 mm.
+
+**First iterate, if the plateau holds at 6.77 mm.** The target is 7.35 mm, so
+dw/w = +8.52%:
+
+| route | r_b |
+|---|---|
+| linearised, 1.54 | 2.262 mm |
+| linearised, 1.6 (as stated) | 2.273 mm |
+| exact inversion of the model | 2.275 mm |
+| **adopted (exact, rounded)** | **2.28 mm** |
+
+If the plateau lands somewhere other than 6.77 mm, C is recalibrated from the
+plateau value, C = exp(−(w_p/(2r_b))²/2)/r_b, and the same inversion gives the
+iterate. The value 2.28 belongs to w_p = 6.77 only.
+
+**Acceptance band.** |w_sim − 7.35| ≤ 0.35 mm, compared on the plateaued
+w fuse max. This band is a model-agreement tolerance of ±4.8%. It is not
+the ±0.05 mm measurement band of the target. Under this model it
+corresponds to r_b of about 2.11–2.46 mm.
+
+**Secant fallback.** If the corrected run also falls outside the band, the
+next iterate comes from the two runs actually made, not from the model:
+
+    r_{n+1} = r_n + (7.35 − w_n) · (r_n − r_{n−1}) / (w_n − w_{n−1})
+
+**Limits of the rule — stated plainly.**
+- **The model is conduction-only.** It assumes the fused edge sits where
+  conducted surface energy crosses a fixed threshold. The pool is not
+  conduction-dominated: the melt-pool Péclet number is about 200 (Marangoni
+  velocity times pool half-width over the liquid diffusivity). The pool also
+  shows this directly. At t = 1.5 s the top substrate layer is nearly
+  isothermal inside the pool (1814–1880 K from the centre out to
+  y = 2.75 mm) and then falls 180 K across one cell at the edge (sec. 7.3),
+  which is a convection-mixed pool, not a conduction profile. A mixed pool
+  moves its edge less per unit change in source radius, so the true
+  sensitivity of w to r_b may be lower than 0.65. That would mean 2.28 mm
+  under-corrects.
+- **2.28 mm is an ITERATE, not an answer.** The fitted r_b is whatever value
+  brings the plateaued w within the band. Fitting cost is counted in runs,
+  each about 30–35 h.
+
+**Two conditions the rule does not cover (flagged here, not decided).**
+1. **If the final verdict is not PLATEAUED** (STILL CLIMBING or
+   INDETERMINATE), there is no plateau value to correct from. Nothing here
+   says what happens then. Proposal: make no correction until the user
+   decides.
+2. **The pre-registered range is σ ∈ [1, 3] mm (sec. 4).** A secant iterate
+   outside it is the falsification result, to be reported as such. Proposal:
+   it is not a run to make in order to rescue the fit.
+
+### 7.3 Mushy-zone resolution at 0.5 mm (measured on 7b, t = 1.5 s)
+
+The request said "w_liq and w_fuse differ by 0.50 mm = one cell" and the
+physical mushy width is "~0.55 mm at ~1e5 K/m". Measured on the saved state
+(top substrate layer, z = −0.25 mm, +y side), the picture is narrower than
+either number suggests.
+
+| plane x | cell centres at y = 2.75 / 3.25 / 3.75 mm | 1800 K at | 1745 K at | mushy rim, one side |
+|---|---|---|---|---|
+| 4.25 mm (w fuse plane) | 1813.5 / **1793.8** / 1613.8 K | 3.093 mm | 3.386 mm | 0.29 mm |
+| 4.75 mm (w liq plane) | 1816.8 / **1793.8** / 1606.9 K | 3.115 mm | 3.381 mm | 0.27 mm |
+
+- **The comparison mixed two planes.** The 0.50 mm figure (6.773 − 6.275)
+  takes w fuse max and w liq max from different planes (x = 4.25 and
+  4.75 mm). On one plane the difference is 6.773 − 6.247 = 0.53 mm across the
+  pool, so about **0.26–0.29 mm per side**.
+- **Exactly ONE cell per side is mushy** (1793.8 K, between the 1745 K
+  solidus and the 1800 K liquidus). The rim's position within that cell is
+  set by linear interpolation, not resolved.
+- **The edge gradient is 3.6–3.7e5 K/m, not 1e5.** Across the edge the
+  temperature falls 180 K in one cell. One pair inward it is only
+  4–5e4 K/m. At the simulated edge gradient the physical mushy width,
+  ΔT/G = 55 K / 3.6e5 K/m, is **0.15 mm, about 0.3 cells**. At 1e5 K/m it
+  would be 0.55 mm. In either case it is **under-resolved at 0.5 mm, not
+  marginally resolved**. The 0.5 mm spacing is too coarse to say which
+  gradient is real.
+
+**Consequences.**
+- **For the fused-width comparison this is harmless.** w fuse is the
+  solidus contour. Its error is the interpolation error inside one cell,
+  about ±0.25 mm in w at worst, with the same sign in every run on this mesh.
+  That is inside the ±0.35 mm acceptance band, and it shifts r_b only as a
+  mesh dependence. CLAUDE.md already requires that dependence to be reported
+  as a 0.25 mm sensitivity, not recalibrated away.
+- **For G and R it is NOT harmless.** G at the solidus depends on which pair
+  of cells is differenced: two adjacent pairs give 4e4 and 3.6e5 K/m, a
+  factor of 9. G and R = V·cos θ extracted at 0.5 mm are not quantities this
+  mesh determines, and ExaCA consumes exactly those.
+  **ExaCA coupling therefore needs a finer mesh than validation does.** It is
+  flagged for Phase 3 in `exaca-inputs-irf.md` sec. 5.

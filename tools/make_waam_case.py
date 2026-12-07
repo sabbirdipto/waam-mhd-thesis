@@ -210,11 +210,17 @@ OU_CONDITIONS = {
     "8a": dict(I=100.0, U=18.0, US=5.0e-3,  Ad_mm2=(13.5, 14.0)),
     "8b": dict(I=150.0, U=20.0, US=5.0e-3,  Ad_mm2=(20.2, 24.4), **_KB150),
     "8c": dict(I=200.0, U=22.0, US=5.0e-3,  Ad_mm2=(21.2, 22.7), **_KB200),
-    "7a": dict(I=200.0, U=22.0, US=5.0e-3,  Ad_mm2=(21.2, 22.7), **_KB200),
+    "7a": dict(I=200.0, U=22.0, US=5.0e-3,  Ad_mm2=(21.2, 22.7), **_KB200,
+               w_sub_mm=(6.88, 6.83, 6.88)),
     # 7b/7c MEASURED 2026-12-07 (ou-fig7-validation-setup.md sec. 6): range =
     # blind face-only .. outer outline, two readings. wf 95.8-97.6 / 130.9-138.6.
-    "7b": dict(I=200.0, U=22.0, US=8.3e-3,  Ad_mm2=(13.06, 13.30), **_KB200),
-    "7c": dict(I=200.0, U=22.0, US=11.7e-3, Ad_mm2=(12.65, 13.40), **_KB200),
+    # w_sub_mm = (adopted, lo, hi): width at the substrate line, the target for
+    # pool_width.py 'w fuse max' (sec. 6 table; 7b's +-0.05 is the stated band,
+    # 7c's range is face-only 6.39 .. reading 1 6.51).
+    "7b": dict(I=200.0, U=22.0, US=8.3e-3,  Ad_mm2=(13.06, 13.30), **_KB200,
+               w_sub_mm=(7.35, 7.30, 7.40)),
+    "7c": dict(I=200.0, U=22.0, US=11.7e-3, Ad_mm2=(12.65, 13.40), **_KB200,
+               w_sub_mm=(6.51, 6.39, 6.51)),
 }
 OU_CONDITION      = None    # "8a" | "8b" | "8c". r_b is fitted on 8c ONLY.
 OU_AD_PICK        = "mid"   # where in the measured A_d range: lo | mid | hi.
@@ -1396,6 +1402,16 @@ darcy_A           {DARCY_A:.6g};
         DECOMPOSE_T.format(NPROC=DECOMP[0]*DECOMP[1]*DECOMP[2],
                            DX=DECOMP[0], DY=DECOMP[1], DZ=DECOMP[2]))
     run = CASE / "Allrun"; run.write_text(ALLRUN); run.chmod(0o755)
+
+    # The validation target, in the case's own record, where pool_width.py
+    # reads it (it used to compare every case with Zhao's 8.2 mm Al bead).
+    # Written first; the hand-written provenance goes BELOW it (append).
+    if OU_STEEL and OU_CONDITIONS[OU_CONDITION].get("w_sub_mm"):
+        w, lo, hi = OU_CONDITIONS[OU_CONDITION]["w_sub_mm"]
+        (CASE / "PROVENANCE.txt").write_text(
+            f"VALIDATION TARGET: w_fuse_max {w:.2f} mm, range {lo:.2f}-{hi:.2f} mm "
+            f"(Ou 2018 Fig. {OU_CONDITION}, width at the substrate line, "
+            f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still
