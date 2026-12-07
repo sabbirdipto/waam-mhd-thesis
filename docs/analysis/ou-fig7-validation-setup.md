@@ -342,3 +342,23 @@ question in sec. 6.
 simulated. The plateau of `w fuse max` over the last 0.5 s (writes at
 3.1–3.6 s) has to be CHECKED, not assumed. There is also an interim report
 at t = 1.2–1.5 s.
+
+### 7.1 Interim reading, 7b at r_b = 2.0 mm (2026-12-07 16:33)
+
+`results/ou7b-rb2.watch-interim.txt`, `pool_width.py` on the reconstructed
+1.2–1.5 s writes; the solver was untouched. `w fuse max` is the width above
+the solidus in the top substrate layer (z = −0.25 mm), max over x-planes:
+
+| t (s) | w fuse max (mm) | x fuse (mm) | w liq max (mm) |
+|---|---|---|---|
+| 1.2 | 5.944 | 2.75 | 4.983 |
+| 1.3 | 6.633 | 3.25 | 5.771 |
+| 1.4 | 6.666 | 4.25 | 6.034 |
+| 1.5 | 6.773 | 4.25 | 6.275 |
+
+At 1.5 s the reading is 0.58 mm (7.9%) under the 7.35 mm target and still
+rising, though more slowly (+0.69 mm, then +0.03, then +0.11 per 0.1 s).
+This is a TRANSIENT reading at 42% of the simulated time (thermal diffusion
+time 3.2 s). It is not a fit result, and r_b stays at 2.0 mm until the
+final plateau check. Read only as: the right neighbourhood, not off by a
+factor.
