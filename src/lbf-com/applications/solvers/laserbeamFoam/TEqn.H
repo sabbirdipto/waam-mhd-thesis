@@ -14,6 +14,19 @@
 
     em = (epsilon1*emL) + ((1.0 - epsilon1)*emS);
 
+    // --- latent-heat corrector diagnostic (readControls.H; OFF by default)
+    static label epsDiagFirst = -1;
+    if (epsDiagFirst < 0 && runTime.value() >= epsDiagStart)
+    {
+        epsDiagFirst = runTime.timeIndex();
+    }
+    const label epsDiagK =
+        (epsDiagFirst < 0) ? -1 : runTime.timeIndex() - epsDiagFirst;
+    const bool epsDiagOn =
+        epsDiagK >= 0 && epsDiagK < epsDiagSteps
+     && (epsDiagK % max(epsDiagEvery, label(1))) == 0;
+    DynamicList<string> epsDiagLines;
+
     // const volTensorField gradU(fvc::grad(U));
     // volTensorField tau
     // (
@@ -121,6 +134,85 @@
 
         //ddte1 = fvc::ddt(epsilon1);
 
+        if (epsDiagOn)
+        {
+            // Collective field evaluations first (halo exchange on all ranks).
+            const volScalarField epsDiagLap(fvc::laplacian(kappa, T));
+            const volScalarField epsDiagConv
+            (
+                fvc::div(rhophicp, T) - fvc::div(rhophicp)*T
+            );
+            const scalar dtNow = runTime.deltaTValue();
+
+            label lc = -1;
+            scalar lmax = -1;
+            label lHot = 0;
+            forAll(residual, i)
+            {
+                if (residual[i] > lmax) { lmax = residual[i]; lc = i; }
+                if (residual[i] > epsilonTol.value()) { ++lHot; }
+            }
+            const label nHot = returnReduce(lHot, sumOp<label>());
+            label owner =
+                (lc >= 0 && lmax >= maxResidual)
+              ? Pstream::myProcNo() : Pstream::nProcs();
+            reduce(owner, minOp<label>());
+
+            List<string> lines(Pstream::nProcs());
+            if (Pstream::myProcNo() == owner)
+            {
+                const label c = lc;
+                const vector& X = mesh.C()[c];
+                const scalar Tc = T[c];
+                const scalar ep = epsilon1.prevIter()[c];
+                const scalar unc =
+                    ep + (epsilonRel.value()*cp[c]/LatentHeat[c])*(Tc - Tcorr[c]);
+                const scalar gad = gradAlphaDamper[c];
+                OStringStream os;
+                os.precision(6);
+                os  << "EPSDIAG t " << runTime.value()
+                    << " step " << runTime.timeIndex()
+                    << " pass " << iter + 1
+                    << " maxRes " << maxResidual << " meanRes " << meanResidual
+                    << " nCellsAboveTol " << nHot
+                    << " proc " << owner << " cell " << c
+                    << " xyz_mm " << 1e3*X.x() << ' ' << 1e3*X.y() << ' ' << 1e3*X.z()
+                    << " | alpha1 " << alpha1[c]
+                    << " alpha1_old " << alpha1.oldTime()[c]
+                    << " alpha_f " << alpha_filtered[c]
+                    << " | T " << Tc << " T_prevPass " << T.prevIter()[c]
+                    << " T_old " << T.oldTime()[c]
+                    << " Tcorr " << Tcorr[c] << " T-Tcorr " << Tc - Tcorr[c]
+                    << " | eps_before " << ep << " eps_unclamped " << unc
+                    << " eps_after " << epsilon1[c]
+                    << " eps_old " << epsilon1.oldTime()[c]
+                    << " | cp " << cp[c] << " L " << LatentHeat[c]
+                    << " TSol " << TSolidus[c] << " TLiq " << TLiquidus[c]
+                    << " rhoCp " << rhoCp[c] << " rhoCp_old " << rhoCp.oldTime()[c]
+                    << " kappa " << kappa[c]
+                    << " | W/m3: storage " << rhoCp.oldTime()[c]*(Tc - T.oldTime()[c])/dtNow
+                    << " conv " << epsDiagConv[c]
+                    << " lap " << epsDiagLap[c]
+                    << " arc " << arcSource[c]
+                    << " laser " << laser.deposition()[c]
+                    << " joule " << Joulesource[c]
+                    << " radExpl " << Qrad_expl[c]*gad
+                    << " radImpl " << Qrad_inpl[c]*gad*Tc
+                    << " Qv " << Qv[c]*gad
+                    << " hconv " << hConvSurf.value()*(TRef.value() - Tc)*gad
+                    << " TRHS " << TRHS[c]
+                    << " | gradAlphaDamper " << gad
+                    << " magGradAlpha " << mag(gradAlpha[c])
+                    << " thermalDamper " << thermalDamper[c];
+                lines[owner] = os.str();
+            }
+            Pstream::gatherList(lines);
+            if (Pstream::master())
+            {
+                epsDiagLines.append(lines[owner]);
+            }
+        }
+
         Info<< "Correcting epsilon1, mean residual = " << meanResidual
             << ", max residual = " << maxResidual
             << endl;
@@ -134,6 +226,18 @@
         )
      && iter <= maxTCorr
     );
+
+    if (epsDiagOn && Pstream::master())
+    {
+        const label n = epsDiagLines.size();
+        Info<< "EPSDIAG step " << runTime.timeIndex() << " passes " << n
+            << " (last 5 follow)" << nl;
+        for (label k = max(n - 5, label(0)); k < n; ++k)
+        {
+            Info<< epsDiagLines[k].c_str() << nl;
+        }
+        Info<< endl;
+    }
 
     gradT = fvc::grad(T);
     gradT.correctBoundaryConditions();  // ADDED - CRITICAL!
