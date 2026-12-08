@@ -18,3 +18,5 @@ GATE (user): pool length 5-7 mm; no backward drift; deposit A(x) roughly uniform
   When it finishes: STOP AND REPORT regardless of the gate; do NOT launch the long run
   (a full input audit comes first). Run 1 at t = 0.6 s FAILED this gate: pool 10.0 mm,
   liquid Ux -0.011 m/s, centroid lag 0.94 mm.
+
+=== STOPPED 2026-12-08 at t = 0.03623 s (user): superseded before any write by ou7b-H13enh-rb2-smoke2, which adds sigma 1.2 -> 1.8 N/m. Nothing in this directory was deleted. ===

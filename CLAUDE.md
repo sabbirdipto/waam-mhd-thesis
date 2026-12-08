@@ -83,6 +83,14 @@ under the arc. w fuse NOT a plateau (STILL CLIMBING) and artefact-afflicted
 in the trough (edge() stops at gas). Do not iterate r_b until the drainage
 is understood. **Check deposit section A(x) alongside width in every run.**
 `ou-fig7-validation-setup.md` sec. 9.
+**Inputs for the H13 runs (user, 2026-12-08; setup doc secs. 10-11):** all-H13
+with Ou 2018's ENHANCED liquid k 304 / mu 105e-3 (`materials/transportProperties.H13enh`),
+darcy_A 1.6e11, sigma 1.2 N/m SOURCED (Y&D99 Table IV pairs it with the same
+dgamma/dT -0.43e-3; K&B95; sensitivity 1.8/1.9). KEPT: eta 0.77 (0.67 =
+sensitivity), vaporisation off pending max T (watch for 3134 K), mesh 0.5 mm,
+sigma_b = r_b. Arc pressure CODE is right (= Ou 2021 Eq. 8 with typos fixed,
+Erratum 12; integral mu0 I^2/4 = 12.57 mN at 200 A). **Measurement isotherm is a
+parameter: 1745 K (the 1040 plate's solidus) for Fig. 7, 1585 K reported alongside.**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

@@ -74,6 +74,8 @@ else
           printf "  VERDICT: %s\n", v }' 2>&1
     echo; echo "DEPOSIT SECTION ALONG THE TRACK, POOL LENGTH, BACKWARD DRIFT:"
     python3 "$TOOLS/deposit_area.py" 2>&1
+    echo; echo "PENETRATION BELOW z = 0 AT BOTH FUSION ISOTHERMS:"
+    python3 "$TOOLS/penetration.py" 2>&1
 fi
 echo "done $(date)"
 } > "$OUT" 2>&1

@@ -99,6 +99,11 @@ for t, d in times:
               f"Ux (liquid mean) {uxv / vliq:+.4f} m/s vs U_S {us:+.4f}")
     else:
         print("    pool: no liquid")
+    tmax = max(T); imax = T.index(tmax)
+    tmet = max((T[i] for i in range(n) if A[i] > 0.5), default=float("nan"))
+    print(f"    max T anywhere {tmax:.0f} K at ({cx[imax]*1e3:.2f}, {cy[imax]*1e3:.2f}, "
+          f"{cz[imax]*1e3:.2f}) mm, alpha {A[imax]:.2f}; max T in metal {tmet:.0f} K "
+          f"(iron boils at 3134 K; vaporisation is OFF)")
     print(f"    deposit volume {tot*1e9:.1f} mm3; centroid x {cen:.2f} mm vs uniform-bead {uni:.2f} mm "
           f"(lag {uni - cen:+.2f} mm)")
     st, s = [], x0 * 1e3 + step / 2

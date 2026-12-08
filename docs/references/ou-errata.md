@@ -23,6 +23,7 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 9 | 2021 | Table 1 | Ti liquid cp and k in neither cited source | kept as Ou's model values, provenance gap stated |
 | 10 | 2018 | Figs. 7-8 | photo and plot halves drawn at different scales; the photo looks ~16% wider | read each half on its own scale; never the plot axes for the photo |
 | 11 | 2018 | Table 2, Fig. 7 | simulations on a 320×360×17 mm substrate, experiments on 250×150×4 mm AISI 1040; computed contour is H13's 1585 K solidus | our cases match the EXPERIMENT (4 mm AISI 1040); isotherm choice open |
+| 12 | 2021 | Eq. 8 | arc pressure printed as mu_m*eta^2/(8*pi*sigma_b): eta for I, sigma_b unsquared (N/m, not Pa) | implemented as mu0*I^2/(8*pi*sigma_b^2), dimensionally forced |
 
 ---
 
@@ -185,3 +186,26 @@ matches the EXPERIMENT, which is the fit target. It does not match Ou's
 simulation, which is not the fit target. Which isotherm to compare against
 the 7.42 mm macrograph width is OPEN (setup doc sec. 8.2). A user decision
 is needed before the 7b plateau verdict.
+
+## 12. Arc pressure equation: two typos (Ou 2021 Eq. 8)
+
+**Statement.** Ou 2021 prints the arc pressure, verbatim, as
+
+    P_A = mu_m * eta^2 / (8 pi sigma_b) * exp(-(x_b^2 + y_b^2) / (2 sigma_b^2))
+
+The prefactor has two typos:
+- **eta for I.** η is the arc efficiency everywhere else in the paper
+  (Table 1, the heat source). A pressure from the arc's self-field scales as
+  the current squared.
+- **sigma_b unsquared.** μ_m·I²/(8π σ_b) has units of N/m, not Pa.
+
+**Dimensional consistency forces** P_A = μ_m I²/(8π σ_b²)·exp(−r²/(2σ_b²)).
+This is Zhao 2021 Eq. 25 and what `updateArcPressure.H` implements: 500 Pa
+peak at 200 A and σ_b = 2 mm. Its surface integral is 2πσ_b²·P0 = μ0 I²/4,
+i.e. 12.57 mN at 200 A.
+
+**Our own comment error, fixed alongside (2026-12-08).** The solver and
+generator comments claimed the integral was μ0I²/(4π) = 4.00 mN, which is
+π× too small. Only the comments were wrong; the code was always right.
+(`ou-fig7-validation-setup.md` sec. 10.1 had read the comment as a code
+error; corrected there.)

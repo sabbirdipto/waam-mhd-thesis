@@ -94,6 +94,16 @@ SNAP_TOL = 1e-7
 # width. They now count as fused (and liquid), at the face-midpoint edge.
 VOID = float("inf")
 TARGET = None               # (w, lo, hi, source) in mm, set in main()
+ISO2 = None                 # second fusion isotherm, reported alongside (K)
+
+# THE MEASUREMENT ISOTHERM IS A PARAMETER (2026-12-08, user). 'w fuse' is the
+# width above the FUSION isotherm, which is not always the case's own solidus.
+# For Ou 2018 Fig. 7 the macrograph's fusion line is where the AISI 1040 PLATE
+# melted: 1745 K, even in an all-H13 case whose own solidus is 1585 K. Order
+# of precedence: --iso=K, then 'isotherm <K> K' on the case's VALIDATION TARGET
+# line, then the case's Tsolidus. A second isotherm (--iso2=K, or 'also <K> K')
+# is reported in its own column every time, so the single-material gap
+# (1745 vs 1585 K) is visible rather than silent.
 
 
 def slurp(path):
@@ -239,8 +249,22 @@ def case_target(case):
     return None
 
 
+def case_isotherms(case):
+    """(primary, secondary) fusion isotherms from the VALIDATION TARGET line,
+    either may be None."""
+    f = case / "PROVENANCE.txt"
+    if not f.exists():
+        return None, None
+    m = re.search(r"^VALIDATION TARGET:.*$", f.read_text(errors="replace"), re.M)
+    if not m:
+        return None, None
+    a = re.search(r"isotherm\s+([\d.]+)\s*K", m.group(0))
+    b = re.search(r"also\s+([\d.]+)\s*K", m.group(0))
+    return (float(a.group(1)) if a else None), (float(b.group(1)) if b else None)
+
+
 def main():
-    global TSOL, TLIQ, TARGET
+    global TSOL, TLIQ, TARGET, ISO2
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     flags = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
     want = float(args[0]) if args else None
@@ -255,7 +279,17 @@ def main():
         sys.exit(f"ERROR: liquidus {TLIQ:g} K is not above solidus {TSOL:g} K "
                  "(Ou 2018 Table 1 prints them transposed -- Erratum 1).")
     src = "flags" if ("tsol" in flags or "tliq" in flags) else "constant/transportProperties"
-    print(f"  solidus {TSOL:g} K, liquidus {TLIQ:g} K  (from {src})")
+    print(f"  case solidus {TSOL:g} K, liquidus {TLIQ:g} K  (from {src})")
+    p_iso, p_iso2 = case_isotherms(CASE)
+    if "iso" in flags:
+        TSOL, isrc = float(flags["iso"]), "--iso flag"
+    elif p_iso is not None and "tsol" not in flags:
+        TSOL, isrc = p_iso, "PROVENANCE.txt VALIDATION TARGET line"
+    else:
+        isrc = "the case solidus (no isotherm recorded)"
+    ISO2 = float(flags["iso2"]) if "iso2" in flags else p_iso2
+    print(f"  FUSION ISOTHERM for w fuse / w melt: {TSOL:g} K  (from {isrc})"
+          + (f";  also reported: w@{ISO2:g} K" if ISO2 else ""))
     tf = flags.get("target")
     if tf == "none":
         TARGET = None
@@ -320,8 +354,9 @@ def main():
             wf = width(ys, Ts, TSOL)
             wl = width(ys, Ts, TLIQ)
             wm = width(ys, Td, TSOL)
-            if wf > 0 or wm > 0:
-                out.append((xs[ix]*1e3, wf, wl, wm))
+            w2 = width(ys, Ts, ISO2) if ISO2 else 0.0
+            if wf > 0 or wm > 0 or w2 > 0:
+                out.append((xs[ix]*1e3, wf, wl, wm, w2))
         # trough: widest run of void (displaced plate) cells in the plate layer
         trough = 0.0
         for ix in range(len(xs)):
@@ -341,7 +376,7 @@ def main():
         print(f"  {'x':>8}  {'w fuse':>8}  {'w liq':>8}  {'w melt':>8}")
         print(f"  {'mm':>8}  {'mm':>8}  {'mm':>8}  {'mm':>8}")
         print("  " + "-"*40)
-        for x, wf, wl, wm in rows:
+        for x, wf, wl, wm, _ in rows:
             print(f"  {x:8.2f}  {wf:8.3f}  {wl:8.3f}  {wm:8.3f}")
         footer((hit[0][1].name, max(r[1] for r in rows)) if rows else None)
         return
@@ -354,9 +389,11 @@ def main():
     # the old, wrong heading.
     print(f"  {'time':>14}  {'w fuse max':>10}  {'x fuse':>7}  "
           f"{'w liq max':>9}  {'x liq':>7}  {'w liq @fuse':>11}  "
-          f"{'w melt max':>10}  {'trough':>6}" + (f"  {'vs target':>9}  {'':>6}" if tgt else ""))
+          f"{'w melt max':>10}  {'trough':>6}" + (f"  {'w@'+format(ISO2,'g'):>8}" if ISO2 else "")
+          + (f"  {'vs target':>9}  {'':>6}" if tgt else ""))
     print(f"  {'s':>14}  {'mm':>10}  {'mm':>7}  {'mm':>9}  {'mm':>7}  "
-          f"{'mm':>11}  {'mm':>10}  {'mm':>6}" + (f"  {'mm':>9}  {'%':>6}" if tgt else ""))
+          f"{'mm':>11}  {'mm':>10}  {'mm':>6}" + (f"  {'mm':>8}" if ISO2 else "")
+          + (f"  {'mm':>9}  {'%':>6}" if tgt else ""))
     print("  " + "-"*(116 if tgt else 98))
     last = None
     for t, d in ts:
@@ -372,6 +409,7 @@ def main():
         print(f"  {d.name:>14}  {best[1]:10.3f}  {best[0]:7.2f}  "
               f"{bliq[2]:9.3f}  {xliq}  {best[2]:11.3f}  "
               f"{max(r[3] for r in rows):10.3f}  {measure.trough:6.2f}"
+              + (f"  {max(r[4] for r in rows):8.3f}" if ISO2 else "")
               + (f"  {best[1] - TARGET[0]:+9.3f}  {100*(best[1]/TARGET[0] - 1):+6.1f}"
                  if tgt else ""))
         last = (d.name, best[1])
@@ -383,10 +421,16 @@ def footer(last=None):
   HOW TO READ THIS
 
   w fuse   Transverse extent of MELTED SUBSTRATE at the plate surface --
-           substrate metal above the {TSOL:g} K solidus, in the topmost cell layer
+           substrate metal above the {TSOL:g} K FUSION ISOTHERM, in the topmost layer
            below z = 0. This is the puddle the bead can spread across, and it
            is the number compared with the measured width at the substrate
            line (the case's validation target, below).
+
+  w@K      The same width above the SECOND isotherm (--iso2 / 'also <K> K').
+           For Ou Fig. 7: 1745 K is the AISI 1040 plate's solidus (the
+           macrograph's fusion line, the fit quantity); 1585 K is H13's solidus
+           (Ou's computed contour; a HAZ contour in a 1040 plate). The gap is
+           the single-material effect, shown, not fitted.
 
   w liq max    Widest liquid extent at the plate surface over ALL x-planes,
            and its x. w liq @fuse is the liquid width on the plane where w fuse

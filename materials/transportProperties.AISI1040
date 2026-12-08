@@ -107,7 +107,7 @@ gas
     Mag_permitivity     1.25664e-6;
 }
 
-sigma               1.2;    // N/m [CHOSEN] Ou publishes only dgamma/dT. 1.2 N/m is a typical liquid-steel value, the same one used for the cavity-depth estimate in ou-tables-reference.md
+sigma               1.2;    // N/m [Y&D99 Table IV, HSLA-100, low-S, same dgamma/dT -0.43e-3; K&B95 Table I, mild steel]; both cited by Ou 2018. Sensitivity 1.8/1.9 N/m (low-S liquid iron); see make_transport_ou.py
 Marangoni_Constant  -0.0004;   // N/m.K [OU18] Table 1
 
 p0                  101300;

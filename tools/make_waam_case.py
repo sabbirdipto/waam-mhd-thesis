@@ -847,8 +847,10 @@ arc_y0_m          0;                // on the symmetry plane
 arc_z0_m          0;                // substrate top surface
 
 // Arc pressure, Zhao Eq. 25:  P = mu0*I^2/(8*pi*sp^2) * exp(-r^2/(2*sp^2))
-// Peak {5e-8*ARC_I*ARC_I/0.002**2:.1f} Pa, surface integral {1e-7*ARC_I*ARC_I*1e3:.2f} mN.
-// (pi cancels: mu0/(8*pi) = 5e-8 and mu0/(4*pi) = 1e-7)
+// Peak {5e-8*ARC_I*ARC_I/0.002**2:.1f} Pa (mu0/(8*pi) = 5e-8). Surface integral
+// 2*pi*sp^2*peak = mu0*I^2/4 = {_math.pi*1e-7*ARC_I*ARC_I*1e3:.2f} mN (corrected 2026-12-08;
+// this line used to state mu0*I^2/(4*pi), pi x too small). = Ou 2021 Eq. 8 with
+// its two typos fixed (Erratum 12).
 // Omit arc_current_A, or set it to 0, to switch the term off entirely.
 arc_current_A     {ARC_I:g};            // A, Zhao Table 2
 sigma_p_m         0.002;            // arc pressure distribution radius [est.]
@@ -880,7 +882,8 @@ arc_y0_m          0;
 arc_z0_m          0;                // substrate top surface
 
 // Arc pressure, Zhao Eq. 25:  P = mu0*I^2/(8*pi*sp^2) * exp(-r^2/(2*sp^2))
-// sp = r_b. Peak {5e-8*ARC_I*ARC_I/_SP**2:.1f} Pa, surface integral {1e-7*ARC_I*ARC_I*1e3:.2f} mN.
+// sp = r_b. Peak {5e-8*ARC_I*ARC_I/_SP**2:.1f} Pa; surface integral mu0*I^2/4 = {_math.pi*1e-7*ARC_I*ARC_I*1e3:.2f} mN
+// (corrected 2026-12-08: was stated as mu0*I^2/(4*pi)). = Ou 2021 Eq. 8, typos fixed (Erratum 12).
 arc_current_A     {ARC_I:g};
 sigma_p_m         {_SP:.6g};        // = arc_rb_m (one column radius, user 2026-12-07)
 arc_p_zmax_m      {Z1:g};           // UNGATED within the domain. The 3 mm gate
@@ -1415,8 +1418,13 @@ darcy_A           {DARCY_A:.6g};
     # Written first; the hand-written provenance goes BELOW it (append).
     if OU_STEEL and OU_CONDITIONS[OU_CONDITION].get("w_sub_mm"):
         w, lo, hi = OU_CONDITIONS[OU_CONDITION]["w_sub_mm"]
+        # Fusion isotherm of the MEASUREMENT, not the case material's solidus
+        # (user, 2026-12-08): Ou 2018 Figs. 7-8 are H13 wire on an AISI 1040
+        # plate, and the macrograph's fusion line is where the PLATE melted,
+        # 1745 K. 1585 K (H13 solidus, Ou's computed contour) is reported too.
         (CASE / "PROVENANCE.txt").write_text(
-            f"VALIDATION TARGET: w_fuse_max {w:.2f} mm, range {lo:.2f}-{hi:.2f} mm "
+            f"VALIDATION TARGET: w_fuse_max {w:.2f} mm, range {lo:.2f}-{hi:.2f} mm, "
+            f"isotherm 1745 K, also 1585 K "
             f"(Ou 2018 Fig. {OU_CONDITION}, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, "
             f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
 

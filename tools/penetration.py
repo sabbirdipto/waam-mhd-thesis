@@ -24,7 +24,11 @@ import pool_width as pw
 flags = dict(a[2:].split("=", 1) for a in _argv if a.startswith("--") and "=" in a)
 args = [a for a in _argv if not a.startswith("--")]
 case = Path(args[0]).resolve() if args else Path.cwd()
-levels = [float(v) for v in flags.get("levels", "1745,1585").split(",")]
+if "levels" in flags:
+    levels = [float(v) for v in flags["levels"].split(",")]
+else:            # the case's recorded fusion isotherms (pool_width.case_isotherms)
+    i1, i2 = pw.case_isotherms(case)
+    levels = [v for v in (i1 or 1745.0, i2 or 1585.0)]
 tmin = float(flags.get("tmin", "0"))
 
 cx, cy, cz = (pw.read_field(case / "0" / n) for n in ("Cx", "Cy", "Cz"))

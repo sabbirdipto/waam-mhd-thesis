@@ -930,6 +930,14 @@ third, not all of it.**
 | 0.77 (running) | 3388 W | **1739.8 W** | 1852.0 W |
 | 0.67 (Ou 2018, the validated experiments) | 2948 W | **1299.8 W** (−25%) | 1412.0 W |
 
+**CORRECTION (2026-12-08, later the same day):** the arc-pressure item
+below is WRONG about the code. The solver's μ0I²/(8πσ²) is Ou 2021 Eq. 8
+with its two printed typos fixed (Erratum 12), so it matches Ou. Only the
+COMMENT's stated force (μ0I²/(4π) = 4.0 mN) was wrong. The true integral is
+μ0I²/4 = 12.57 mN, and the comments are now fixed. The "Ou 2018 implies
+159 Pa" reading was an inference from Ou 2018's prose, and Ou 2021's equation
+overrides it.
+
 **Found during the audit, NOT changed (for the full input audit).**
 - **Arc pressure is π× its stated force.** `updateArcPressure.H` uses
   P = μ0I²/(8πσ_p²)·exp(−r²/2σ_p²), Zhao Eq. 25 as printed. At 200 A and
@@ -1008,3 +1016,73 @@ and drift are the discriminating checks.
 **Instruction (user, 2026-12-08):** stop and report when it finishes,
 regardless of the gate. The long H13 run is NOT launched; a full input audit
 comes first.
+
+
+## 11. Decisions before the smoke relaunch (user, 2026-12-08)
+
+### 11.1 Changed or fixed
+
+- **Surface tension: requested 1.2 → 1.8 N/m; KEPT AT 1.2, now sourced.**
+  - The request's argument: a negative dγ/dT (−4.3e-4) is the low-sulphur
+    signature, and low-S liquid steel is about 1.8–1.9 N/m, so 1.2 would be
+    inconsistent. The request also said to prefer a sourced value from the
+    references folder if one exists.
+  - **Two exist, both cited by Ou 2018:**
+    - **Yang & DebRoy 1999 ([29]) Table IV: 1.2 N/m for HSLA-100.** That is a
+      low-alloy steel with dγ/dT = −0.43e-3, exactly Ou's H13 value. Y&D
+      explicitly attribute the negative coefficient to "a very low
+      concentration of surface active elements (e.g., low sulfur…)". The
+      source itself pairs −0.43e-3 with 1.2 N/m.
+    - **Kumar & Bhaduri 1995 ([30]) Table I: 1.2 N/m for mild steel.** It is
+      also the γ in our K&B droplet derivation, so R_d = 0.873 mm is
+      consistent with it.
+  - Neither cites a measurement for 1.2 N/m.
+  - Kept at 1.2 and re-tagged `[Y&D99 Table IV; K&B95 Table I]` in all three
+    steel files (`make_transport_ou.py` CHOSEN.sigma; values unchanged, only
+    the comment). **Sensitivity pair: 1.8 and 1.9 N/m** (the user's low-S
+    physical argument).
+  - Note: changing γ would also move the K&B droplet radius, which uses the
+    same γ.
+  - **Consequence: the relaunched smoke test has the SAME physical inputs as
+    the stopped one.** The relaunch carries the tooling changes only.
+- **Measurement isotherm is an explicit parameter.**
+  - `pool_width.py`: `--iso`, else the `isotherm <K> K` field of the
+    VALIDATION TARGET line, else the case solidus.
+  - The second isotherm (`--iso2` / `also <K> K`) gets its own column, every
+    time.
+  - New Ou cases write `isotherm 1745 K, also 1585 K`.
+  - `penetration.py` takes the same two levels.
+  - The watcher's final report now includes penetration and max T.
+- **Arc pressure comment fixed** in the solver (comment only; the binary
+  built from 28a5eb3 is functionally identical, so no rebuild) and in the
+  generator. Erratum 12 logged.
+
+### 11.2 NOT changed — decisions recorded
+
+| item | value kept | reason (user) |
+|---|---|---|
+| arc efficiency | **0.77** | Ou 2018 cites Häelsig for 0.67, but Häelsig measures 0.70–0.86 for steel GMAW, so 0.67 is below every measured value. **0.67 is the sensitivity case** (surface 1299.8 W, sec. 10.1). |
+| vaporisation | **off** (Tvap 1e6) | pending a max-temperature measurement. Turn it on if max T approaches 3134 K (iron boils). Max T is now in every watcher report. |
+| mesh | **0.5 mm** | — |
+| enhancement factors | **Ou 2018's ×9.8 (k) and ×18.4 (μ)** | not Ou 2021's ×8 / ×10 |
+| σ_b (arc pressure radius) | **= r_b** | one column radius |
+
+### 11.3 Smoke test: baseline and the user's predictions
+
+Run 1 (AISI 1040, molecular μ and k, darcy 5.12e9) at t = 0.6 s, measured
+with the current tools:
+
+| quantity | run 1 at 0.6 s | predicted (user) |
+|---|---|---|
+| pool length (T ≥ case liquidus) | 10.0 mm | 4–6 mm (liquid k ×8.9 cuts the Péclet elongation) |
+| liquid-mean Ux | −0.0109 m/s | ≈ −0.0007 m/s (μ ×16.4, Marangoni u ∝ 1/μ) |
+| deposit centroid lag | +0.94 mm | — |
+| w @ 1745 K / w @ 1585 K | 5.941 / 7.114 mm | — |
+| penetration @ 1745 / 1585 K | 0.752 / 0.962 mm | — |
+| max T anywhere (in metal) | 2502 K (2426 K) | vaporisation matters near 3134 K |
+
+**Note on the Ux prediction (scaling, not a result).** u ∝ 1/μ is the
+viscous-dominated (Stokes) Marangoni scale. For a thin Marangoni boundary
+layer the surface velocity scales as (dγ/dT·ΔT/L)^(2/3)/(ρμ)^(1/3). Under that
+scale, μ ×16.4 cuts u by only about 2.5×. The two scalings bracket the
+expected change.

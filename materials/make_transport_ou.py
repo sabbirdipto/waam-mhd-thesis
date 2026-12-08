@@ -256,9 +256,18 @@ ALLOYS = {
 # Each is a choice. None of them is a fitting knob: they are set once here and
 # r_b is the only parameter fitted against Ou's macrographs.
 CHOSEN = dict(
-    sigma=(1.2, "N/m [CHOSEN] Ou publishes only dgamma/dT. 1.2 N/m is a typical "
-                "liquid-steel value, the same one used for the cavity-depth "
-                "estimate in ou-tables-reference.md"),
+    # 2026-12-08: the user proposed 1.8 N/m (a negative dgamma/dT is the low-S
+    # signature; low-S liquid steel is ~1.8-1.9 N/m), with the instruction to
+    # prefer a SOURCED value if the references folder has one. It has two, both
+    # cited by Ou 2018: Yang & DebRoy 1999 ([29]) Table IV gives 1.2 N/m for
+    # HSLA-100, a low-alloy steel whose dgamma/dT is -0.43e-3 (Ou's H13 value
+    # exactly) and which Y&D call low in surface-active elements (low S); Kumar
+    # & Bhaduri 1995 ([30]) Table I gives 1.2 N/m for mild steel. Kept at 1.2,
+    # now sourced. Neither cites a measurement for it. Sensitivity pair: 1.8
+    # and 1.9 N/m (low-S liquid iron, the user's physical argument).
+    sigma=(1.2, "N/m [Y&D99 Table IV, HSLA-100, low-S, same dgamma/dT -0.43e-3; "
+                "K&B95 Table I, mild steel]; both cited by Ou 2018. Sensitivity "
+                "1.8/1.9 N/m (low-S liquid iron); see make_transport_ou.py"),
     beta=(1.0e-4, "1/K [CHOSEN] Ou's Eq. 2 has rho*g*beta*(T-TL) but never gives "
                   "beta. 1e-4 is a typical liquid-steel volumetric expansion. "
                   "Buoyancy is a minor force here (Ou: 'to a much lesser extent')"),

@@ -5,8 +5,14 @@
 // The arc column's azimuthal self-field pinches it non-uniformly (strong at the
 // constricted cathode, weak at the broad anode), driving plasma toward the
 // workpiece. The momentum flux arriving at the anode is this pressure.
-// Peak 227.8 Pa at I = 135 A, sigma_p = 2 mm; surface integral mu0*I^2/(4*pi)
-// = 1.82 mN. For scale, 2 mm of liquid aluminium weighs 52 Pa.
+// Peak 227.8 Pa at I = 135 A, sigma_p = 2 mm (500 Pa at 200 A). Surface
+// integral 2*pi*sigma_p^2*peak = mu0*I^2/4 = 5.73 mN at 135 A, 12.57 mN at
+// 200 A. (Corrected 2026-12-08, comment only: this line used to say
+// mu0*I^2/(4*pi) = 1.82 mN, pi x too small. The CODE was always right.)
+// The same expression is Ou 2021 Eq. 8 once its two printed typos are fixed:
+// Ou prints mu_m*eta^2/(8*pi*sigma_b), with eta (the arc efficiency symbol)
+// for I and sigma_b unsquared, which is N/m, not Pa (Erratum 12, ou-errata.md).
+// For scale, 2 mm of liquid aluminium weighs 52 Pa.
 //
 // Recomputed each outer iteration from the torch position x0 + V*t, exactly as
 // updateArcSource.H does, so the two cannot drift apart.
