@@ -1,0 +1,20 @@
+VALIDATION TARGET: w_fuse_max 7.10 mm, range 6.98-7.22 mm (Ou 2018 Fig. 7b, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)
+ou7b-H13enh-rb2-smoke -- 0.6 s SMOKE TEST of the corrected inputs (user, 2026-12-08)
+Built 2026-12-08 by: python3 tools/make_waam_case.py --ou 7b --material H13enh --eta 0.77
+  --rb 0.002 --darcy 1.6e11 --end 0.6 --case cases/ou-steel/ou7b-H13enh-rb2-smoke
+Solver 28a5eb3 (unchanged). Differs from 7b run 1 (ou7b-AISI1040-eta0p77-rb2) ONLY in:
+  material  AISI1040 -> H13 with Ou 2018 Table 1 ENHANCED liquid k 304.0 W/mK and
+            viscosity 105e-3 kg/m.s (materials/transportProperties.H13enh); solid
+            k = 18.39 + 7.52e-3 T, cp_s = 394.8 + 0.2142 T, cp_l 823.96, L 2.74e5,
+            rho 7800, TS/TL 1585/1725, dgamma/dT -0.43e-3 ([OU21] Table 1)
+  darcy_A   5.12e9 -> 1.6e11 (Ou 2021; d = 10.9 um at mu 0.105)
+  Hd        1536.0 -> 1648.2 W (H13 enthalpy), so surface 1852.0 -> 1739.8 W (eta 0.77, UNCHANGED)
+  endTime   0.6 s
+UNCHANGED, flagged for the input audit: eta 0.77 (Ou 2018: 0.67 -> surface 1299.8 W);
+  K&B droplets 0.873 mm / 0.575 m/s; arc pressure peak 500 Pa = mu0 I^2/(8 pi sp^2),
+  whose surface integral mu0 I^2/4 = 12.6 mN is pi x the mu0 I^2/(4 pi) = 4.0 mN its
+  comment states.
+GATE (user): pool length 5-7 mm; no backward drift; deposit A(x) roughly uniform.
+  When it finishes: STOP AND REPORT regardless of the gate; do NOT launch the long run
+  (a full input audit comes first). Run 1 at t = 0.6 s FAILED this gate: pool 10.0 mm,
+  liquid Ux -0.011 m/s, centroid lag 0.94 mm.

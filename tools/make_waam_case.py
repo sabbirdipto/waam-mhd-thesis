@@ -217,8 +217,11 @@ OU_CONDITIONS = {
     # w_sub_mm = (adopted, lo, hi): width at the substrate line, the target for
     # pool_width.py 'w fuse max' (sec. 6 table; 7b's +-0.05 is the stated band,
     # 7c's range is face-only 6.39 .. reading 1 6.51).
+    # 7b target REVISED 2026-12-08 (user): full fused width at d = 0.25 mm below
+    # the plate surface = the w fuse plane, 7.10 +- 0.12 (surface value 7.40;
+    # ou-fig7-validation-setup.md sec. 8.4). 7a/7c still carry SURFACE widths.
     "7b": dict(I=200.0, U=22.0, US=8.3e-3,  Ad_mm2=(13.06, 13.30), **_KB200,
-               w_sub_mm=(7.35, 7.30, 7.40)),
+               w_sub_mm=(7.10, 6.98, 7.22)),
     "7c": dict(I=200.0, U=22.0, US=11.7e-3, Ad_mm2=(12.65, 13.40), **_KB200,
                w_sub_mm=(6.51, 6.39, 6.51)),
 }
@@ -270,9 +273,13 @@ if _argval("--ou") is not None:
     ARC_ETA_OU    = _argval("--eta", float) or 0.77
     OU_MATERIAL   = _argval("--material") or "AISI1040"
     ARC_RB        = _argval("--rb", float) or 2.0e-3   # first 7a run (user)
+    if not 2e-4 <= ARC_RB <= 2e-2:   # 2026-12-08: '--rb 2.0' built a case with r_b = 2 m
+        sys.exit(f"ERROR: --rb is in METRES (e.g. 0.002 for 2 mm); got {ARC_RB:g}")
     OU_AD_PICK    = _argval("--ad") or "mid"
     DROP_MOMENTUM = "pressure"
     DARCY_A       = "CK"          # 180*mu/DARCY_D_M^2 from the case's metal
+    if _argval("--darcy") not in (None, "CK"):       # explicit value, e.g. Ou 2021's 1.6e11
+        DARCY_A = float(_argval("--darcy"))
     MESH_V2       = True
     if OU_CONDITION in OU_CONDITIONS:
         OU_DROP_R = OU_DROP_R or OU_CONDITIONS[OU_CONDITION].get("drop_R")
@@ -1410,7 +1417,7 @@ darcy_A           {DARCY_A:.6g};
         w, lo, hi = OU_CONDITIONS[OU_CONDITION]["w_sub_mm"]
         (CASE / "PROVENANCE.txt").write_text(
             f"VALIDATION TARGET: w_fuse_max {w:.2f} mm, range {lo:.2f}-{hi:.2f} mm "
-            f"(Ou 2018 Fig. {OU_CONDITION}, width at the substrate line, "
+            f"(Ou 2018 Fig. {OU_CONDITION}, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, "
             f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
 
     # Read the patch names back out of a field that was actually written,

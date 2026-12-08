@@ -86,6 +86,13 @@ from pathlib import Path
 CASE = Path.cwd()
 TSOL = TLIQ = None          # set in main() from the case or the flags
 SNAP_TOL = 1e-7
+# A plate-layer cell that is no longer metal (alpha.metal <= 0.5) held plate
+# metal at t = 0, so it was melted and displaced: it lies INSIDE the fused
+# zone. Before 2026-12-08 such cells were skipped (None) and edge() stopped
+# walking at the first one, so a pool depressed below the measurement plane
+# (7b run 1, t > 2.3 s: a trough under the arc) gave a one-sided, too-narrow
+# width. They now count as fused (and liquid), at the face-midpoint edge.
+VOID = float("inf")
 TARGET = None               # (w, lo, hi, source) in mm, set in main()
 
 
@@ -165,6 +172,8 @@ def edge(ys, Ts, jpk, direction, level):
     k = j + direction
     if not (0 <= k < n) or Ts[k] is None:
         return ys[j]
+    if Ts[j] == VOID:            # last inside cell is a void: the edge is
+        return 0.5*(ys[j] + ys[k])   # at the face, no temperature to interpolate
     dT = Ts[j] - Ts[k]
     if dT <= 0.0:
         return ys[j]
@@ -296,8 +305,8 @@ def main():
         # Substrate surface: T by (x, y), metal only.
         grid = {}
         for i in surf:
-            if a[i] > 0.5:
-                grid[(xl[round(C[i][0], 12)], yl[round(C[i][1], 12)])] = T[i]
+            grid[(xl[round(C[i][0], 12)], yl[round(C[i][1], 12)])] = \
+                T[i] if a[i] > 0.5 else VOID
         # Any depth, metal only -- the widest molten extent anywhere.
         deep = {}
         for i in range(n):
@@ -313,6 +322,13 @@ def main():
             wm = width(ys, Td, TSOL)
             if wf > 0 or wm > 0:
                 out.append((xs[ix]*1e3, wf, wl, wm))
+        # trough: widest run of void (displaced plate) cells in the plate layer
+        trough = 0.0
+        for ix in range(len(xs)):
+            v = [jy for jy in range(len(ys)) if grid.get((ix, jy)) == VOID]
+            if v:
+                trough = max(trough, (ys[max(v)] - ys[min(v)])*1e3 + 0.5*((ys[1]-ys[0])*1e3 if len(ys) > 1 else 0))
+        measure.trough = trough
         return out
 
     if want is not None:
@@ -338,10 +354,10 @@ def main():
     # the old, wrong heading.
     print(f"  {'time':>14}  {'w fuse max':>10}  {'x fuse':>7}  "
           f"{'w liq max':>9}  {'x liq':>7}  {'w liq @fuse':>11}  "
-          f"{'w melt max':>10}" + (f"  {'vs target':>9}  {'':>6}" if tgt else ""))
+          f"{'w melt max':>10}  {'trough':>6}" + (f"  {'vs target':>9}  {'':>6}" if tgt else ""))
     print(f"  {'s':>14}  {'mm':>10}  {'mm':>7}  {'mm':>9}  {'mm':>7}  "
-          f"{'mm':>11}  {'mm':>10}" + (f"  {'mm':>9}  {'%':>6}" if tgt else ""))
-    print("  " + "-"*(108 if tgt else 90))
+          f"{'mm':>11}  {'mm':>10}  {'mm':>6}" + (f"  {'mm':>9}  {'%':>6}" if tgt else ""))
+    print("  " + "-"*(116 if tgt else 98))
     last = None
     for t, d in ts:
         rows = measure(d)
@@ -355,7 +371,7 @@ def main():
         xliq = f"{bliq[0]:7.2f}" if bliq[2] > 0 else f"{'-':>7}"
         print(f"  {d.name:>14}  {best[1]:10.3f}  {best[0]:7.2f}  "
               f"{bliq[2]:9.3f}  {xliq}  {best[2]:11.3f}  "
-              f"{max(r[3] for r in rows):10.3f}"
+              f"{max(r[3] for r in rows):10.3f}  {measure.trough:6.2f}"
               + (f"  {best[1] - TARGET[0]:+9.3f}  {100*(best[1]/TARGET[0] - 1):+6.1f}"
                  if tgt else ""))
         last = (d.name, best[1])
@@ -381,6 +397,12 @@ def footer(last=None):
            pool edge is slush rather than liquid, and slush does not flow --
            note that laserbeamFoam also zeroes the Marangoni force below the
            liquidus, so the rim gets no outward drive either.
+
+  trough   Widest run of plate-layer cells that are no longer metal (melted
+           and displaced: a pool depressed below z = -0.25 mm). Those cells
+           count as fused, with the edge at the cell face. Non-zero trough
+           means the surface under the arc has sunk below the measurement
+           plane; check the deposit section A(x) (tools/deposit_area.py).
 
   w melt   Widest molten extent at ANY depth in the substrate. Wider than
            w fuse means the pool is undercut -- broader below the surface than

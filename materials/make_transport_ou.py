@@ -121,6 +121,28 @@ ALLOYS = {
         cps_c=(394.8, 0.2142), cpl=823.96, cp_src="[OU21] Table 1",
         dgdT=-0.43e-3, dgdT_src="[OU21] Table 1",
         deg=None),
+    # Added 2026-12-08 (user): H13 with Ou's ENHANCED liquid k and viscosity,
+    # the values Ou 2018 Table 1 lists and Ou's model runs with. Everything
+    # else is the H13 entry above ([OU21] Table 1). Ou 2018 Table 1 gives the
+    # enhanced pair as 304.0 W/m.K (x9.8 of its 31.0) and 105e-3 kg/m.s (x18.4
+    # of 5.7e-3); Ou 2021 sec. 2.1 states x8 and x10 instead (-> 248 and 57e-3).
+    # The two papers' FACTORS DISAGREE; 2018's printed values are used because
+    # Fig. 7 is a 2018 figure. Pairs with darcy_A 1.6e11 (d = 10.9 um at
+    # this viscosity, Carman-Kozeny).
+    "H13enh": dict(
+        title="H13 tool steel, Ou's ENHANCED liquid k and viscosity (Ou 2018 Table 1)",
+        rho=7800.0, rho_src="[OU21] Table 1",
+        mu=105e-3, mu_src="[OU18] Table 1 ENHANCED viscosity (molecular 5.7e-3, x18.4). "
+                           "Ou 2021 sec. 2.1 says x10; the papers disagree, 2018 used",
+        TS=1585.0, TL=1725.0, T_src="[OU21] Table 1 (Ou 2018 Table 1 prints them "
+                                     "transposed, Erratum 1)",
+        L=2.74e5, L_src="[OU21] Table 1",
+        ks=(18.39, 7.52e-3), kl=304.0, k_src="[OU21] Table 1 solid (linear); liquid "
+                                             "304.0 = [OU18] Table 1 ENHANCED (molecular "
+                                             "31.0, x9.8; Ou 2021 says x8)",
+        cps_c=(394.8, 0.2142), cpl=823.96, cp_src="[OU21] Table 1",
+        dgdT=-0.43e-3, dgdT_src="[OU21] Table 1",
+        deg=None),
     "AISI1040": dict(
         title="AISI 1040 plain-carbon steel (Ou 2018 substrate)",
         rho=7290.0, rho_src="[OU18] Table 1",

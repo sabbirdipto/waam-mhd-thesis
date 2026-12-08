@@ -4,8 +4,9 @@
 #                 writes, run pool_width.py on them.
 #   MODE densify  at t >= 3.0 s set writeInterval 0.02 (output only)
 #   MODE final    wait until Allrun has finished (cell volumes written), then
-#                 pool_width.py on every write, and a PLATEAU verdict on
-#                 'w fuse max' over the last 0.5 s of simulated time.
+#                 pool_width.py on every write, a PLATEAU verdict on
+#                 'w fuse max' over the last 0.5 s of simulated time, and
+#                 deposit_area.py (A(x), pool length, backward drift).
 # Output goes to OUT (a file), so the result survives the session that started it.
 #   setsid nohup bash tools/watch_wfuse.sh <case> interim results/x.txt &
 set -uo pipefail
@@ -39,7 +40,11 @@ elif [ "$MODE" = interim ]; then
     reconstructPar -time '1.2:1.5' > log.reconstructPar.interim 2>&1 \
         || { echo "reconstructPar failed"; exit 1; }
     [ -f 0/Cx ] || postProcess -func writeCellCentres -time 0 > log.cellCentres.interim 2>&1
+    [ -f 0/V ]  || postProcess -func writeCellVolumes -time 0 > log.cellVolumes.interim 2>&1
     python3 "$TOOLS/pool_width.py"
+    # Width alone hid 7b run 1's backward drainage for two days (2026-12-08):
+    # deposit section along the track, pool length and drift, every report.
+    python3 "$TOOLS/deposit_area.py" --tmin=1.19
 else
     until [ -f log.postProcess.cellVolumes ]; do
         grep -q 'FOAM FATAL' "$L" && { echo "RUN DIED at t = $(now)"; break; }
@@ -67,6 +72,8 @@ else
               (0.5*(b + 2*se) <= 0.05 && 0.5*(b - 2*se) >= -0.05) ? "PLATEAUED: within +-0.05 mm per 0.5 s at 2 s.e." : \
               (b > 0 ? "INDETERMINATE, leaning upward: noise too large to tell" : "INDETERMINATE: noise too large to tell")
           printf "  VERDICT: %s\n", v }' 2>&1
+    echo; echo "DEPOSIT SECTION ALONG THE TRACK, POOL LENGTH, BACKWARD DRIFT:"
+    python3 "$TOOLS/deposit_area.py" 2>&1
 fi
 echo "done $(date)"
 } > "$OUT" 2>&1
