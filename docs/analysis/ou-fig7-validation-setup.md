@@ -774,3 +774,113 @@ whether 160/G accounts for 0.57 mm.
   depth is interpolated between centres.
 - Our plate is 4 mm. Ou's simulated plate is 17 mm (Erratum 11), which
   changes G at the bottom.
+
+## 9. 7b run 1 (r_b = 2.0 mm) OUTCOME — 2026-12-08: no steady bead; NOT usable for the fit
+
+The run finished cleanly at t = 3.614 s: 381,688 steps in 38.9 h, with no
+FATAL errors. The last write is at 3.60 s, because the 0.02 s write grid does
+not hit 3.614. Watcher report: `results/ou7b-rb2.watch-final.txt`.
+
+### 9.1 The plateau verdict: STILL CLIMBING
+
+Over 3.10–3.60 s (26 writes), `w fuse max` went from 4.87 to 6.12 mm. The
+slope is +3.40 ± 0.20 mm/s, i.e. +1.70 ± 0.10 mm per 0.5 s. The series is
+not a plateau and not a slow approach:
+
+| t (s) | 1.5 | 2.0 | 2.2 | 2.4 | 2.6 | 2.8 | 3.0 | 3.3 | 3.6 |
+|---|---|---|---|---|---|---|---|---|---|
+| w fuse (mm) | 6.77 | 6.91 | 6.84 | 6.58 | 5.68 | 4.46 | 4.54 | 5.15 | 6.12 |
+
+The width rose to 6.91 mm at 2.0 s, collapsed to about 4.5 mm by 2.8 s, and
+was recovering at the end. Under the pre-registered rule (sec. 7.2, proposal
+1) there is NO plateau value, so there is no r_b correction.
+
+### 9.2 Why: the deposit runs BACKWARD and piles up at the start of the track
+
+Metal cross-section area above z = 0 along x, from α.metal·V per x-plane
+(`0/V`):
+
+| x (mm) | −3.25 | −1.25 | 2.25 | 6.25 | 10.25 | 14.25 | 18.25 | 22.25 | arc |
+|---|---|---|---|---|---|---|---|---|---|
+| t = 2.0, A (mm²) | 19.3 | 19.9 | 13.9 | 5.8 | 0.9 | 0.2 | — | — | 11.6 |
+| t = 3.6, A (mm²) | **27.8** | **29.8** | 25.5 | 15.4 | 9.7 | 2.6 | 1.3 | 0.3 | 24.9 |
+
+The macrograph's steady deposit is **13.43 mm²**.
+
+- **A hump at the start.** By t = 3.6 s the deposit is a hump 5.25 mm tall
+  and about 30 mm² in section at x = −4 to +1 mm. That is 2.2× the steady
+  section, near the arc's start point (x = −5).
+- **A trough under the arc.** The plate itself is gouged under and just
+  behind the arc. Up to 6.6 mm² of the original plate section is empty, with
+  the centreline metal surface down to z = −1.75 mm at t = 2.7 s, and
+  −1.25 mm at t = 3.6 s. Droplet spawn centres fell from z = 1.62 mm
+  (t < 1.2 s) to 0.12 mm (t > 2.4 s), following the metal down.
+- **The pool is too long and drains backward.** The liquid metal (T ≥ 1800 K)
+  stretches 17–18 mm behind the arc: −4.75 → 12.75 mm at t = 2.0 s, and
+  8.25 → 26.25 mm at t = 3.6 s. It holds 58–94 mm³. Its volume-mean U_x is
+  −0.017 m/s (2.0 s), −0.045 (2.4 s) and −0.024 (3.6 s), i.e. 2–5× the
+  travel speed, pointed BACKWARD.
+
+  Deposited metal stays liquid and flows back toward the start, where it
+  freezes into the hump. This is a humping-type defect: a bead that never
+  reaches a steady cross-section.
+
+### 9.3 The width measurement fails in the trough
+
+Inside the trough the top plate layer (z = −0.25 mm) is gas across
+|y| ≲ 2.25 mm. `pool_width.py` walks outward from the hottest METAL cell and
+stops at the first gas cell (`edge()`), so in a trough it does not measure a
+fused width. **The 2.3–3.6 s `w fuse` values are artefact-afflicted as well as
+non-steady.** Neither the verdict nor any number in that window enters a fit.
+
+### 9.4 What this means for r_b
+
+- **A change of r_b to 2.15 mm would not address this.** The failure is the
+  missing steady bead, not the width of a steady pool.
+- **The 7b fit is blocked** until the backward drainage is understood.
+- **The 6.6–6.9 mm widths at 1.4–2.2 s were already inside the developing
+  humping**: at t = 2.0 s the start hump was 19.9 mm² against 13.4. They are
+  not a clean steady-state reading either.
+- **Lesson:** the interim check measured width only. Deposit section A(x)
+  must be checked alongside it in every future run.
+
+**Candidate causes (UNTESTED; listed, not ranked):**
+- Marangoni drive. dγ/dT = −4e-4 N/m·K (Ou Table 1) pulls surface liquid
+  from the hot arc region toward the cooler rear, along a 17 mm pool.
+- Too much heat for the pool to freeze behind the arc. The liquid pool is
+  long, and AISI 1040 is used for the whole deposit.
+- The ungated arc pressure plus the droplet momentum pressure, about
+  160 + 190 Pa at their peaks, under the arc.
+- Gravity drainage down the slope of the growing hump.
+
+The saved fields can support a force ledger on the rear pool at t = 2.0–2.4 s
+(Marangoni shear against pressure gradient against gravity) without a new
+run.
+
+### 9.5 Penetration test (sec. 8.6) on the final states — answered, with caveats
+
+`tools/penetration.py`, 26 writes over 3.10–3.60 s, same-column comparison:
+
+| quantity | value |
+|---|---|
+| depth at 1745 K (fusion) | **2.13 mm** mean (2.02–2.19) |
+| depth at 1585 K | 2.55 mm |
+| difference between the isotherms, same column | **0.21 mm** (0.14–0.33) |
+| G at the pool bottom (160 K / that difference) | **8.1e5 K/m** (4.8e5–1.2e6) |
+| 160 K / G | **0.20 mm** |
+
+The hypothesis needed G ≈ 2.8e5 K/m to give 0.57 mm. Our pool-bottom
+gradient is about 3× steeper, so **in this model the single-material
+simplification accounts for about 0.2 mm of Ou's 0.57 mm excess, roughly a
+third, not all of it.**
+
+**Caveats.**
+- 0.21 mm is under half a 0.5 mm cell, so both depths are interpolated
+  between the same or adjacent cell pairs.
+- The late states are the gouged-trough geometry of sec. 9.2, not a steady
+  pool.
+- Our plate is 4 mm. Ou's simulated plate is 17 mm (Erratum 11), which
+  would make the bottom gradient steeper still and the effect smaller.
+
+**Penetration at 1745 K is 2.13 mm against the macrograph's 2.80 ± 0.20:
+24% shallow,** in a run whose bead geometry is itself wrong.
