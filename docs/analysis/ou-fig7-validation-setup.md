@@ -1086,3 +1086,71 @@ viscous-dominated (Stokes) Marangoni scale. For a thin Marangoni boundary
 layer the surface velocity scales as (dγ/dT·ΔT/L)^(2/3)/(ρμ)^(1/3). Under that
 scale, μ ×16.4 cuts u by only about 2.5×. The two scalings bracket the
 expected change.
+
+## 12. Smoke2 slowdown DIAGNOSED (2026-12-08): a clamped 2-cycle in an interface cell, created by the alpha1 > 0.05 solidus switch
+
+Smoke2 (`ou7b-H13enh-rb2-smoke2`, stopped at t = 0.0982 s) hit
+`maxTempCorrector 150` on 4497 of 9823 steps, in episodes starting at
+t = 0.0324 s (steps 3242-3410, 3719-5684, 7306-7730, 7890-...). The run before
+it (AISI 1040, run 1) never did. Diagnostic case `ou7b-H13enh-epsdiag`
+(smoke2's inputs unchanged; solver 19b90eb with the off-by-default
+`epsilonDiag*` instrumentation; 100 steps from t = 0.040 s, every 10th printed)
+reproduced smoke2's episode boundaries step for step. Records:
+`results/ou7b-H13enh-epsdiag.EPSDIAG.txt`.
+
+**The cell.** The max residual sits in ONE cell at all 10 sampled steps: proc 1
+cell 7936, (x, y, z) = (-3.75, -0.25, +0.25) mm, i.e. the first cell above the
+plate top, next to the symmetry plane, 0.92 mm AHEAD of the arc centre
+(x_arc = -4.67 mm at 0.040 s; r/r_b = 0.48). alpha1 = 0.063-0.065 (93.5 %
+argon), |grad alpha| 1010 /m: a **metal-gas interface cell in the CSF band**,
+in the mushy range (T 1714-1720 K, eps 0.83-1). 8 cells exceed the 1e-4
+tolerance at each sampled step; this one always holds the max.
+
+**The cycle (exact period 2, the clamp is one end):**
+
+| pass | eps in | Tcorr | T after solve | T - Tcorr | eps unclamped | eps out | TRHS (W/m3) |
+|---|---|---|---|---|---|---|---|
+| odd  | 0.8427 | 1702.98 | 1719.72 | +16.74 | 1.0947 | **1 (clamped)** | -5.73e10 (latent release) |
+| even | 1      | 1725.00 | 1714.56 | -10.44 | 0.8427 | 0.8427 | +8.72e10 (latent sink) |
+
+(step 4000; every other sampled step is the same to 3 figures, residual
+creeping 0.157 -> 0.171 as alpha1 falls.)
+
+**Mixed properties at the cell:** cp 540 (volume-weighted, 0.065 x 824 +
+0.935 x 520), L 17 933 J/kg (alpha_filtered x 274 000), **TSolidus 1585 /
+TLiquidus 1725 — the PURE-METAL range**, because `updateProps.H:24-30` sets
+the metal solidus/liquidus outright for any alpha1 > 0.05 while L stays
+alpha-weighted. So cp/L = 0.0301 /K, 14x the bulk-metal 0.00301, and
+cp*dTm/L = 4.22 > 3. Voller gain 1 - 0.5(1 + 4.22) = **-1.61**; measured from
+the passes (dT/deps = -32.8 K included) -1.60. The oscillation grows until the
+eps <= 1 clamp truncates it into a fixed 2-cycle.
+
+**Terms at the cell (W/m3, odd / even pass):** storage +2.84e10 / -1.15e11;
+conduction (lap) -3.69e10 / -3.54e10 (heat leaving into the plate); **arc
++8.06e9 both passes**; convection 7e7; radiation +1.65e7 / -2.2e7; h_conv
+-9.9e5; Qv ~1.6 (Tvap off); laser 0; Joule 0; **latent -TRHS +5.73e10 /
+-8.72e10**. The balance closes (odd pass: 0.806e10 - 3.69e10 + 5.73e10 =
+2.84e10).
+
+**Answers.** Not the arc: its flux is constant across passes and is ~1/10 of
+the latent swing. Not a droplet: droplets have no source term (they overwrite
+fields at spawn); the nearest event was droplet 1, 14.5 ms earlier and 1 mm
+away. Not heat dumped faster than the step can absorb: the cell is only
++16.7 / -10.4 K from its Tcorr, not ~118 K (that inversion assumed bulk-metal
+cp/L; the cell's cp/L is 10x larger). **The driver is the corrector's own
+latent feedback** (TRHS swinging by 1.45e11 W/m3 per flip), made unstable
+because the cell carries a 140 K mushy range with 6.5 % of the latent heat.
+
+**Why H13 and not AISI 1040.** Instability needs cp*dTm/L > 3, i.e.
+alpha1 < 0.093 for H13 (dTm 140 K) but < 0.036 for 1040 (dTm 55 K). Only
+alpha1 > 0.05 gets the metal range, so H13 has an unstable window
+**0.05 < alpha1 < 0.093** and 1040 has none (at alpha1 0.05: H13 gain -2.24,
+1040 -0.58). Below 0.05 the mixed range (~9 + 131 alpha1 K) keeps it stable
+until alpha_filtered = 0, where cells clamp at once. The earlier argument that
+the wider range converges FASTER is right for bulk metal (gain 0.30 vs 0.43)
+and wrong for interface cells only because of the 0.05 switch.
+
+**Status:** diagnosed, NOT fixed. No physical input, maxTempCorrector or
+epsilonRelaxation changed. In this window the latent heat of ~8 interface cells
+is unconverged each step (it ends at whichever end of the cycle pass 151 lands
+on).
