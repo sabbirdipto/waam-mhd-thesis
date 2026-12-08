@@ -160,14 +160,30 @@ def read_props():
         return np.array(re.search(r"\bpoly_cp\s*\(([^)]*)\)", txt).group(1).split(), float)
 
     met, gas = block("metal"), block("gas")
-    d = dict(rho1=num(met, "rho"), L1=num(met, "LatentHeat"), cp1=poly(met),
+
+    def polyk(txt, key):
+        m = re.search(r"\b" + key + r"\s*\(([^)]*)\)", txt)
+        return np.array(m.group(1).split(), float) if m else None
+
+    # TWO-BRANCH cp (solver 28a5eb3): poly_cp_solid / poly_cp_liquid blended by
+    # the T-derived liquid fraction between the metal's Tsolidus and Tliquidus,
+    # exactly as createFields.H cpMetal(). Legacy single poly_cp otherwise.
+    cpS, cpL = polyk(met, "poly_cp_solid"), polyk(met, "poly_cp_liquid")
+    if cpS is not None:
+        cp1 = (cpS, cpL, num(met, "Tsolidus"), num(met, "Tliquidus"))
+    else:
+        cp1 = poly(met)
+    d = dict(rho1=num(met, "rho"), L1=num(met, "LatentHeat"), cp1=cp1,
              rho2=num(gas, "rho"), L2=num(gas, "LatentHeat"), cp2=poly(gas),
              emS=num(tp, "emS"), emL=num(tp, "emL"),
              hconv=num(tp, "h_conv_Wm2K") if re.search(r"\bh_conv_Wm2K\b", tp) else 0.0,
              TRef=float(re.search(r"\bTRef\b[^;]*?([0-9eE+.-]+)\s*;", tp).group(1)))
-    t0 = (CASE/"0.orig"/"T").read_text()
+    for d0 in ("0.orig", "initial", "0"):                 # Ou cases keep initial/
+        if (CASE/d0/"T").exists():
+            t0 = (CASE/d0/"T").read_text()
+            break
     walls = {}
-    for w in ("substrateBottom", "farField"):
+    for w in ("substrateBottom", "farField", "plateEnds"):
         m = re.search(w + r"\s*\{([^}]*)\}", t0)
         if m and "externalWallHeatFlux" in m.group(1):
             walls[w] = (float(re.search(r"\bh\s+uniform\s+([0-9eE+.-]+)", m.group(1)).group(1)),
@@ -209,8 +225,32 @@ def droplet_energy_log(hdrop=None):
 
 def main():
     d, walls = read_props()
-    P1 = np.polynomial.Polynomial(d["cp1"]).integ()
-    cp1 = np.polynomial.Polynomial(d["cp1"])
+    if isinstance(d["cp1"], tuple):
+        cS, cL, Ts, Tl = d["cp1"]
+        cS, cL = np.polynomial.Polynomial(cS), np.polynomial.Polynomial(cL)
+
+        def cp1(T):
+            eL = np.clip((np.asarray(T, float) - Ts)/(Tl - Ts), 0.0, 1.0)
+            return eL*cL(T) + (1.0 - eL)*cS(T)
+        Tg = np.arange(100.0, 6000.0, 0.05)
+        cg = cp1(Tg)
+        Ig = np.concatenate([[0.0], np.cumsum(0.5*(cg[1:] + cg[:-1])*np.diff(Tg))])
+
+        def P1(T):
+            return np.interp(T, Tg, Ig)
+        print(f"  metal cp TWO-BRANCH, blended over {Ts:g}-{Tl:g} K (cpMetal)")
+    else:
+        P1 = np.polynomial.Polynomial(d["cp1"]).integ()
+        cp1 = np.polynomial.Polynomial(d["cp1"])
+    # Latent storage. LATENT=mixed: rho_mix * (alpha_f L1 + (1-alpha_f) L2) * eps,
+    # what TEqn released BEFORE 7928529 (alpha applied twice: ~alpha^2 rho1 L1).
+    # LATENT=metal: rho_mix * L1 * eps, what TEqn releases from 7928529 on
+    # (~alpha rho1 L1, the metal mass times its latent heat). Default: mixed,
+    # so older audits reproduce.
+    import os
+    latent = os.environ.get("LATENT", "mixed")
+    assert latent in ("mixed", "metal"), "LATENT must be mixed or metal"
+    print(f"  latent storage formulation: LATENT={latent}")
     cp2 = d["cp2"][0]
     TR = d["TRef"]
     Sf, Cf, own, nei, patches = mesh()
@@ -263,7 +303,7 @@ def main():
         e1 = internal(e1t, n) if e1t else np.zeros(n)        # t = 0: not yet written
         af = np.where(a > 0.99, 1.0, np.where(a < 0.01, 0.0, a))
         rho = a*d["rho1"] + (1 - a)*d["rho2"]
-        Lmix = af*d["L1"] + (1 - af)*d["L2"]
+        Lmix = af*d["L1"] + (1 - af)*d["L2"] if latent == "mixed" else d["L1"]
         E = np.sum(V*(a*d["rho1"]*(P1(T) - P1(TR)) + (1 - a)*d["rho2"]*cp2*(T - TR)
                       + rho*Lmix*e1))
         if E0 is None:

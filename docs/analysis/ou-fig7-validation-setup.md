@@ -1154,3 +1154,71 @@ and wrong for interface cells only because of the 0.05 switch.
 epsilonRelaxation changed. In this window the latent heat of ~8 interface cells
 is unconverged each step (it ends at whichever end of the cycle pass 151 lands
 on).
+
+## 13. Latent-heat fix (solver 7928529, user 2026-12-09) and its verification
+
+**Change.** `TEqn.H` uses the metal's `LatentHeat1` in BOTH the TRHS source and
+the epsilon1 update (`Leff`). TRHS multiplies by the MIXTURE rho
+(createFields.H:70), so the alpha-weighted `LatentHeat` (updateProps.H:99)
+applied alpha twice: ~alpha^2 rho1 L1 instead of alpha rho1 L1. Uses of the
+mixed field before the change: createFields.H:972 (declared, NO_WRITE),
+updateProps.H:99 (assigned), TEqn.H TRHS and epsilon1 update, and the sec. 12
+diagnostic print. Nothing else (the droplet block and H_d already use
+LatentHeat1; `compressibleLaserbeamFoam` is a separate solver). Plus a GUARD:
+rel = min(epsilonRelaxation, 0.9/(1 + cp dTm/L)) per cell, logged as
+`EPSGUARD`. Switches `latentHeatMixed` (old form) and `epsilonRelGuard`
+(default on) in MELTING, for verification only.
+
+**Verification 1: corrector, on the t = 0.040 s state** (`cases/ou-steel/epsverify/`,
+restarts of `ou7b-H13enh-epsdiag`, all from the same state):
+
+| run | form | tolerance / cap | passes per step | guard |
+|---|---|---|---|---|
+| old100 | mixed, guard off | 1e-4 / 150 | 151 x 100 (all capped) | off |
+| new100 | metal | 1e-4 / 150 | 4 (x89), 5-7 (x10), 10 (x1); 0.35 s/step | never binds, beta max 0.4165 |
+| ref100 | metal | 1e-6 / 500 | 8 (x94), 11-25 (x6) | never binds |
+| new1 / ref1 / old1 | 1 step | 1e-4 / 1e-9 (cap 3000; floors at ~1e-7..1e-6, T-solver round-off) / old | 6 / 3001 / 151 | - |
+
+At the diagnosed cell the max residual falls x0.367 per pass (predicted gain
++0.36). The guard's beta max is the bulk-metal value (H13 cp_l x 140/274000 =
+0.42), so no other large-beta region exists in this window.
+
+**Same answer as the long-pass reference.** One step: new1 vs ref1 max |d eps|
+2.4e-5 (interface), 4.2e-8 (bulk), max |dT| 0.033 K. 100 steps: new100 vs
+ref100 max |d eps| 9.4e-5 bulk, 3.0e-3 in 4 interface cells (trajectories
+separate over 100 steps), max |dT| 0.46 K.
+
+**Old vs new.** One step: identical in bulk (|d eps| 8e-8, |dT| 1e-3 K); 4
+interface cells in 0.05 < alpha1 < 0.093 differ by up to 0.085 in eps and 6.6 K
+(the cycling cell: old 0.9049 = an end of its cycle, new 0.9902). After 100 steps
+68 cells differ by > 10 K, ALL with alpha1 <= 0.063, at the bead toe
+(y +-1.75..2.25 mm, z 0.25-1.25 mm, x -7.75..-1.75).
+
+**NEW FINDING: the alpha1 = 0.05 switch flips eps at constant T, and the fix
+makes each flip 20x larger.** The four worst cells sit at alpha1 =
+0.05000 +- 1e-5 in every run (deposit toe, 95 % argon, ~1070 K, SOLID).
+Crossing 0.05 moves TSolidus between 1585 K (metal) and ~80 K (mixed dummy),
+so eps jumps 0 <-> 1 with no melting. The latent exchanged per flip is
+L/cp_mix: old form 0.05 x 274000/535 = ~26 K; new form 274000/535 = ~512 K.
+Measured at 0.041 s: cells at 1064-1113 K at 0.040 s end at 1480 / 1488 K
+(flipped 1 -> 0, release) or 656 / 677 K (flipped 0 -> 1, absorption) in the
+fixed solver, vs 1039-1088 K in the old one; alpha differs between runs by
+only ~1e-5. Energetically small (~0.01 J per flip, rho_mix cp dT V) and it
+balances in the solver's own bookkeeping, but it is NOT "where the alpha^2 term
+was wrong": the old form under-weighted the same unphysical flip. The cause is
+the hard 0.05 switch (updateProps.H:24-30), pre-existing in every case.
+OPEN: not changed (user: nothing else changes).
+
+**Verification 2: energy audit of run 1** (`tools/energy_audit.py` adapted:
+two-branch cp blend = cpMetal(), `initial/`, the `plateEnds` wall,
+`LATENT=mixed|metal`; first audit of any Ou steel case). At 3.60 s:
+residual **-3.39 %** (LATENT=mixed, what run 1's solver released) vs
+**-3.11 %** (LATENT=metal): +34 J of 12 164 J input. The direction predicted,
+small. This only re-books states the old solver produced; the direct test is
+the audit of smoke3, which runs with the fix. Note run 1 starts at -3.4 %, not
+case A's -8.35 % (Al). `results/ou7b-rb2.energy_audit.LATENT-{mixed,metal}.txt`.
+
+**Smoke3** (`ou7b-H13enh-rb2-smoke3`, smoke2's inputs identical, solver 7928529)
+launched 2026-12-09 00:42. Run 1's baseline is not like-for-like: different
+solver (latent form) and different material (AISI 1040, k 31, mu 5.7e-3,
+Darcy 5.12e9 vs H13 enhanced, Darcy 1.6e11).
