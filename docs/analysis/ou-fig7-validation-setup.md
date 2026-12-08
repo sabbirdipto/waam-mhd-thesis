@@ -675,3 +675,102 @@ surface (z = 0) is a cell face, so the "width at the plate surface" falls
 between two layers that differ by 1.3–1.8 mm. The top substrate layer is the
 consistent, conservative choice, but it carries a systematic offset from the
 photograph's definition that has not been quantified.
+
+### 8.3 DECIDED: the isotherm is 1745 K (user, 2026-12-08, before the plateau verdict)
+
+**Compare the AISI 1040 solidus, 1745 K.** The macrograph's fusion line is
+where the AISI 1040 plate melted, and 1040's solidus is 1745 K. 1585 K is
+H13's solidus. In a 1040 plate it is a heat-affected-zone contour (metal
+heated 160 K short of melting), not a fusion boundary. `w fuse` already uses
+1745 K, because it reads Tsolidus from the case. Nothing in the tooling
+changes. The 1585 K width (sec. 8.2) is NOT a fit quantity. It is used only
+in the penetration test of sec. 8.6.
+
+### 8.4 REVISED targets (user, 2026-12-08), committed BEFORE the 7b plateau verdict
+
+**Method (user).** Gradient edge detection on the macrograph's clean band,
+depth d = 0.116–0.269 mm below the plate surface. A linear fit of half-width
+against depth gives:
+
+    half-width(d) = −0.606·d + 3.699   (mm)
+
+| plane | full width | status |
+|---|---|---|
+| plate surface, d = 0 (extrapolated 0.116 mm beyond the band) | **7.40 ± 0.12 mm** | reported separately; NOT the comparison value |
+| **d = 0.25 mm, the plane `w fuse` measures (top plate cell centres)** | **7.10 ± 0.12 mm** | **THE FIT TARGET** |
+
+The extrapolated half-width 3.699 mm at d = 0 matches the independently
+measured toe at 3.71 mm, to 0.3%.
+
+**Why this changes the target.** Earlier targets (7.35, then 7.42) were
+widths AT the plate surface. `w fuse` is measured at the top plate cell
+centres, 0.25 mm BELOW the surface. Matching plane to plane removes a
+0.30 mm systematic offset (2 × 0.606 × 0.25 = 0.303 mm) that would otherwise
+have pushed r_b up.
+
+**Acceptance band: 6.82–7.38 mm**, i.e. 7.10 ± 0.28, ±3.9%. It replaces
+|w − 7.35| ≤ 0.35 from sec. 7.2. That is narrower in absolute terms, set
+before the verdict.
+
+**First iterate, if a correction is needed: r_b = 2.15 mm** (exact inversion
+2.152; linearised 1.54 rule 2.148). It replaces 2.28 (target 7.35) and 2.31
+(7.42). Same model and calibration as sec. 7.2: C = 0.1192 mm⁻¹ from
+6.773 mm at r_b = 2.0. The band maps to r_b ≈ 2.02–2.29 mm under this model.
+If the plateau differs from 6.773, C is recalibrated from the plateau value
+(sec. 7.2), and 2.15 applies only to a 6.773 plateau.
+
+**Note, not a prediction.** The transient 1.5 s reading, 6.773 mm, is
+already only 0.05 mm under the lower edge of the band, and it was still
+climbing then. Under the revised target, "no correction needed" is a live
+outcome.
+
+**Other macrograph targets (checks, not fitted):**
+- **penetration 2.80 ± 0.20 mm** below the plate surface;
+- **bead width 0.25 mm ABOVE the plate = 7.00 mm**;
+- **deposit area 13.43 mm²** (sec. 8.1).
+
+**Case record updated.** The 7b `PROVENANCE.txt` now carries the
+machine-readable line `VALIDATION TARGET: w_fuse_max 7.10 mm, range
+6.98-7.22 mm`, which `pool_width.py` prefers over the old FIT TARGET text,
+plus a dated revision block. The original 7.35 text is kept and marked
+superseded, not erased. Only that text file changed; the solver was not
+touched.
+
+### 8.5 OPEN ITEM, separate from r_b: the deposit-layer shape mismatch (user, 2026-12-08)
+
+- **The first deposit layer is too wide.** At z = +0.25 mm, in deposit
+  cells, the 1745 K extent is 8.1–8.5 mm (t = 1.4–1.5 s). The macrograph's
+  bead at 0.25 mm above the plate is 7.00 mm. That is **16–21% too wide**
+  above the plate, while the plate layer runs about 5% narrow below it.
+- **r_b cannot fix this.** It moves both widths in the same direction, so it
+  cannot produce opposite errors above and below the plate. This is a SHAPE
+  error. Candidates: surface tension, wetting (contact behaviour at the toe)
+  or arc pressure.
+- **Rule: r_b is fitted on the plate-layer width ONLY.** The deposit-layer
+  number does not enter the fit.
+- **Measurement caveat (to resolve when this item is worked).** The
+  8.1–8.5 mm figure is a TEMPERATURE extent (deposit cells at or above
+  1745 K) at one instant near the pool. The macrograph's 7.00 mm is the
+  solidified bead's GEOMETRIC width. The like-for-like simulated number is
+  the α.metal extent at z = +0.25 mm, well behind the pool, on the final
+  state. That number is at least as large as the hot extent wherever the hot
+  extent is measured, so the sign of the mismatch should survive. Its size
+  needs the geometric measurement.
+
+### 8.6 Penetration test of the single-material explanation (user, 2026-12-08) — PENDING the final states
+
+**Hypothesis (user).** Ou contours H13's 1585 K inside a 1040 plate that
+melts at 1745 K. The depth between the two isotherms is about 160 K / G,
+where G is the thermal gradient at the pool bottom. Ou over-predicts
+penetration by 3.37 − 2.80 = 0.57 mm, so the hypothesis requires
+G ≈ 160 / 0.57 mm = 2.8e5 K/m.
+
+**Test.** On the final 7b states, measure the maximum depth below z = 0 at
+1745 K and at 1585 K, the difference, and G at the bottom. Then check
+whether 160/G accounts for 0.57 mm.
+
+**Caveats, stated in advance:**
+- z cells are 0.5 mm, so a 0.57 mm separation spans about one cell, and
+  depth is interpolated between centres.
+- Our plate is 4 mm. Ou's simulated plate is 17 mm (Erratum 11), which
+  changes G at the bottom.

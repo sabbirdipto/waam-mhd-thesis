@@ -1,0 +1,4 @@
+watch_wfuse densify  case /home/sabbirdipto/thesis/cases/ou-steel/ou7b-AISI1040-eta0p77-rb2  started Mon Dec  7 00:56:11 +06 2026
+writeInterval   0.02;
+writeInterval 0.1 -> 0.02 at solver t = 3.00691 s, Tue Dec  8 08:34:24 +06 2026
+done Tue Dec  8 08:34:24 +06 2026

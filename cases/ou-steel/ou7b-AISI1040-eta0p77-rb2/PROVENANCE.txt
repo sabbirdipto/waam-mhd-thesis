@@ -1,3 +1,4 @@
+VALIDATION TARGET: w_fuse_max 7.10 mm, range 6.98-7.22 mm (Ou 2018 Fig. 7b macrograph, full fused width at d = 0.25 mm below the plate surface = the w fuse plane; revised 2026-12-08, see TARGET REVISION below)
 ou7b-AISI1040-eta0p77-rb2 -- Ou 2018 Fig. 7b: THE r_b FIT CONDITION, run 1
 Built 2026-12-07 by:  python3 tools/make_waam_case.py --ou 7b
 Solver: laserbeamFoam built from 28a5eb3 (unchanged since). Full record:
@@ -44,6 +45,7 @@ inside it?
  Lower 1 mm: narrower than the Goldak transverse profile (NOTE: b = 4 mm is
    sigma 1.633 mm; 1 mm is looser than its stated reasoning).
  First run r_b = 2.0 mm: 1.633 mm scaled by I^0.3-0.5 (135 -> 200 A).
+[SUPERSEDED 2026-12-08 by TARGET REVISION below; kept as registered]
 FIT TARGET for 7b: width at the substrate line, 7.35 mm (reading 1),
  7.34-7.37 (blind), +-0.05 mm. Measured as pool_width.py 'w fuse max' once
  it has PLATEAUED (top substrate cell layer, z = -0.25 mm, T >= 1745 K).
@@ -62,3 +64,18 @@ w fuse write-to-write noise is ~0.1 mm (case A), so 5 writes in the last
 0.5 s cannot resolve a 0.05 mm trend; ~25 can. Plateau verdict uses the
 slope's standard error (tools/watch_wfuse.sh final). Results:
 results/ou7b-rb2.watch-{interim,densify,final}.txt
+
+=== TARGET REVISION (user, 2026-12-08, BEFORE the plateau verdict) ===
+Isotherm: 1745 K (AISI 1040 solidus): the macrograph fusion line is where the
+ 1040 plate melted; 1585 K (H13 solidus) would be a HAZ contour in 1040.
+Macrograph, gradient edge detection on d = 0.116-0.269 mm, fit
+ half-width(d) = -0.606 d + 3.699 mm:
+   at d = 0.25 mm (the w fuse plane): FULL width 7.10 +- 0.12 mm  <- FIT TARGET
+   at the plate surface, d = 0:       FULL width 7.40 +- 0.12 mm  (reported separately;
+     d=0 half-width 3.699 vs independently measured toe 3.71 mm, 0.3%)
+ Acceptance band 6.82-7.38 mm (was |w - 7.35| <= 0.35). First r_b iterate if
+ needed 2.15 mm (was 2.28). Checks: penetration 2.80 +- 0.20 mm below the plate
+ surface; bead width 0.25 mm ABOVE the plate 7.00 mm; deposit area 13.43 mm2.
+ r_b is fitted on the PLATE-layer width only; the deposit-layer width mismatch
+ (8.1-8.5 mm hot extent vs 7.00) is a separate open shape item.
+ Full record: docs/analysis/ou-fig7-validation-setup.md sec. 8.3-8.6.
