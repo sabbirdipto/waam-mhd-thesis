@@ -884,3 +884,127 @@ third, not all of it.**
 
 **Penetration at 1745 K is 2.13 mm against the macrograph's 2.80 ± 0.20:
 24% shallow,** in a run whose bead geometry is itself wrong.
+
+## 10. Input corrections before any new run (user, 2026-12-08), and the smoke test
+
+### 10.1 Inputs: current (7b run 1) → new (smoke case `ou7b-H13enh-rb2-smoke`)
+
+| quantity | file : key | 7b run 1 | smoke | source |
+|---|---|---|---|---|
+| material | `constant/transportProperties` metal block | AISI 1040 | **H13 (H13enh)** | user |
+| liquid k | `poly_kappa_liquid` | 34.0 (1040, molecular) | **304.0** | Ou 2018 Table 1, enhanced |
+| viscosity | `nu` (= μ/ρ) | 6.4e-3/7290 = 8.78e-7 | **0.105/7800 = 1.346e-5** | Ou 2018 Table 1, enhanced |
+| solid k | `poly_kappa_solid` | 25.3 | **18.39 + 7.52e-3 T** | Ou 2021 Table 1 |
+| cp solid / liquid | `poly_cp_solid` / `_liquid` | 696.3 / 700.4 | **394.8 + 0.2142 T / 823.96** | Ou 2021 Table 1 |
+| latent heat | `LatentHeat` | 2.70e5 [CHOSEN] | **2.74e5** | Ou 2021 Table 1 |
+| density | `rho` | 7290 | **7800** | Ou 2021 Table 1 |
+| TS / TL | `Tsolidus` / `Tliquidus` | 1745 / 1800 | **1585 / 1725** | Ou 2021 Table 1 |
+| dγ/dT | `Marangoni_Constant` | −4.0e-4 | **−4.3e-4** | Ou 2021 Table 1 |
+| Darcy | `darcy_A` (top level) | **5.12e9** (not 1e6) | **1.6e11** | Ou 2021 sec. 2.1 |
+| H_d (solver-computed) | `arc_Hd_W` (check value) | 1536.0 W | **1648.2 W** | H13 enthalpy |
+| surface arc power | `arc_power_W` | 1852.0 W | **1739.8 W** | 3388 − H_d |
+| droplet R_d, v | `caseParameters`: `droplet_radius_m`, `droplet_v_impact_m_s` | 0.873 mm, 0.575 m/s | unchanged | K&B at 200 A, H13 |
+| η | `arc_eta` | 0.77 | **unchanged** (user) | — |
+
+**Corrections to the request's stated "current" values.**
+- **Darcy was 5.12e9, not 1e6.** 7b run 1 already used Carman–Kozeny at
+  d = 15 µm and the molecular viscosity. The "flows freely until about 89%
+  solid at 1e6" mechanism did not apply to run 1: its drag was 5120× that.
+  The new 1.6e11 is 31× run 1's value.
+- **The droplet was already K&B at 200 A for H13: 0.873 mm and 0.575 m/s**
+  (`droplet-model-derivation.md` sec. 5, row "Ou 200 A H13"). The 0.9 → 0.711
+  m/s and 1.105 mm figures belong to the Al-5Mg 135 A (Zhao) case, where K&B
+  gives 0.917 mm and 0.711 m/s. Nothing changed for steel.
+- **The two papers' enhancement factors disagree.** Ou 2018 Table 1 (H13):
+  k 31.0 → 304.0 (×9.8), μ 5.7e-3 → 105e-3 (×18.4). Ou 2021 sec. 2.1:
+  "k ×8, viscosity ×10", which would give 248 and 57e-3. For AISI 1040,
+  2018 gives ×7.4 and ×4.6. Both papers say enhanced values are used, but
+  the factors are not the same. 2018's printed values are used here,
+  because Fig. 7 is a 2018 figure. The Carman–Kozeny cross-check holds:
+  1.6e11 at μ = 0.105 gives d = 10.9 µm, against 2.5 µm at the laminar μ.
+
+**Arc efficiency, both ways (NOT changed; user).** I·U = 4400 W.
+
+| η | I·U·η | surface flux, H13 (H_d 1648.2 W) | surface flux, AISI 1040 (H_d 1536.0 W) |
+|---|---|---|---|
+| 0.77 (running) | 3388 W | **1739.8 W** | 1852.0 W |
+| 0.67 (Ou 2018, the validated experiments) | 2948 W | **1299.8 W** (−25%) | 1412.0 W |
+
+**Found during the audit, NOT changed (for the full input audit).**
+- **Arc pressure is π× its stated force.** `updateArcPressure.H` uses
+  P = μ0I²/(8πσ_p²)·exp(−r²/2σ_p²), Zhao Eq. 25 as printed. At 200 A and
+  σ_p = 2 mm the peak is **500 Pa**. Its surface integral is
+  2πσ_p²·P0 = μ0I²/4 = **12.6 mN**. The code comment claims μ0I²/(4π),
+  which is 4.0 mN. A Gaussian carrying the total arc force μ0I²/(4π) peaks at
+  μ0I²/(8π²σ_p²) = **159 Pa**. Ou 2018 sec. 2.5 describes the arc pressure as
+  the "total arc force … assumed to have Gaussian distribution", i.e. the
+  159 Pa form.
+  - **Correction to sec. 9.2:** "about 160 + 190 Pa" there quoted 159 Pa,
+    the force-normalised value. The solver applies 500 Pa.
+  - This candidate cause of the trough is also present in the smoke case.
+  - Ou also does not put arc pressure into the momentum equation. Its free
+    surface comes from a static energy minimisation (Ou 2018 sec. 2.5).
+- **A unit trap in the generator.** `--rb` is in metres. A first smoke
+  build with `--rb 2.0` had r_b = 2 m, caught before launch by the case
+  diff. The generator now refuses r_b outside 0.2–20 mm. The stray,
+  never-run directory `cases/ou-steel/ou7b-H13enh-smoke` is left in place,
+  pending the user's go-ahead to remove it.
+
+### 10.2 Domain geometry
+
+| | ours (MESH_V2) | Ou 2018 simulation (Table 2) | Ou 2018 experiment (Table 2, sec. 3) |
+|---|---|---|---|
+| domain x × y × z | 60 × 30 × 16 mm: x −20..40, y ±15, z −4..12 | 320 × 360 × 17 mm substrate | — |
+| plate (metal) | **60 × 30 × 4 mm** | 17 mm thick | **250 × 150 × 4 mm** AISI 1040 |
+| track | 30 mm: arc x −5 → +25 | — | 120 mm long builds |
+| arc start → upstream plate end (`plateEnds`, x = −20) | **15 mm** | — | — |
+| arc end → downstream plate end (x = 40) | 15 mm | — | — |
+
+**The domain is 60 mm long; the 30 mm is the TRACK.**
+- In run 1 the liquid reached x = −7.25 mm. That is 2.25 mm behind the arc
+  START and 12.75 mm short of the plate end. The pool did not reach the
+  boundary.
+- **It did reach the START OF THE BEAD**, and drained into it. That is the
+  geometric interaction that matters: the backflow piled up against the
+  bead's cold start, not against the wall.
+
+**The plate itself is small.**
+- **Area:** 60 × 30 mm against the experiment's 250 × 150 mm, 1/21 of it.
+- **Thickness:** matched at 4 mm.
+- **Why that may not matter much:** the thermal diffusion length
+  sqrt(α t) ≈ 4 mm over 3.6 s is much shorter than the 15 mm to the y walls
+  or the x ends, so lateral truncation should be a second-order effect over
+  this run time. That is an estimate, not a test.
+
+### 10.3 Tooling (committed `c39e286`)
+
+- **`pool_width.py`.** A top-plate-layer cell that is no longer metal held
+  plate metal at t = 0, so it was melted and displaced. It now counts as
+  FUSED (VOID), with the edge at the cell face. A `trough` column reports the
+  widest void run.
+  - Run 1, re-measured: unchanged up to 2.0 s (6.773 at 1.5 s).
+  - In the trough window (2.6–3.0 s) w fuse is **6.00 mm**, against 4.5 from
+    the old code, with troughs 5–6 mm wide. Still not a plateau.
+- **`deposit_area.py`** (new): A(x) at stations, the emptied plate section,
+  pool length and rear end, liquid-mean Ux, and the deposit centroid against
+  a uniform bead. On run 1 the centroid lag is +0.94 mm at 0.6 s, +3.73 at
+  2.0 s and +8.15 at 3.6 s, and deposit volume closes (402 against 394 mm³).
+  `watch_wfuse.sh` interim and final now run it.
+
+### 10.4 Smoke test (0.6 s) — RUNNING, launched 2026-12-08 ~16:20
+
+Case `ou7b-H13enh-rb2-smoke`, mpirun PID 114701; no errors at the first
+check. It runs at 0.243 s/step, about 4 h for 0.6 s (not 2). The detached
+watcher writes `results/ou7b-H13enh-smoke.watch-final.txt`.
+
+**Gate (user):** pool length 5–7 mm; no backward drift; A(x) roughly
+uniform. **Run 1 at 0.6 s FAILS it:** pool 10.0 mm, liquid Ux −0.011 m/s,
+centroid lag 0.94 mm.
+
+**At 0.6 s the arc has moved only 5 mm.** "A(x) roughly uniform" can only be
+judged over a 5 mm track that includes the start transient, so pool length
+and drift are the discriminating checks.
+
+**Instruction (user, 2026-12-08):** stop and report when it finishes,
+regardless of the gate. The long H13 run is NOT launched; a full input audit
+comes first.
