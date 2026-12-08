@@ -76,6 +76,13 @@ PRE-REGISTERED sigma in [1, 3] mm, first run 2.0 mm** (case PROVENANCE).
 New mesh MESH_V2 (z to +12, plateEnds wall patch): `make_waam_case.py --ou
 7a`. Steel cases live in `cases/ou-steel/` — a cases/ subdir whose name
 starts with 1-9 is gitignored whole. The Ti plan below is history.
+**7b RUN 1 (r_b 2.0) FINISHED 2026-12-08 — NO STEADY BEAD, FIT BLOCKED.**
+Deposit drains backward along a 17-18 mm liquid pool (mean Ux -0.02 to
+-0.045 m/s) into a 30 mm2, 5.25 mm hump at the track start; trough gouged
+under the arc. w fuse NOT a plateau (STILL CLIMBING) and artefact-afflicted
+in the trough (edge() stops at gas). Do not iterate r_b until the drainage
+is understood. **Check deposit section A(x) alongside width in every run.**
+`ou-fig7-validation-setup.md` sec. 9.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
