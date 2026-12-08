@@ -27,6 +27,83 @@
      && (epsDiagK % max(epsDiagEvery, label(1))) == 0;
     DynamicList<string> epsDiagLines;
 
+    // --- latent heat used by TRHS and the epsilon1 update (readControls.H)
+    volScalarField Leff("Leff", LatentHeat);
+    if (!latentHeatMixed)
+    {
+        Leff = LatentHeat1;
+    }
+
+    // --- per-cell relaxation guard
+    volScalarField epsRelF
+    (
+        IOobject("epsRelF", runTime.timeName(), mesh),
+        mesh,
+        dimensionedScalar("epsRelF", dimless, epsilonRel.value())
+    );
+    {
+        static scalar guardBetaMaxSinceWrite = 0;
+        static label guardBindSinceWrite = 0;
+        static label guardStepsBound = 0;
+        scalarField& relI = epsRelF.primitiveFieldRef();
+        const scalarField& cpI = cp;
+        const scalarField& LI = Leff;
+        const scalarField& TLI = TLiquidus;
+        const scalarField& TSI = TSolidus;
+        label nBind = 0, cMax = -1;
+        scalar betaMax = -1;
+        forAll(relI, c)
+        {
+            const scalar beta = cpI[c]*(TLI[c] - TSI[c])/LI[c];
+            if (beta > betaMax) { betaMax = beta; cMax = c; }
+            if (epsilonRelGuard)
+            {
+                const scalar g = 0.9/(1.0 + beta);
+                if (g < relI[c]) { relI[c] = g; ++nBind; }
+            }
+        }
+        // beta max over cells that can actually change phase is what
+        // matters; report it with alpha1 so gas cells are recognisable.
+        const scalar betaMaxG = returnReduce(betaMax, maxOp<scalar>());
+        const label nBindG = returnReduce(nBind, sumOp<label>());
+        guardBetaMaxSinceWrite = max(guardBetaMaxSinceWrite, betaMaxG);
+        guardBindSinceWrite += nBindG;
+        if (nBindG > 0)
+        {
+            ++guardStepsBound;
+            label owner =
+                (cMax >= 0 && betaMax >= betaMaxG)
+              ? Pstream::myProcNo() : Pstream::nProcs();
+            reduce(owner, minOp<label>());
+            List<string> lines(Pstream::nProcs());
+            if (Pstream::myProcNo() == owner)
+            {
+                OStringStream os;
+                os  << "EPSGUARD binds t " << runTime.value()
+                    << " cells " << nBindG << " betaMax " << betaMax
+                    << " at xyz_mm " << 1e3*mesh.C()[cMax].x() << ' '
+                    << 1e3*mesh.C()[cMax].y() << ' ' << 1e3*mesh.C()[cMax].z()
+                    << " alpha1 " << alpha1[cMax] << " T " << T[cMax]
+                    << " cp " << cp[cMax] << " L " << Leff[cMax]
+                    << " dTm " << TLiquidus[cMax] - TSolidus[cMax];
+                lines[owner] = os.str();
+            }
+            Pstream::gatherList(lines);
+            Info<< lines[min(owner, Pstream::nProcs() - 1)].c_str() << endl;
+        }
+        if (runTime.writeTime())
+        {
+            Info<< "EPSGUARD summary t " << runTime.value()
+                << " latentHeat " << (latentHeatMixed ? "MIXED(old)" : "METAL")
+                << " guard " << (epsilonRelGuard ? "on" : "off")
+                << " betaMax(since last write) " << guardBetaMaxSinceWrite
+                << " cell-binds(since last write) " << guardBindSinceWrite
+                << " steps-bound(total) " << guardStepsBound << endl;
+            guardBetaMaxSinceWrite = 0;
+            guardBindSinceWrite = 0;
+        }
+    }
+
     // const volTensorField gradU(fvc::grad(U));
     // volTensorField tau
     // (
@@ -39,7 +116,7 @@
         epsilon1.storePrevIter();
         T.storePrevIter();
         TRHS =
-            LatentHeat*((fvc::ddt(rho, epsilon1) + fvc::div(rhoPhi, epsilon1)));
+            Leff*((fvc::ddt(rho, epsilon1) + fvc::div(rhoPhi, epsilon1)));
 
         TRHS.correctBoundaryConditions();
 
@@ -113,7 +190,7 @@
             (
                 min
                 (
-                    epsilon1 + (epsilonRel*cp/LatentHeat)*(T - Tcorr),
+                    epsilon1 + (epsRelF*cp/Leff)*(T - Tcorr),
                     scalar(1)
                 ),
                 scalar(0)
@@ -166,7 +243,7 @@
                 const scalar Tc = T[c];
                 const scalar ep = epsilon1.prevIter()[c];
                 const scalar unc =
-                    ep + (epsilonRel.value()*cp[c]/LatentHeat[c])*(Tc - Tcorr[c]);
+                    ep + (epsRelF[c]*cp[c]/Leff[c])*(Tc - Tcorr[c]);
                 const scalar gad = gradAlphaDamper[c];
                 OStringStream os;
                 os.precision(6);
@@ -186,7 +263,7 @@
                     << " | eps_before " << ep << " eps_unclamped " << unc
                     << " eps_after " << epsilon1[c]
                     << " eps_old " << epsilon1.oldTime()[c]
-                    << " | cp " << cp[c] << " L " << LatentHeat[c]
+                    << " | cp " << cp[c] << " L " << Leff[c] << " rel " << epsRelF[c]
                     << " TSol " << TSolidus[c] << " TLiq " << TLiquidus[c]
                     << " rhoCp " << rhoCp[c] << " rhoCp_old " << rhoCp.oldTime()[c]
                     << " kappa " << kappa[c]
