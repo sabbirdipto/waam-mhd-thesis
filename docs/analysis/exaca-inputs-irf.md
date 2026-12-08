@@ -129,6 +129,10 @@ Full record: `ou-fig7-validation-setup.md` sec. 7.3.
   At 3.6e5 K/m that means about 0.05 mm locally, far finer than the 0.25 mm
   of `plan-remote-pc-0p25mm-exaca-ready.md`.
 
+For an H13 deposit (ΔT = 140 K, not 1040's 55 K; correction 2026-12-08) the
+band at the same gradient is about 0.39 mm. "A few cells across it" then
+means about 0.1 mm rather than 0.05. That is still well under 0.25 mm.
+
 **The ExaCA mesh requirement is therefore set by the mushy band, not by
 validation.** That makes it a Phase 3 and remote-PC question. The 0.5 mm
 validation does not answer it and is not invalidated by it. Possible routes,

@@ -336,7 +336,16 @@ In `docs/analysis/`:
   63.5 px/mm in depth.** The photos are isotropic at their scale bars
   (64-67 px/mm), so the figures draw the experimental half ~15% wide relative
   to the computed half. **Read widths from the scale bar only, never the plot
-  axes.**
+  axes.** Erratum 10 (`ou-errata.md`).
+- **Ou 2018 SIMULATED a 320x360x17 mm substrate; the EXPERIMENT was
+  250x150x4 mm AISI 1040** (Table 2: "Experiment" row vs figure rows;
+  Erratum 11). Fig. 7's computed contour is H13's 1585 K solidus. Our 4 mm
+  1040 plate matches the experiment, which is the target. **7b fit targets
+  are the MACROGRAPH values (user, 2026-12-08): width 7.42 +- 0.10, penetration
+  2.80 +- 0.20, area 13.43**; Ou's curve over-predicts them by +4/+20/+15%.
+  **`w fuse` is the case's Tsolidus contour (1745 K for 1040); at 1585 K it
+  reads ~0.87 mm wider, which flips the r_b correction's sign. OPEN, decide
+  before the plateau:** `ou-fig7-validation-setup.md` sec. 8.2.
 - **Zhao's printed Eqs. 22-24 have the radial and axial expressions
   transposed**, plus a factor-2 error in Eq. 23. `updateArcLorentz.H` uses the
   derived form. F_r = 5.10e4 N/m3 (pinch), F_z = 1.48e4.

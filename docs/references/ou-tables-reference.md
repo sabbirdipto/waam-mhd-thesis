@@ -266,7 +266,14 @@ Fig 9b           250       30      10            60          1.6
 Fig 10           250       15      8.3           60-100      1.0-1.36
 ```
 
-Substrate: 250 x 150 x 4 mm AISI 1040. Deposits 120 mm long.
+Substrate, EXPERIMENTS (Table 2 "Experiment" row; Sec. 3): 250 x 150 x 4 mm
+AISI 1040. Deposits 120 mm long.
+Substrate, SIMULATIONS (Table 2, last column): 320 x 360 x 17 mm for Figs. 3-8
+and 10-12; 400 x 340 x 10 mm for Figs. 9a-b. Material not stated; the Fig. 7
+caption contours the H13 solidus (1585 K). The computed halves of Figs. 7-8
+are therefore a 17 mm plate set against a 4 mm experiment: Erratum 11
+(`ou-errata.md`). (Corrected 2026-12-08; this line used to give only the
+experimental plate, as if it were the simulated one.)
 Shielding: high-purity argon, 15 L/min.
 
 **Recommended validation target: Fig. 8.** It is the only single-variable sweep --

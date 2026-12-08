@@ -478,6 +478,21 @@ either number suggests.
   **ExaCA coupling therefore needs a finer mesh than validation does.** It is
   flagged for Phase 3 in `exaca-inputs-irf.md` sec. 5.
 
+**Correction (2026-12-08): the H13 mushy range.** The request quoted a
+physical mushy width of about 0.55 mm from ΔT = 55 K, which is AISI 1040's
+range (1745-1800 K). The measurement above is right for THIS run: 7b's single
+metal phase is AISI 1040, so 55 K is the range the solver resolves. But
+Fig. 7's deposit is H13, with liquidus 1725 and solidus 1585 K, so
+**ΔT = 140 K**. For H13:
+- at the simulated edge gradient, 140 K / 3.6e5 K/m = **0.39 mm, about 0.8 cells**;
+- at 1e5 K/m it would be 1.4 mm, about 3 cells.
+
+So an H13 run would still put the mushy band under one cell at the gradients
+this mesh produces. The conclusions stand: harmless for a fused-width
+contour, not harmless for G and R, and ExaCA needs a finer mesh. The ExaCA
+note's ~0.05 mm figure was sized on 55 K. For H13's 140 K, a few cells across
+0.39 mm is about 0.1 mm.
+
 ### 7.4 The t = 0.5–0.9 s timestep collapse — diagnosed (2026-12-07)
 
 **Method.** The 0.1–1.0 s writes were reconstructed (U, alpha.metal and T
@@ -557,3 +572,106 @@ diagnostic in this run.**
   the two sides. A one-sided feature at the pool edge would show up as a
   difference between half-widths. pool_width.py does not currently report
   that difference.
+
+## 8. Fig. 7b re-measured (user, 2026-12-08), and the isotherm question
+
+### 8.1 Measurements
+
+**Macrograph (experimental half).** Measured against its own 3 mm scale bar
+at 137.7 px/mm. This is a higher-resolution render than the 69.1 px/mm of
+sec. 6.
+
+| quantity | value |
+|---|---|
+| fused width at the original plate surface | **7.42 ± 0.10 mm** |
+| penetration below that surface | **2.80 ± 0.20 mm** |
+| deposit area above the plate | **13.43 mm²** |
+
+**Ou's calculated half.** Measured against the plot axes: 118.5 px/mm
+horizontal and 130.6 px/mm vertical, with the plate surface at depth
+17.010 mm. The red region is T ≥ 1585 K, the H13 solidus.
+
+| quantity | computed | macrograph | computed / macrograph − 1 |
+|---|---|---|---|
+| width at the plate surface | 7.73 mm | 7.42 | **+4.2%** |
+| penetration | 3.37 mm | 2.80 | **+20.4%** |
+| crown height | 3.47 mm | — | — |
+| deposit area | 15.40 mm² | 13.43 | **+14.7%** |
+
+**THE FIT TARGETS ARE THE MACROGRAPH VALUES, NOT OU'S COMPUTED CURVE.** Ou
+over-predicts its own experiment by +4.2% in width, +20% in penetration and
++15% in deposit area. A target taken from the curve would fit the model to
+Ou's model error. (User, 2026-12-08.)
+
+**Cross-checks against earlier readings.**
+- **Width:** 7.42 ± 0.10 agrees with sec. 6's 7.35 (blind 7.34–7.37) and with
+  Erratum 7's 7.30 ± 0.15. That is three readings, two of them independent,
+  spanning 0.12 mm.
+- **Area:** 13.43 mm² sits 1% above the top of sec. 6's adopted range
+  (13.06–13.30). It agrees within about 1%, not inside the range. It gives
+  wf = A·U_S/(π r_w²) = **98.6 mm/s**, against the adopted 95.8–97.6 (and
+  Erratum 7's 13.1 ± 0.6, i.e. about 96).
+- **Conclusion:** the ~97 mm/s wire feed (95.8–98.6) is now confirmed by two
+  methods, and 7b's deposit area is consistent to within about 1%.
+- **Computed side:** Erratum 7 gave 7.66 / 15.3 for the same curve; these
+  give 7.73 / 15.40.
+
+**Not changed (the running case was not touched).** The pre-registered FIT
+TARGET line in the 7b `PROVENANCE.txt` still reads 7.35 ± 0.05. The rule in
+sec. 7.2 is calibrated against 7.35. The two readings agree within the new
+±0.10, so the first iterate would barely move: under the same model,
+7.42 gives r_b ≈ 2.31 mm, against 2.28 for 7.35. **Whether the target
+becomes 7.42 ± 0.10 must be decided and written down BEFORE the plateau
+verdict (expected about 15:30, 2026-12-08)**, not after.
+
+### 8.2 Which isotherm `w fuse` uses (read from `tools/pool_width.py`)
+
+- **`w fuse` is the SOLIDUS contour.** `width(ys, Ts, TSOL)`: the full
+  transverse extent where T ≥ Tsolidus, located by linear interpolation
+  between cell centres.
+- **`w liq` is the LIQUIDUS contour.** `width(..., TLIQ)`.
+- **Both levels come from the case's own `constant/transportProperties`,
+  metal block.** For 7b that is **Tsolidus 1745 K and Tliquidus 1800 K**
+  (AISI 1040). It is NOT H13's 1585 / 1725 K.
+- **Where it is measured:** the top substrate cell layer (centres at
+  z = −0.25 mm, half a cell below the original plate surface), taking the
+  maximum over x-planes at one instant.
+
+**The isotherm choice alone moves the answer by more than the whole fit
+gap.** On the same 7b states:
+
+| t (s) | T ≥ 1745 K (AISI 1040 solidus) | T ≥ 1585 K (H13 solidus) |
+|---|---|---|
+| 1.4 | 6.666 mm | 7.537 mm |
+| 1.5 | 6.773 mm | 7.644 mm |
+
+At t = 1.5 s, the 1745 K contour is 0.65 mm UNDER 7.42, so r_b should grow.
+The 1585 K contour is 0.22 mm OVER, and still climbing, so r_b should shrink.
+**The two isotherms point the correction in opposite directions.**
+
+**The case for each (to be decided, not decided here).**
+- **1745 K.** The macrograph is H13 wire on an AISI 1040 plate: Ou 2018
+  sec. 3 ("deposited on a 250 mm × 150 mm × 4 mm AISI 1040 steel
+  substrate") and the Table 2 "Experiment" row (250 × 150 × 4). The etched
+  fusion line at the plate surface is where the PLATE melted, which starts at
+  the 1040 solidus. This is the reasoning behind the 2026-12-07 decision
+  (sec. 2: "width at the substrate line is set by the substrate's solidus at
+  1745 K, and all-H13 would melt it 160 K early").
+- **1585 K.** Ou's red region is bounded by 1585 K (Fig. 7 caption), so a
+  1585 K contour matches Ou's convention. But it reproduces Ou's
+  convention, not the plate's physics. A 1585 K contour drawn into a 1040
+  plate marks metal 160 K below that plate's melting onset. That is a
+  plausible part of why Ou's penetration is 20% too deep (inference).
+- **Caveats on the 1585 K number.** It comes from a run whose single metal
+  phase is AISI 1040, with latent heat and mushy behaviour between 1745 and
+  1800 K. A 1585 K isotherm in that run is not what an H13 run would produce.
+  An all-H13 run (the planned H13 sensitivity case) is the consistent way to
+  get a 1585 K width.
+
+**Also noted, not acted on.** The first deposit layer (z = +0.25 mm) is much
+wider at 1745 K: 8.1–8.5 mm against 6.7 mm in the top substrate layer. Hot
+deposit metal lies over plate that the solver has not melted. The plate
+surface (z = 0) is a cell face, so the "width at the plate surface" falls
+between two layers that differ by 1.3–1.8 mm. The top substrate layer is the
+consistent, conservative choice, but it carries a systematic offset from the
+photograph's definition that has not been quantified.

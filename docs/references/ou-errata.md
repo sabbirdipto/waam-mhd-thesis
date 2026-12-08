@@ -21,6 +21,8 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 7 | 2018 | Figs. 7-8 | computed sections do not match its own macrographs | target the experiment, not Ou's computed width |
 | 8 | 2018 | Table 1 | η = 0.67 not supported by its citation | Ti uses 0.77 (0.70/0.86); 0.67 kept only for parked steel |
 | 9 | 2021 | Table 1 | Ti liquid cp and k in neither cited source | kept as Ou's model values, provenance gap stated |
+| 10 | 2018 | Figs. 7-8 | photo and plot halves drawn at different scales; the photo looks ~16% wider | read each half on its own scale; never the plot axes for the photo |
+| 11 | 2018 | Table 2, Fig. 7 | simulations on a 320×360×17 mm substrate, experiments on 250×150×4 mm AISI 1040; computed contour is H13's 1585 K solidus | our cases match the EXPERIMENT (4 mm AISI 1040); isotherm choice open |
 
 ---
 
@@ -122,3 +124,64 @@ is coming from the supervisor and should settle this).
 **Consequence.** Kept as Ou's model values, tagged `[OU21]`, with the gap
 stated in `materials/transportProperties.Ti64`. Ou's L (2.86e5) is kept as
 well. Full text: `../analysis/mukherjee-crosscheck-ti64-in625.md`.
+
+## 10. The two halves of Figs. 7-8 are drawn at different scales (Ou 2018)
+
+**Statement.** Each panel puts a computed half (left, plotted on Width/Depth
+axes) beside a macrograph (right, with a scale bar). The two halves are not
+drawn at the same scale. In Fig. 7b, at a render where the photo's 3 mm bar is
+**137.7 px/mm**, the plot axes are **118.5 px/mm horizontal and 130.6 px/mm
+vertical**. The figure itself is therefore anisotropic, and the photo half is
+drawn **16% wider** (137.7/118.5 = 1.162) than the computed half per mm of
+width.
+
+**Consequence for the reader.** The figure visually suggests that the
+experiment is WIDER than the calculation. Measured on each half's own scale,
+the calculation is the wider one: 7.73 against 7.42 mm, **+4.2%**
+(`../analysis/ou-fig7-validation-setup.md` sec. 8.1).
+
+**Evidence.** The same anisotropy was found independently at the native
+300 ppi extraction: 55.7 px/mm width and 63.5 px/mm depth on the axes,
+against 64-67 px/mm on the photo scale bars, i.e. a photo drawn 15-20% wide
+(`tools/ou_plot_vs_photo.py`, `../analysis/ou-erratum7-computed-vs-experimental.md`).
+Two resolutions give the same ratio.
+
+**What we do.** Lengths on the photo half are read from its scale bar ONLY.
+Lengths on the plot half are read from its own fitted axes ONLY. Panels are
+never compared by eye.
+
+## 11. Fig. 7 was simulated on a different substrate than the experiment (Ou 2018 Table 2)
+
+**Statement.** Table 2 ("The WAAM process variables used in experiments and
+simulations") gives, verbatim:
+- **Experiment row:** substrate **250 × 150 × 4 mm**. Sec. 3 confirms the
+  material: "single-track builds using H13 tool steel wire are deposited on a
+  250 mm × 150 mm × 4 mm AISI 1040 steel substrate".
+- **Simulation rows for Figs. 3-8, 10-12:** substrate **320 × 360 × 17 mm**.
+  The Fig. 7 row is 200 A / 22 V / 5-11.7 mm/s / 68-143 mm/s / 1.2 mm /
+  320 × 360 × 17.
+- **Figs. 9a-b:** 400 × 340 × 10 mm.
+
+The Fig. 7 caption describes the computed half as the "H13 deposit" with
+"the red region bounded by the solidus temperature (1585 K) isotherm". That
+is H13's solidus (H13: TL 1725 / TS 1585 K, Erratum 1). The paper never states
+the simulated substrate's material.
+
+**Consequence.**
+- Every computed-versus-macrograph comparison in Figs. 7-8 sets a simulation
+  on a 17 mm plate against an experiment on a 4 mm plate.
+- A 4 mm plate saturates thermally and a 17 mm plate does not.
+  **Inference:** the 4 mm experiment should run the HOTTER of the two, which
+  makes Ou's over-prediction of its own experiment (Erratum 7) harder to
+  explain by plate thickness, not easier.
+- The computed contour uses H13's 1585 K solidus inside the substrate, where
+  the real plate (AISI 1040) starts to melt only at 1745 K. **Inference:**
+  this is a plausible contributor to Ou's +20% penetration over-prediction.
+- The axis reading "plate surface at depth 17.010 mm" (sec. 8.1 of the setup
+  doc) is this 17 mm simulated substrate.
+
+**What we do.** Our MESH_V2 cases use a 4 mm AISI 1040 substrate. That
+matches the EXPERIMENT, which is the fit target. It does not match Ou's
+simulation, which is not the fit target. Which isotherm to compare against
+the 7.42 mm macrograph width is OPEN (setup doc sec. 8.2). A user decision
+is needed before the 7b plateau verdict.
