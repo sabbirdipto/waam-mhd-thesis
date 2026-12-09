@@ -18,7 +18,9 @@ L=log.laserbeamFoam
 now() { grep '^Time = ' "$L" 2>/dev/null | tail -1 | awk '{print $3}'; }
 # Death = FOAM FATAL OR a signal (smoke3, 2026-12-09, died on SIGFPE: no FOAM
 # FATAL, Allrun went on to reconstructPar and the old check never fired).
-DEATH='FOAM FATAL|Floating point exception|exited on signal|Segmentation fault'
+DEATH='FOAM FATAL|Signal: Floating point exception|exited on signal|Signal: Segmentation fault'
+# NOT bare 'Floating point exception': every log's startup banner reads
+# 'trapFpe: Floating point exception trapping enabled'.
 died() { grep -qE "$DEATH" "$L" 2>/dev/null; }
 mkdir -p "$(dirname "$OUT")"
 # Truncate ONCE, then append. 'tee -a /dev/stderr' below reopens the output file;

@@ -87,6 +87,35 @@
                 if (L > 0) { bMaxF = max(bMaxF, cpdTm/L); }
             }
         }
+        // BOUNDARY faces get the same coefficient (fixed 2026-12-10). With k = 0
+        // there, eps on every boundary face stayed at its initial/restart value,
+        // and div(metalPhi, eps) carried that stale face value out of the domain
+        // with the metal: a restart from an old-solver state kept eps = 1 on the
+        // open inlet/outlet patches, and a trace-metal cell beside the x-min
+        // patch cooled to 66 K. Before 9d7685f boundary eps was updated by the
+        // same formula as the cells.
+        forAll(kEps.boundaryField(), patchi)
+        {
+            scalarField& kp = kEps.boundaryFieldRef()[patchi];
+            const scalarField& cpp = cp.boundaryField()[patchi];
+            const scalarField& Lp = LeffF.boundaryField()[patchi];
+            const scalarField& TLp = TLiquidus.boundaryField()[patchi];
+            const scalarField& TSp = TSolidus.boundaryField()[patchi];
+            forAll(kp, f)
+            {
+                const scalar L = Lp[f];
+                const scalar cpdTm = cpp[f]*(TLp[f] - TSp[f]);
+                if (epsilonRelGuard && r0*(L + cpdTm) > 0.9*L)
+                {
+                    kp[f] = 0.9*cpp[f]/(L + cpdTm);
+                }
+                else
+                {
+                    kp[f] = (L > 0) ? r0*cpp[f]/L : 0.0;
+                }
+            }
+        }
+
         reduce(nBind, sumOp<label>());
         reduce(nHigh, sumOp<label>());
         reduce(aMaxB, maxOp<scalar>());
