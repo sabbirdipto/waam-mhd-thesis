@@ -9,9 +9,13 @@ if (laser.powderSim())
 }
 else
 {
+    // Darcy on the METAL-WEIGHTED liquid fraction eps_m = 1 - alpha1 (1 - eps)
+    // (2026-12-10): pure gas 1 (no drag), pure metal exactly eps. Needed since
+    // gas cells no longer get eps = 1 from a dummy 1-10 K range (updateProps.H).
+    const volScalarField epsM(1.0 - alpha1*(1.0 - epsilon1));
     DC =
-        DarcyConstantlarge*Foam::pow((1.0 - epsilon1), 2)
-       /(Foam::pow(epsilon1, 3) + DarcyConstantsmall);
+        DarcyConstantlarge*Foam::pow((1.0 - epsM), 2)
+       /(Foam::pow(epsM, 3) + DarcyConstantsmall);
 }
 
 DC.correctBoundaryConditions();  // ADDED

@@ -855,7 +855,8 @@ volScalarField TSolidus
         IOobject::NO_READ,
         IOobject::AUTO_WRITE
     ),
-    alpha1*Tsolidus1 + (1.0 - alpha1)*Tsolidus2
+    mesh,
+    Tsolidus1      // the metal's, everywhere (2026-12-10; updateProps.H)
 );
 
 
@@ -869,7 +870,8 @@ volScalarField TLiquidus
         IOobject::NO_READ,
         IOobject::AUTO_WRITE
     ),
-    alpha1*Tliquidus1 + (1.0 - alpha1)*Tliquidus2
+    mesh,
+    Tliquidus1
 );
 
 volScalarField DC

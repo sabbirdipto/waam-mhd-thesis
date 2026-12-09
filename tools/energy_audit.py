@@ -245,11 +245,14 @@ def main():
     # Latent storage. LATENT=mixed: rho_mix * (alpha_f L1 + (1-alpha_f) L2) * eps,
     # what TEqn released BEFORE 7928529 (alpha applied twice: ~alpha^2 rho1 L1).
     # LATENT=metal: rho_mix * L1 * eps, what TEqn releases from 7928529 on
-    # (~alpha rho1 L1, the metal mass times its latent heat). Default: mixed,
-    # so older audits reproduce.
+    # (~alpha rho1 L1, the metal mass times its latent heat).
+    # LATENT=alpha: alpha rho1 L1 * eps, EXACTLY what TEqn releases from the
+    # 2026-12-10 solver on (L1 rho1 [ddt(alpha, eps) + div(alphaPhi, eps)]);
+    # gas-cell eps (now the T-implied value, meaningless) carries no weight.
+    # Default: mixed, so older audits reproduce.
     import os
     latent = os.environ.get("LATENT", "mixed")
-    assert latent in ("mixed", "metal"), "LATENT must be mixed or metal"
+    assert latent in ("mixed", "metal", "alpha"), "LATENT must be mixed, metal or alpha"
     print(f"  latent storage formulation: LATENT={latent}")
     cp2 = d["cp2"][0]
     TR = d["TRef"]
@@ -304,8 +307,9 @@ def main():
         af = np.where(a > 0.99, 1.0, np.where(a < 0.01, 0.0, a))
         rho = a*d["rho1"] + (1 - a)*d["rho2"]
         Lmix = af*d["L1"] + (1 - af)*d["L2"] if latent == "mixed" else d["L1"]
+        lat = a*d["rho1"]*d["L1"]*e1 if latent == "alpha" else rho*Lmix*e1
         E = np.sum(V*(a*d["rho1"]*(P1(T) - P1(TR)) + (1 - a)*d["rho2"]*cp2*(T - TR)
-                      + rho*Lmix*e1))
+                      + lat))
         if E0 is None:
             E0 = E
         arcf = slurp(p/"arcSource")

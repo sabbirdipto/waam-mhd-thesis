@@ -1,6 +1,11 @@
 {
-    TSolidus = alpha1*Tsolidus1 + (1.0 - alpha1)*Tsolidus2;
-    TLiquidus = alpha1*Tliquidus1 + (1.0 - alpha1)*Tliquidus2;
+    // The METAL's solidus/liquidus in every cell (2026-12-10). The old
+    // alpha1-blend plus 'alpha1 > 0.05 -> metal values' switch gave gas a
+    // dummy 1-10 K range (eps = 1, so Darcy left argon free) and put a cliff at
+    // alpha1 = 0.05 that flipped eps 0 <-> 1 at constant T. Gas is now kept free
+    // by eps_m in Darcy (UEqn.H) and the latent source is alpha-gated (TEqn.H).
+    TSolidus = Tsolidus1;
+    TLiquidus = Tliquidus1;
 
     if (mthd.valid())
     {
@@ -13,21 +18,12 @@
     }
 
     beta = alpha1*beta1 + (1.0 - alpha1)*beta2;
-    rhok = (1.0 - max(epsilon1*(beta)*(T - TSolidus), 0.0));
+    // Metal-only Boussinesq, alpha-gated (2026-12-10). With the gas beta2
+    // (3.33e-3) the old form gave cold argon rhok ~ 0.004 and hot argon a
+    // NEGATIVE weight (2000 K: -5.66). Gas is now 1 (Ou 2021: gas stationary).
+    rhok = (1.0 - max(alpha1*epsilon1*beta1*(T - TSolidus), 0.0));
 
     scalarField& alpha1I = alpha1;
-    scalarField& TSolidusI = TSolidus;
-    scalarField& TLiquidusI = TLiquidus;
-    const scalar Tsolidus1Value = Tsolidus1.value();
-    const scalar Tliquidus1Value = Tliquidus1.value();
-    forAll(alpha1I, celli)
-    {
-        if (alpha1I[celli] > 0.05)
-        {
-            TSolidusI[celli] = Tsolidus1Value;
-            TLiquidusI[celli] = Tliquidus1Value;
-        }
-    }
 
     TSolidus.correctBoundaryConditions();
     TLiquidus.correctBoundaryConditions();
@@ -107,10 +103,14 @@
         n_filtered = gradAlphaFiltered/(mag(gradAlphaFiltered) + deltaN);
     }
 
-    e1temp = fvc::average(epsilon1);
+    // Powder-path Darcy mask, built from the METAL-WEIGHTED liquid fraction
+    // eps_m = 1 - alpha1 (1 - eps) like the main Darcy term (UEqn.H), so gas
+    // counts as liquid and is not damped.
+    const volScalarField epsM(1.0 - alpha1*(1.0 - epsilon1));
+    e1temp = fvc::average(epsM);
 
     const scalarField& e1tempI = e1temp;
-    const scalarField& epsilon1I = epsilon1;
+    const scalarField& epsilon1I = epsM;
     scalarField& epsilon1maskI = epsilon1mask;
     forAll(CI, celli)
     {

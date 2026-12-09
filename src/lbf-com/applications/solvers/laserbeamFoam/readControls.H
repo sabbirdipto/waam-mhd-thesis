@@ -40,18 +40,10 @@ const label epsDiagSteps =
 const label epsDiagEvery =
     meltingDict.lookupOrDefault<label>("epsilonDiagEvery", 10);
 
-// Latent heat in TEqn (2026-12-08). DEFAULT = the pure-metal LatentHeat1 in
-// BOTH the TRHS source and the epsilon1 update. TRHS multiplies by the
-// MIXTURE rho (alpha1 rho1 + alpha2 rho2), so the old alpha-weighted
-// LatentHeat field applied alpha twice: alpha^2 rho1 L1 where the physics is
-// alpha rho1 L1. latentHeatMixed true restores the old form (verification
-// only). docs/analysis/ou-fig7-validation-setup.md sec. 13.
-const bool latentHeatMixed =
-    meltingDict.lookupOrDefault<bool>("latentHeatMixed", false);
-
-// Per-cell relaxation GUARD (not the fix): rel = min(epsilonRelaxation,
-// 0.9/(1 + cp (TLiquidus - TSolidus)/L)), keeping the Voller gain above
-// +0.1 wherever beta = cp dTm/L is large. Expected never to bind once the
-// latent heat is the metal's; when it does, the log says where (EPSGUARD).
+// Per-cell relaxation GUARD: rel = min(epsilonRelaxation,
+// 0.9/(1 + cp (TLiquidus - TSolidus)/L_eff)), keeping the Voller gain above
+// +0.1 wherever beta = cp dTm/L_eff is large. With L_eff = alpha1 rho1 L1/rho
+// it binds only for trace metal (alpha1 < ~1e-4 for H13), where eps has no
+// meaning; EPSGUARD summaries report the largest alpha1 it bound.
 const bool epsilonRelGuard =
     meltingDict.lookupOrDefault<bool>("epsilonRelGuard", true);

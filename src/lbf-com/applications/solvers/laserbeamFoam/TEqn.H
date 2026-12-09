@@ -27,80 +27,86 @@
      && (epsDiagK % max(epsDiagEvery, label(1))) == 0;
     DynamicList<string> epsDiagLines;
 
-    // --- latent heat used by TRHS and the epsilon1 update (readControls.H)
-    volScalarField Leff("Leff", LatentHeat);
-    if (!latentHeatMixed)
-    {
-        Leff = LatentHeat1;
-    }
-
-    // --- per-cell relaxation guard
-    volScalarField epsRelF
+    // --- latent heat (2026-12-10; docs/analysis/ou-fig7-validation-setup.md sec. 15)
+    // TRHS = L1 rho1 [ddt(alpha1, eps) + div(alphaPhi, eps)] = alpha1 rho1 L1 D(eps)/Dt:
+    // the METAL mass in the cell times its latent heat, zero in gas. alphaPhi is the
+    // metal volume flux, (rhoPhi - rho2 phi)/(rho1 - rho2): exact for
+    // isoAdvection::getRhoPhi ((rho1 - rho2) dVf/dt + rho2 phi), MULES and subcycling.
+    // The eps update uses L_eff = alpha1 rho1 L1/rho_mix, so that with rhoCp = rho cp
+    // dT/deps = -L_eff/cp exactly. L_eff ~ L1 down to alpha ~ 1e-3 and -> 0 only
+    // for trace metal (alpha rho1 ~ rho2).
+    const surfaceScalarField metalPhi
     (
-        IOobject("epsRelF", runTime.timeName(), mesh),
+        "metalPhi",
+        (rhoPhi - rho2*phi)/(rho1 - rho2)
+    );
+    const volScalarField LeffF
+    (
+        "LeffF",
+        max(min(alpha1, scalar(1)), scalar(0))*rho1*LatentHeat1/rho
+    );
+
+    // --- eps update coefficient k = rel*cp/L_eff (1/K), with the GUARD
+    // rel = min(epsilonRelaxation, 0.9/(1 + beta)), beta = cp dTm/L_eff, written
+    // as k = 0.9 cp/(L_eff + cp dTm) where it binds, which stays finite at
+    // L_eff = 0 (there eps relaxes to its T-implied value with gain 0.1).
+    volScalarField kEps
+    (
+        IOobject("kEps", runTime.timeName(), mesh),
         mesh,
-        dimensionedScalar("epsRelF", dimless, epsilonRel.value())
+        dimensionedScalar("kEps", dimless/dimTemperature, 0.0)
     );
     {
-        static scalar guardBetaMaxSinceWrite = 0;
-        static label guardBindSinceWrite = 0;
-        static label guardStepsBound = 0;
-        scalarField& relI = epsRelF.primitiveFieldRef();
+        static label gSteps = 0;
+        static scalar gBindSum = 0, gAlphaMaxBound = 0, gBetaMaxFree = 0;
+        static label gBindHighAlpha = 0;
+        static bool gFirst = true;
+        scalarField& kI = kEps.primitiveFieldRef();
         const scalarField& cpI = cp;
-        const scalarField& LI = Leff;
+        const scalarField& LI = LeffF;
+        const scalarField& aI = alpha1;
         const scalarField& TLI = TLiquidus;
         const scalarField& TSI = TSolidus;
-        label nBind = 0, cMax = -1;
-        scalar betaMax = -1;
-        forAll(relI, c)
+        const scalar r0 = epsilonRel.value();
+        label nBind = 0, nHigh = 0;
+        scalar aMaxB = 0, bMaxF = 0;
+        forAll(kI, c)
         {
-            const scalar beta = cpI[c]*(TLI[c] - TSI[c])/LI[c];
-            if (beta > betaMax) { betaMax = beta; cMax = c; }
-            if (epsilonRelGuard)
+            const scalar L = LI[c];
+            const scalar cpdTm = cpI[c]*(TLI[c] - TSI[c]);
+            if (epsilonRelGuard && r0*(L + cpdTm) > 0.9*L)
             {
-                const scalar g = 0.9/(1.0 + beta);
-                if (g < relI[c]) { relI[c] = g; ++nBind; }
+                kI[c] = 0.9*cpI[c]/(L + cpdTm);
+                ++nBind;
+                aMaxB = max(aMaxB, aI[c]);
+                if (aI[c] > 1e-3) { ++nHigh; }
+            }
+            else
+            {
+                kI[c] = (L > 0) ? r0*cpI[c]/L : 0.0;
+                if (L > 0) { bMaxF = max(bMaxF, cpdTm/L); }
             }
         }
-        // beta max over cells that can actually change phase is what
-        // matters; report it with alpha1 so gas cells are recognisable.
-        const scalar betaMaxG = returnReduce(betaMax, maxOp<scalar>());
-        const label nBindG = returnReduce(nBind, sumOp<label>());
-        guardBetaMaxSinceWrite = max(guardBetaMaxSinceWrite, betaMaxG);
-        guardBindSinceWrite += nBindG;
-        if (nBindG > 0)
-        {
-            ++guardStepsBound;
-            label owner =
-                (cMax >= 0 && betaMax >= betaMaxG)
-              ? Pstream::myProcNo() : Pstream::nProcs();
-            reduce(owner, minOp<label>());
-            List<string> lines(Pstream::nProcs());
-            if (Pstream::myProcNo() == owner)
-            {
-                OStringStream os;
-                os  << "EPSGUARD binds t " << runTime.value()
-                    << " cells " << nBindG << " betaMax " << betaMax
-                    << " at xyz_mm " << 1e3*mesh.C()[cMax].x() << ' '
-                    << 1e3*mesh.C()[cMax].y() << ' ' << 1e3*mesh.C()[cMax].z()
-                    << " alpha1 " << alpha1[cMax] << " T " << T[cMax]
-                    << " cp " << cp[cMax] << " L " << Leff[cMax]
-                    << " dTm " << TLiquidus[cMax] - TSolidus[cMax];
-                lines[owner] = os.str();
-            }
-            Pstream::gatherList(lines);
-            Info<< lines[min(owner, Pstream::nProcs() - 1)].c_str() << endl;
-        }
-        if (runTime.writeTime())
+        reduce(nBind, sumOp<label>());
+        reduce(nHigh, sumOp<label>());
+        reduce(aMaxB, maxOp<scalar>());
+        reduce(bMaxF, maxOp<scalar>());
+        ++gSteps;
+        gBindSum += nBind;
+        gAlphaMaxBound = max(gAlphaMaxBound, aMaxB);
+        gBetaMaxFree = max(gBetaMaxFree, bMaxF);
+        gBindHighAlpha += nHigh;
+        if (gFirst || runTime.writeTime())
         {
             Info<< "EPSGUARD summary t " << runTime.value()
-                << " latentHeat " << (latentHeatMixed ? "MIXED(old)" : "METAL")
                 << " guard " << (epsilonRelGuard ? "on" : "off")
-                << " betaMax(since last write) " << guardBetaMaxSinceWrite
-                << " cell-binds(since last write) " << guardBindSinceWrite
-                << " steps-bound(total) " << guardStepsBound << endl;
-            guardBetaMaxSinceWrite = 0;
-            guardBindSinceWrite = 0;
+                << " steps " << gSteps
+                << " bound cells/step " << gBindSum/max(gSteps, label(1))
+                << " max alpha1 of a bound cell " << gAlphaMaxBound
+                << " bound cell-steps with alpha1>1e-3 " << gBindHighAlpha
+                << " beta max (unbound) " << gBetaMaxFree << endl;
+            gSteps = 0; gBindSum = 0; gAlphaMaxBound = 0; gBetaMaxFree = 0;
+            gBindHighAlpha = 0; gFirst = false;
         }
     }
 
@@ -116,7 +122,11 @@
         epsilon1.storePrevIter();
         T.storePrevIter();
         TRHS =
-            Leff*((fvc::ddt(rho, epsilon1) + fvc::div(rhoPhi, epsilon1)));
+            LatentHeat1*rho1
+           *(
+                fvc::ddt(alpha1, epsilon1)
+              + fvc::div(metalPhi, epsilon1, "div(rhoPhi,epsilon1)")
+            );
 
         TRHS.correctBoundaryConditions();
 
@@ -190,7 +200,7 @@
             (
                 min
                 (
-                    epsilon1 + (epsRelF*cp/Leff)*(T - Tcorr),
+                    epsilon1 + kEps*(T - Tcorr),
                     scalar(1)
                 ),
                 scalar(0)
@@ -243,7 +253,7 @@
                 const scalar Tc = T[c];
                 const scalar ep = epsilon1.prevIter()[c];
                 const scalar unc =
-                    ep + (epsRelF[c]*cp[c]/Leff[c])*(Tc - Tcorr[c]);
+                    ep + kEps[c]*(Tc - Tcorr[c]);
                 const scalar gad = gradAlphaDamper[c];
                 OStringStream os;
                 os.precision(6);
@@ -263,7 +273,7 @@
                     << " | eps_before " << ep << " eps_unclamped " << unc
                     << " eps_after " << epsilon1[c]
                     << " eps_old " << epsilon1.oldTime()[c]
-                    << " | cp " << cp[c] << " L " << Leff[c] << " rel " << epsRelF[c]
+                    << " | cp " << cp[c] << " L_eff " << LeffF[c] << " k " << kEps[c]
                     << " TSol " << TSolidus[c] << " TLiq " << TLiquidus[c]
                     << " rhoCp " << rhoCp[c] << " rhoCp_old " << rhoCp.oldTime()[c]
                     << " kappa " << kappa[c]
