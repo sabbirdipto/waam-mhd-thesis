@@ -15,17 +15,29 @@ TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 set +u; . /usr/lib/openfoam/openfoam2506/etc/bashrc > /dev/null 2>&1; set -u
 cd "$CASE" || exit 1
 L=log.laserbeamFoam
-now() { grep '^Time = ' "$L" | tail -1 | awk '{print $3}'; }
+now() { grep '^Time = ' "$L" 2>/dev/null | tail -1 | awk '{print $3}'; }
+# Death = FOAM FATAL OR a signal (smoke3, 2026-12-09, died on SIGFPE: no FOAM
+# FATAL, Allrun went on to reconstructPar and the old check never fired).
+DEATH='FOAM FATAL|Floating point exception|exited on signal|Segmentation fault'
+died() { grep -qE "$DEATH" "$L" 2>/dev/null; }
 mkdir -p "$(dirname "$OUT")"
+# Truncate ONCE, then append. 'tee -a /dev/stderr' below reopens the output file;
+# with '> OUT' it reopened it O_TRUNC and erased every line written before
+# pool_width ran (the header, 'Allrun finished', the death banner).
+: > "$OUT"
 {
 echo "watch_wfuse $MODE  case $CASE  started $(date)"
+# Launched alongside Allrun, the watcher used to grep the log while blockMesh was
+# still running ('No such file or directory'). Wait for the solver's log first.
+until [ -f "$L" ]; do sleep 30; done
+echo "solver log present $(date)"
 if [ "$MODE" = densify ]; then
     # Output-only change (runTimeModifiable): from t >= 3.0 s write every
     # 0.02 s, so the last-0.5 s plateau test has ~25 writes, not 5. Write-
     # to-write noise in w fuse is ~0.1 mm (case A); 0.1 s writes cannot
     # resolve a 0.05 mm trend. Multiples of 0.02 are already on the dt grid.
     until awk -v t="$(now)" 'BEGIN{exit !(t >= 3.0)}'; do
-        grep -q 'FOAM FATAL' "$L" && { echo "RUN DIED at t = $(now)"; exit 1; }
+        died && { echo "RUN DIED at t = $(now)"; exit 1; }
         sleep 300
     done
     foamDictionary -entry writeInterval -set 0.02 system/controlDict > /dev/null \
@@ -33,7 +45,7 @@ if [ "$MODE" = densify ]; then
 elif [ "$MODE" = interim ]; then
     # 1.5 s written AND the solver already past it, so the write is complete
     until [ -d processor0/1.5 ] && awk -v t="$(now)" 'BEGIN{exit !(t > 1.51)}'; do
-        grep -q 'FOAM FATAL' "$L" && { echo "RUN DIED before 1.5 s"; exit 1; }
+        died && { echo "RUN DIED before 1.5 s"; exit 1; }
         sleep 120
     done
     echo "solver at t = $(now) s, $(date)"
@@ -46,13 +58,28 @@ elif [ "$MODE" = interim ]; then
     # deposit section along the track, pool length and drift, every report.
     python3 "$TOOLS/deposit_area.py" --tmin=1.19
 else
+    # On a death Allrun still reconstructs and writes cell volumes; give it
+    # up to 30 min to do so before reading whatever is there.
+    dead_for=0
     until [ -f log.postProcess.cellVolumes ]; do
-        grep -q 'FOAM FATAL' "$L" && { echo "RUN DIED at t = $(now)"; break; }
-        sleep 300
+        if died; then
+            [ $dead_for -eq 0 ] && echo "RUN DIED at t = $(now); waiting for Allrun to reconstruct"
+            [ $dead_for -ge 1800 ] && { echo "no reconstruction after 30 min"; break; }
+            dead_for=$((dead_for + 60)); sleep 60
+        else
+            sleep 300
+        fi
     done
     echo "Allrun finished $(date); last solver time $(now)"
+    END=$(foamDictionary -entry endTime -value system/controlDict 2>/dev/null)
+    if died; then
+        echo "*** RUN DIED at t = $(now) s (endTime $END): $(grep -m1 -oE "$DEATH" "$L") ***"
+        echo "*** everything below is from the writes BEFORE the death ***"
+    elif ! awk -v t="$(now)" -v e="$END" 'BEGIN{exit !(t >= e - 1e-9)}'; then
+        echo "*** run STOPPED SHORT: last t = $(now) s, endTime $END ***"
+    fi
     grep -E 'ExecutionTime' "$L" | tail -1
-    python3 "$TOOLS/pool_width.py" | tee /dev/stderr | awk '
+    python3 "$TOOLS/pool_width.py" | tee -a /dev/stderr | awk '
         $1 ~ /^[0-9.]+$/ && NF >= 3 { t[n] = $1; w[n] = $2; n++ }
         END {
           if (n < 2) { print "PLATEAU: too few writes"; exit }
@@ -78,4 +105,4 @@ else
     python3 "$TOOLS/penetration.py" 2>&1
 fi
 echo "done $(date)"
-} > "$OUT" 2>&1
+} >> "$OUT" 2>&1

@@ -1,0 +1,13 @@
+  metal cp TWO-BRANCH, blended over 1585-1725 K (cpMetal)
+  latent storage formulation: LATENT=metal
+  metal rho 7800, L 274000; gas rho 1.6228 cp 520.3; TRef 300; h_conv 8; walls {'substrateBottom': (8.4, 300.0), 'farField': (8.4, 300.0), 'plateEnds': (8.4, 300.0)}
+  droplets injected (log): 20, 847.20 J total
+
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   0.00      0.00      nan     0.0    0.00    0.00    0.00    0.00      0.00     0.00      0.00     nan
+   0.10    258.79  1739.79   124.0    0.02    2.92   19.97   22.91    297.97     1.15    -38.04  -12.77
+   0.20    598.78  1739.79   297.3    0.03    3.67    7.46   11.16    645.22     2.85    -43.60   -6.76
+   0.30    931.04  1739.79   463.0    0.16    4.87    7.43   12.45    984.93     4.03    -49.86   -5.06
+   0.40   1269.31  1739.79   636.3    0.27    6.00    7.76   14.03   1332.18     5.35    -57.52   -4.32
+   0.50   1604.32  1739.79   805.8    0.43    7.01    5.88   13.32   1675.66     6.72    -64.62   -3.86

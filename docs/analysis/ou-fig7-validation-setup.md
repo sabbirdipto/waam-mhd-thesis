@@ -1222,3 +1222,60 @@ case A's -8.35 % (Al). `results/ou7b-rb2.energy_audit.LATENT-{mixed,metal}.txt`.
 launched 2026-12-09 00:42. Run 1's baseline is not like-for-like: different
 solver (latent form) and different material (AISI 1040, k 31, mu 5.7e-3,
 Darcy 5.12e9 vs H13 enhanced, Darcy 1.6e11).
+
+## 14. Smoke3 (solver 7928529) DIED at t = 0.5353 s; the alpha = 0.05 switch cannot simply be deleted (2026-12-10)
+
+**Outcome.** SIGFPE in `Foam::pow` inside TEqn's corrector at t = 0.5353 s
+(writes 0-0.5 s survive, reconstructed). A restart from 0.5 s died the same
+way at 0.52284 s (not bit-identical, so a different step): the failure is
+reproducible. A pow with exponent 0.5 on a negative base, i.e. Qv's
+pow(2 pi Mm R T, 0.5) with T < 0 in some cell. The restart's diagnostic window
+(from 0.5352 s) opened too late to name the cell. In the restart no eps flip
+preceded the crash (first-pass max residual 0.011). Likely cause, NOT
+confirmed: 7928529 put the FULL L1 into near-gas cells (the old alpha_filtered
+weight was zero below alpha 0.01); latent absorbed when metal enters a cell is
+then set against a heat capacity that can be ~2000x smaller than steel's.
+
+**Against the absolute targets, at 0.5 s (last write; report
+`results/ou7b-H13enh-smoke3.watch-final.txt`):** pool 8.0 mm (cell-inclusive,
+target 5-7); liquid Ux -0.0065 m/s and centroid lag 0.03 -> 0.70 mm growing
+(net backward transport); A(x) 9.46 / 6.94 mm2 at x -4.25 / -2.25 (bead only
+4.2 mm long, still filling, uniformity not assessable); w fuse @1745 K 3.32 mm,
+@1585 K 6.72 mm, STILL CLIMBING (PROVISIONAL: the toe cells on the switch sit
+where width is measured); penetration 0.66 mm @1745 K, 1.50 @1585 (target
+2.80); max T 2016 K (far from 3134: vaporisation not needed yet). Energy
+audit (LATENT=metal): -3.86 % at 0.5 s (run 1, old solver/1040: -4.68 % at
+0.5 s). eps flips (first-pass change > 0.5) are routine in BOTH solvers:
+run 1 39 572 of 50 360 steps to 0.5 s, smoke3 27 902 of 53 530; what changed
+is the energy per flip. Run 1 is not like-for-like (latent form AND material).
+
+**Why the switch cannot just be deleted (user's step 1, not applied).** Gas
+cells get eps = 1 ONLY through the switch (dummy gas range 1-10 K). eps feeds
+three momentum terms that are NOT alpha-gated:
+- Darcy, `UEqn.H:12-14`: DC = A (1-eps)^2/(eps^3 + b), `fvm::Sp(DC, U)` in
+  EVERY cell. With the metal's 1585/1725 K everywhere, all argon below 1585 K
+  (nearly the whole gas region) gets eps -> 0 and DC = A/b = 1.6e11/b: the gas
+  is immobilised. The guard does not prevent it: where it binds the increment
+  becomes 0.9 (T - Tcorr)/dTm, so eps relaxes to the T-implied value rather
+  than freezing.
+- Buoyancy, `updateProps.H:16`: rhok = 1 - max(eps beta (T - TSolidus), 0).
+  Today cold argon has rhok ~ 0.004 (eps 1, TSolidus ~1 K, beta2 3.33e-3); after
+  deletion it becomes 1. Small next to the metal's density jump.
+- Marangoni, `UEqn.H:26`: eps |grad alpha|. Dilute interface cells (alpha < 0.05)
+  currently get eps = 1 (full Marangoni) even when cold; after deletion, 0 when
+  cold. Physically better.
+The alpha-gated latent form is straightforward: isoAdvection::getRhoPhi is
+exactly (rho1 - rho2) dVf/dt + rho2 phi, so the metal volume flux is
+(rhoPhi - rho2 phi)/(rho1 - rho2) for isoAdvector, MULES (Euler) and
+subcycling alike. Effective L in the eps update for exact consistency with
+rhoCp = rho_mix cp: L_eff = alpha rho1 L1 / rho_mix. Then beta = cp dTm/L_eff
+exceeds 0.8 (guard binds) below alpha ~ 0.4 for H13, not only at small alpha.
+AWAITING the user's decision on the Darcy gate before any of this is built.
+
+**Watcher fixes (tools/watch_wfuse.sh):** waits for the solver log; detects
+death by signal as well as FOAM FATAL (smoke3's SIGFPE was missed, so the
+report said "Allrun finished"); on a death, waits up to 30 min for Allrun's
+reconstruction and prints a RUN DIED banner; and `tee /dev/stderr` reopened
+the output file O_TRUNC, which ERASED every line before pool_width's output
+(header, finish line, any death banner) in every final report to date.
+Now truncate-once, append thereafter.
