@@ -1279,3 +1279,92 @@ reconstruction and prints a RUN DIED banner; and `tee /dev/stderr` reopened
 the output file O_TRUNC, which ERASED every line before pool_width's output
 (header, finish line, any death banner) in every final report to date.
 Now truncate-once, append thereafter.
+
+## 15. Phase-change package (solvers 9d7685f + 99589cc, user 2026-12-10) and its verification
+
+**Built as one piece** (user: splitting it is what crashed smoke3):
+(a) the alpha1 > 0.05 solidus switch deleted, metal 1585/1725 K in every cell
+including the initial fields; (b) Darcy on eps_m = 1 - alpha1(1 - eps), the
+powder-path mask too; (c) latent source L1 rho1 [ddt(alpha1, eps) +
+div(alphaPhi, eps)], alphaPhi = (rhoPhi - rho2 phi)/(rho1 - rho2) (exact:
+isoAdvection::getRhoPhi = (rho1 - rho2) dVf/dt + rho2 phi); (d) eps update on
+L_eff = alpha1 rho1 L1/rho_mix (exact consistency with rhoCp = rho cp), guard
+written as k = 0.9 cp/(L_eff + cp dTm) where it binds (finite at L_eff = 0);
+(e) rhok = 1 - max(alpha1 eps beta1 (T - TSolidus), 0) (today's hot argon at
+2000 K had rhok = 1 - 3.33e-3 x 1999 = -5.66; Ou 2021: gas stationary);
+(f) energy_audit LATENT=alpha (alpha rho1 L1 eps). Every other eps consumer
+stays on plain eps (sec. 14 list). latentHeatMixed switch removed.
+**99589cc** adds the eps coefficient on BOUNDARY faces: 9d7685f had k = 0
+there, freezing boundary eps (see below).
+
+**Guard threshold: sec. 14 was WRONG by three orders.** It used L_eff = alpha L1
+and dropped rho_mix. With L_eff = alpha rho1 L1/rho_mix (H13, T 1655 K):
+
+| alpha1 | alpha rho1/rho_mix | L_eff (J/kg) | cp_mix | beta | rel |
+|---|---|---|---|---|---|
+| 1 | 1.000 | 274 000 | 787 | 0.40 | 0.5 |
+| 0.4 | 0.9997 | 273 915 | 627 | 0.32 | 0.5 |
+| 0.05 | 0.996 | 272 921 | 534 | 0.27 | 0.5 |
+| 1e-3 | 0.828 | 226 851 | 521 | 0.32 | 0.5 |
+| 1.2e-4 | 0.366 | 100 236 | 520 | 0.73 | 0.5 |
+| 1e-4 | 0.325 | 88 952 | 520 | 0.82 | 0.495 |
+| 1e-5 | 0.046 | 12 566 | 520 | 5.8 | 0.13 |
+
+The guard binds only below alpha1 ~ 1.04e-4 (trace metal, alpha rho1 ~ rho2):
+a safety net, not a throttle. Measured: ~134 240 bound cells/step (pure gas),
+largest bound alpha1 1.04e-4, ZERO bound cell-steps with alpha1 > 1e-3,
+unbound beta max 0.62-0.80.
+
+**The same table corrects the crash explanation.** alpha-gating barely scales
+the latent heat (alpha rho1/rho_mix = 0.83 at alpha 1e-3, 0.98 at 0.01): a
+dilute cell's heat capacity is also mostly its metal, so dT/deps ~ -L1/cp_mix
+(~ -500 K) down to alpha ~ 1e-3. What removes the crash is that eps is now
+CONSISTENT with T in every cell (switch deleted: cold dilute and gas cells hold
+eps = 0, not the dummy-range 1), so metal moving between cells no longer
+"melts" at constant T. alpha-gating matters only for trace metal.
+
+**Verification (restarts, with eps re-initialised from T).** States written by
+the OLD solver carry eps = 1 in alpha1 <= 0.05 cells; in each restart copy
+those were set to clamp((T - 1585)/140, 0, 1) (`reinit_eps.py`; 42 / 68
+metal-bearing cells with alpha > 1e-4, the rest pure gas). alpha1 > 0.05 cells
+were already on the metal range, so their converged eps already equals that.
+`cases/ou-steel/epsverify3/` (solver 99589cc; epsverify2 = 9d7685f, identical
+for these two):
+- 100 steps from 0.040 s: **5 passes** (x99, 7 x1) vs the old 151; long-pass
+  reference (tol 1e-6) 9 (x99), 12 (x1). Same answer: bulk max |d eps| 3.0e-5,
+  max |dT| 0.004 K; overall max |dT| 0.16 K (2 interface cells |d eps| ~1e-3).
+- **Bead-toe cells stop flipping.** 48077 / 48071 / 47174 / 47069 cross
+  alpha1 = 0.05 and cool smoothly (1064 -> 1045, 1077 -> 1057, 1113 -> 1085,
+  1091 -> 1062 K over 1 ms), eps = 0 throughout; 7928529 had sent them to
+  1480 / 1488 / 677 / 656 K.
+- **Crash state passes.** Restart from smoke3's 0.5 s state (which crashed twice,
+  at 0.5353 and 0.52284 s) runs to 0.54 s, no death, 3-6 passes/step; T min 300 K,
+  no cell below 290 K, max T 2682 K (an airborne droplet, 2673 K).
+- **Boundary-eps bug found here and fixed (99589cc).** Under 9d7685f the same
+  restart ran to 0.54 s but one trace-metal cell (alpha 1.5e-4) beside the open
+  x-min patch cooled 275 -> 66 K over 20 ms: eps on the open inlet/outlet faces
+  was frozen at the old solver's 1, and div(alphaPhi, eps) carried it out with
+  the metal (melting sink against argon's heat capacity). With boundary faces
+  updated: no sub-ambient cell. Smoke4 (9d7685f) was stopped 3 min in for this.
+- **Energy audit of run 1, LATENT=alpha: -3.18 %** at 3.6 s (mixed -3.39 %,
+  metal -3.11 %). The -3.11 % was flattered: the audit takes eps = 0 at t = 0
+  (not written yet) while run 1's gas holds eps = 1 afterwards, so the metal
+  form books rho2 L1 V_gas = 1.6228 x 270 000 x 2.16e-5 = 9.46 J of spurious
+  latent in the argon (metal - alpha = 9.25 J at 3.6 s). Like-for-like:
+  -3.39 -> -3.18 %. Run 1 is old-solver data; the direct test is smoke5's audit.
+- Sub-ambient cells ARE present in smoke3's own state (7928529): spatter frozen
+  at the domain ceiling at 247-273 K at 0.5 s, 182 K at 0.3 s. Run 1 (28a5eb3)
+  never went below 300 K.
+
+**Watcher:** the death regex added in sec. 14 matched the startup banner
+"trapFpe: Floating point exception trapping enabled" in every log; now only
+`Signal: Floating point exception`, `exited on signal`, FOAM FATAL.
+
+**Smoke5** (`ou7b-H13enh-rb2-smoke5`, inputs identical to smoke2-4, solver
+99589cc) launched 2026-12-10 02:52, 0.25 s/step, ETA ~07:05.
+
+**Noted for the next round, NOT acted on (user):** drainage improved only 1.7x
+(Ux -0.011 -> -0.0065 m/s) where the 16.4x viscosity change predicted ~10x, so
+the backward flow is not viscosity-limited. Leading suspect: arc pressure (Ou
+2021: "the most important factor that controls the deposit geometry");
+sigma_b = r_b is OUR assumption, Ou never publishes sigma_b.
