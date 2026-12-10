@@ -1611,3 +1611,19 @@ through SMT. Rule, fixed before measuring: run concurrently unless production
 slows by more than 2x or the combined throughput (sum of each run's
 alone/concurrent speed ratio) is <= 1.0; otherwise stop the falsifier and queue
 it behind production.
+
+**Concurrency MEASURED (2026-12-10 15:1x-15:33): thrashing, so queued.** With
+both 6-rank cases on the 6 cores (12 SMT threads, load 12.1), over ~1000 steps
+each: production 0.80 s/step (alone 0.30, smoke5's same window; 0.34 measured
+just before), falsifier 0.577 s/step (alone 0.2415, smoke5's same window). Both
+slowed 2.4-2.7x; combined throughput 0.296/0.800 + 0.2415/0.577 = **0.79 < 1**:
+worse than running them in series (two runs sharing a core through SMT, plus
+memory bandwidth; each rank's ~170 MB working set is far beyond the 32 MB L3).
+Per the rule above: the first falsifier case was stopped (writeNow, t = 0.026 s,
+kept, marked STOPPED) and an identical fresh copy, `ou7b-H13enh-preheat850b`,
+is QUEUED (`queue.sh`) to start when the production Allrun finishes, with its own
+final watcher -> `results/ou7b-H13enh-preheat850b.watch-final.txt`. Inputs
+verified: constant/, initial/ and every system/ file byte-identical to smoke5
+except the one setFieldsDict line (T 850 in the substrate box: 44 800 cells
+at 850 K, 134 400 gas cells at 300 K, checked in the first case's 0/T).
+Production lost ~35 min to the overlap.
