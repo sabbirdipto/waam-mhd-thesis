@@ -76,6 +76,15 @@ CASES = {
              "(r = h = 2 r_d = 1.746 mm) releasing the superheat rho*Vdot*int_1725^2673 cp dT = 666.50 W",
         label="cavity option C, the heat-placement test; read against the pre-registration "
               "(PASS d/w >= 0.32 AND penetration >= 1.5 mm; FAIL d/w < 0.27)"),
+    # Stage 4 of the option-C tests, on the cloud (user, 2026-12-10: local 2-rank tests
+    # dragged production +20-60 %). Same inputs as cavC; 0.1 s, writes every 0.01 s; read
+    # against smoke5's own 0.1 s audit write (-2.95 %), so no reference run is needed.
+    "ou7b-cloud-cavC-st4": dict(T_sub=None, rb=None, T_inject=1725.0, endTime=0.1, writeInterval=0.01,
+        what="cavity option C STAGE 4 TEST (0.1 s): spheres injected at the H13 liquidus "
+             "(droplet_T_inject_K 1725; droplet_T_K 2673 still defines H_d and the arc power) + K&B/Ou "
+             "cavity source (r = h = 2 r_d = 1.746 mm) releasing rho*Vdot*int_1725^2673 cp dT = 666.50 W",
+        label="cavity option C stage 4: budget closure 3388.00 W, audit vs smoke5 at 0.1 s (-2.95 %), "
+              "injected cells vs the mush (Darcy 1.6e11), cavity/droplet overlap"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
@@ -233,10 +242,11 @@ def build(name, spec):
     # before the run and flattened the old '#include "writeSchedule"' + time-activated
     # switch into a literal 0.2 s, so job 95221 never wrote 0.5 s (setup doc 21.5).
     # Nothing here can be flattened; two extra ~16 MB writes (0.1, 0.3) are the cost.
-    sub1(cd, r"^writeInterval\s+[^;]+;", "writeInterval   0.1;   // writes 0.1-0.6 s; no #include (the platform flattens them)")
+    ET, WI = spec.get("endTime", 0.6), spec.get("writeInterval", 0.1)
+    sub1(cd, r"^writeInterval\s+[^;]+;", f"writeInterval   {WI:g};   // writes {WI:g}-{ET:g} s; no #include (the platform flattens them)")
     sub1(cd, r"^writeCompression\s+\w+;", "writeCompression on;")
     for k, v in (("application", "laserbeamFoam"), ("startFrom", "startTime"), ("startTime", "0"),
-                 ("stopAt", "endTime"), ("endTime", "0.6"), ("writeControl", "adjustableRunTime"),
+                 ("stopAt", "endTime"), ("endTime", f"{ET:g}"), ("writeControl", "adjustableRunTime"),
                  ("writeFormat", "ascii")):
         sub1(cd, rf"^{k}\s+[^;]+;", f"{k:<16}{v};")
     # --- solver + Allwmake ----------------------------------------------------
@@ -270,7 +280,7 @@ INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
     no initial/, no Allrun
-  - controlDict: writeInterval 0.1 s (writes 0.1-0.6), no #include (cloudHPC
+  - controlDict: endTime {spec.get("endTime", 0.6):g}, writeInterval {spec.get("writeInterval", 0.1):g} s, no #include (cloudHPC
     flattens them, setup doc 21.5); writeCompression on (ASCII)
   - solver/ = git archive {COMMIT} of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; {njunk} tracked editor backups

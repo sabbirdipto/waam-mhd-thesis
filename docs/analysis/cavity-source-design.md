@@ -457,3 +457,22 @@ ranks. Not run, per the user's instruction to stop rather than push through.
 
 The sphere temperature at injection (1725 K) is exercised only once a droplet lands (~25 ms),
 so stage 4 is also the first test of that path.
+
+### 8.1 Footprint check (user, 2026-12-10) and stage 4 on the cloud
+
+**Question:** 52 heated columns = 13 mm2 at 0.25 mm2 each, vs pi r^2 = 9.58 mm2 -- are partially
+covered cells included at full weight (effective r 2.03 mm, as wide as the arc)?
+**Answer: no, coverage-weighted.** Each column's weight is f_xy = (8x8 sub-points inside r)/64.
+From the stage 2 field (top layer, f_z = 1, alpha = 1): 24 columns at f_xy = 1, 28 partial at
+0.125-0.984; **area-weighted footprint 9.602 mm2 (pi r^2 9.577, +0.25 %), effective radius
+1.748 mm**; weighted rms radius 1.258 mm vs 1.235 for an ideal disc (+1.9 %, 0.5 mm cell
+smear). Consistent with the logged slab volume 16.75 vs 16.72 mm3. "52 columns" was the
+count of columns the disc touches at all, not an area. The cavity is narrower than the arc
+(1.748 vs r_b 2.0 mm) as the pre-registration assumes; no code change, no revision.
+
+**Stage 4 runs on cloudHPC** (local 2-rank tests drag production, sec. 8): bundle
+`ou7b-cloud-cavC-st4` (same inputs and solver 7fc76df as cavC; endTime 0.1, writes every
+0.01 s), verified clean (8 ranks, 0 deaths, budget line 3388), job **95319**, 8 x highcore
+regular, estimate 4.1 vCPU-h at 0.15 s/step (3.6 at the measured 0.126). Read at 0.1 s against
+smoke5's own audit write (-2.95 %). Watch: injected 1725 K cells entering the mush (Darcy
+1.6e11); budget 3388.00 W; cavity/droplet overlap.
