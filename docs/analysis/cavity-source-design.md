@@ -547,3 +547,96 @@ injected enthalpy, the expectation is -2.95 x 0.596 = **-1.76 %**, not -0.05 %. 
     interface terms before they merge, which a 1725 K sphere barely has).
 Submitted as cloud job **95327** (bundle `ou7b-cloud-cavC`, solver 7fc76df, 8 x highcore regular, estimate 20.8 vCPU-h), 2026-12-11 after this section was written. To be read on the 0.6 s run against **smoke5's -2.80 % at 0.6 s** (and -2.54..-2.95 % at
 0.1-0.5 s), and to say which.
+
+### 8.4 Result of the 0.6 s run (cloud job 95327, 2026-12-11): FAIL against the pre-registration
+
+Job 95327: 60,000 steps to 0.6 s, no FATAL, 20.86 vCPU-h. Cavity delivered 666.50 W at every
+write; Tmax 1851-1980 K (no vaporisation concern); deposit 15-23 % mushy (eps1 < 0.99) at
+0.2-0.6 s; cavity centroid z -0.09..+0.15 mm, i.e. the slab spans roughly the plate top +-0.9 mm
+under the arc (crown at the arc ~0.9 mm). Files: `results/ou7b-cloud-cavC.{section_shape,
+section_shape.t0p5,energy_audit.LATENT-alpha,mush_check}.txt`; smoke5 re-audited with the z = 0
+split, `results/ou7b-H13enh-smoke5.energy_audit.LATENT-alpha.zsplit.txt`.
+
+**Shape at the widest 1745 K plane** (`tools/section_shape.py`):
+
+| | t | half-width | half/r_b | d@1745 | d/w | crown | A above | A fus@1745 | d/w@1585 | audit res |
+|---|---|---|---|---|---|---|---|---|---|---|
+| smoke5 | 0.5 | 1.866 | 0.93 | 0.736 | 0.197 | 1.652 | 9.42 | 2.14 | 0.206 | -2.75 % |
+| **option C** | 0.5 | 1.925 | 0.96 | 0.763 | 0.198 | 1.679 | 9.52 | 2.37 | 0.237 | -0.23 % |
+| smoke5 | 0.6 | 1.883 | 0.94 | 0.768 | 0.204 | 2.083 | 11.34 | 2.25 | 0.213 | -2.80 % |
+| **option C** | 0.6 | 2.030 | 1.02 | 0.845 | 0.208 | 2.042 | 11.13 | 2.61 | 0.235 | -0.29 % |
+| preheat850 | 0.6 | 2.672 | 1.34 | 1.243 | 0.233 | 1.607 | 10.28 | 4.46 | 0.262 | -2.71 % |
+| rb1p3 | 0.6 | 2.445 | 1.88 | 1.222 | 0.250 | 2.069 | 11.87 | 4.31 | 0.248 | -3.31 % |
+| rb3p0 | 0.6 | 0.922 | 0.31 | 0.527 | 0.286* | 2.227 | 11.81 | 0.85 | 0.188 | -2.15 % |
+| macrograph | | 3.55 | 1.78 | 2.80 | 0.394 | 2.76 | 13.43 | 10.08 | | |
+
+(* rb3p0's 1745 K zone is about one cell deep; its d/w is unresolved.)
+
+**Verdict against the pre-registration: FAIL.** d/w 0.208 < 0.27 and penetration 0.845 mm
+< 1.5 mm. No overshoot; the shape is essentially smoke5's (+0.004 in d/w at 1745 K, +0.022 at
+1585 K). Option C vs smoke5 at 0.6 s: half-width +7.8 %, penetration +10 %, A fus +16 %,
+deposit unchanged (A above -1.9 %, crown -0.04 mm).
+
+**Both differences are in that change, and the energy split says (b) is the size of it.**
+(a) 666.5 W relocated into the cavity; (b) the residual fell from -2.80 % to -0.29 % of input,
+2.51 % of 3388 W = **~85 W no longer lost at 0.6 s (~13 % of the 666.5 W lever)**; 98 W was the
+0.1 s estimate. Partition at 0.6 s (half domain, J):
+
+| | E stored | dE above z=0 | dE below z=0 | arc+cavity deposited below z=0 | Q_down (conduction across z=0) | residual |
+|---|---|---|---|---|---|---|
+| smoke5 | 1960.0 | 596.6 | 1363.4 | 361.7 | 1002.8 | -56.5 |
+| option C | 2016.1 | 595.5 | 1420.6 | 559.8 | 861.9 | -5.9 |
+
+The cavity puts 198 J more directly below z = 0, and conduction across z = 0 falls by 141 J: the
+droplet superheat that smoke5 carries in the spheres was ALREADY reaching the plate, by
+conduction (Q_down/droplet enthalpy 1.03). The deposit holds the same energy in both runs
+(595.5 vs 596.6 J). The plate gains +57 J, which is the same size as the energy no longer lost
+(+50.6 J). Relocating the superheat changed where it enters the plate, not how much the plate
+gets; the extra plate energy matches (b). The run cannot separate (a) from (b) inside the +57 J,
+but there is no room for (a) to have moved the partition by more than a few joules.
+
+**Why the shape barely moves.** The K&B cavity is h = 1.746 mm deep from the local free surface.
+Under the arc the deposit stands ~0.9 mm above the plate, so the slab reaches only ~0.85 mm below
+z = 0. That is the 1745 K penetration itself (0.845 mm). The macrograph's 2.80 mm needs heat
+about 2 mm deeper than the cavity geometry places it.
+
+**On one curve?** In (half/r_b, d/w), the three r_b = 2 mm runs lie on one line: smoke5
+(0.94, 0.204), option C (1.02, 0.208), preheat850 (1.34, 0.233). The smoke5-preheat850 line
+predicts 0.209 at 1.02, and option C gives 0.208. So option C behaves like a small preheat: more
+heat in the plate, the same shape trend. All five do NOT fall on one curve:
+- rb1p3 sits below the line (0.250 vs 0.272 predicted);
+- rb3p0 is unresolved;
+- the macrograph's x moves with r_b (setup doc sec. 21.7);
+- the r_b = 2 mm line reaches 0.394 only at half/r_b 3.56.
+
+**Audit residual at 0.6 s: -0.29 % vs smoke5's -2.80 %.** It fell 90 %, against a 40.4 % fall in
+injected sphere enthalpy (975.6 -> 581.1 J). Proportional scaling predicts -2.80 x 0.596 =
+**-1.67 %**. The residual is not constant: per 0.1 s it is -0.10, -0.50, -1.50, -1.66, -2.01 J,
+growing as the pool grows, against smoke5's steady -8 to -10 J (about -2.6 J per droplet).
+
+Which explanation does this support?
+- **(i), read as stated, needs an implausibly steep law.** If the error goes as a power of
+  the gas-to-sphere jump (2373 K -> 1425 K), the exponent is ln(2.80/0.29)/ln(2373/1425) =
+  **4.4**. A mixture-cp integration error across the step should be roughly linear in the step,
+  with an extra factor from cp(T) at most. Fourth power is not that.
+- **A one-parameter fit works: the loss scales with the sphere's superheat above the
+  liquidus** (948 K -> 0 K). That predicts near-zero droplet loss for option C, which is what
+  is seen (-0.03 J per droplet early, against -2.6 J in smoke5). The small residual that
+  remains grows with the pool, which the cavity superheats (Tmax ~1960 K).
+- **The r_b pair points the same way.** With identical droplets, the residual runs -2.15 /
+  -2.80 / -3.31 % for r_b 3.0 / 2.0 / 1.3. Option C, with the same arc at r_b 2, sits at
+  -0.29 %. So the arc-only error at r_b 2 is at most ~0.3 %, and the r_b dependence has to
+  come through the droplets: a tighter arc means the spheres land in hotter liquid and lose
+  more.
+
+**Answer: (ii), something else, not a power law in the temperature jump as such.** The data
+fit an error carried by superheated liquid metal crossing the moving interface: the hot
+sphere, and to a lesser degree the hotter pool it lands in. That is still a temperature-form,
+mixture-cp interface error in kind (CLAUDE.md's suspicion), but its driver is the superheat
+above T_L at the interface, not the 300 K -> T_d step.
+
+Two points (948 K -> -2.80 %, 0 K -> -0.29 %) cannot distinguish a law linear in superheat
+from a steep power of the jump. A third T_inject would: at 2199 K (half the superheat, cavity
+333 W), linear-in-superheat predicts about -1.5 % and the jump^4.4 law about -1.0 %. That
+would be a 0.1 s cloud test (~4.5 vCPU-h). It is not run and not pre-registered: the user's
+call.

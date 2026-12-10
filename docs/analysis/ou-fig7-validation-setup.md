@@ -2034,3 +2034,12 @@ tighter, hotter arc loses more. The residual is therefore not only a droplet-inj
 it grows with surface temperature too. That bears directly on reading option C's -0.05 %
 (cavity-source-design.md sec. 8.3): the improvement there was measured at r_b 2 against -2.95 %
 at 0.1 s, and the 0.6 s comparison must be against smoke5 (same r_b), -2.80 %.
+
+### 21.8 Option C (cloud job 95327) lands: FAIL, shape unchanged (2026-12-11 03:30)
+
+0.6 s: half-width 2.03 mm (1.02 r_b), d 0.845 mm, d/w 0.208, crown 2.04, A above 11.13, A fus
+2.61 mm²; audit residual -0.29 % (smoke5 -2.80 %). Against the pre-registration it FAILS (d/w <
+0.27, d < 1.5 mm). In (half/r_b, d/w) it lands on the smoke5-preheat850 line: a small preheat,
+not a shape lever. The five model points do not fall on one curve. Full reading, including the
+energy partition and the (i)/(ii) residual answer: `cavity-source-design.md` sec. 8.4; table
+`results/ou7b-cloud-sweep.shape_table.txt`.
