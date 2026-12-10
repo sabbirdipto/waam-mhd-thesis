@@ -24,6 +24,9 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 10 | 2018 | Figs. 7-8 | photo and plot halves drawn at different scales; the photo looks ~16% wider | read each half on its own scale; never the plot axes for the photo |
 | 11 | 2018 | Table 2, Fig. 7 | simulations on a 320×360×17 mm substrate, experiments on 250×150×4 mm AISI 1040; computed contour is H13's 1585 K solidus | our cases match the EXPERIMENT (4 mm AISI 1040); isotherm choice open |
 | 12 | 2021 | Eq. 8 | arc pressure printed as mu_m*eta^2/(8*pi*sigma_b): eta for I, sigma_b unsquared (N/m, not Pa) | implemented as mu0*I^2/(8*pi*sigma_b^2), dimensionally forced |
+| 13 | 2021 | Table 1, Assumption 2 | droplet r_d 0.3 mm / 4.5 m/s are SPRAY-regime values applied at a globular current, per Ou's own cited K&B (globular 200-250 A, spray > 250 A) | inherit nothing from Ou 2021's droplets; K&B radius/velocity kept (0.873 mm, 0.575 m/s) |
+| 14 | 2018 | App. A, Eq. A4 | h_e = h_c - x + a stated unconditionally; omits K&B's floor (cavity depth 0 when x > h_c, so h_e = a) | h_e = a at our condition (x >> h_c); incomplete, not wrong |
+| 15 | 2018 | App. A, Eqs. A7-A10 | A10 is not its cited source's Eq. [1] (factor ~2 in h_c); A7 p = rho*g*h_c conflicts with A8's 1/2 | no effect here (x >> h_c either way); recorded |
 
 ---
 
@@ -209,3 +212,87 @@ generator comments claimed the integral was μ0I²/(4π) = 4.00 mN, which is
 π× too small. Only the comments were wrong; the code was always right.
 (`ou-fig7-validation-setup.md` sec. 10.1 had read the comment as a code
 error; corrected there.)
+
+## 13. Ou 2021's droplets are spray-regime values at a globular current (Ou 2021 Table 1)
+
+**Statement.** Ou 2021 Table 1 gives, for H13 and Ti-6Al-4V alike, "Droplet radius (m)
+0.3e-3 (estimated)" and "Droplet velocity (m/s) 4.5 (estimated)"; Assumption 2 says they
+are "the same as droplet parameters from previous work [15-18]". No frequency is printed.
+
+**Evidence: Ou's own cited source.** Ou 2018 cites Kumar & Bhaduri 1995 ([30]) for the
+droplet velocity (Assumption 3) and for the cavity source. K&B 1995 p. 611, verbatim:
+"At higher currents (200 to 250 A), spherical droplets of approximately the same size as
+wire detach under the influence of electromagnetic and gravity forces. This metal
+transfer is termed as globular. There is a transition to the spray transfer mode at
+currents greater than 250 A." Fig. 7b is 200 A: **globular**. A 0.3 mm droplet from a
+1.2 mm wire (r_w 0.6 mm) is half the wire radius, and its frequency, by Ou 2018 Eq. A13
+(D = pi r_w^2 w_f / (pi a^3/6)), is:
+
+| wire feed | source | D at r_d 0.3 mm |
+|---|---|---|
+| 64.9 mm/s | Ou 2021 Table 1 (H13) | 649 Hz |
+| 96.7 mm/s | our 7b condition (A_d 13.18 mm^2 x 8.3 mm/s) | **967 Hz** |
+| 203.7 mm/s | Ou 2021 Table 3, "Fig. 6 (H13)", 200 A / 22 V / 8.3 mm/s | 2037 Hz |
+
+Hundreds of Hz with sub-wire droplets is spray transfer. At the K&B radius (0.873 mm)
+our condition gives 39.25 Hz: globular. So **Ou 2018 Assumption 3 ("metal transfer mode
+is assumed to be globular-type") is correct at 200 A**, although its stated reason
+("Because the arc current ... is higher than 100 A") is looser than K&B's 200-250 A band;
+**Ou 2021's droplet parameters contradict it**.
+
+**Finger penetration.** K&B p. 611: "It is this spray type of metal transfer mechanism
+that is said to be the cause behind the so-called finger penetration in the GMA welding
+process"; the transition to finger penetration is "nearly 250 A for a 0.6-mm-radius
+wire" (p. 621). The 7b macrograph shows a bowl (d/w 0.394), not a finger. INFERENCE:
+consistent with 200 A being below transition. Ou 2021's droplets would, with K&B Eqs.
+[1]-[2], keep the cavity OPEN (h - s > 0; h_eff ~3.5 mm at 649 Hz): a deep finger-type
+source at a current where the paper it cites says there is no finger.
+
+**What we do.** This upgrades the earlier caution in `droplet-model-derivation.md` sec. 7
+("630 Hz from a 1.2 mm wire is spray transfer, not the globular mode Ou's Assumption 3
+asserts") from an inference to a sourced erratum. Inherit nothing from Ou 2021's droplets;
+the K&B radius and velocity stay (setup doc sec. 2 table). Verified by a blind re-reading
+(2026-12-10). Working: `docs/analysis/cavity-source-design.md` sec. 1.
+
+## 14. The cavity-height floor is missing (Ou 2018 Eq. A4)
+
+**Statement.** Ou 2018 Appendix A, verbatim: "(A4) h_e = h_c - x + a, where x is the
+distance traveled by the center of mass of the cylinder, a is the droplet diameter and
+h_c is the height of the cavity", with x from (A12), x = (h_c + 2 gamma/(a rho g))
+{1 - cos[(g/h_c)^(1/2) t]}, "where t is the time that is inverse to the droplet frequency".
+No condition, floor or max(., 0) is stated.
+
+**Evidence.** K&B 1995 (Ou's [30]) state the floor, in prose only: p. 617, "the time
+duration (1/D) between the impingement of two successive drops may be sufficient for s to
+exceed h. In this situation, the heat source height depends only on the drop radius";
+p. 619, "When s exceeds h, so that the effective depth of cylindrical cavity is zero, the
+height of the heat source depends on the drop radius only"; p. 618, for SFBT "the droplet
+transfer frequency is low enough for s to always exceed h". Their Table IV obeys it
+(height = radius = 2 R_d whenever s > h).
+
+**Our condition** (a = 1.746 mm, v_d 0.575 m/s, D 39.25 Hz, t' 25.48 ms, rho 7800,
+gamma 1.2): x = s = 15.8 mm (Ou A10/A12) or 36.0 mm (K&B Eqs. [1]-[2]) against h_c =
+0.27 / 0.53 mm; s first equals h after 0.9 / 1.8 ms of the 25.5 ms interval. The cavity
+refills completely between droplets. Literal A4 gives h_e = -13.8 mm (Ou's forms) or
+-33.8 mm (K&B's) -- a negative volume. **With the floor, h_e = a = 1.746 mm.** Same at
+gamma 1.8.
+
+**What we do.** h_e = a. Ou's appendix is **incomplete, not wrong** (user, 2026-12-10):
+the floor exists in its source and Ou simply does not restate it.
+
+## 15. Ou 2018's cavity height is not its source's equation (Eqs. A7-A10)
+
+**Statement (found by the blind check of 2026-12-10).** Ou 2018 A10, transcribed from the
+render: h_c = -2 gamma/(a rho g) + sqrt[(2 gamma/(a rho g))^2 + a v_d^2/(6 g)], no leading
+1/2. K&B Eq. [1], which Ou cites: h = (1/2){-2 gamma/(a rho g) + sqrt[(2 gamma/(a rho g))^2
++ 4 a v_d^2/(6 g)]}. A10 is the correct root of Ou's own A8 = A9 with m = rho pi a^3/6
+(h^2 + (4 gamma/(a rho g)) h - a v^2/(6g) = 0); K&B's [1] solves the same with HALF the
+surface-work term. h differs by ~2x: 0.271 vs 0.530 mm at our condition (gamma 1.2).
+Separately, A7 writes p = rho g h_c (a constant), but A8's 1/2 requires p = rho g H.
+Neither form reproduces K&B's own Table IV h_eff from its Table I constants (rows 3/4/5/
+9/10: table 1.47/3.54/5.66/2.53/5.10 mm; K&B [1] 2.46/4.59/7.31/3.70/6.46; Ou A10
+0.88/2.36/3.94/1.14/3.36).
+
+**What we do.** Nothing changes at 7b: s >> h under either form, so h_e = a (Erratum 14).
+It would matter for any condition where the cavity stays open. The user's own working
+(h 0.27 mm, s 15.9 mm) used Ou's A10/A12 form.

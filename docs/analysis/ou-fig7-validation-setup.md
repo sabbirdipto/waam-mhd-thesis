@@ -1959,3 +1959,13 @@ is still developing (per-plane d/w at 0.6 s runs 0.16-0.36 along x).
 Side result: preheat makes the deposit flatter and the dilution right -- crown 2.08 ->
 1.61, A above 11.34 -> 10.28, and 42.0 % dilution at the widest plane against the
 macrograph's 42.9 % -- while both areas stay far short (A fus 44 %, A above 77 % of target).
+
+## 22. Cavity heat source: K&B findings recorded, design written (2026-12-10)
+
+Errata 13-15 (`../references/ou-errata.md`): Ou 2021's droplets are spray values at a
+globular current (K&B: spray > 250 A; finger = spray); Ou 2018 A4 omits K&B's s > h
+floor (h_e = a here); Ou A10 is not K&B Eq. [1] (factor ~2 in h; no effect at 7b).
+Cavity for 7b, blind-verified: r_e = h_e = a = 1.746 mm (3.49 mm ACROSS), V 16.72 mm^3,
+S_V = 1648.2 W / V = 9.86e10 W/m^3; K&B Table IV's two 200 A rows (same wire) bracket it
+(densities 465 and 15 W/mm^3; ours 98.6). Design and the mass options:
+`cavity-source-design.md` (A recommended, not implemented; user's call).

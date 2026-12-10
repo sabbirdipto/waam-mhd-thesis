@@ -232,6 +232,10 @@ Steel (Ou 2018 validation, PARKED):
 - **Ti [CHOSEN] values** unverified: surface tension 1.5, emissivity 0.4/0.3,
   sigma_e 5.6e5 (matters in Phase 3).
 - **How to time-average the droplet mass and enthalpy** (code gap above).
+  DESIGN written 2026-12-10 (`docs/analysis/cavity-source-design.md`): K&B cavity
+  r_e = h_e = a = 1.746 mm (s >> h, floor; Errata 13-15), S_V 9.86e10 W/m3; options
+  A/B/C for mass, A recommended (volume-neutral conversion at the surface at 300 K,
+  all of H_d in the cavity). Not implemented; option is the user's call.
 - **Erratum 6 numbering** (assigned in `ou-errata.md`, confirm).
 - **(Steel, parked) Resolve droplets during the Ou validation, or time-average as Ou does?**
   At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm at 63 mm/s feed, and

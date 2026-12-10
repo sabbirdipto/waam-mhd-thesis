@@ -331,6 +331,10 @@ the radius:
 - At 63 mm/s feed, Ou Eq. [A13] gives D = **630 Hz** for r_d = 0.3 mm (26 Hz for
   the K&B radius). 630 Hz from a 1.2 mm wire is spray transfer, not the globular
   mode Ou's Assumption 3 asserts.
+  **UPGRADED to a sourced erratum (2026-12-10): `ou-errata.md` #13.** K&B 1995 p. 611,
+  Ou's own cited source: globular at 200-250 A, spray above 250 A; finger penetration
+  is the spray signature. Ou 2021's 0.3 mm / 4.5 m/s are spray values at a globular
+  current (967 Hz at the 7b feed).
 - At 150 A (below I* = 174 A, sec. 4) the same chain at r_d = 0.3 mm gives a
   **negative** v_detach: the drop does not detach. If Ou used 4.5 m/s at 150 A,
   it is not from this chain.

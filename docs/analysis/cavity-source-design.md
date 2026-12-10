@@ -1,0 +1,323 @@
+# Cavity heat source (K&B 1995 / Ou 2018 S_V): numbers and DESIGN
+
+Status (2026-12-10): **design only, no solver code.** The user asked for the
+design and a recommendation on how mass is added. Option chosen: **open, the
+user's call.** Recommendation in sec. 5.
+
+Why this exists: smoke5 and the cloud preheat850 falsifier (setup doc secs.
+19-21.5) put the droplet enthalpy H_d into spheres ABOVE the surface. The
+pool ends up wide and shallow (d/w 0.20-0.23 against the macrograph's 0.394).
+K&B and Ou instead put H_d into a cylinder BELOW the surface under the arc.
+This branch tests whether heat placement is the missing lever.
+
+Sources: K&B = Kumar & Bhaduri, Metall. Mater. Trans. B 26B (1995) 611-624
+(Ou 2018's [30]). Ou 2018 App. A. Every number below was recomputed by a blind
+subagent from the PDFs, without the user's or my numbers (2026-12-10; scripts
+in the session scratchpad `kbcheck/scripts/`). Errata 13-15: `../references/ou-errata.md`.
+
+---
+
+## 1. Regime: globular, and the cavity refills between droplets
+
+- **Transfer mode.** K&B p. 611: globular at 200-250 A, spray "at currents
+  greater than 250 A"; finger penetration is the spray signature. So 7b
+  (200 A) is globular, Ou 2018 Assumption 3 holds, and Ou 2021's
+  0.3 mm / 4.5 m/s droplets (967 Hz at our feed) are spray values (Erratum 13).
+- **Symbols.** K&B p. 612: `a` is the drop **diameter** (R_d = a/2), and the
+  "cavity radius is assumed to equal to the drop diameter". The source
+  cylinder has **radius a** and height (h - s) + a (Eq. [28]:
+  Q' = q_c / [pi (2R_d)^2 (h_eff + 2R_d)]).
+- **Our drop.** R_d 0.873 mm, so a = 1.746 mm; v_d 0.575 m/s; drop volume
+  2.787 mm^3; D = 1.09394e-7 / 2.787e-9 = 39.25 Hz; t' = 25.48 ms.
+
+| | K&B Eq. [1]-[2], gamma 1.2 | Ou A10/A12, gamma 1.2 | K&B, gamma 1.8 | Ou, gamma 1.8 |
+|---|---|---|---|---|
+| 2 gamma/(a rho g), mm | 17.96 | 17.96 | 26.95 | 26.95 |
+| h (cavity height), mm | 0.530 | 0.271 | 0.359 | 0.181 |
+| s at t' (refill), mm | 36.0 | 15.8 | 40.5 | 1.72 |
+| s first equals h after | 1.8 ms | 0.9 ms | 1.0 ms | 0.5 ms |
+| literal h - s + a, mm | -33.8 | -13.8 | -38.3 | (+0.21, cosine-phase coincidence) |
+
+The cavity refills within 1-2 ms of a 25.5 ms interval under every form.
+**K&B's floor applies (Erratum 14): h_eff = 0, so the height is a.**
+
+## 2. The source for 7b
+
+| quantity | value | check |
+|---|---|---|
+| radius r_e = a | **1.746 mm** (3.49 mm across) | blind: same |
+| height h_e = a | **1.746 mm** | blind: same |
+| V = pi a^3 | **1.672e-8 m^3** (16.72 mm^3) | blind: 16.722 mm^3 |
+| H_d (solver identity, rho V_dot [int cp dT + L], 300 to 2673 K) | 1648.2 W | `arc_Hd_W`, log |
+| S_V = H_d / V | **9.86e10 W/m^3** (98.6 W/mm^3) | blind: 9.857e10 |
+
+The user's values (r_e = h_e = 1.746 mm, V 1.67e-8, S_V 9.9e10 with
+H_d 1648 W) are confirmed. One correction: the cylinder is 1.746 mm in
+RADIUS, so 3.49 mm across, not "1.75 mm across". On our mesh that is better
+resolved than feared (sec. 3.2).
+
+**K&B Table IV cross-check (200 A, R_w 0.6 mm: the same 1.2 mm wire, mild steel):**
+
+| row | theory | R_d mm | v_d m/s | D /s | radius = height mm | density W/mm^3 | implied power |
+|---|---|---|---|---|---|---|---|
+| 1 | PIT | 0.194 as printed (a misprint for ~0.495: radius 0.99 = 2R_d) | 1.28 | 135 | 0.99 | 465 | 1418 W |
+| 11 | SFBT | 1.54 | 0.51 | 4.5 | 3.08 | 15 | 1377 W |
+| **ours** | K&B chain | 0.873 | 0.575 | 39.3 | **1.746** | **98.6** | 1648 W |
+
+- **Density units.** The "Density x 10^2 (W/mm^3)" column must be read as the
+  tabulated value x 100. Only that reading gives plausible powers (1377-2300 W
+  over all 20 rows); the others give 14 W or 0.14 W.
+- **Both 200 A rows have s > h**, so height = radius = 2R_d, exactly our case.
+- **Ours sits between PIT and SFBT** in drop size and density. Our H_d is
+  16-20% above their 200 A powers, because their numerator is the electrode
+  heating q_c (Eq. [13]) and ours is the enthalpy identity at our measured feed.
+- **K&B's table is not fully self-consistent.** Their implied power exceeds
+  rho V_dot [H_m + c (T_d - T_m)] from their own R_d and D by 1.0-1.8x. This
+  is recorded, not used.
+
+## 3. Design
+
+### 3.1 Anchoring: tracks the arc, follows the deformed surface
+
+- **Axis.** (x_c, y_c) = (arc_x0_ + arcV_*t, arc_y0_): the SAME expression
+  as `updateArcSource.H` and `updateDropletSource.H`. K&B Eq. [28] and Ou's
+  moving frame centre the cavity on the arc axis. If the three disagree,
+  heat lands off the hot spot.
+- **Depth is measured from the local surface, column by column.** Ou
+  assumes a flat surface while solving T and u. Ours is deformed: under the
+  arc it is a trough, and the bead flanks are tilted. A rigid cylinder hung
+  from one height would, on a tilted or troughed surface, put part of its
+  volume into argon and push the rest deeper than a. Instead, each mesh
+  column (i, j) whose footprint overlaps the disc r <= a gets the slab
+  z_s(i,j) - a <= z <= z_s(i,j):
+  - **z_s(i,j) is the top of PLATE-CONNECTED metal.** Scan the column upward
+    from the substrate bottom and stop at the first cell with alpha < 0.5.
+    Then z_s = z_face_below + alpha_cell * dz in that cell; this is the
+    convention `tools/section_shape.py` uses for the crown.
+  - Scanning from below excludes droplets in flight, spatter and overhangs,
+    so the source never lands in detached metal (cf. the frozen-spatter
+    blocked spawns, CLAUDE.md).
+  - On a flat surface this reduces exactly to K&B's cylinder. On a deformed
+    one, every column still gets depth a below ITS surface, and the volume
+    stays pi a^2 a.
+- **Rejected alternative:** a flat-topped cylinder hung from z_s on the axis.
+  It is simpler, but on the trough's walls it heats argon (removed by the
+  metal gate, then renormalised into fewer cells) or metal deeper than a.
+  Both break the K&B geometry the test is meant to reproduce.
+- **Columns are processor-local.** Decomposition is `simple (N 1 1)`, x-only
+  slabs (sec. 21 of the setup doc; the only method cloudHPC keeps), so a
+  vertical column never straddles processors. The per-column scan needs no
+  communication, only a final reduce of the totals.
+  - The code must ASSERT this at start-up: every column holds the global nz
+    cells locally, else refuse with a message.
+  - Column ids are built once from the structured mesh: cells grouped by
+    (x, y) of the centre, rounded to 1e-7 m.
+
+### 3.2 Discretisation at 0.5 mm
+
+- **Mesh under the arc.** Uniform 0.5 mm cubes in x, y and z throughout the
+  core (MESH_V2 blockMeshDict: 90 x 24 core cells in x, y; 0.5 mm in z both
+  above and below z = 0). y = 0 is a cell face.
+- **What the cylinder covers.**
+  - Footprint pi a^2 = 9.58 mm^2, about **38 columns**.
+  - Depth a = **3.49 cells**.
+  - Volume = **134 cells**.
+  - It is resolved, about as well as the r_b = 2 mm Gaussian arc.
+- **Weights per cell.**
+  - **f_xy**: the fraction of the column's x-y footprint inside the circle.
+    Computed each step, because x_c moves continuously, by an 8 x 8
+    sub-sample of the footprint. Exact for interior columns; error below
+    ~0.5% at the rim.
+  - **f_z**: the overlap of the cell's [z - dz/2, z + dz/2] with
+    [z_s - a, z_s], divided by dz. This handles the fractional 3.49 cells.
+  - **clip(alpha, 0, 1)**: the metal gate, as the arc uses.
+  - The source is **q = S * f_xy * f_z * alpha**.
+- **Renormalised to the target each step**, like the arc:
+  q *= P_cav / sum(q V).
+  - The raw fraction sum(q V)/P_cav is logged at write times; ~1.0 is
+    expected, because the slab sits in metal by construction.
+  - Below ~0.9 is a surface-finder failure: WARN.
+  - No metal under the arc at all (impossible after t = 0): zero source, WARN.
+- **Field.** A new volScalarField `cavitySource` (W/m^3), written at write
+  times for inspection, added to the TEqn right-hand side next to `arcSource`.
+  It is recomputed once per time step, from the alpha at the start of the
+  step, at the place `updateArcSource.H` runs.
+- **Expected effect, for scale.** Uniform S in a liquid cylinder, k_enh = 304:
+  Delta T ~ S a^2/(4k) ~ 250 K above the surroundings. Heating rate in liquid:
+  S/(rho cp) = 1.5e4 K/s, i.e. 0.15 K per 1e-5 s step.
+  - Watch max T against 3134 K: vaporisation is off; setup doc sec. 10.
+  - Mesh dependence: a 3.5-cell-deep source is calibration-relevant. At
+    0.25 mm it becomes 7 cells, and the CLAUDE.md "do not silently
+    recalibrate" rule applies.
+
+### 3.3 Energy conservation against the H_d identity
+
+Today: I U eta = P_arc + H_d, with P_arc = I U eta - H_d (renormalised
+exactly to 1739.79 W) and H_d = rho V_dot [int_TRef^Td cp dT + L] = 1648.21 W.
+The spheres deliver H_d through `hNew` (log: run mean 1626 W new against
+1648 W, converging as the owed-volume carry shrinks).
+
+New: **I U eta = P_arc + P_cav + P_mass**.
+- **P_arc is unchanged** (I U eta - H_d).
+- **H_d stays the solver's own identity**, unchanged in every option: it is
+  the definition of the droplet enthalpy, not a new number.
+- **P_mass** is the enthalpy, relative to TRef, carried by the metal the
+  mass path creates (sec. 4). It is computed exactly, per step, with the
+  same `cpMetalIntegral` + latent * liquid fraction, before the cells are
+  overwritten (the existing `hNew`/`hClip` bookkeeping).
+- **P_cav = H_d - P_mass**, enforced per step with an energy carry:
+  E_cav,step = H_d dt - E_mass,step + carry, clipped at >= 0. Whatever
+  cannot be delivered (e.g. no metal) is carried to the next step, never lost.
+- **Proof obligations.** All are required before any result is quoted, and
+  all must exercise the path they claim to verify (CLAUDE.md: the 20-step
+  check that ran before any droplet was airborne).
+  - **T1, budget closure.** Log per write: cumulative cavity energy,
+    cumulative mass enthalpy, H_d * t. Required: |sum(E_cav) + sum(E_mass)
+    - H_d t| / (H_d t) < 1e-6, from step 1.
+  - **T2, global audit.** `tools/energy_audit.py` learns two input columns,
+    cavity W and mass-enthalpy W (from the log), in place of "droplets".
+    On a 0.05 s run from smoke5's inputs, the residual must equal the same
+    run with the source switched off (same TEqn, same cells) to within
+    0.1% of input. The known -2.7 to -2.8% residual is a TEqn property
+    (CLAUDE.md "Energy does NOT close"); the new source must not add to it.
+  - **T3, symmetry.** The y-mirror of `cavitySource`: max |q(y) - q(-y)| /
+    max q < 1e-10 on the x-only decomposition. This is the CLAUDE.md
+    diagnostic.
+  - **T4, mass rate (option A/B/C).** Cumulative created metal volume / t
+    = V_dot (1.09394e-7 m^3/s) within 0.1% after 0.05 s.
+  - **T5, the source moves.** At three times, the centroid of
+    `cavitySource` is at x_c to within half a cell.
+
+## 4. How mass is added: three options
+
+Context that decides between them:
+- **Ou does not add mass to the flow equations at all.** Ou 2021 Eq. 3 is
+  rho div u = 0, and Ou 2018 holds the surface flat while solving T and u.
+- **The deposit enters Ou only as a shape.** The free surface is then
+  fitted by minimising surface energy subject to "the volume change of the
+  surface needing to equal the volume added by wire feeding in each time
+  step" (Ou 2021 sec. 2.2), and the grid is refitted.
+- **Deposit enthalpy.** In Ou's frame the new metal effectively enters at
+  T_a, and H_d (A2: C_P (T_d - T_a) + dH) is everything above T_a. All of
+  it goes into the cavity.
+- **K&B** is a fixed-domain FE model with no mass at all.
+
+### (A) Stop resolving droplets; deposit the mass continuously at the surface
+
+- **Mass.** Continuous, volume-neutral conversion of gas into metal, at the
+  rate V_dot.
+  - **Where.** In each disc column, the cell that holds the plate-connected
+    surface (the first cell with alpha < 1 above z_s), weighted by f_xy.
+    Overflow past alpha = 1 goes to the cell above.
+  - **When.** Once per step, before the PIMPLE loop, current AND old-time
+    levels, exactly as `updateDropletSource.H` does already (the alpha
+    prevIter and old-time traps are documented there).
+  - **Size.** About 1.1e-12 m^3 per 1e-5 s step over ~38 columns: Delta alpha
+    ~ 2e-4 per cell per step.
+  - **No change to pEqn, alphaEqn or isoAdvector.** Gas destroyed equals
+    metal created, so div u = 0 is untouched, as in Ou.
+- **Temperature of the new metal: T_a = TRef = 300 K, i.e. zero enthalpy.**
+  - Mixed into the cell, the cell's T is re-solved so that the cell enthalpy
+    is conserved: alpha rho1 h1(T) + (1 - alpha) rho_g h_g(T), with latent
+    via the liquid fraction, by Newton.
+  - The destroyed gas's enthalpy (~0.2 W) is logged as a loss channel.
+  - The mix drops the interface-cell T by ~0.5 K per step at steady state;
+    it is not a lump.
+  - **Hence P_mass = 0, and the cavity carries all of H_d = 1648 W**, which
+    is K&B's and Ou's split exactly.
+- **Momentum.** Already time-averaged: `droplet_momentum pressure` (Ou Eq. 9,
+  momentum-flux form). Mass, enthalpy and momentum become consistently
+  time-averaged, closing the CODE GAP CLAUDE.md lists under "Decisions still
+  open: how to time-average the droplet mass and enthalpy".
+- **Footprint choice (flagged).** The mass goes on the cavity disc r <= a.
+  Ou gives the deposited volume no footprint (surface energy sets the
+  shape). Surface tension redistributes 2e-4 per step at once; the
+  alternative is the r_b Gaussian.
+- **Rejected variant A'.** Mass created at the local cell T, with
+  P_cav = H_d - P_mass. At an interface near 2400 K the mass would carry
+  ~1.46 kW (h(2400 K) ~ 1.71 MJ/kg x 8.53e-4 kg/s), leaving ~190 W in the
+  cavity. That defeats the experiment and is not Ou's split.
+- **Cost.**
+  - About 250 lines in two new include files (column map plus surface
+    finder, shared with the cavity; the conversion plus enthalpy mix and
+    carry). Logs and energy_audit.py changes.
+  - The discrete-sphere path stays in the code behind a switch, for
+    regression.
+- **Risk.** Direct alpha writes in interface cells, outside the advector. The
+  current spheres already do it; T4 plus the measured placed volume checks
+  it. Interface smearing at Delta alpha 2e-4 per step needs watching on
+  `alpha.metal` at the first writes.
+- **What it removes.** Blocked/zero-cell spawns, the 39 Hz vs 0.5 mm
+  question, and spheres intercepting the arc flux (the 'intercepted' > 100%
+  signature).
+
+### (B) Keep the spheres, inject them at 300 K; the cavity carries H_d
+
+- **Energy-exact and trivial:** droplet_T_K 300, plus the cavity.
+- **Kinematically broken.**
+  - The sphere (2.79 mm^3, a 1.75 mm ball) spawns 0.5 mm ABOVE the metal
+    (`droplet_standoff_m`), solid (epsilon 0).
+  - Darcy darcy_A 1.6e11 over (eps^3 + 1e-3) gives a drag coefficient of
+    ~1.6e14. Against rho g = 7.65e4 N/m^3 the terminal velocity is ~5e-10
+    m/s: **the ball hangs in the argon.**
+  - Melting it needs ~25 J (1.15 MJ/kg to liquidus x 2.18e-5 kg). Only the
+    arc flux on its shadow (<= ~165 W) supplies that, so it takes >= 0.15 s.
+  - Meanwhile 39 more arrive per second: ~6 frozen balls stack under the
+    torch, intercept the arc, and block spawns.
+  - Even spawned in contact, it is a rigid lump until conduction melts it.
+- **Not recommended.**
+
+### (C) Inject the spheres at the liquidus; only the superheat goes into the cavity
+
+- droplet_T_K 1725 (H13 liquidus) plus the cavity at H_d - rho V_dot h(T_L):
+  - **P_cav = 666.5 W** = 823.96 J/kg K (liquid cp) x 948 K x 8.533e-4 kg/s.
+    This is **40.4%** of H_d.
+  - **981.7 W** (1.15 MJ/kg) still enters as liquid mass at the surface.
+- **Cheapest:** an input change plus the cavity code. The sphere path is
+  untouched.
+- **Weaknesses.**
+  - Only 40% of the heat is moved down, so a null result cannot falsify the
+    cavity hypothesis.
+  - It is a hybrid that matches neither K&B nor Ou, so a positive result
+    still needs (A) before any r_b fit.
+  - Metal at exactly T_L goes mushy on losing any heat, and Darcy stiffens
+    it on cooler surfaces (less of a problem under the arc, where the pool
+    is > T_L).
+  - It keeps every sphere artefact that (A) removes.
+
+## 5. Recommendation: (A)
+
+1. **It is the only option that is K&B's and Ou's model.** The test is
+   whether placing H_d in a cylinder of depth a under the surface fixes the
+   shape. Only (A) puts all of H_d there with the mass entering at T_a, and
+   only (A)'s result transfers to an r_b fit that inherits Ou's model rather
+   than a hybrid of it.
+2. **(B) fails mechanically** (hanging frozen spheres, sec. 4B). **(C)
+   cannot decide the question** (40% of the contrast; a null result
+   falsifies nothing, and a positive one needs (A) anyway). Spending a
+   ~21 vCPU-h cloud run on (C) buys a non-decisive answer.
+3. **(A) closes an existing, documented code gap.** Momentum is already
+   time-averaged; mass and enthalpy are the half that was missing. At 39 Hz
+   and 8.3 mm/s droplets land every 0.21 mm of travel, under half a cell, so
+   resolving them buys nothing the mesh can show.
+4. **(A) is less invasive than "add mass volumetrically" suggests.**
+   Volume-neutral conversion at the surface needs no pEqn or isoAdvector
+   change. The hard parts (column map, surface finder, renormalisation,
+   carry) are shared with the cavity source, which every option needs.
+
+**Staging (each stage passes before the next starts):**
+1. **Cavity source alone,** spheres unchanged but at P_cav = 0 (a no-op run
+   proves bit-identity to smoke5 for 20 steps). Then cavity on, on a bare
+   plate without droplets: T1, T3, T5.
+2. **Mass conversion (A),** spheres off: T4 and the alpha-sharpness check.
+3. **Both,** 0.05 s from smoke5's inputs: T2 (audit residual unchanged).
+4. **One 0.6 s run**, cloud or local, read against a pre-registration the
+   user writes first: d/w and half-width/r_b at 0.4/0.6 s against smoke5
+   (0.94, 0.20), preheat850 (1.34, 0.233), and the macrograph (1.78, 0.394).
+
+**Open decisions for the user (do not let these be made silently):**
+- the option ((A) recommended);
+- the mass footprint (cavity disc r <= a, or the r_b Gaussian);
+- whether the 0.6 s check runs locally after production finishes, or on the
+  cloud (~21 vCPU-h; 21.3 of the 300 used so far);
+- the pre-registered expectation for d/w.
