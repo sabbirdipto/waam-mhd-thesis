@@ -1,0 +1,41 @@
+  case ou7b-cloud-cavC; fusion isotherm 1585 K; U_S 8.3 mm/s; LATENT=alpha
+  enthalpy to bring plate from 300 K to 1585 K and melt it: 1040.7 kJ/kg (sensible 766.7 + latent 274.0)
+
+  bucket                                                 J @ 0.5 s   J @ 0.6 s   W over 0.5-0.6
+  plate: latent (eps1 L, all plate cells)                    64.90       76.23            113.3
+  plate: fused zone (T >= 1585), sensible up to 1585 K      290.06      349.86            598.1
+  plate: fused zone, sensible above 1585 K                   28.13       33.15             50.1
+  plate: melted earlier, now below fusion (sensible)          2.91        8.74             58.2
+  plate: never fused (sensible), of which                   793.93      952.61           1586.9
+         300-500    K                                       138.48      156.19            177.1
+         500-800    K                                       213.18      249.08            359.1
+         800-1200   K                                       227.81      296.24            684.4
+        1200-1585   K                                       214.46      251.10            366.3
+        1585-1585   K                                         0.00        0.00              0.0
+  deposit (z > 0): sensible                                 388.02      464.99            769.8
+  deposit (z > 0): latent                                   108.55      129.57            210.3
+  gas (argon) sensible                                        0.74        0.89              1.5
+  radiated (cumulative)                                       1.73        2.34              6.2
+  convected (cumulative)                                      0.34        0.45              1.2
+  SUM (stored + radiated + convected)                      1679.29     2018.84           3395.5
+
+  fused-zone envelope (plate cells that reached the isotherm at ANY write; lower bound)
+      t  V env mm3  V fused now  Tmax plate  P_rad W  P_conv W
+   0.00       0.00         0.00         300     0.00      0.00
+   0.10       8.00         8.00        1733     2.07      0.43
+   0.20      18.25        18.25        1803     3.19      0.63
+   0.30      30.00        30.00        1808     4.17      0.80
+   0.40      40.50        40.25        1819     4.95      0.95
+   0.50      49.00        48.50        1817     5.76      1.09
+   0.60      60.00        58.50        1831     6.59      1.23
+
+  melting rate from the envelope growth, per window:
+       window  dV/dt mm3/s  area laid mm2  P_melt W
+   0.00-0.10         80.00           9.64     649.4
+   0.10-0.20        102.50          12.35     832.1
+   0.20-0.30        117.50          14.16     953.8
+   0.30-0.40        105.00          12.65     852.4
+   0.40-0.50         85.00          10.24     690.0
+   0.50-0.60        110.00          13.25     893.0
+
+  MACROGRAPH (steady): A fus 10.08 mm2 x U 8.3 mm/s = 83.7 mm3/s -> P_melt = rho A U h = 679.2 W (latent 178.8 W, sensible to 1585 K 500.4 W)

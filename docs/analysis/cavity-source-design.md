@@ -580,7 +580,7 @@ deposit unchanged (A above -1.9 %, crown -0.04 mm).
 **Both differences are in that change, and the energy split says (b) is the size of it.**
 (a) 666.5 W relocated into the cavity; (b) the residual fell from -2.80 % to -0.29 % of input,
 2.51 % of 3388 W = **~85 W no longer lost at 0.6 s (~13 % of the 666.5 W lever)**; 98 W was the
-0.1 s estimate. Partition at 0.6 s (half domain, J):
+0.1 s estimate. Partition at 0.6 s (whole domain, J; cum arc+cavity = 2406.29 W x 0.6 s = 1443.8 J):
 
 | | E stored | dE above z=0 | dE below z=0 | arc+cavity deposited below z=0 | Q_down (conduction across z=0) | residual |
 |---|---|---|---|---|---|---|
@@ -640,3 +640,35 @@ from a steep power of the jump. A third T_inject would: at 2199 K (half the supe
 333 W), linear-in-superheat predicts about -1.5 % and the jump^4.4 law about -1.0 %. That
 would be a 0.1 s cloud test (~4.5 vCPU-h). It is not run and not pre-registered: the user's
 call.
+
+### 8.5 cavC-pinned: cavity_anchor_z_m (solver ec0d217, 2026-12-11) and two runs submitted
+
+User, 2026-12-11: two cloud runs, ~42 vCPU-h, both single-variable from option C:
+**cavC-pinned** (cavity anchored at z = 0, Ou's flat-surface geometry, reaching the full
+h_e = 1.746 mm into the plate instead of ~0.85 mm) and **cavC-klam** (liquid k 304 -> 30.96, Ou
+2021 Table 1 laminar; enhanced mu 0.105 kept for stability).
+
+**Code (ec0d217).** The optional key `cavity_anchor_z_m` sets z_s = that value in every column, so
+the slab is z_anchor - h .. z_anchor. The surface scan is skipped. It is FATAL if set without
+cavity_source. When the key is absent, the code path is unchanged.
+
+Tests (local; production had stopped by then, sec. 21.9 of the setup doc):
+- **Clean-environment build + 10 steps at 8 ranks** (`tools/verify_cloud_bundle.sh`): OK. Pinned
+  slab: 16.75 mm3 on the mesh (pi r^2 h = 16.72), 100 % metal, 52 columns, 666.50 W.
+- **Key absent:** 27/27 fields BIT-IDENTICAL to stage 2 (old binary, option C, 100 steps).
+- **Pinned on the flat plate at t = 0:** the same cylinder as tracking. Only cavitySource
+  differs, by 2e-20 W/m3 (relative 5e-31); T and every other field are identical.
+- **Restart from option C's 0.5 s state (a real deposit), 20 steps, 2 ranks:**
+
+  | | slab centroid z | metal | delivered | closure |
+  |---|---|---|---|---|
+  | tracking | +0.158 mm | 93.1 % | 666.50 W | 4.6e-12 |
+  | pinned   | -0.891 mm | 100.0 % | 666.50 W | 4.6e-12 |
+
+  Pinning moves the heat 1.05 mm deeper, entirely into plate metal.
+
+Bundles `ou7b-cloud-cavC-pinned`, `ou7b-cloud-cavC-klam` (`tools/make_cloud_bundle.py
+--commit=ec0d217 --nproc=8`; each differs from `ou7b-cloud-cavC` only in its one input line).
+Submitted 2026-12-11 as **jobs 95338 (pinned) and 95339 (klam)**, 8 x highcore regular, estimate
+20.8 vCPU-h each (measured 0.15 s/step on 95315/95316/95327). To be read at 0.5 and 0.6 s against
+the line d/w = 0.204 + 0.0725 (x - 0.94), x = half-width/r_b: does each move OFF it or slide along it?

@@ -2043,3 +2043,40 @@ at 0.1 s, and the 0.6 s comparison must be against smoke5 (same r_b), -2.80 %.
 not a shape lever. The five model points do not fall on one curve. Full reading, including the
 energy partition and the (i)/(ii) residual answer: `cavity-source-design.md` sec. 8.4; table
 `results/ou7b-cloud-sweep.shape_table.txt`.
+
+### 21.9 Production run STOPPED by its tripwire at 1.5 s (2026-12-11 04:00)
+
+`cases/ou-steel/ou7b-H13enh-rb2-prod` (smoke5 inputs, endTime 3.0). The pre-set tripwire (sec. 18:
+w fuse @1745 < 5.5 mm at 1.5 s -> stopAt writeNow) fired. w fuse was **4.639 mm at 1.5 s**
+(5.095 at 1.4). The run stopped at t = 1.50208 s after 13.2 h (150,208 steps). Final report:
+`results/ou7b-H13enh-prod.watch-final.txt`.
+- **Plateau: INDETERMINATE, leaning upward.**
+  - w fuse 4.69 -> 4.93 mm over 1.1-1.5 s, slope +0.28 +- 0.53 mm/s;
+  - -30.6 % from the 7.10 target at the last write;
+  - w@1585 7.78 mm, flat since 1.0 s (7.68-7.78).
+- **Penetration and shape:**
+  - d@1745 1.31 mm and d@1585 2.34 mm at 1.502 s, both still rising (0.77 / 1.59 at 0.6 s);
+  - d/w at 1745 K 0.265 (0.262 at 1.4 s; 0.204 at 0.6 s);
+  - A fus@1745 4.58 mm² (envelope 4.75);
+  - A fus@1585 13.25 mm².
+- **Deposit and drainage:**
+  - A above 17.24 mm², crown 3.08 mm. The deposit section is 16.8 mm² on the planes
+    -2.25..-0.25 mm, 1.27x A_d.
+  - The centroid lag grows: 0.29 mm (0.6 s), 0.96 (1.0 s), 1.43 (1.5 s). By the tool's own
+    reading, that is MILD BACKWARD DRAINAGE, far smaller than run 1's 30 mm² hump.
+  - Pool (T >= 1725 K) steady at 8.5-9.0 mm long since 0.7 s; mean liquid Ux -0.02..+0.001 m/s.
+- **Temperature:** max T in metal 1880-2070 K, with transient spikes of 2637-2689 K at
+  0.7-0.8 s and 2483 K at 1.5 s, in interface cells at droplet impacts. Iron boils at 3134 K.
+- **Energy:** residual steady at -2.78 .. -2.94 % from 0.2 s to 1.5 s. z = 0 split at 1.5 s:
+  Q_down/droplet enthalpy 1.11, Q_down/input above 0.655.
+- **Stuck steps:** 4 latent-corrector steps hit the 151-pass cap, all before 0.15 s.
+  The pass histogram is centred on 3-5.
+
+### 21.10 Two single-variable runs from option C submitted (user, 2026-12-11)
+
+cavC-pinned (job 95338, cavity anchored at z = 0, solver ec0d217) and cavC-klam (job 95339,
+liquid k 30.96). Implementation and tests: `cavity-source-design.md` sec. 8.5. The melting
+audit that goes with them is `melting-efficiency-audit.md`. In short: the energy budget is not
+where the deficit is; the plate takes all 2406 W, and 87 % of it stays below 1745 K, mostly in
+H13's 1200-1745 K band. At the model metal's own melting onset (1585 K), the fused area matches
+the macrograph (9.59 vs 10.08 mm²), but the depth does not (1.77 vs 2.80 mm).
