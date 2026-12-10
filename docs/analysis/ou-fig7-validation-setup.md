@@ -1884,3 +1884,30 @@ security scan". Read as a consequence of the missing folder, not of the content
 the case files at the archive root, uploaded into `dirname = <folder>`. The repack is
 checked member-by-member byte-identical to the verified archive (88 files) before
 sending. Resubmitted as job 95221. The stray root archive is left in storage (unused).
+
+### 21.4 Job 95221: measured rate (2026-12-10 17:49)
+
+Extraction and the security scan passed ("Clean scan"), confirming 95219's flag came
+from the missing folder. The platform's run script did more than the local verification:
+it ran **setFields** (idempotent here: same dict, same values on already-set fields) and
+**createPatch** (no createPatchDict: no-op) before decomposePar, and warned "incorrect
+decomposeParDict ... suggested method is scotch or hierarchical ... current method is
+simple" -- a WARNING only; it kept simple, 8 ranks, "Using 8 physical CPU only".
+`output` does not stream the solver log; PUT /simulation/sync copies the live case
+(log.laserbeamFoam, OPENFOAM-solution.tar.gz, cpu.csv ...) to storage within ~2 min.
+
+**Rate, from the synced log at t = 0.0316 s (3164 steps), against local smoke5 at the same
+steps (6 ranks, run alone):**
+
+| steps | cloud 8 x t2d-standard-8 | local smoke5 | ratio |
+|---|---|---|---|
+| 1-1000 | 113 s | 246 s | 2.18 |
+| 1000-2000 | 112 s | 241 s | 2.15 |
+| 2000-3164 | 174 s | 339 s | 1.95 |
+| to t = 0.0316 | 399 s = **0.126 s/step** | 826 s = 0.261 s/step | **2.07** |
+
+Pre-registered abort (> 0.50 s/step) not triggered; at or below 0.35, so the run goes on
+to 0.6 s. Projection: smoke5's full-run mean 0.303 s/step / ~2.0 = **~0.15 s/step**, 2.5 h
+solve + ~0.15 h setup/compile = **~21 vCPU-h** for this case, **~85 for all four**
+(user's pre-run assumption: ~134). Caveat: extrapolated from the first 5 % of the run;
+the cases differ (850 K plate vs 300 K), so the ratio is per window, not per case.
