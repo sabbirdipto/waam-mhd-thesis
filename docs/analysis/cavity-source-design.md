@@ -545,5 +545,5 @@ injected enthalpy, the expectation is -2.95 x 0.596 = **-1.76 %**, not -0.05 %. 
     falls much faster than the enthalpy; or
 (ii) something else is also at work (e.g. superheated sphere cells losing heat through the
     interface terms before they merge, which a 1725 K sphere barely has).
-To be read on the 0.6 s run against **smoke5's -2.80 % at 0.6 s** (and -2.54..-2.95 % at
+Submitted as cloud job **95327** (bundle `ou7b-cloud-cavC`, solver 7fc76df, 8 x highcore regular, estimate 20.8 vCPU-h), 2026-12-11 after this section was written. To be read on the 0.6 s run against **smoke5's -2.80 % at 0.6 s** (and -2.54..-2.95 % at
 0.1-0.5 s), and to say which.
