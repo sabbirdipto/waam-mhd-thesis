@@ -1,0 +1,42 @@
+VALIDATION TARGET: w_fuse_max 7.10 mm, range 6.98-7.22 mm, isotherm 1745 K, also 1585 K (Ou 2018 Fig. 7b, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)
+ou7b-H13enh-rb2-smoke2 -- 0.6 s SMOKE TEST (user, 2026-12-08), relaunch of ou7b-H13enh-rb2-smoke
+Built by: python3 tools/make_waam_case.py --ou 7b --material H13enh --eta 0.77 --rb 0.002
+  --darcy 1.6e11 --end 0.6 --case cases/ou-steel/ou7b-H13enh-rb2-smoke2
+Solver binary built from 28a5eb3; source since then differs ONLY in a comment in
+  updateArcPressure.H (arc pressure integral corrected to mu0 I^2/4; code unchanged).
+PHYSICAL INPUTS IDENTICAL to the stopped ou7b-H13enh-rb2-smoke (input diff: comments only).
+  The requested sigma 1.2 -> 1.8 N/m was NOT applied: the requested rule "prefer a
+  sourced value from the references folder" found two, both 1.2 N/m (Y&D 1999 Table IV,
+  HSLA-100 with the same dgamma/dT -0.43e-3 and low S; K&B 1995 Table I, mild steel).
+  Sensitivity 1.8/1.9 N/m. Setup doc sec. 11.
+Inputs: H13 with Ou 2018 enhanced k_liq 304 / mu 105e-3; darcy_A 1.6e11; eta 0.77
+  (surface 1739.8 W; 0.67 would give 1299.8 W); Tvap off; K&B droplets 0.873 mm /
+  0.575 m/s; arc pressure 500 Pa peak (12.57 mN), sigma_p = r_b = 2 mm.
+Measurement: w fuse at 1745 K (the 1040 plate solidus), w@1585 K alongside.
+REPORT against run 1's 0.6 s baseline (setup doc sec. 11.3). STOP AND REPORT when it
+finishes. Do NOT launch the long run.
+
+
+
+
+
+=== CLOUD SWEEP CASE ou7b-cloud-preheat850 (user, 2026-12-10) ===
+DELIBERATELY UNPHYSICAL FALSIFIER: uniform preheat, not a computed quasi-steady field.
+Built by tools/make_cloud_bundle.py from ou7b-H13enh-rb2-smoke5 (inputs byte-identical
+except the lines below). Solver: git 99589cc (smoke5's solver; the phase-change
+package, setup doc sec. 15), source sha256 3125884b87f58986d341895520b95c4f0e9be41ed11afb2f6aa163eebf1668fc.
+INPUT DIFFERING FROM SMOKE5 (physics): substrate (z < 0) initialised at a uniform 850 K instead of 300 K
+  - system/setFieldsDict: T 850 in the substrate box (-1 -1 -1)..(1 1 0) = every z < 0 cell; gas stays 300 K; walls' ambient Ta unchanged (300 K)
+PACKAGING DIFFERENCES (no physics):
+  - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
+    no initial/, no Allrun
+  - controlDict: writeInterval via system/writeSchedule (0.2 s, then 0.1 s from
+    0.45 s: writes 0.2, 0.4, 0.5, 0.6 only); writeCompression on (ASCII); the
+    timeActivatedFileUpdate function object that does the switch
+  - solver/ = git archive 99589cc of src/MTHD, src/laserHeatSource,
+    applications/solvers/laserbeamFoam; 5 tracked editor backups
+    (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)
+  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam)
+Run with 6 MPI ranks (decomposeParDict numberOfSubdomains 6, simple (6 1 1)).
+Analysis is local: download the reconstructed time directories.
+Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20.

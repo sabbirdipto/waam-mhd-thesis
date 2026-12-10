@@ -179,8 +179,8 @@ def read_props():
              hconv=num(tp, "h_conv_Wm2K") if re.search(r"\bh_conv_Wm2K\b", tp) else 0.0,
              TRef=float(re.search(r"\bTRef\b[^;]*?([0-9eE+.-]+)\s*;", tp).group(1)))
     for d0 in ("0.orig", "initial", "0"):                 # Ou cases keep initial/
-        if (CASE/d0/"T").exists():
-            t0 = (CASE/d0/"T").read_text()
+        if (CASE/d0/"T").exists() or (CASE/d0/"T.gz").exists():   # .gz: cloud cases
+            t0 = slurp(CASE/d0/"T")
             break
     walls = {}
     for w in ("substrateBottom", "farField", "plateEnds"):

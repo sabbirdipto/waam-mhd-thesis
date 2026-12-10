@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Build the cloudHPC (cloud.cfdfeaservice.it) bundle for the Ou Fig. 7b sweep.
+
+    python3 tools/make_cloud_bundle.py [--out=cases/ou-steel/cloud] [--commit=99589cc]
+
+WHY (user, 2026-12-10). Four 0.6 s cases run concurrently on the vendor's
+platform, ~120 vCPU-h. Their pipeline is compile -> decompose -> solve ->
+reconstruct with NO shell, NO Allrun, NO meshing and NO post-processing; a
+failure is visible only as a log in a web UI. So every case is shipped
+complete and was verified here first in a clean environment
+(tools/verify_cloud_bundle.sh).
+
+Each case = smoke5 (cases/ou-steel/ou7b-H13enh-rb2-smoke5) EXACTLY, except the
+one input its definition names (CASES below), plus the cloud packaging:
+
+  constant/polyMesh   built here by blockMesh (no meshing step there)
+  0/                  fully populated (initial/ copied to 0/, then setFields) --
+                      no initial/ folder, no Allrun
+  system/controlDict  application laserbeamFoam; endTime 0.6; adjustableRunTime;
+                      writes at 0.2, 0.4, 0.5, 0.6 s ONLY: writeInterval comes
+                      from system/writeSchedule (#include), 0.2 s until a
+                      timeActivatedFileUpdate function object swaps in
+                      writeSchedule.045 (0.1 s) at t = 0.45 s (the ESI
+                      windshieldCondensation tutorial's mechanism). ASCII with
+                      writeCompression on: our tools read .gz ASCII, not binary.
+  system/decomposeParDict  smoke5's: method simple, simpleCoeffs n (6 1 1)
+                      (CLAUDE.md: never scotch while y-symmetry is a diagnostic)
+  solver/             git archive of the solver commit: src/MTHD,
+                      src/laserHeatSource, applications/solvers/laserbeamFoam
+                      -- the ONLY non-ESI code laserbeamFoam loads (checked on
+                      the running production process: libMTHD.so and
+                      liblaserHeatSource.so; everything else, including
+                      immiscibleIncompressibleTwoPhaseMixture, is ESI v2506's)
+  Allwmake            builds libMTHD, liblaserHeatSource, then laserbeamFoam,
+                      into the platform's FOAM_USER_LIBBIN / FOAM_USER_APPBIN
+                      (the app must be on PATH for 'application laserbeamFoam'),
+                      with an rpath to FOAM_USER_LIBBIN so the run does not
+                      depend on LD_LIBRARY_PATH. Skips the build when an
+                      identical-source build is already installed (sha256 stamp).
+  PROVENANCE.txt      solver commit and every input differing from smoke5
+
+Output: <out>/<case>/ and <out>/<case>.tar.gz. Never touches cases it did not
+create: refuses if <out>/<case> already exists.
+"""
+import hashlib, math, os, re, shutil, subprocess, sys, tarfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SMOKE5 = ROOT / "cases/ou-steel/ou7b-H13enh-rb2-smoke5"
+flags = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
+OUT = (ROOT / flags.get("out", "cases/ou-steel/cloud")).resolve()
+COMMIT = flags.get("commit", "99589cc")
+SOLVER_DIRS = ["src/lbf-com/src/MTHD", "src/lbf-com/src/laserHeatSource",
+               "src/lbf-com/applications/solvers/laserbeamFoam"]
+
+# ---- the four cases (user, 2026-12-10). Everything else = smoke5. -----------
+CASES = {
+    "ou7b-cloud-preheat850": dict(T_sub=850.0, rb=None,
+        what="substrate (z < 0) initialised at a uniform 850 K instead of 300 K",
+        label="DELIBERATELY UNPHYSICAL FALSIFIER: uniform preheat, not a computed quasi-steady field"),
+    "ou7b-cloud-preheat950": dict(T_sub=950.0, rb=None,
+        what="substrate (z < 0) initialised at a uniform 950 K instead of 300 K",
+        label="DELIBERATELY UNPHYSICAL FALSIFIER: uniform preheat, not a computed quasi-steady field"),
+    "ou7b-cloud-rb1p3": dict(T_sub=None, rb=1.3e-3,
+        what="r_b = 1.3 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
+        label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
+    "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
+        what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
+        label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
+}
+
+HDR = """/*--------------------------------*- C++ -*----------------------------------*\\
+| =========                 |                                                 |
+| \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\\\    /   O peration     | Version:  v2506                                 |
+|   \\\\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\\\/     M anipulation  |                                                 |
+\\*---------------------------------------------------------------------------*/
+"""
+
+ALLWMAKE = r"""#!/bin/bash
+# Allwmake (cloud bundle, generated by tools/make_cloud_bundle.py).
+# Builds the two non-ESI libraries laserbeamFoam loads, in dependency order,
+# then the solver. ESI OpenFOAM v2506 must be sourced (the platform does it).
+#   libMTHD             <- solver/src/MTHD
+#   liblaserHeatSource  <- solver/src/laserHeatSource
+#   laserbeamFoam       <- solver/applications/solvers/laserbeamFoam
+# Targets: $FOAM_USER_LIBBIN and $FOAM_USER_APPBIN (the app must be on PATH for
+# 'application laserbeamFoam'); the app carries an rpath to $FOAM_USER_LIBBIN.
+cd "${0%/*}" || exit 1
+set -e
+if [ -z "$WM_PROJECT" ]; then echo "ERROR: OpenFOAM is not sourced"; exit 1; fi
+echo "Allwmake: $WM_PROJECT $WM_PROJECT_VERSION ($WM_OPTIONS), case $PWD"
+echo "  FOAM_USER_LIBBIN=$FOAM_USER_LIBBIN"
+echo "  FOAM_USER_APPBIN=$FOAM_USER_APPBIN"
+[ "$WM_PROJECT_VERSION" = v2506 ] || [ "$WM_PROJECT_VERSION" = 2506 ] \
+    || echo "WARNING: built and verified against v2506, this is $WM_PROJECT_VERSION"
+SHA=$(cat solver/SOURCE_SHA256)
+STAMP="$FOAM_USER_APPBIN/laserbeamFoam.bundle-sha256"
+if [ -x "$FOAM_USER_APPBIN/laserbeamFoam" ] && [ -f "$FOAM_USER_LIBBIN/libMTHD.so" ] \
+   && [ -f "$FOAM_USER_LIBBIN/liblaserHeatSource.so" ] && [ -f "$STAMP" ] \
+   && [ "$(cat "$STAMP")" = "$SHA" ]; then
+    echo "laserbeamFoam from identical source ($SHA) already installed: build skipped"
+else
+    mkdir -p "$FOAM_USER_LIBBIN" "$FOAM_USER_APPBIN"
+    wmake libso solver/src/MTHD
+    wmake libso solver/src/laserHeatSource
+    wmake solver/applications/solvers/laserbeamFoam
+    echo "$SHA" > "$STAMP"
+fi
+for f in "$FOAM_USER_LIBBIN/libMTHD.so" "$FOAM_USER_LIBBIN/liblaserHeatSource.so" \
+         "$FOAM_USER_APPBIN/laserbeamFoam"; do
+    [ -f "$f" ] || { echo "** BUILD ERROR: $f missing **"; exit 1; }
+done
+echo "on PATH: $(command -v laserbeamFoam || echo 'NOT ON PATH')"
+echo "ldd laserbeamFoam (non-system part):"
+ldd "$FOAM_USER_APPBIN/laserbeamFoam" | grep -E 'MTHD|laserHeatSource|not found' || true
+if ldd "$FOAM_USER_APPBIN/laserbeamFoam" | grep -q 'not found'; then
+    echo "** UNRESOLVED LIBRARY **"; exit 1
+fi
+echo "Allwmake: OK"
+"""
+
+
+def run(cmd, cwd, log):
+    with open(cwd / log, "w") as f:
+        r = subprocess.run(cmd, cwd=cwd, stdout=f, stderr=subprocess.STDOUT, shell=True,
+                           executable="/bin/bash")
+    if r.returncode:
+        sys.exit(f"FAILED ({r.returncode}): {cmd} in {cwd}, see {log}")
+
+
+def foam_env(cmd):
+    return f"set +u; . /usr/lib/openfoam/openfoam2506/etc/bashrc > /dev/null 2>&1; {cmd}"
+
+
+def sub1(path, pat, repl):
+    s = path.read_text()
+    s2, n = re.subn(pat, repl, s, count=1, flags=re.M)
+    if n != 1:
+        sys.exit(f"pattern not found once in {path}: {pat}")
+    path.write_text(s2)
+
+
+def export_solver(dest):
+    """git archive of the solver commit, the three trees only, layout kept
+    (the app's Make/options includes ../../../src/MTHD/lnInclude)."""
+    tmp = dest / "_export"
+    tmp.mkdir()
+    p1 = subprocess.Popen(["git", "archive", COMMIT] + SOLVER_DIRS, cwd=ROOT, stdout=subprocess.PIPE)
+    subprocess.run(["tar", "-x", "-C", str(tmp)], stdin=p1.stdout, check=True)
+    if p1.wait():
+        sys.exit("git archive failed")
+    sol = dest / "solver"
+    (tmp / "src/lbf-com").rename(sol)
+    shutil.rmtree(tmp)
+    # editor backups are tracked in git but never compiled: drop them
+    junk = [p for p in sol.rglob("*") if p.is_file()
+            and re.search(r"\.(\w*bak|orig)$", p.name)]
+    for p in junk:
+        p.unlink()
+    for p in sol.rglob("Make/linux64*"):
+        shutil.rmtree(p)
+    # rpath: the run must not depend on LD_LIBRARY_PATH carrying FOAM_USER_LIBBIN
+    opt = sol / "applications/solvers/laserbeamFoam/Make/options"
+    sub1(opt, r"^(EXE_LIBS = \\\n)", r"\1    -Wl,-rpath,$(FOAM_USER_LIBBIN) \\\n")
+    h = hashlib.sha256()
+    for p in sorted(q for q in sol.rglob("*") if q.is_file()):
+        h.update(str(p.relative_to(sol)).encode()); h.update(p.read_bytes())
+    (sol / "SOURCE_SHA256").write_text(h.hexdigest() + "\n")
+    return len(junk), h.hexdigest()
+
+
+def build(name, spec):
+    dest = OUT / name
+    if dest.exists():
+        sys.exit(f"{dest} exists: refusing to overwrite (move it aside yourself)")
+    dest.mkdir(parents=True)
+    for d in ("constant", "system"):
+        shutil.copytree(SMOKE5 / d, dest / d, ignore=shutil.ignore_patterns("polyMesh"))
+    shutil.copytree(SMOKE5 / "initial", dest / "0")
+    diffs = []
+    # --- the case's one input change --------------------------------------
+    if spec["T_sub"] is not None:
+        sub1(dest / "system/setFieldsDict", r"^(\s*)volScalarFieldValue alpha\.metal 1\n",
+             rf"\g<0>\g<1>volScalarFieldValue T {spec['T_sub']:g}   // substrate preheat (cloud sweep)\n")
+        diffs.append(f"system/setFieldsDict: T {spec['T_sub']:g} in the substrate box (-1 -1 -1)..(1 1 0) "
+                     f"= every z < 0 cell; gas stays 300 K; walls' ambient Ta unchanged (300 K)")
+    if spec["rb"] is not None:
+        rb = spec["rb"]; sj = math.sqrt(2) * rb
+        cp = dest / "constant/caseParameters"
+        sub1(cp, r"^(arc_rb_m\s+)[0-9.eE+-]+;", rf"\g<1>{rb:g};")
+        sub1(cp, r"^(sigma_p_m\s+)[0-9.eE+-]+;", rf"\g<1>{rb:g};")
+        sub1(cp, r"^(sigma_j_m\s+)[0-9.eE+-]+;", rf"\g<1>{sj:.6g};")
+        diffs.append(f"constant/caseParameters: arc_rb_m {rb:g}, sigma_p_m {rb:g} (= r_b), "
+                     f"sigma_j_m {sj:.6g} (= sqrt(2) r_b); was 0.002 / 0.002 / 0.00282843. "
+                     f"Arc power unchanged (I U eta - H_d does not depend on r_b)")
+    # --- mesh and fields, with smoke5's own (uncompressed) controlDict ------
+    run(foam_env("blockMesh"), dest, "log.blockMesh")
+    run(foam_env("setFields"), dest, "log.setFields")
+    # --- cloud controlDict --------------------------------------------------
+    cd = dest / "system/controlDict"
+    sub1(cd, r"^writeInterval\s+[^;]+;", '#include "writeSchedule"   // writeInterval: 0.2 s, then 0.1 s from t = 0.45 s')
+    sub1(cd, r"^writeCompression\s+\w+;", "writeCompression on;")
+    for k, v in (("application", "laserbeamFoam"), ("startFrom", "startTime"), ("startTime", "0"),
+                 ("stopAt", "endTime"), ("endTime", "0.6"), ("writeControl", "adjustableRunTime"),
+                 ("writeFormat", "ascii")):
+        sub1(cd, rf"^{k}\s+[^;]+;", f"{k:<16}{v};")
+    s = cd.read_text()
+    fo = """
+// Writes at 0.2, 0.4, 0.5, 0.6 s only (user, 2026-12-10): no shell on the
+// platform, so the interval switches itself at t = 0.45 s.
+functions
+{
+    writeScheduleSwitch
+    {
+        type            timeActivatedFileUpdate;
+        libs            (utilityFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   1;
+        fileToUpdate    "<system>/writeSchedule";
+        timeVsFile
+        (
+            ( -1    "<system>/writeSchedule.000" )
+            ( 0.45  "<system>/writeSchedule.045" )
+        );
+    }
+}
+"""
+    s = s.replace("\n// ************", fo + "\n// ************", 1) if "\n// ************" in s else s + fo
+    cd.write_text(s)
+    for nm, w in (("writeSchedule", 0.2), ("writeSchedule.000", 0.2), ("writeSchedule.045", 0.1)):
+        (dest / "system" / nm).write_text(HDR + f"\nwriteInterval   {w};\n")
+    # --- solver + Allwmake ----------------------------------------------------
+    njunk, sha = export_solver(dest)
+    (dest / "Allwmake").write_text(ALLWMAKE)
+    (dest / "Allwmake").chmod(0o755)
+    for log in dest.glob("log.*"):
+        log.rename(dest / ("bundle-" + log.name))       # keep, but not as solver logs
+    # --- provenance -----------------------------------------------------------
+    pv = (SMOKE5 / "PROVENANCE.txt").read_text()
+    pv = pv.split("\n=== SMOKE5")[0]
+    pv += f"""
+
+=== CLOUD SWEEP CASE {name} (user, 2026-12-10) ===
+{spec['label']}.
+Built by tools/make_cloud_bundle.py from {SMOKE5.name} (inputs byte-identical
+except the lines below). Solver: git {COMMIT} (smoke5's solver; the phase-change
+package, setup doc sec. 15), source sha256 {sha}.
+INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
+""" + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
+  - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
+    no initial/, no Allrun
+  - controlDict: writeInterval via system/writeSchedule (0.2 s, then 0.1 s from
+    0.45 s: writes 0.2, 0.4, 0.5, 0.6 only); writeCompression on (ASCII); the
+    timeActivatedFileUpdate function object that does the switch
+  - solver/ = git archive {COMMIT} of src/MTHD, src/laserHeatSource,
+    applications/solvers/laserbeamFoam; {njunk} tracked editor backups
+    (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)
+  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam)
+Run with 6 MPI ranks (decomposeParDict numberOfSubdomains 6, simple (6 1 1)).
+Analysis is local: download the reconstructed time directories.
+Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20.
+"""
+    (dest / "PROVENANCE.txt").write_text(pv)
+    (dest / "SOLVER_COMMIT").write_text(COMMIT + "\n")
+    with tarfile.open(OUT / f"{name}.tar.gz", "w:gz") as tf:
+        tf.add(dest, arcname=name)
+    return dest
+
+
+if __name__ == "__main__":
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name, spec in CASES.items():
+        if only and name not in only:
+            continue
+        d = build(name, spec)
+        print(f"{name}: {d}  archive {(OUT / (name + '.tar.gz')).stat().st_size/1e6:.2f} MB")

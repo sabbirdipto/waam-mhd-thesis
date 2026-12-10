@@ -1627,3 +1627,99 @@ verified: constant/, initial/ and every system/ file byte-identical to smoke5
 except the one setFieldsDict line (T 850 in the substrate box: 44 800 cells
 at 850 K, 134 400 gas cells at 300 K, checked in the first case's 0/T).
 Production lost ~35 min to the overlap.
+
+## 20. Cloud sweep: two preheat falsifiers + an r_b pair (user, 2026-12-10)
+
+**Replaces the local preheat falsifier** (sec. 19): `ou7b-H13enh-preheat850b` was
+cancelled before it started; its case 1 is the 850 K case below. To run on the
+user's cloudHPC account (cloud.cfdfeaservice.it, ESI v2506, custom solvers built
+from an Allwmake at the case root), four cases concurrently at 6 cores each,
+~120 vCPU-h of 300. More cores would not help: 179 200 cells / 24 cores =
+7 500 cells/core, halo exchange dominates (~2.5x speed for ~60 % more vCPU-h).
+
+**The four cases**: smoke5 exactly (solver 99589cc, r_b 2.0 mm), except:
+
+| case | change | label |
+|---|---|---|
+| `ou7b-cloud-preheat850` | substrate (z < 0) initialised at a uniform 850 K | **DELIBERATELY UNPHYSICAL FALSIFIER** (uniform preheat, not a computed quasi-steady field) |
+| `ou7b-cloud-preheat950` | substrate at a uniform 950 K | **DELIBERATELY UNPHYSICAL FALSIFIER** (same) |
+| `ou7b-cloud-rb1p3` | r_b 1.3 mm, sigma_p = r_b, sigma_j = sqrt(2) r_b = 1.838 mm; no preheat | r_b sensitivity, inside the pre-registered sigma band [1, 3] mm |
+| `ou7b-cloud-rb3p0` | r_b 3.0 mm, sigma_p 3.0, sigma_j 4.243 mm; no preheat | r_b sensitivity, inside the band |
+
+The r_b pair moves the whole modelled knob (heat-source radius AND the one arc
+column radius of the pressure and the current), not an isolated parameter. Arc
+power unchanged: I U eta - H_d does not depend on r_b.
+
+**What it tests (user).** d/w is set by how far the fusion contour sits from the
+source relative to r_b: close in (r << r_b) a flat pancake, small d/w; far out
+(r >> r_b) a point source, hemispherical isotherms, d/w -> 0.5. smoke5 at 0.6 s
+sits at (half-width/r_b, d/w) = (0.94, 0.20); the macrograph at (1.78, 0.394).
+Preheat moves pool size at fixed r_b; the r_b pair moves r_b at fixed power.
+Five points, two axes.
+
+**Interpretation, PRE-REGISTERED (user, 2026-12-10, before any run):** if all
+five fall on one curve, the shape is NOT structural -- it follows pool size, and
+the real problem is that too little energy reaches the plate (user: 165 W of
+melting achieved against the 750 W the macrograph implies). If the r_b cases
+move d/w but the preheat cases do not, or vice versa, that separates source
+geometry from flow effects (Marangoni spreading, or the x8.9 enhanced liquid
+conductivity flattening the field). Report at 0.5 and 0.6 s: fused half-width
+@1745 K, / r_b (the case's own r_b), penetration, d/w.
+
+**The bundle** (`tools/make_cloud_bundle.py`, archives in `cases/ou-steel/cloud/`):
+- **What laserbeamFoam loads that is not ESI's**: exactly two libraries,
+  `libMTHD.so` (src/MTHD) and `liblaserHeatSource.so` (src/laserHeatSource) --
+  read from the memory map of the RUNNING production solver, not inferred from
+  Make/options. Everything else, including `immiscibleIncompressibleTwoPhaseMixture`,
+  `twoPhaseMixture`, `interfaceProperties`, `geometricVoF` and `libthermoTools`
+  (controlDict `libs`), is ESI v2506's own. The vendored LMFOAM transport and
+  turbulence libraries in src/ are built by the full lbf-com Allwmake but are
+  NEITHER linked NOR loaded: not shipped.
+- Solver source = `git archive 99589cc` of src/MTHD, src/laserHeatSource and
+  applications/solvers/laserbeamFoam (relative layout kept: the app includes
+  ../../../src/MTHD/lnInclude), tracked editor backups dropped, app Make/options
+  gains `-Wl,-rpath,$(FOAM_USER_LIBBIN)`. ~0.4 MB per case.
+- Allwmake: libMTHD -> liblaserHeatSource -> laserbeamFoam, into the platform's
+  FOAM_USER_LIBBIN / FOAM_USER_APPBIN (the app must be on PATH for `application
+  laserbeamFoam`); skips the build when an identical-source build is already
+  installed (sha256 stamp), so if the four cases share one user environment only
+  the first compiles; checks ldd for unresolved libraries and fails loudly.
+- constant/polyMesh pre-built (byte-identical to smoke5's), 0/ populated
+  (initial/ + setFields; no initial/, no Allrun); decomposeParDict = smoke5's
+  (simple, (6 1 1)).
+- Writes at 0.2, 0.4, 0.5, 0.6 s only: writeInterval is `#include`d from
+  system/writeSchedule (0.2 s); a `timeActivatedFileUpdate` function object (the
+  ESI windshieldCondensation tutorial's mechanism) swaps in 0.1 s at t = 0.45 s.
+- **ASCII + writeCompression on, NOT binary**: every analysis tool reads .gz
+  ASCII (slurp falls back to .gz; the time-directory filters in section_shape,
+  penetration, deposit_area and energy_audit were fixed to accept T.gz). Checked
+  on a gzipped copy of smoke5: pool_width, deposit_area, penetration,
+  section_shape and energy_audit give byte-identical output. A write shrinks
+  49 MB -> 16 MB. None of the tools parse binary; that would need a local
+  foamFormatConvert first, so binary was not used. Local analysis also needs
+  the case's log.laserbeamFoam (droplet enthalpy for energy_audit) and
+  `postProcess -func writeCellCentres/writeCellVolumes -time 0` run here.
+
+**Verified in a CLEAN environment (2026-12-10, `tools/verify_cloud_bundle.sh`).**
+`env -i` with a fresh empty HOME, only `/usr/lib/openfoam/openfoam2506/etc/bashrc`
+sourced; no entry points at the developer home or the repo (the one match is
+OLDPWD, left by the harness's own cd). Each archive unpacked fresh, then exactly
+the platform's sequence: Allwmake -> decomposePar -> mpirun -np 6 laserbeamFoam
+-parallel -> reconstructPar.
+- **preheat850, 100 steps, write schedule scaled x1/1000**: Allwmake exit 0 in
+  228 s (nice 19, 1 core, beside the production run) from source in the clean
+  HOME; laserbeamFoam 100 steps to 0.001 s, 70 s, 0 deaths; reconstructPar exit 0.
+  Writes 0.0002, 0.0004, then every 0.0001: the timeActivatedFileUpdate switch
+  fires (at full scale: 0.2, 0.4, 0.5, 0.6). Output is .gz. Substrate 850-880 K,
+  arc r_b 2 mm, 1739.79 W intercepted.
+- **ldd**: libMTHD.so and liblaserHeatSource.so resolve to the libraries this
+  bundle's Allwmake built in the clean HOME; every other library to ESI v2506 or
+  the system; 0 unresolved, 0 from anywhere else; RUNPATH = the clean
+  FOAM_USER_LIBBIN.
+- **preheat950, rb1p3, rb3p0, 20 steps each in the SAME clean HOME**: Allwmake
+  skips the build (identical source sha256 3125884b...), decompose/run/
+  reconstruct exit 0, 0 deaths, write at 0.0002 reconstructed; the logs report
+  rb 2 / 1.3 / 3 mm and sigma_p 2 / 1.3 / 3 mm.
+- Archives 6.0 MB each (polyMesh 28 MB uncompressed is most of it; solver
+  0.43 MB; 0/ 1.1 MB). Repo record: `cloud/ou7b-sweep/` (provenance,
+  SHA256SUMS, Allwmake, README).

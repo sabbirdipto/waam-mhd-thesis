@@ -145,7 +145,7 @@ def plane_rows(T, A):
 
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?", d.name)
-               and float(d.name) > tmin and (d / "T").exists())
+               and float(d.name) > tmin and ((d / "T").exists() or (d / "T.gz").exists()))
 want = flags.get("table")
 print(f"  case {case.name}; isotherms {', '.join(f'{l:g}' for l in LV)} K; "
       f"arc x0 {x0*1e3:g} mm, U_S {us*1e3:g} mm/s")

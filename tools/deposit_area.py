@@ -69,7 +69,7 @@ for j, k in enumerate(planes):
 
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?", d.name)
-               and float(d.name) > tmin and (d / "alpha.metal").exists())
+               and float(d.name) > tmin and ((d / "alpha.metal").exists() or (d / "alpha.metal.gz").exists()))
 
 print(f"  case {case.name}: arc x0 {x0*1e3:g} mm, U_S {us*1e3:g} mm/s, liquidus {TL:g} K"
       + (f", steady A_d {ad:g} mm2" if ad else ""))

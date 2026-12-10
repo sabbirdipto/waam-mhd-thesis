@@ -54,7 +54,7 @@ def crossing(col, T, lev):
 
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and d.name.replace(".", "", 1).isdigit()
-               and float(d.name) > tmin and (d / "T").exists())
+               and float(d.name) > tmin and ((d / "T").exists() or (d / "T.gz").exists()))
 L = sorted(levels, reverse=True)
 print(f"  case {case.name}; levels {', '.join(f'{l:g}' for l in L)} K; depth below z = 0")
 hdr = "  ".join(f"d@{l:g} K" for l in L)
