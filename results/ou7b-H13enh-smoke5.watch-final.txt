@@ -1,0 +1,144 @@
+watch_wfuse final  case /home/sabbirdipto/thesis/cases/ou-steel/ou7b-H13enh-rb2-smoke5  started Thu Dec 10 02:52:12 +06 2026
+solver log present Thu Dec 10 02:52:42 +06 2026
+Allrun finished Thu Dec 10 07:57:47 +06 2026; last solver time 0.6
+ExecutionTime = 18201.12 s  ClockTime = 18202 s
+  case solidus 1585 K, liquidus 1725 K  (from constant/transportProperties)
+  FUSION ISOTHERM for w fuse / w melt: 1745 K  (from PROVENANCE.txt VALIDATION TARGET line);  also reported: w@1585 K
+  mesh: 179,200 cells from 0/  (112 x-planes, 50 y-planes)
+  substrate surface layer at z = -0.250 mm, 5,600 cells
+  validation target: w fuse 7.10 mm, range 6.98-7.22 mm  (from PROVENANCE.txt, VALIDATION TARGET line)
+
+            time  w fuse max   x fuse  w liq max    x liq  w liq @fuse  w melt max  trough    w@1585  vs target        
+               s          mm       mm         mm       mm           mm          mm      mm        mm         mm       %
+  --------------------------------------------------------------------------------------------------------------------
+             0.1   no fusion
+             0.2       1.905    -4.25      2.684    -4.25        2.684       1.905    0.00     5.327     -5.195   -73.2
+             0.3       2.642    -2.75      3.551    -3.25        3.476       2.642    0.00     6.139     -4.458   -62.8
+             0.4       3.375    -2.25      4.114    -2.25        4.114       3.375    0.00     6.631     -3.725   -52.5
+             0.5       3.731    -1.25      4.434    -1.75        4.397       3.731    0.00     6.984     -3.369   -47.5
+             0.6       3.766    -0.25      4.352    -0.75        4.263       3.766    0.00     7.444     -3.334   -47.0
+
+  HOW TO READ THIS
+
+  w fuse   Transverse extent of MELTED SUBSTRATE at the plate surface --
+           substrate metal above the 1745 K FUSION ISOTHERM, in the topmost layer
+           below z = 0. This is the puddle the bead can spread across, and it
+           is the number compared with the measured width at the substrate
+           line (the case's validation target, below).
+
+  w@K      The same width above the SECOND isotherm (--iso2 / 'also <K> K').
+           For Ou Fig. 7: 1745 K is the AISI 1040 plate's solidus (the
+           macrograph's fusion line, the fit quantity); 1585 K is H13's solidus
+           (Ou's computed contour; a HAZ contour in a 1040 plate). The gap is
+           the single-material effect, shown, not fitted.
+
+  w liq max    Widest liquid extent at the plate surface over ALL x-planes,
+           and its x. w liq @fuse is the liquid width on the plane where w fuse
+           peaks (the only value printed before 2026-12-06, mislabelled 'max').
+
+  w liq    Above the liquidus rather than the solidus. The gap between w fuse and w liq
+           is the mushy rim. If that rim is a large fraction of w fuse, the
+           pool edge is slush rather than liquid, and slush does not flow --
+           note that laserbeamFoam also zeroes the Marangoni force below the
+           liquidus, so the rim gets no outward drive either.
+
+  trough   Widest run of plate-layer cells that are no longer metal (melted
+           and displaced: a pool depressed below z = -0.25 mm). Those cells
+           count as fused, with the edge at the cell face. Non-zero trough
+           means the surface under the arc has sunk below the measurement
+           plane; check the deposit section A(x) (tools/deposit_area.py).
+
+  w melt   Widest molten extent at ANY depth in the substrate. Wider than
+           w fuse means the pool is undercut -- broader below the surface than
+           at it. That is the shape the Lorentz force is supposed to produce,
+           so it is worth having a before-and-after number for it.
+
+  THE READING
+
+    Target: w fuse 7.10 mm, measured range 6.98-7.22 mm
+            (PROVENANCE.txt, VALIDATION TARGET line).
+    At t = 0.6 s: w fuse 3.766 mm, -3.334 mm
+            (-47.0%) from the target.
+
+    Compare only a PLATEAUED w fuse. While heat is still diffusing through
+    the plate the instantaneous value keeps climbing, and an early reading
+    says where r_b is, not what it is. tools/watch_wfuse.sh final gives the
+    plateau verdict; the r_b correction rule and acceptance band are
+    pre-registered in docs/analysis/ou-fig7-validation-setup.md sec. 7.2.
+
+PLATEAU CHECK, w fuse max over the last 0.5 s (t >= 0.100):
+  t   0.200  w fuse   1.905 mm
+  t   0.300  w fuse   2.642 mm
+  t   0.400  w fuse   3.375 mm
+  t   0.500  w fuse   3.731 mm
+  t   0.600  w fuse   3.766 mm
+  first 1.905 -> last 3.766 mm (+1.861 mm); slope +4.811 +- 0.893 mm/s (1 s.e., 5 writes)
+  change over 0.5 s: +2.405 +- 0.447 mm (tolerance 0.05 mm = the target uncertainty)
+  VERDICT: STILL CLIMBING: rise > 0.05 mm per 0.5 s even at -2 s.e.
+
+DEPOSIT SECTION ALONG THE TRACK, POOL LENGTH, BACKWARD DRIFT:
+  case ou7b-H13enh-rb2-smoke5: arc x0 -5 mm, U_S 8.3 mm/s, liquidus 1725 K
+
+  t = 0.1 s   arc at x = -4.17 mm
+    pool (T >= 1725 K): x -5.75 .. -3.25 mm, length 3.00 mm (cell-inclusive), rear end 1.58 mm behind the arc; Ux (liquid mean) +0.0132 m/s vs U_S +0.0083
+    max T anywhere 1780 K at (-4.25, 0.25, 0.25) mm, alpha 0.70; max T in metal 1780 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 8.3 mm3; centroid x -4.81 mm vs uniform-bead -4.58 mm (lag +0.23 mm)
+    x (mm)   
+    A (mm2)  
+
+  t = 0.2 s   arc at x = -3.34 mm
+    pool (T >= 1725 K): x -6.25 .. -1.75 mm, length 5.00 mm (cell-inclusive), rear end 2.91 mm behind the arc; Ux (liquid mean) -0.0112 m/s vs U_S +0.0083
+    max T anywhere 1921 K at (-3.75, -0.25, 0.75) mm, alpha 0.46; max T in metal 1920 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 19.7 mm3; centroid x -4.30 mm vs uniform-bead -4.17 mm (lag +0.13 mm)
+    x (mm)     -4.25
+    A (mm2)     4.49
+
+  t = 0.3 s   arc at x = -2.51 mm
+    pool (T >= 1725 K): x -6.25 .. -0.25 mm, length 6.50 mm (cell-inclusive), rear end 3.74 mm behind the arc; Ux (liquid mean) +0.0038 m/s vs U_S +0.0083
+    max T anywhere 1948 K at (-2.75, -0.25, 1.25) mm, alpha 0.08; max T in metal 1935 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 30.8 mm3; centroid x -3.74 mm vs uniform-bead -3.75 mm (lag -0.01 mm)
+    x (mm)     -4.25
+    A (mm2)     6.41
+
+  t = 0.4 s   arc at x = -1.68 mm
+    pool (T >= 1725 K): x -6.25 .. 0.75 mm, length 7.50 mm (cell-inclusive), rear end 4.57 mm behind the arc; Ux (liquid mean) -0.0032 m/s vs U_S +0.0083
+    max T anywhere 1981 K at (-1.75, -0.25, 1.25) mm, alpha 0.02; max T in metal 1979 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 42.2 mm3; centroid x -3.41 mm vs uniform-bead -3.34 mm (lag +0.07 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)     7.55    6.45
+
+  t = 0.5 s   arc at x = -0.85 mm
+    pool (T >= 1725 K): x -6.25 .. 1.25 mm, length 8.00 mm (cell-inclusive), rear end 5.40 mm behind the arc; Ux (liquid mean) -0.0094 m/s vs U_S +0.0083
+    max T anywhere 1993 K at (-1.25, -0.25, 1.25) mm, alpha 0.07; max T in metal 1989 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 53.5 mm3; centroid x -3.07 mm vs uniform-bead -2.92 mm (lag +0.14 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)     9.17    8.09
+
+  t = 0.6 s   arc at x = -0.02 mm
+    pool (T >= 1725 K): x -5.75 .. 2.25 mm, length 8.50 mm (cell-inclusive), rear end 5.73 mm behind the arc; Ux (liquid mean) -0.0083 m/s vs U_S +0.0083
+    max T anywhere 2070 K at (-0.25, -0.25, 0.25) mm, alpha 0.87; max T in metal 2070 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 64.7 mm3; centroid x -2.80 mm vs uniform-bead -2.51 mm (lag +0.29 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)    10.28   10.38
+
+  Steady, healthy deposition: A/A_d ~ 1 behind the pool and ramping to 0 at the
+  arc; no hole; centroid lag ~ half the pool length and NOT growing; Ux about
+  zero. A growing lag, A/A_d >> 1 near the start, or a hole = backward drainage.
+
+PENETRATION BELOW z = 0 AT BOTH FUSION ISOTHERMS:
+  case ou7b-H13enh-rb2-smoke5; levels 1745, 1585 K; depth below z = 0
+        t  d@1745 K  d@1585 K    diff   x,y of deepest (mm)     G_cell     G_span   dT/diff
+    0.100  no fusion
+    0.200    0.398    1.052   0.655      -4.25, -0.25   1.77e+05   2.44e+05     0.655
+    0.300    0.485    1.265   0.770      -2.75, -0.25   1.41e+05   2.08e+05     0.781
+    0.400    0.636    1.324   0.639      -1.75, -0.25   1.81e+05    2.5e+05     0.688
+    0.500    0.736    1.436   0.623      -1.25, -0.25    1.8e+05   2.57e+05     0.701
+    0.600    0.768    1.586   0.615      -0.25, -0.25   2.26e+05    2.6e+05     0.818
+
+  d@...     max depth over all plate columns where T >= level (mm)
+  diff      depth difference between the two levels in the column where the
+            first level is deepest (mm)
+  dT/diff   the same difference taken from the column-wise maxima (mm)
+  G_cell    dT/dz across the cell pair holding the first level (K/m)
+  G_span    level difference / diff (K/m): the gradient that '160 K / G' uses
+done Thu Dec 10 07:57:50 +06 2026

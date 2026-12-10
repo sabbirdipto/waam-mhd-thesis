@@ -1368,3 +1368,48 @@ for these two):
 the backward flow is not viscosity-limited. Leading suspect: arc pressure (Ou
 2021: "the most important factor that controls the deposit geometry");
 sigma_b = r_b is OUR assumption, Ou never publishes sigma_b.
+
+## 16. Smoke5 (solver 99589cc, inputs = smoke2-4) to 0.6 s: result vs the ABSOLUTE targets
+
+Ran 02:52 -> 07:58 2026-12-10 (5.06 h, ~0.30 s/step), **no death**, no cell
+below 300 K at any write. Report `results/ou7b-H13enh-smoke5.watch-final.txt`,
+audit `results/ou7b-H13enh-smoke5.energy_audit.LATENT-alpha.txt`.
+
+| quantity | target | smoke5 0.5 s | smoke5 0.6 s | smoke3 0.5 s (7928529) |
+|---|---|---|---|---|
+| pool length (T >= 1725 K) | 5-7 mm | 8.0 | **8.5, growing** | 8.0 |
+| liquid mean Ux (U_S +0.0083) | ~0 | -0.0094 | -0.0083 | -0.0065 |
+| centroid lag vs uniform bead | not growing | 0.14 | 0.29 | 0.70, growing |
+| A(x) at -4.25 / -2.25 mm | A_d 13.06-13.30 (macro 13.43) | 9.17 / 8.09 | **10.28 / 10.38** | 9.46 / 6.94 |
+| w fuse @1745 K | 7.10 (6.98-7.22) | 3.73 | **3.77 (-47 %), STILL CLIMBING** | 3.32 |
+| w @1585 K | (reported) | 6.98 | 7.44 | 6.72 |
+| penetration @1745 / @1585 | 2.80 +- 0.20 | 0.74 / 1.44 | **0.77 / 1.59** | 0.66 / 1.50 |
+| max T | < 3134 K | 1993 | 2070 | 2016 |
+| energy residual | 0 | -2.75 % | **-2.80 %** | -3.86 % (LATENT=metal) |
+
+Reading:
+- **The start hump is gone at this stage.** A(x) is now flat between the two
+  stations (10.28 / 10.38) where smoke3 had a 36 % step (9.46 / 6.94), and the
+  centroid lag stays at 0.0-0.3 mm instead of growing to 0.70. Both stations
+  are still inside the pool (rear end 5.7 mm behind the arc), so A is not
+  final; it is 77 % of A_d and filling.
+- **Ux is still net backward** at about -U_S, and the per-write mean flips
+  sign (+0.013, -0.011, +0.004, -0.003, -0.009, -0.008): noisy, not a trend.
+  The pool is 8.5 mm and still lengthening, above the 5-7 mm target.
+  Arc pressure remains the suspect for the next round (sec. 15, user note).
+- **Width and penetration are far short and still climbing**: w fuse 53 % of
+  target, penetration 28 % of target at the 1745 K isotherm. w fuse rose only
+  0.035 mm over the last 0.1 s, but the plateau check says CLIMBING over 0.5 s.
+  Not a fit point; r_b not iterated.
+- **Energy: -2.80 % at 0.6 s**, the best closure to date (smoke3 -3.86 %
+  at 0.5 s, run 1 -3.18 % at 3.6 s; neither like-for-like). The in/out column
+  (open patches) fell from 20 W at 0.1 s in smoke3 to 0.00-0.15 W.
+- **Corrector:** 59 991 steps; 98 % in 3-7 passes, 1-18 otherwise, but **4
+  steps hit the 150 cap** (0.05826, 0.05828, 0.08234, 0.14224 s). Residual is
+  the per-pass |d eps| after clamping: at 0.05826 it sits at 0.214 for 147
+  passes (a 2-cycle in one cell, by its constancy), at 0.08234 it grows 1 %
+  per pass (0.114 -> 0.120), at 0.14224 it cycles with period 3 (0.016, 0.0016,
+  0.018). Mean residual ~1e-6 to 1e-7: one cell each time. The run stepped
+  past each with no sub-ambient or NaN cell. NOT diagnosed: no write near
+  those times; the epsdiag instrumentation would locate the cell in a restart
+  from 0 (~30 min to 0.0583 s).
