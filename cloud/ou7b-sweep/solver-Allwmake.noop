@@ -1,0 +1,6 @@
+#!/bin/bash
+# Intentionally empty (cloud bundle). cloudHPC runs the case-root Allwmake, which builds
+# everything under solver/, and then "each subfolder's Allwmake, or wmake if none".
+# This no-op stops that second step from running a bare wmake in solver/ (no Make/ here).
+echo "solver/Allwmake: no-op (everything was built by the case-root Allwmake)"
+exit 0

@@ -40,8 +40,16 @@ env -i HOME="$H" DEVMARK="$(cd ~ && pwd)" USER=cloudtest LOGNAME=cloudtest PATH=
     echo "entries pointing at the developer home ($DEVMARK) or the repo: $(env | grep -v ^DEVMARK= | grep -c -e "$DEVMARK" -e /thesis/)"
     echo "--- Allwmake";      t0=$(date +%s); nice -n 19 ./Allwmake > log.Allwmake 2>&1; rc=$?; echo "exit $rc, $(( $(date +%s) - t0 )) s"; tail -8 log.Allwmake
     [ $rc -eq 0 ] || exit 1
+    # cloudHPC then runs "each subfolder'"'"'s Allwmake, or wmake if none" (docs: simulation).
+    # Emulated: an Allwmake -> run it; else Make/ -> wmake; else nothing to build.
+    echo "--- per-subfolder compile step (platform emulation)"
+    for d in */; do d=${d%/}
+        if [ -x "$d/Allwmake" ]; then (cd "$d" && nice -n 19 ./Allwmake > "../log.subfolder-$d" 2>&1); echo "  $d: Allwmake exit $? ($(tail -1 log.subfolder-$d))"
+        elif [ -d "$d/Make" ]; then nice -n 19 wmake "$d" > "log.subfolder-$d" 2>&1; echo "  $d: wmake exit $?"
+        else echo "  $d: no Allwmake, no Make/ -- nothing"; fi
+    done
     echo "--- decomposePar";  nice -n 19 decomposePar > log.decomposePar 2>&1; echo "exit $?"; grep -E "Number of processors|Processor [0-9]:" log.decomposePar | head -3
-    echo "--- laserbeamFoam"; t0=$(date +%s); nice -n 19 mpirun -np 6 laserbeamFoam -parallel > log.laserbeamFoam 2>&1; rc=$?; echo "exit $rc, $(( $(date +%s) - t0 )) s"
+    echo "--- laserbeamFoam"; t0=$(date +%s); NP=$(sed -n "s/^numberOfSubdomains[[:space:]]*\([0-9]*\);.*/\1/p" system/decomposeParDict); echo "ranks: $NP (from decomposeParDict; processor dirs: $(ls -d processor* | wc -l))"; nice -n 19 mpirun --oversubscribe -np $NP laserbeamFoam -parallel > log.laserbeamFoam 2>&1; rc=$?; echo "exit $rc, $(( $(date +%s) - t0 )) s"
     grep "^Time = " log.laserbeamFoam | tail -1; tail -3 log.laserbeamFoam
     grep -cE "FOAM FATAL|Signal: Floating point exception|exited on signal" log.laserbeamFoam | sed "s/^/deaths: /"
     echo "--- reconstructPar"; nice -n 19 reconstructPar > log.reconstructPar 2>&1; echo "exit $?"

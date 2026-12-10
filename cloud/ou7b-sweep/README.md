@@ -14,7 +14,11 @@ Regenerate: `python3 tools/make_cloud_bundle.py` (refuses to overwrite).
 Verify (clean env, the platform's pipeline): `tools/verify_cloud_bundle.sh ARCHIVE WORKDIR NSTEPS [yes]`.
 Checksums of the verified archives: `SHA256SUMS`. Per-case provenance: `*.PROVENANCE.txt`.
 
-On the platform: 6 cores per case (decomposeParDict numberOfSubdomains 6, simple (6 1 1)).
+On the platform: solver `openFoam-v2506`, machine type `highcore` (no hyper-threading),
+8 vCPU, REGULAR (never spot); decomposeParDict `method simple; n (8 1 1);`, 14 x-cells
+per slab (cloudHPC offers no 6; simple is kept as-is, hierarchical is rewritten).
+`solver/Allwmake` (copy: `solver-Allwmake.noop`) is a no-op for the platform's
+per-subfolder compile step. Rebuilt and re-verified 2026-12-10 (setup doc 21.1-21.2).
 Download the reconstructed 0.2/0.4/0.5/0.6 directories (~16 MB each, gzip ASCII) and
 `log.laserbeamFoam`; analyse here after `postProcess -func writeCellCentres -time 0` and
 `-func writeCellVolumes -time 0`.

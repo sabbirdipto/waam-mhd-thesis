@@ -27,6 +27,7 @@ except the lines below). Solver: git 99589cc (smoke5's solver; the phase-change
 package, setup doc sec. 15), source sha256 3125884b87f58986d341895520b95c4f0e9be41ed11afb2f6aa163eebf1668fc.
 INPUT DIFFERING FROM SMOKE5 (physics): substrate (z < 0) initialised at a uniform 850 K instead of 300 K
   - system/setFieldsDict: T 850 in the substrate box (-1 -1 -1)..(1 1 0) = every z < 0 cell; gas stays 300 K; walls' ambient Ta unchanged (300 K)
+  - system/decomposeParDict: numberOfSubdomains 8, simple n (8 1 1) (smoke5: 6, (6 1 1)); x-only slabs, y-mirror kept; cloudHPC offers no 6-vCPU size
 PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
     no initial/, no Allrun
@@ -36,7 +37,9 @@ PACKAGING DIFFERENCES (no physics):
   - solver/ = git archive 99589cc of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; 5 tracked editor backups
     (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)
-  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam)
-Run with 6 MPI ranks (decomposeParDict numberOfSubdomains 6, simple (6 1 1)).
+  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam); solver/Allwmake
+    is a no-op for the platform's per-subfolder compile step
+Run with 8 MPI ranks = 8 vCPU, machine type highcore (no hyper-threading),
+REGULAR (not spot). decomposeParDict: simple, n (8 1 1).
 Analysis is local: download the reconstructed time directories.
 Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20.

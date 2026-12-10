@@ -50,6 +50,11 @@ SMOKE5 = ROOT / "cases/ou-steel/ou7b-H13enh-rb2-smoke5"
 flags = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
 OUT = (ROOT / flags.get("out", "cases/ou-steel/cloud")).resolve()
 COMMIT = flags.get("commit", "99589cc")
+# MPI ranks = cloudHPC vCPU. The catalogue (GET /simulation/view-cpu, 2026-12-10) offers
+# 1, 2, 4, 8, 16, ... -- NOT 6. Decomposition stays method simple, n (NPROC 1 1): x-only
+# slabs keep the y-mirror (CLAUDE.md); the vendor preserves simple as-is but rewrites
+# hierarchical, and scotch breaks the symmetry. 112 x-cells: 4 -> 28, 8 -> 14 each.
+NPROC = int(flags.get("nproc", "6"))
 SOLVER_DIRS = ["src/lbf-com/src/MTHD", "src/lbf-com/src/laserHeatSource",
                "src/lbf-com/applications/solvers/laserbeamFoam"]
 
@@ -119,6 +124,15 @@ if ldd "$FOAM_USER_APPBIN/laserbeamFoam" | grep -q 'not found'; then
     echo "** UNRESOLVED LIBRARY **"; exit 1
 fi
 echo "Allwmake: OK"
+"""
+
+
+SOLVER_NOOP = """#!/bin/bash
+# Intentionally empty (cloud bundle). cloudHPC runs the case-root Allwmake, which builds
+# everything under solver/, and then "each subfolder's Allwmake, or wmake if none".
+# This no-op stops that second step from running a bare wmake in solver/ (no Make/ here).
+echo "solver/Allwmake: no-op (everything was built by the case-root Allwmake)"
+exit 0
 """
 
 
@@ -235,6 +249,17 @@ functions
     njunk, sha = export_solver(dest)
     (dest / "Allwmake").write_text(ALLWMAKE)
     (dest / "Allwmake").chmod(0o755)
+    # The platform runs the root Allwmake, then "each subfolder's Allwmake, or wmake if
+    # none". solver/ holds no Make/: give it a no-op so that step does nothing.
+    (dest / "solver/Allwmake").write_text(SOLVER_NOOP)
+    (dest / "solver/Allwmake").chmod(0o755)
+    # decomposition: simple, x-only slabs, NPROC ranks
+    dp = dest / "system/decomposeParDict"
+    sub1(dp, r"^numberOfSubdomains\s+\d+;", f"numberOfSubdomains  {NPROC};")
+    sub1(dp, r"^(\s*n\s+)\(\s*\d+\s+1\s+1\s*\);", rf"\g<1>({NPROC} 1 1);")
+    if NPROC != 6:
+        diffs.append(f"system/decomposeParDict: numberOfSubdomains {NPROC}, simple n ({NPROC} 1 1) "
+                     f"(smoke5: 6, (6 1 1)); x-only slabs, y-mirror kept; cloudHPC offers no 6-vCPU size")
     for log in dest.glob("log.*"):
         log.rename(dest / ("bundle-" + log.name))       # keep, but not as solver logs
     # --- provenance -----------------------------------------------------------
@@ -257,8 +282,10 @@ INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
   - solver/ = git archive {COMMIT} of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; {njunk} tracked editor backups
     (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)
-  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam)
-Run with 6 MPI ranks (decomposeParDict numberOfSubdomains 6, simple (6 1 1)).
+  - Allwmake at the case root (libMTHD, liblaserHeatSource, laserbeamFoam); solver/Allwmake
+    is a no-op for the platform's per-subfolder compile step
+Run with {NPROC} MPI ranks = {NPROC} vCPU, machine type highcore (no hyper-threading),
+REGULAR (not spot). decomposeParDict: simple, n ({NPROC} 1 1).
 Analysis is local: download the reconstructed time directories.
 Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20.
 """

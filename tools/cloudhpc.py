@@ -10,7 +10,9 @@
   wait ID [--every=300]         poll until it leaves PENDING/RUNNING/STOPPING (free)
   estimate CASEDIR --cpu=6 [--sps=0.30]   vCPU-hour estimate, nothing sent
   upload ARCHIVE                upload a case archive to the storage root (no vCPU-hours)
-  submit FOLDER --cpu=6 --ram=highcore --script=NAME --sps=0.30 [--spot] [--confirm=PHRASE]
+  submit FOLDER --cpu=N --ram=highcore --script=openFoam-v2506 --sps=0.30 [--confirm=PHRASE]
+                                N must be offered by the catalogue AND equal the case's
+                                decomposeParDict (simple); ram must be highcore; always REGULAR
                                 BILLS vCPU-HOURS. Without --confirm it only prints the
                                 estimate and the exact confirmation phrase, and exits.
   stop ID [--hard]              soft stop (SIGTSTP, keeps results) / hard (SIGINT, deletes them)
@@ -44,6 +46,10 @@ TOKEN_FILE = Path.home() / ".config" / "cloudhpc" / "token"
 STATUS = {10: "COMPLETED", 20: "PENDING", 30: "RUNNING", 40: "STOPPING", 50: "STOPPED", 60: "ERROR"}
 ACTIVE = {20, 30, 40}
 FREE_TIER = 300.0
+# Cloudflare in front of the API bans the default "Python-urllib" User-Agent
+# (HTTP 403, error 1010 browser_signature_banned, 2026-12-10). A neutral client name,
+# no user or project identity in it.
+UA = "cloudhpc-api-client/1.0"
 COMPILE_H = 0.1          # Allwmake measured 228 s on 1 core locally; the whole instance is billed
 
 
@@ -73,7 +79,7 @@ def api(method, path, body=None, t=None):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(BASE + path, data=data, method=method,
                                  headers={"X-API-Key": t, "Accept": "application/json",
-                                          "Content-Type": "application/json"})
+                                          "Content-Type": "application/json", "User-Agent": UA})
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -99,13 +105,14 @@ def api(method, path, body=None, t=None):
 def put_file(url, path):
     with open(path, "rb") as f:
         req = urllib.request.Request(url, data=f.read(), method="PUT",
-                                     headers={"Content-Type": "application/octet-stream"})
+                                     headers={"Content-Type": "application/octet-stream", "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=3600) as r:
         return r.status
 
 
 def get_file(url, dest):
-    with urllib.request.urlopen(url, timeout=3600) as r, open(dest, "wb") as f:
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=3600) as r, open(dest, "wb") as f:
         shutil.copyfileobj(r, f)
 
 
@@ -222,9 +229,37 @@ def cmd_sync(jid):
 
 
 # ---------------------------------------------------------------- BILLS
+REQUIRED_RAM = "highcore"   # user, 2026-12-10: no hyper-threading (standard 6 HT vCPU = 3 cores)
+
+
+def case_nproc(casedir):
+    dp = (Path(casedir) / "system/decomposeParDict").read_text()
+    n = int(re.search(r"^numberOfSubdomains\s+(\d+)\s*;", dp, re.M).group(1))
+    meth = re.search(r"^method\s+(\w+)\s*;", dp, re.M).group(1)
+    return n, meth
+
+
 def cmd_submit(folder, cpu, ram, script, sps, regular, casedir, confirm):
     if not casedir:
         casedir = Path(__file__).resolve().parent.parent / "cases/ou-steel/cloud" / folder
+    # refusals that need no API call
+    if ram != REQUIRED_RAM:
+        sys.exit(f"refused: ram must be {REQUIRED_RAM} (no hyper-threading); got {ram}")
+    if not regular:
+        sys.exit("refused: spot instances can be rebooted mid-run; every submission is regular")
+    n, meth = case_nproc(casedir)
+    if meth != "simple" or n != cpu:
+        sys.exit(f"refused: the case decomposes {meth} into {n}; --cpu must equal it and the method "
+                 f"must be simple (vendor: simple kept as-is, hierarchical rewritten, scotch breaks y-symmetry)")
+    # free catalogue checks: a wrong name fails the submission after it is queued
+    t = token()
+    cpus = api("GET", "/simulation/view-cpu", t=t)
+    if cpu not in cpus:
+        sys.exit(f"refused: {cpu} vCPU is not offered; the catalogue offers {cpus}")
+    if ram not in api("GET", "/simulation/view-ram", t=t):
+        sys.exit(f"refused: RAM type {ram} not in the catalogue")
+    if script not in api("GET", "/simulation/view-scripts", t=t):
+        sys.exit(f"refused: script {script} not in the catalogue (ESI v2506 is 'openFoam-v2506')")
     steps, h, vh = estimate(casedir, cpu, sps)
     phrase = f"SUBMIT-{folder}-{cpu}x{ram}-{vh:.0f}vCPUh"
     print("=" * 78)
@@ -239,7 +274,7 @@ def cmd_submit(folder, cpu, ram, script, sps, regular, casedir, confirm):
     if sys.stdin.isatty() and input("type yes to submit: ").strip() != "yes":
         sys.exit("not submitted")
     body = {"cpu": int(cpu), "ram": ram, "script": script, "folder": folder, "nopre": 1 if regular else 0}
-    jid = api("POST", "/simulation/add", body)
+    jid = api("POST", "/simulation/add", body, t=t)
     jid = jid.get("id") if isinstance(jid, dict) else jid
     print(f"submitted: simulation id {jid}")
     log = Path(__file__).resolve().parent.parent / "results" / "cloudhpc-submissions.log"

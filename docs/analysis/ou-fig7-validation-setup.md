@@ -1808,3 +1808,61 @@ on it. energy_audit now also parses the `h constant 8.4` Function1 form OpenFOAM
 back into 0/T (the bundles have no hand-written initial/); smoke5's audit is unchanged.
 Side observation: at 850 K the preheated plate loses ~41 W through walls and surface
 (vs ~3 W at 300 K), 2.4 % of the 1740 W input.
+
+### 21.1 Connection confirmed; decomposition settled; catalogue facts (2026-12-10, later)
+
+**Connection.** Key in `~/.config/cloudhpc/token` (600; referenced only as its last 4).
+The first call failed: HTTP 403, Cloudflare error 1010 `browser_signature_banned` --
+Cloudflare in front of the API rejects the default `Python-urllib` User-Agent. Not an
+account or plan problem. tools/cloudhpc.py now sends a neutral `cloudhpc-api-client/1.0`;
+the catalogue call then succeeded (API access on the free tier confirmed by the user).
+
+**Catalogue (GET /simulation/view-*, free):**
+- ESI v2506 solver identifier, verbatim: **`openFoam-v2506`** (also v1706-v2606 and the
+  Foundation of5-of14 listed; 102 scripts in all).
+- No-hyper-threading machine type, verbatim: **`highcore`** (RAM types: highcpu,
+  standard, highmem, hypercpu, basegpu, highcore, hypercore).
+- **vCPU options: 1, 2, 4, 8, 16, 32, 48, 64, 96, 112, 192, 224. There is NO 6.** A
+  (6 1 1) case cannot be submitted as built. Choices (DECIDED 21.2: 8): 8 vCPU
+  with simple (8 1 1) -- 112 x-cells / 8 = 14 each, still x-only slabs, y-mirror kept,
+  ~1.3x faster per run if it scales, round-off-level differences from smoke5's (6 1 1);
+  or 4 vCPU with (4 1 1) -- 28 each, slower, fewer vCPU per hour. The generator takes
+  `--nproc=N` (writes numberOfSubdomains N, n (N 1 1), and records it as an input
+  difference); tools/cloudhpc.py refuses a submission whose --cpu is not offered or does
+  not equal the case's numberOfSubdomains.
+
+**Decomposition: `method simple; n (N 1 1);` is the ONLY usable configuration
+(vendor, via the user, 2026-12-10).** cloudHPC PRESERVES `simple` as-is but REWRITES
+`hierarchical`, auto-setting numberOfSubdomains and the n coefficients to match the
+physical cores. This reverses the earlier candidate fix in sec. 21 (switch to
+hierarchical) -- withdrawn. **scotch** breaks the y-mirror symmetry diagnostic (CLAUDE.md);
+**hierarchical** gets its split rewritten; so simple, with a core count equal to its
+numberOfSubdomains, is the only configuration that keeps the intended x-only slabs.
+
+**Applied fixes:** (1) `solver/Allwmake`, an explicit no-op, so the platform's
+per-subfolder compile step (after the root Allwmake: "each subfolder's Allwmake, or
+wmake if none") does nothing in solver/; (2) every submission is `highcore` (no
+hyper-threading: 6 HT vCPU would be 3 physical cores, the configuration that slowed the
+local runs 2.4-2.7x) and REGULAR (`nopre` 1, never spot): tools/cloudhpc.py refuses any
+other ram type or --spot before it calls the API.
+
+### 21.2 Sweep at 8 cores for latency; production at 4 for cost (user, 2026-12-10)
+
+**The cloud sweep runs at 8 vCPU**, `highcore` (no hyper-threading: 8 vCPU = 8 physical
+cores), REGULAR (never spot), solver `openFoam-v2506`, `method simple; n (8 1 1);`
+(112 x-cells / 8 = 14 per slab, x-only, y-mirror diagnostic kept; 22,400 cells/core,
+above the ~20k efficiency threshold). The bundles were rebuilt with
+`make_cloud_bundle.py --nproc=8`; they differ from the 6-rank set ONLY in
+decomposeParDict and PROVENANCE (the 6-rank archives are kept in
+cloud/superseded-nproc6/, the pre-no-op set in cloud/superseded-2f71aaa/). A different
+rank count changes the parallel reduction order, so results match smoke5's (6 1 1)
+decomposition only to round-off, not bit-for-bit.
+
+**Why 8: LATENCY.** The user's estimates: about 4 h per case at 8 cores vs about 7 h at
+4, ~134 vCPU-h vs ~114 for all four. These are scaling ASSUMPTIONS until the first
+case's s/step is measured; preheat850 runs alone first for exactly that reason.
+
+**Any later production run on cloudHPC uses 4 cores, for COST.** An overnight 20-35 h job
+gains nothing from latency, and the 300 vCPU-h free tier holds exactly one sweep plus
+one production run. Building it: `make_cloud_bundle.py`-style bundle with `--nproc=4`
+(n (4 1 1), 28 x-cells per slab).
