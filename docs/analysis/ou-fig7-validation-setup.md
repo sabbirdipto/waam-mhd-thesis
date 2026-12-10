@@ -1866,3 +1866,21 @@ case's s/step is measured; preheat850 runs alone first for exactly that reason.
 gains nothing from latency, and the 300 vCPU-h free tier holds exactly one sweep plus
 one production run. Building it: `make_cloud_bundle.py`-style bundle with `--nproc=4`
 (n (4 1 1), 28 x-cells per slab).
+
+### 21.3 First submission: job 95219 failed at extraction (2026-12-10 17:29-17:34)
+
+Job 95219 (preheat850, 8 x highcore, regular, openFoam-v2506) landed on a Google Cloud
+**t2d-standard-8** in asia-south1-c (AMD EPYC, one thread per core: 8 vCPU = 8 physical
+cores), `THREADS = 1`, `REGULAR = -nopre`, PREEMPTIBLE empty (not spot). Unit cost 0.8.
+It ended ERROR after ~3 min, **0.46 vCPU-h, EUR 0.046**, before the solver started:
+the archive had been uploaded to the storage ROOT (`ou7b-cloud-preheat850.tar.gz`,
+the web-app method), but the API launcher "uncompresses ... files inside folder" and
+ran `cd ou7b-cloud-preheat850`: No such file or directory. Its security scan of the
+missing folder then printed "MALICIOUS or SUSPICIOUS file found -- Turning off"; the
+final message is "Case folder not found after download, or a file was blocked by the
+security scan". Read as a consequence of the missing folder, not of the content
+(the scan ran on nothing; to be confirmed by the retry).
+**Fix (tools/cloudhpc.py upload):** the vendor client's layout -- `upload.tar.gz` with
+the case files at the archive root, uploaded into `dirname = <folder>`. The repack is
+checked member-by-member byte-identical to the verified archive (88 files) before
+sending. Resubmitted as job 95221. The stray root archive is left in storage (unused).

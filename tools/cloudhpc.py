@@ -197,24 +197,49 @@ def cmd_estimate(casedir, cpu, sps):
 
 # ---------------------------------------------------------------- costs nothing in vCPU-h
 def cmd_upload(archive):
+    """Upload in the layout the API launcher expects (job 95219, 2026-12-10): the archive
+    goes INSIDE a storage folder (dirname = folder) with the case files at the archive
+    root, no wrapper folder -- what the vendor's cloudHPCexec does. The launcher then
+    "uncompresses ... files inside folder" at job start. An archive at the storage ROOT
+    (the web-app method) is NOT found by the API launcher: 'cd: FOLDER: No such file'.
+    The verified bundle (one top folder) is repacked without its wrapper; every member is
+    checked byte-identical before anything is sent."""
     a = Path(archive).resolve()
-    name = a.name
-    folder = re.sub(r"\.(tar\.gz|tgz|zip|7z|rar|xz)$", "", name)
+    folder = re.sub(r"\.(tar\.gz|tgz)$", "", a.name)
     with tarfile.open(a) as tf:
-        tops = {m.name.split("/")[0] for m in tf.getmembers()}
-    if tops != {folder}:
-        sys.exit(f"archive must hold exactly one top folder named {folder} (docs: name match); has {tops}")
-    bad = [m for m in tarfile.open(a).getnames() if re.search(r"[,()'$~\"#]", m)]
-    if bad:
-        sys.exit(f"names the platform rejects: {bad[:5]}")
+        mem = [m for m in tf.getmembers()]
+        tops = {m.name.split("/")[0] for m in mem}
+        if tops != {folder}:
+            sys.exit(f"archive must hold exactly one top folder named {folder}; has {tops}")
+        bad = [m.name for m in mem if re.search(r"[,()'$~\"#]", m.name)]
+        if bad:
+            sys.exit(f"names the platform rejects: {bad[:5]}")
+        stage = Path(tempfile.mkdtemp(prefix=f"cloudhpc-up-{folder}-"))
+        tf.extractall(stage)
+    src = stage / folder
+    out = stage / "upload.tar.gz"
+    with tarfile.open(out, "w:gz") as tf:
+        for child in sorted(src.iterdir()):
+            tf.add(child, arcname=child.name)
+    # byte-identical check: every regular file of the verified archive, by content
+    import hashlib
+    h = lambda b: hashlib.sha256(b).hexdigest()
+    with tarfile.open(a) as A, tarfile.open(out) as B:
+        fa = {m.name.split("/", 1)[1]: h(A.extractfile(m).read()) for m in A.getmembers() if m.isfile()}
+        fb = {m.name: h(B.extractfile(m).read()) for m in B.getmembers() if m.isfile()}
+    if fa != fb:
+        sys.exit(f"repacked archive differs from the verified one: {sorted(set(fa.items()) ^ set(fb.items()))[:5]}")
+    print(f"  repacked without wrapper: {len(fb)} files, all byte-identical to {a.name}; "
+          f"upload.tar.gz sha256 {h(out.read_bytes())[:16]}..., {out.stat().st_size/1e6:.2f} MB")
     t = token()
-    print(f"upload {name} ({a.stat().st_size/1e6:.2f} MB) to the storage root as folder {folder}; key {masked(t)}")
-    r = api("POST", "/storage/upload-url", {"dirname": "", "filename": name,
+    print(f"upload upload.tar.gz into storage folder {folder}; key {masked(t)}")
+    r = api("POST", "/storage/upload-url", {"dirname": folder, "filename": "upload.tar.gz",
                                             "contentType": "application/octet-stream"}, t=t)
     url = r.get("url") if isinstance(r, dict) else r
-    print("  PUT ->", put_file(url, a))
+    print("  PUT ->", put_file(url, out))
     api("DELETE", "/user/delete-cache", t=t)
-    print("  done; the platform unpacks it into folder", folder, "(check with: storage", folder + ")")
+    print(f"  done; submit with folder {folder} (the launcher extracts it at job start)")
+    shutil.rmtree(stage)
 
 
 def cmd_stop(jid, hard=False):
