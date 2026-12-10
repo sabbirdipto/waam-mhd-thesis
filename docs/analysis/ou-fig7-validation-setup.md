@@ -1555,3 +1555,9 @@ in a cell emptied of far more metal would swing T further; none seen.
 
 Decision (user's rule: "if it is benign and bounded, say so and proceed"):
 bounded and benign. Production launched.
+
+**Production launched 2026-12-10 14:49** (`cases/ou-steel/ou7b-H13enh-rb2-prod`,
+solver 4a019a1, inputs = smoke5 except endTime 3.0). ~0.27 s/step: ~23-25 h,
+ETA 2026-12-11 afternoon. Live d/w per write: `results/ou7b-H13enh-prod.watch-live.txt`;
+tripwire (w fuse @1745 < 5.5 mm at 1.5 s -> stopAt writeNow) automated there;
+writeInterval 0.02 from 2.49 s. Final report: `results/ou7b-H13enh-prod.watch-final.txt`.
