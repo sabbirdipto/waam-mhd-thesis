@@ -85,6 +85,18 @@ CASES = {
              "cavity source (r = h = 2 r_d = 1.746 mm) releasing rho*Vdot*int_1725^2673 cp dT = 666.50 W",
         label="cavity option C stage 4: budget closure 3388.00 W, audit vs smoke5 at 0.1 s (-2.95 %), "
               "injected cells vs the mush (Darcy 1.6e11), cavity/droplet overlap"),
+    # Two single-variable runs FROM OPTION C (user, 2026-12-11). Build with
+    # --commit=ec0d217 (cavity_anchor_z_m) --only=<name>.
+    "ou7b-cloud-cavC-pinned": dict(T_sub=None, rb=None, T_inject=1725.0, cav_anchor_z=0.0,
+        what="option C (as ou7b-cloud-cavC) with the cavity slab PINNED to -h <= z <= 0 in every column "
+             "(cavity_anchor_z_m 0): the flat-surface K&B/Ou cylinder, reaching the full h_e = 1.746 mm "
+             "into the plate instead of ~0.85 mm below z = 0 when it tracks the deposit surface",
+        label="option C single-variable test: cavity anchored at z = 0 (flat-plate geometry, Ou's assumption)"),
+    "ou7b-cloud-cavC-klam": dict(T_sub=None, rb=None, T_inject=1725.0, k_liq=30.96,
+        what="option C (as ou7b-cloud-cavC) with LAMINAR liquid conductivity poly_kappa_liquid 30.96 W/m.K "
+             "(Ou 2021 Table 1, H13) instead of the enhanced 304.0 (Ou 2018 Table 1); enhanced viscosity "
+             "0.105 kg/m.s KEPT for stability; solid branch unchanged (18.39 + 7.52e-3 T = 31.36 at 1725 K)",
+        label="option C single-variable test: does Ou's ~9.8x enhanced k double-count mixing the solver resolves?"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
@@ -233,6 +245,18 @@ def build(name, spec):
         diffs.append(f"constant/caseParameters: + droplet_T_inject_K {spec['T_inject']:g}, + cavity_source true "
                      f"(r = h = 2 x droplet_radius_m = 1.746 mm, P_cav derived by the solver: 666.50 W at 1725 K); "
                      f"droplet_T_K 2673, H_d 1648.21 W and arc 1739.79 W UNCHANGED. Solver {COMMIT}")
+    if spec.get("cav_anchor_z") is not None:
+        cp = dest / "constant/caseParameters"
+        sub1(cp, r"^(cavity_source\s+[^\n]*\n)",
+             rf"\g<1>cavity_anchor_z_m      {spec['cav_anchor_z']:g};   // slab pinned to z_anchor - h .. z_anchor in every column (flat-plate cylinder), not the local free surface\n")
+        diffs.append(f"constant/caseParameters: + cavity_anchor_z_m {spec['cav_anchor_z']:g} (slab "
+                     f"{spec['cav_anchor_z']*1e3 - 1.746:.3f} .. {spec['cav_anchor_z']*1e3:g} mm in every column). Solver {COMMIT}")
+    if spec.get("k_liq") is not None:
+        tp = dest / "constant/transportProperties"
+        sub1(tp, r"^(\s*poly_kappa_liquid\s+)\(3\.040000e\+02 ",
+             rf"\g<1>({spec['k_liq']:.6e} ")
+        diffs.append(f"constant/transportProperties: poly_kappa_liquid {spec['k_liq']:g} W/m.K (laminar, Ou 2021 "
+                     f"Table 1) instead of 304.0 (enhanced, Ou 2018 Table 1); viscosity 0.105 kept")
     # --- mesh and fields, with smoke5's own (uncompressed) controlDict ------
     run(foam_env("blockMesh"), dest, "log.blockMesh")
     run(foam_env("setFields"), dest, "log.setFields")
@@ -274,7 +298,7 @@ def build(name, spec):
 === CLOUD SWEEP CASE {name} (user, 2026-12-10) ===
 {spec['label']}.
 Built by tools/make_cloud_bundle.py from {SMOKE5.name} (inputs byte-identical
-except the lines below). Solver: git {COMMIT} ({'smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source); identical to it when those keys are absent'}),
+except the lines below). Solver: git {COMMIT} ({'smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source, cavity_anchor_z_m); identical to it when those keys are absent'}),
 source sha256 {sha}.
 INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
