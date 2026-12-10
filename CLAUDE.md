@@ -113,6 +113,11 @@ resolved (cavC-pinned/klam + the converged baseline). Do not fit r_b. Production
 `ou-errata.md`) and restarted to 3.0 s with a 2.0 s checkpoint (sec. 23.4-23.5).
 **The deposit MASS is right (163.75 of 164.32 mm3 at 1.502 s); the DISTRIBUTION is not**:
 backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
+**ACCEPTANCE CRITERION (user, 2026-12-11, pre-registered):** validated when the error vs the
+7b macrograph is SMALLER than Ou's own computed section's on EVERY metric, at 1585 K, on a
+converged run. Bars: width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
+area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). No r_b passes (width needs r_b >= 2.49, penetration
+<= 2.12, d/w <= 1.43): it needs a physics change that raises d/w. setup doc sec. 23.6.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

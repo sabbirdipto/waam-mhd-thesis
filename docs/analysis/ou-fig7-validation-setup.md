@@ -2324,3 +2324,81 @@ STOP and report instead of continuing if any of these holds:
 - energy residual outside -2.5 .. -3.5 %.
 
 Otherwise continue to 3.0 s.
+
+### 23.6 PRE-REGISTERED ACCEPTANCE CRITERION (user, 2026-12-11), written before the cavC-pinned / cavC-klam results
+
+**The model is validated when its error against the Ou 2018 Fig. 7b macrograph is SMALLER than
+Ou's own computed section's error, on EVERY metric.** It is measured at 1585 K (sec. 23.1), on a
+CONVERGED run.
+
+**Bars to beat** (Ou's computed section vs the macrograph), verified against sec. 8.1 (Ou's
+curve re-measured 2026-12-08), sec. 17 and `ou-erratum7-computed-vs-experimental.md`:
+
+| metric | Ou computed | macrograph | Ou's error = the bar | source |
+|---|---|---|---|---|
+| width | 7.73 mm (surface) | 7.42 (sec. 8) / 7.40 (user, current) | **+4.2 % / +4.5 %** | sec. 8.1 |
+| penetration | 3.37 mm | 2.80 | **+20.4 %** | sec. 8.1 |
+| crown | 3.47 mm | 2.76 | **+25.7 %** | sec. 8.1 table; sec. 17 |
+| deposit area | 15.40 mm² | 13.43 | **+14.7 %** | sec. 8.1 |
+| fused area below plate | 12.60 mm² | 10.08 | **+25 %** | sec. 17 |
+| d/w (derived) | 0.436 (3.37/7.73) | 0.377 (2.80/7.42, same plane) | **+15.5 %** | derived |
+
+**CORRECTIONS to the user's statement:**
+- **Width +4.5 %** is Ou's 7.73 against 7.40. Against sec. 8's 7.42 it is +4.2 %, and the original
+  Erratum 7 reading was +5 % (7.66/7.30). The bar is the smallest of these, **+4.2 %**: stricter,
+  and adopted.
+- **"Ou d/w 0.454"** divides Ou's depth by the macrograph's width (3.37/7.42). Ou's own d/w is
+  0.436 (3.37/7.73), +15.5 % against the macrograph at the same plane. The bar is +15 % either way.
+  So at the 0.25 mm plane (macrograph 0.394) the model needs **0.335 < d/w < 0.453**.
+- Ou's widths are at the plate surface; the model's is at the 0.25 mm plane against 7.10. Each is
+  compared like-for-like with the macrograph.
+
+**Standing position** (production, t = 1.50208 s, 1585 K). It is NOT converged: depth, d/w and
+fused area are still rising (sec. 23.2), so this is provisional, not a verdict.
+
+| metric | model | error | bar | |
+|---|---|---|---|---|
+| crown | 3.083 mm | +11.7 % | 25.7 % | PASS (it is the top of the drainage pile) |
+| deposit area, mean section over the travel | 13.13 mm² | -2.2 % | 14.7 % | PASS on mass |
+| deposit area, at the pile (x = -1.25) | 17.24 mm² | +28.4 % | 14.7 % | FAIL as a section |
+| penetration | 2.295 mm widest plane (2.340 deepest column) | -18.0 % (-16.4 %) | 20.4 % | PASS, thin, still rising |
+| width | 7.776 mm | +9.5 % | 4.2 % | FAIL |
+| fused area | 13.25 mm² | +31.4 % | 25 % | FAIL, rising |
+| d/w | 0.295 | -25.1 % | 15.5 % | FAIL |
+
+**CORRECTIONS:**
+- **Deposit area is not "-8 %".** That came from the 12.4 mm² mean section, which sec. 23.2
+  corrects to 13.13. The macrograph is ONE steady section, and the model has no steady section:
+  planes run from 7.15 to 17.24 mm². So the mean passes and the pile fails, and the metric is
+  strictly undetermined until a uniform bead exists.
+- **Penetration is -18.0 % (widest plane) or -16.4 % (deepest column), not -14 %.**
+- **The user's list omitted d/w: FAIL at -25.1 %.**
+
+**No r_b satisfies the criterion (user's claim; checked independently).** The method:
+- take the cloud sweep's 0.6 s values at 1585 K for r_b 1.3 / 2.0 / 3.0;
+- scale each to the converged state with r_b 2.0's 0.6 -> 1.502 s growth factors (width x1.0446,
+  depth x1.4470, fused area x1.5887; the user's method, extended to depth and area);
+- interpolate linearly in r_b within the swept 1.3-3.0 mm.
+
+| bar | r_b that passes, scaled | r_b that passes, unscaled 0.6 s |
+|---|---|---|
+| width < 4.5 % | >= 2.49 | 2.04-2.96 |
+| fused area < 25 % | >= 2.20 | <= 2.37 |
+| penetration < 20 % | <= 2.12 | none |
+| d/w < 15 % | <= 1.43 | none |
+| ALL | **none** | **none** |
+
+- **The user's arithmetic holds:** 2.49 / 2.20 / 2.12 are reproduced. Width and depth are
+  mutually exclusive, and d/w makes it worse: it needs r_b <= 1.43 against width's >= 2.49.
+- **The conclusion does not depend on the scaling:** unscaled, no r_b passes either.
+- **The scaling is untested, and the margin is a few percent.** Only r_b 2.0 ran past 0.6 s. At
+  r_b 2.3 (between 2.12 and 2.49) the scaled values are width 7.559 (+6.5 %) and depth 2.156
+  (-23.0 %). Both would pass only if, at r_b 2.3, the width growth factor were >= 1.9 % lower and
+  the depth growth factor >= 3.9 % higher than at r_b 2.0. That is not excluded by data, but
+  nothing suggests it, and d/w (<= 1.43) is out of reach in any case.
+
+**Consequence.** The criterion requires a PHYSICS change that raises d/w, not a parameter fit.
+cavC-pinned (heat 1.05 mm deeper) and cavC-klam (laminar k) are the live candidates. Neither
+can pass at 0.6 s, which is not converged. Their job is to show which one moves d/w OFF the
+r_b = 2 line (sec. 8.4 of `cavity-source-design.md`); a converged run of the winner then
+decides the criterion.
