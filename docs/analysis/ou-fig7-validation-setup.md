@@ -1723,3 +1723,88 @@ the platform's sequence: Allwmake -> decomposePar -> mpirun -np 6 laserbeamFoam
 - Archives 6.0 MB each (polyMesh 28 MB uncompressed is most of it; solver
   0.43 MB; 0/ 1.1 MB). Repo record: `cloud/ou7b-sweep/` (provenance,
   SHA256SUMS, Allwmake, README).
+
+## 21. What the cloudHPC API exposes (read 2026-12-10, nothing uploaded or submitted)
+
+Sources: docs.cloudhpc.cloud (API-v2, APIKEY, API-INTRODUCTION, storage, simulation,
+billing, errors, monitor, executions, scalability, account) and the vendor's own
+clients, whose code gives the field names the docs omit: github.com/CFD-FEA-SERVICE/
+cloudHPC-pythonSDK (client.py, simulations.py, storage.py, models.py) and
+CloudHPC/exampleAPI (cloudHPCexec bash + .py). The full Swagger spec is login-gated
+(cloud.cfdfeaservice.it/en/catuser/view-api) and was not read.
+
+**API basics.** Base https://cloud.cfdfeaservice.it/api/v2, header `X-API-Key`;
+`{"response": ...}` / `{"errors": [...]}`; 100 calls/hour on free accounts. **The docs
+warn the API "may not be available on the FREE plan (i.e. while using the initial 300
+vCPU Hours)" and access is enabled by contacting support.** Upload = POST
+/storage/upload-url {dirname, filename, contentType} -> PUT raw bytes -> DELETE
+/user/delete-cache; an archive whose name equals its single top folder unpacks to that
+folder. Submit = POST /simulation/add {cpu, ram, script, folder, [mesh], [nopre]}
+(response = the simulation id; there is NO create-without-start: a submission goes
+straight to PENDING). Status GET /simulation/view-short/{id}: status (10/20/30/40/50/60),
+idate, edate, **cpu_hrs, cost, ip_address**. Stop PUT /simulation/stop/{id}
+{"signal": "SIGTSTP"} (soft, keeps results) / "SIGINT" (hard, DELETES results).
+Results land in the storage folder as OPENFOAM-solution.tar.gz etc. at the end, every
+10 h, or on PUT /simulation/sync/{id}; download = /storage/view-by-path -> id ->
+/storage/view-url/{id} -> mediaLink. Storage is deleted 60 days after creation.
+
+**The four questions:**
+1. **Cores per job: yes** -- `cpu` (catalogue GET /simulation/view-cpu) and a RAM/instance
+   type `ram` (GET /simulation/view-ram): standard (4 GB/vCPU, **hyper-threaded**),
+   highmem, highcpu (1 GB/vCPU), **highcore (2 GB/vCPU, "multi-core, no
+   hyper-threading")**, hypercpu, hypercore (premium cores), basegpu. **Which node:
+   only an `ip_address` per job** (no hostname/instance id/instance type beyond cpu+ram).
+2. **Separate nodes: documented as yes, at the VM level** -- "Every simulation runs on a
+   dedicated virtual machine with a fixed-size hard disk"; REG machines are "dedicated to
+   your analysis until it ends". Whether two VMs share a physical host is NOT documented
+   (normal for cloud). Distinct `ip_address` values for concurrent jobs would confirm
+   separate VMs; nothing exposes the host.
+3. **Compilation: not billed separately -- it is billed as run time.** "The instance is
+   billed for the whole time it runs, regardless of how its resources are used." The
+   root Allwmake runs on the job's instance before the solver, so compile time costs
+   cpu x compile-hours (~0.1 h x 6 = ~0.6 vCPU-h per case at our 228 s single-core build).
+4. **Consumption: per job, `cpu_hrs` and `cost` (euro) on the simulation view; final
+   figures "based on the actual consumption measured at the end of the run".
+   Remaining free balance: NO endpoint** in the docs, the SDK or the example clients
+   (the UI dashboard shows monthly usage only). Track it ourselves:
+   `results/cloudhpc-submissions.log` + the jobs' cpu_hrs.
+
+**Consequences for the plan:**
+- The local thrash (fded678: 0.79 combined) came from TWO jobs on ONE set of 6 physical
+  cores. On cloudHPC each job gets its own VM, so the packing risk the user raised is
+  not the documented behaviour. **But the same SMT trap exists INSIDE one job: a
+  'standard' 6-vCPU instance is hyper-threaded, plausibly 3 physical cores x 2 threads.
+  Use `highcore` (no hyper-threading; 6 vCPU = 6 cores, 12 GB).** The preheat850-alone
+  measurement of s/step settles it either way.
+- **ESI v2506 is not in any script list read** (docs: openFoam-of13, openFoam-v2412,
+  openFoam-of12; SDK README example openFoam-v2406). The exact string must come from GET
+  /simulation/view-scripts (free) or the vendor, who confirmed v2506 exists.
+- **decomposeParDict is rewritten by the platform** ("automatically updates your
+  decomposeParDict file to match the number of vCPU"; its examples show only scotch and
+  hierarchical with `#Automatic updated by cloudHPC`). Whether `method simple` survives
+  is NOT documented. If it became scotch, the y-mirror symmetry CLAUDE.md protects would
+  be lost. Candidate fix (not applied; the verified archives are unchanged): ship
+  `method hierarchical; hierarchicalCoeffs { n (6 1 1); order xyz; }`, which is the same
+  x-slab split as simple (6 1 1) and is a method they name. Check the downloaded
+  log.decomposePar / processor sizes after the first run regardless.
+- **Compile step semantics**: the root Allwmake runs first, then "each subfolder's
+  Allwmake, or wmake if none". Our only extra subfolder is `solver/` (no Make/, no
+  Allwmake). If the platform runs a bare wmake there it fails harmlessly or noisily;
+  undocumented. Candidate fix: a no-op `solver/Allwmake`.
+- **Spot vs regular**: the docs say REG is the default, the SDK says spot unless
+  `nopre=1`. tools/cloudhpc.py always sends `nopre` explicitly (regular unless --spot): a
+  spot reboot mid-run would cost the hours and the result.
+
+**tools/cloudhpc.py** (stdlib only): catalog / storage / jobs / status / wait / estimate
+(free) ; upload (no vCPU-h) ; **submit (bills: prints the estimate and the exact
+--confirm phrase, refuses without it, asks again on a terminal, appends to
+results/cloudhpc-submissions.log)** ; stop / sync ; download + unpack into
+cases/ou-steel/NAME (bundle's constant/system/0 + downloaded .gz time directories +
+log.laserbeamFoam at the root + other logs in cloud-logs/; refuses to overwrite).
+Tested offline: estimate (preheat850 at 0.30 s/step: 5.1 h, 30.6 vCPU-h), the submit
+guard (no/wrong phrase, missing --ram), key masking (****WXYZ, also scrubbed from error
+text), and unpack of the clean-verification output -> section_shape and energy_audit run
+on it. energy_audit now also parses the `h constant 8.4` Function1 form OpenFOAM writes
+back into 0/T (the bundles have no hand-written initial/); smoke5's audit is unchanged.
+Side observation: at 850 K the preheated plate loses ~41 W through walls and surface
+(vs ~3 W at 300 K), 2.4 % of the 1740 W input.

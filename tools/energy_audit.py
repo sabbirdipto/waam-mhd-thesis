@@ -186,8 +186,10 @@ def read_props():
     for w in ("substrateBottom", "farField", "plateEnds"):
         m = re.search(w + r"\s*\{([^}]*)\}", t0)
         if m and "externalWallHeatFlux" in m.group(1):
-            walls[w] = (float(re.search(r"\bh\s+uniform\s+([0-9eE+.-]+)", m.group(1)).group(1)),
-                        float(re.search(r"\bTa\s+uniform\s+([0-9eE+.-]+)", m.group(1)).group(1)))
+            # 'uniform 8.4' (hand-written initial/) or 'constant 8.4' (the Function1
+            # form OpenFOAM writes back, e.g. setFields' 0/T in the cloud bundles)
+            walls[w] = (float(re.search(r"\bh\s+(?:uniform|constant)\s+([0-9eE+.-]+)", m.group(1)).group(1)),
+                        float(re.search(r"\bTa\s+(?:uniform|constant)\s+([0-9eE+.-]+)", m.group(1)).group(1)))
     return d, walls
 
 

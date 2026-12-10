@@ -102,3 +102,13 @@ cases/**/bead_profile_*.csv
 
 # Published papers — copyright, do not commit
 docs/references/papers/
+
+# cloudHPC API credentials (CLAUDE.md HARD RULE): the key lives in $CLOUDHPC_TOKEN or
+# ~/.config/cloudhpc/token, OUTSIDE the repo. These patterns catch a misplaced copy.
+.config/cloudhpc/
+cloudhpc/token
+*cloudhpc*token*
+*cloudhpc*apikey*
+.cfscloudhpc/
+apikey
+*.apikey

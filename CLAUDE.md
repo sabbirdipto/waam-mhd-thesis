@@ -37,6 +37,18 @@ hand-added `arc_lorentz`, `sigma_j_m`, `substrate_L_m`, `gas_*` (caseParameters)
 (transportProperties) and patched U/p_rgh/T. Cases compared with C1 must be
 built by COPYING C1's inputs. `docs/analysis/caseA-ou-swap-al.md` sec. 7.
 
+## HARD RULE — cloudHPC credentials
+
+The cloudHPC API key (cloud.cfdfeaservice.it) is **never committed, never printed in
+full, never pasted into a commit message, a doc, a results file or a log**. It is read
+only from `$CLOUDHPC_TOKEN` or `~/.config/cloudhpc/token` (outside the repo; the paths
+are gitignored as a backstop). If one ever has to be shown, show the **last 4
+characters** only (`tools/cloudhpc.py` masks it as `****abcd`). Never pass it as a
+command-line argument (it would land in shell history and process listings).
+**Every cloudHPC call that costs vCPU-hours needs the user's explicit confirmation**
+(`tools/cloudhpc.py submit` refuses without the exact `--confirm` phrase it prints):
+the free tier is 300 vCPU-h and one 3.0 s run at 6 cores is ~150.
+
 ## PUSH AT EVERY MILESTONE
 
 Not at session end — at every milestone. A commit that sits unpushed exists in
