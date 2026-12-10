@@ -2303,11 +2303,12 @@ The 2.0 s checkpoint (sec. 23.5) is the real gate. DENSE_AT stays 2.49 (writeInt
   ~10 mm of fine mesh ahead of the arc at 3.0 s.
 - **Solver binary unchanged:** built 2026-12-10 14:04:15, 31 s after commit 4a019a1 and before
   the original launch, and not rebuilt since (later solver work was built only in scratch HOMEs).
-- **Known restart artefact.** The solver's owed droplet volume (dropOwed_) is not restart-
-  persistent. The 1.50208 s state owed 164.32 - 58 spheres x 2.787 = ~2.7 mm³, about one
-  droplet. On restart it is forgotten, so the next droplet arrives up to one period (~25 ms) late,
-  and the run ends with at most one droplet less (2.8 mm³ of ~328 mm³ at 3.0 s, 0.8 %). It is
-  recorded, not corrected: no input sets it.
+- **Droplet state survives the restart (CORRECTED after launch).** A first draft of
+  this section said the owed droplet volume was lost on restart. That was WRONG.
+  `<time>/uniform/dropletState` (syncDropletState.H) carries dropOwed, dropImpactEnd and
+  dropNum, and the restart log reads "Droplet state: restored from 1.50208/uniform/dropletState".
+  dropOwed = 8.185e-10 m³ = 0.82 mm³ (0.29 droplet), dropNum 58. That equals expected minus
+  placed, 164.32 - 163.50 mm³: the solver debits the volume actually placed. No artefact.
 
 **Checkpoint at t = 2.0 s (user).** Report:
 - width, depth, d/w and fused area at 1585 and 1745 K, each with its increment per 0.1 s over
