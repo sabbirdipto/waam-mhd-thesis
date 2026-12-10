@@ -1493,3 +1493,65 @@ pool-surface shape, not a frozen bead. For the record, crown / sqrt(A above)
 in its plane is 0.62 (x -3.75: 2.083 / sqrt 11.12) against the macrograph's
 0.75 (2.76 / sqrt 13.43): a flatter section than measured, -17 %. This ratio
 is ours, not a user target.
+
+## 18. The stuck corrector steps diagnosed (epsdiag2, 2026-12-10): bounded, benign
+
+`cases/ou-steel/ou7b-H13enh-epsdiag2`: smoke5 inputs from 0 to 0.0825 s, solver
+4a019a1 (99589cc physics; epsdiag now prints EVERY pass of a step > 20 passes),
+epsdiag every step from 0.0582 s. The trajectory is not bit-identical to smoke5
+(the stuck steps fell at 0.05825, 0.0583, 0.08239 s instead of 0.05826, 0.05828,
+0.08234), but the same events recur and all three were caught, every pass.
+
+**The cell is PURE ARGON that metal has just left.** In all three:
+
+| step | cell (proc 1) | x, y, z (mm) | alpha1 now / old | T / T_old (K) | eps_old | k (guard) | pass 146-151 |
+|---|---|---|---|---|---|---|---|
+| 0.05825 | 9867 | -6.25, +1.75, 1.25 | 1.2e-19 / 2.16e-3 | 1690 <-> 1742 / 1708 | 0.881 | 0.00643 | 2-cycle, d eps +-0.2204, eps 1.000 <-> 0.780 |
+| 0.0583 | 9740 | -6.25, -1.75, 1.25 | 4.7e-19 / 2.19e-3 | 1689 <-> 1743 / 1708 | 0.880 | 0.00643 | 2-cycle, d eps +-0.2314, eps 1.000 <-> 0.769 |
+| 0.08239 | 9873 | -3.25, +1.75, 1.25 | 2.2e-19 / 5.7e-4 | 1712.8 <-> 1714.0 / 1701 | 0.832 | 0.00643 | 2-cycle, d eps +-0.0073, not converging |
+
+The mirror pair at y = +-1.75 mm, the same x and z, is the y-symmetric
+partner of the same event. The cells sit 1.25 mm above the plate, at the top of
+the bead behind the arc (x -6.25 is the bead start; -3.25 is 3 mm behind the
+arc at 0.082 s). Passes 1-3 (1-4) are a different cell directly above
+(z 1.75, alpha 2e-3, eps 0 -> 0.82), which converges normally; the stuck cell
+then holds the max residual for the remaining 147-148 passes.
+
+**Sources reaching it:** none external. arc 0 (8.5e-10 at 0.08239), Joule 0,
+laser 0, Qv ~1e-5, radiation/convection 1e2-1e3 W/m3 (gradAlphaDamper 4e-4 to
+1.3e-2). The cycle is entirely storage (3.3e10 W/m3) against TRHS (-3.3e10 W/m3)
+-- i.e. the latent term itself -- with conduction and convection at 1e8.
+
+**Mechanism: the eps coefficient misses the flux part of the latent source.**
+The update uses L_eff = alpha1 rho1 L1/rho_mix with the END-of-step alpha1
+(~1e-19), so L_eff ~ 1e-10 and the guard sets k = 0.9 cp/(cp dTm) = 0.9/140 =
+0.00643 /K. But T in this cell still responds to its own eps through
+L1 rho1 div(alphaPhi, eps): the metal that LEFT the cell during the step
+(alpha_old 2e-3) carries the cell's eps out through its faces. The update
+therefore sees no latent heat while T sees some: observed dT/d eps = -52/0.22
+= -236 K, so the per-pass gain is k x 236 = 1.5 > 1 at 0.05825 (oscillation
+grows until eps hits the clamp at 1, then locks: the constant 0.2143 residual of
+smoke5's 0.05826), and ~1.0 at 0.08239 (neutral, neither converging nor
+growing: smoke5's 0.08234, growing 1 %/pass, was the same cycle on its way to
+the clamp). A consistent coefficient would include the outflow metal flux,
+L_eff = L1 rho1 (alpha1 + dt sum_out alphaPhi/V)/rho_mix. **Not implemented**
+(candidate fix only).
+
+**Bounded, by construction, and benign:**
+- eps is clamped to [0, 1] every pass, so |d eps| <= 1 and the T swing is at most
+  |dT/d eps| per unit eps; the observed amplitude is +-26 K about ~1716 K in an
+  argon cell. A growing cycle saturates at the clamp: it cannot grow without
+  bound. The ONLY growth seen (smoke5 0.08234) is the approach to that clamp.
+- It does not carry over: the next steps take 8, 6-7, 7 passes (0.05826,
+  0.05831, 0.0824) and the run is normal. The cell's metal is gone, so its eps
+  then has no weight anywhere.
+- Energy: one argon cell (rho cp 845 J/m3 K, 1.25e-10 m3) off by <= 26 K is
+  ~3e-6 J.
+- Frequency: 3 in 0.0825 s here, 4 in 0.6 s in smoke5. Over the 3.0 s run,
+  expect tens; each costs 150 passes of one step.
+Residual risk, stated: amplitude scales with the metal fraction that leaves a
+cell in one step (alpha_old 6e-4 to 2e-3 here); maxCo 0.1 bounds that. A cycle
+in a cell emptied of far more metal would swing T further; none seen.
+
+Decision (user's rule: "if it is benign and bounded, say so and proceed"):
+bounded and benign. Production launched.
