@@ -234,8 +234,9 @@ Steel (Ou 2018 validation, PARKED):
 - **How to time-average the droplet mass and enthalpy** (code gap above).
   DESIGN written 2026-12-10 (`docs/analysis/cavity-source-design.md`): K&B cavity
   r_e = h_e = a = 1.746 mm (s >> h, floor; Errata 13-15), S_V 9.86e10 W/m3; options
-  A/B/C for mass, A recommended (volume-neutral conversion at the surface at 300 K,
-  all of H_d in the cavity). Not implemented; option is the user's call.
+  A/B/C for mass. REVISED to C (sec. 6): A and C deliver the same net 666.5 W
+  (superheat) to the same cylinder; A adds a crust risk. C needs a separate
+  droplet_T_inject_K (T_d 2673 stays FIXED and still defines H_d). Not implemented.
 - **Erratum 6 numbering** (assigned in `ou-errata.md`, confirm).
 - **(Steel, parked) Resolve droplets during the Ou validation, or time-average as Ou does?**
   At Ou's 5 mm/s, droplet spacing is 0.06-0.23 mm at 63 mm/s feed, and

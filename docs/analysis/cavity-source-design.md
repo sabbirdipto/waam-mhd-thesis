@@ -1,6 +1,7 @@
 # Cavity heat source (K&B 1995 / Ou 2018 S_V): numbers and DESIGN
 
-Status (2026-12-10): **design only, no solver code.** The user asked for the
+Status (2026-12-10): **design only, no solver code. RECOMMENDATION REVISED to (C)
+after the user's check -- sec. 6 supersedes sec. 5.** The user asked for the
 design and a recommendation on how mass is added. Option chosen: **open, the
 user's call.** Recommendation in sec. 5.
 
@@ -321,3 +322,81 @@ Context that decides between them:
 - whether the 0.6 s check runs locally after production finishes, or on the
   cloud (~21 vCPU-h; 21.3 of the 300 used so far);
 - the pre-registered expectation for d/w.
+
+
+## 6. REVISION (2026-12-10, user's check): (A) and (C) deliver the same net heat; recommend (C)
+
+**The user's argument, checked.** H_d splits, by the solver's own two-branch cp (this
+integral reproduces the logged H_d to 1 mW: 1648.209 vs 1648.2088 W):
+
+| part | kJ/kg | W at m_dot 8.5327e-4 kg/s |
+|---|---|---|
+| solid 300 -> 1585 K | 766.74 | 654.24 |
+| mushy 1585 -> 1725 K (blend) | 109.78 | 93.67 |
+| latent | 274.00 | 233.80 |
+| **to the liquidus** | 1150.52 | **981.71 (59.6 %)** |
+| **superheat 1725 -> 2673 K** | 781.11 | **666.50 (40.4 %)** |
+
+In (A) the cavity releases 1648.2 W and the 300 K mass consumes 981.7 W of it reaching the
+liquidus; in (C) the cavity releases 666.5 W and the mass arrives already molten. **Net heat
+beyond melting the new metal: 666.5 W in both.** Sec. 4C's "only 40 % of the contrast" was
+WRONG: 40 % is (C)'s share of H_d, not of the heat that reaches the plate. Relative to
+smoke5 (spheres at 2673 K carrying all of H_d at the surface), BOTH options relocate
+effectively the superheat, 666.5 W (38 % of the arc's 1739.8 W), into the cylinder. That is
+the real size of the lever, whichever option is built.
+
+**Does the overlap of the mass disc and the cavity change the 981.7 W bookkeeping? No --
+the totals are scalar sums.** It changes only where the 981.7 W comes from. By
+superposition, A = C + [ +981.7 W uniform in the cylinder, -981.7 W in the surface layer
+of the same disc ], a short vertical dipole. Steady half-space conduction (uniform k,
+insulated top, no flow, no phase change; ratios are independent of k), dipole as a
+percentage of the arc + C-cavity field:
+
+| point | surface layer 0.25 mm | 0.5 mm |
+|---|---|---|
+| axis, depth 0.25 mm | **-17.0 %** | -15 % |
+| axis, depth 1.0 mm | +1.5 % | +0.9 % |
+| axis, depth 1.75 mm (cylinder bottom) | **+7.4 %** | +7.0 % |
+| axis, depth 2.8 mm (target penetration) | **+4.4 %** | +4.2 % |
+| axis, depth 4.0 mm (plate bottom) | +2.5 % | +2.4 % |
+| surface, r 2.67 mm / 3.71 mm | -3.3 % / -1.4 % | -3.0 % / -1.4 % |
+
+So the overlap means the cancellation is partial: the cavity's top layer feeds the
+deposit locally (the surface cell holds ~14 % of each column's cavity power, the next
+cell ~29 %), and (A) ends up a few percent HOTTER than (C) at depth and cooler at the
+surface on the axis. The "upward flow against the purpose" is real but it does not
+reduce (A)'s deep heating below (C)'s; it cools (A)'s surface. Caveats: linear,
+steady, no Marangoni or advection (Pe ~ 2 at 8.3 mm/s); for scale only.
+
+**Crust risk in (A): real, by bistability.** Over the disc r <= a the deposit needs
+1.03e8 W/m^2 to reach the liquidus; the arc's PEAK flux is 6.92e7 W/m^2 and it puts only
+551 W inside r <= a, so ~430 W must come up from the cavity through the top cell. Through
+LIQUID (k 304 enhanced) that takes 148 K/mm: easily sustained. Through SOLID H13 (k 30.4)
+it takes 1478 K/mm: one 0.5 mm cell holds a ~740 K drop, so with ~2300 K liquid beneath,
+the lid's top sits near 1560 K, below the 1585 K solidus -- a SELF-SUSTAINING solid lid,
+Darcy-immobilised (darcy_A 1.6e11), which also stops Marangoni flow at the surface. (A)
+starts on a 300 K plate with 300 K metal, i.e. on the crust branch. The per-step mixing
+itself is harmless (~0.5 K per surface cell per step). A crust would change d/w for the
+WRONG reason (no surface spreading), confounding exactly the measurement the cavity is
+meant to test.
+
+**Revised recommendation: (C).** Same net heat (666.5 W) in the same cylinder; (A)'s
+dipole adds only ~4-7 % at depth, which does not justify (A)'s cost (~250 lines, direct
+alpha writes, new mass path) or its crust risk. (C) is also the cleanest CONTROLLED
+experiment: relative to smoke5 it changes exactly one thing -- 666.5 W moved from the
+spheres into the cylinder -- with the mass path, momentum, spawn behaviour and every
+artefact identical, so a change in d/w is attributable to heat placement alone.
+
+**(C) implementation note (needed, or it silently breaks the energy budget):** the solver
+derives H_d from `droplet_T_K` (createFields, `cpMetalIntegral(TRef, dropT_)`). Setting
+droplet_T_K = 1725 would make H_d = 981.7 W and the arc 2406 W. (C) therefore needs a
+SEPARATE injection temperature: keep droplet_T_K = 2673 (T_d stays FIXED, CLAUDE.md; it
+still defines H_d and P_arc = 1739.79 W), add e.g. `droplet_T_inject_K 1725`, and set
+P_cav = rho V_dot [h(T_d) - h(T_inject)] = 666.50 W by the same cpMetalIntegral. Budget:
+I U eta = P_arc 1739.79 + spheres rho V_dot h(T_inject) 981.71 (logged hNew, converging
+as now) + P_cav 666.50 = 3388.00 W. Proof obligations T1, T2, T3, T5 of sec. 3.3 apply
+unchanged (T4: mass path unchanged, check only that the placed volume matches smoke5).
+The cavity geometry and discretisation (secs. 3.1-3.2) are unchanged.
+
+(A) stays documented as the faithful closure of the time-averaged mass/enthalpy code gap;
+nothing here argues for it as the cavity test.
