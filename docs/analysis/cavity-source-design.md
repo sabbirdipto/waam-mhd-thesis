@@ -400,3 +400,30 @@ The cavity geometry and discretisation (secs. 3.1-3.2) are unchanged.
 
 (A) stays documented as the faithful closure of the time-averaged mass/enthalpy code gap;
 nothing here argues for it as the cavity test.
+
+## 7. Why droplet_T_inject_K must be a separate key: the silent path (user, 2026-12-10)
+
+createFields.H (Ou block, ~lines 540-590) DERIVES the arc power at runtime:
+ouHspec = cpMetalIntegral(TRef, droplet_T_K) + LatentHeat1, arcHd_ = rho1*Vdot*ouHspec,
+arcPower_ = I*U*eta - arcHd_. Its two guards -- arc_Hd_W (within 0.1 % of arcHd_) and
+arc_power_W (within 0.1 % of arcPower_) -- compare the case files against that SAME
+derivation. So:
+- **hand-editing** droplet_T_K to 1725 trips both checks and aborts loudly -- safe;
+- **regenerating** the case with T_d = 1725 writes arc_Hd_W 981.7 and arc_power_W 2406.3
+  itself, both checks pass, and the run proceeds SILENTLY with 38 % too much arc power
+  (1739.8 -> 2406.3 W).
+
+A separate `droplet_T_inject_K` is therefore the only form of option (C) in which the
+existing guard still protects us: droplet_T_K stays 2673 K and keeps defining H_d and the
+arc power; the spheres take their temperature from the new key; P_cav is
+rho*Vdot*[h(T_d) - h(T_inject)]. **Generator guard added** (`tools/make_waam_case.py`,
+after the Ou overrides): it refuses any OU_DROP_T other than the decided 2673 K unless
+OU_TD_OVERRIDE equals the new value, with a message that it would rewrite arc_power_W past
+the solver's check. Tested on the guard block in isolation: 2673 passes; 1725 refused;
+1725 with OU_TD_OVERRIDE=1725 passes. (The generator also lacked `import os`; added.)
+
+**Stale comment fixed in the same function** (createFields.H, arc_eta read): it said "the
+decided value is 0.67 (Ou 2018)"; the cases run 0.77 and CLAUDE.md decides 0.77 with 0.67
+as the sensitivity. Now states 0.77 decided, 0.67 (and 0.70/0.86) sensitivity, with the
+Haelsig reason. Comment-only: no recompile (the production run is live; the next build
+picks it up, and its behaviour is unchanged because arc_eta is REQUIRED, never defaulted).

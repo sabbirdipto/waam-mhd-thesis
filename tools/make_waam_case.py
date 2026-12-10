@@ -31,7 +31,7 @@ USAGE
     python3 make_waam_case.py            # build
     python3 make_waam_case.py --force    # overwrite an existing case
 """
-import re, shutil, sys
+import os, re, shutil, sys
 from pathlib import Path
 
 # ============================================================ parameters
@@ -319,6 +319,26 @@ if OU_STEEL:
     WIRE_D  = 2.0*OU_WIRE_R
     WIRE_V  = OU_AD*TRAVEL/(3.141592653589793*OU_WIRE_R**2)   # implied feed
     DROP_R, DROP_V, DROP_T = OU_DROP_R, OU_DROP_V, OU_DROP_T
+    # GUARD (2026-12-10). droplet_T_K is NOT only the droplets' temperature: the
+    # solver DERIVES the arc power from it at runtime (createFields.H Ou block:
+    # Hd = rho*Vdot*[int cp dT (TRef -> droplet_T_K) + L], arcPower_ = I*U*eta - Hd).
+    # Its two cross-checks (arc_Hd_W, arc_power_W) only compare the case against
+    # that same derivation. Hand-editing droplet_T_K trips them and aborts loudly;
+    # REGENERATING with a different T_d writes matching arc_Hd_W/arc_power_W, both
+    # checks pass, and the run proceeds silently with the wrong arc power: at
+    # T_d = 1725 K (the liquidus) Hd falls 1648.2 -> 981.7 W and the arc rises
+    # 1739.8 -> 2406.3 W, +38 %. T_d 2673 K is FIXED (CLAUDE.md). To inject the
+    # spheres at another temperature use a SEPARATE key (droplet_T_inject_K, cavity
+    # option C, docs/analysis/cavity-source-design.md sec. 6/7), which leaves T_d,
+    # Hd and the arc power -- and so the existing guard -- untouched.
+    OU_TD_DECIDED = 2673.0
+    if OU_DROP_T != OU_TD_DECIDED and os.environ.get("OU_TD_OVERRIDE") != f"{OU_DROP_T:g}":
+        sys.exit(f"ERROR: OU_DROP_T = {OU_DROP_T:g} K, not the decided {OU_TD_DECIDED:g} K. "
+                 f"droplet_T_K sets H_d and therefore the ARC POWER (I*U*eta - Hd); "
+                 f"regenerating would rewrite arc_power_W past the solver's cross-check. "
+                 f"To move the injection temperature use droplet_T_inject_K. If a new "
+                 f"T_d is really decided, set OU_TD_OVERRIDE={OU_DROP_T:g} and record "
+                 f"the decision and the new arc power in the case PROVENANCE.")
 # --- half or full domain --------------------------------------------------
 # "half"  y from 0 to +25 mm, a symmetryPlane at y = 0. Half the cells, so
 #         half the cost. VALID ONLY for B = 0 or B along y.

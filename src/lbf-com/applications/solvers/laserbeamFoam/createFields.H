@@ -523,8 +523,11 @@ if (arcOn)
         // Ou 2018 Figs. 7-8 on ONE condition and then held fixed to predict
         // the others.
         arc_rb_  = readScalar(arcDict.lookup("arc_rb_m"));
-        // REQUIRED. It used to default to 0.77 (Ou 2021); the decided value
-        // is 0.67 (Ou 2018), so a silent default would now be the wrong one.
+        // REQUIRED, no default. DECIDED 0.77, sensitivity 0.67 (and 0.70/0.86):
+        // Ou 2018's 0.67 lies below every calorimetric GMAW eta in its own
+        // citation, and Haelsig 2015's measured band centres on 0.77
+        // (docs/analysis/eta-haelsig-decision.md; Erratum 8). Comment corrected
+        // 2026-12-10: it used to say "the decided value is 0.67", the opposite.
         arc_eta_ = readScalar(arcDict.lookup("arc_eta"));
         arcU_    = readScalar(arcDict.lookup("arc_voltage_V"));
         // REQUIRED here even though the pressure block treats it as optional:
