@@ -2268,3 +2268,58 @@ melt-pool Peclet ≈ 200). The secant fallback written into 7.2 becomes the corr
 **r_b is NOT fitted.** The fit is held until the depth mechanism is resolved by cavC-pinned /
 cavC-klam plus the converged baseline (sec. 23.5). Fitting now would hide a physical shortfall
 inside a parameter that is supposed to be a physical arc radius.
+
+### 23.4 The tripwire, fixed (Part 4): DISABLED for the restart, and off by default
+
+`tools/watch_wfuse.sh` live mode now defaults to `TRIP_W=off`. It is armed only by setting TRIP_W
+explicitly, and it then tests the PRIMARY isotherm's w column, which since sec. 23.1 is w@1585.
+
+**Why disabled rather than re-pointed at w@1585:**
+- **The test time has already passed.** TRIP_T = 1.5 s, and the restart starts at 1.50208 s,
+  so the old 1.5 s test can never apply.
+- **Nothing is left for it to catch.** w@1585 is near-converged (7.68-7.78 mm since 1.0 s).
+  A threshold derived from it, say 7.0 mm, would only catch a collapse. A collapse shows up first
+  in the observables the 2.0 s checkpoint already gates: A above, centroid lag, energy residual.
+- **A single-sample threshold is Fault 2 of erratum P1.** Re-arming one, on any column, repeats
+  the fault.
+
+The 2.0 s checkpoint (sec. 23.5) is the real gate. DENSE_AT stays 2.49 (writeInterval 0.02 from
+2.5 s). New: CHECK_T prints a marker when that write is reconstructed. The end-of-run sentinels
+(SENT_RECON, SENT_DONE) must be newer than the watcher's start, so a restarted case's old
+`log.reconstructPar` no longer ends the watch at once.
+
+### 23.5 Restart to 3.0 s with a checkpoint at 2.0 s (Part 5)
+
+**Pre-launch checks:**
+- **writeControl is `adjustableRunTime`**, but that does NOT protect a restart from an off-grid
+  time (Project erratum P2, tested). So the restart goes through `tools/restart_aligned.sh`:
+  - stage A runs 1.50208 -> 1.6 s with writeInterval 0.09792 and writes 1.6;
+  - stage B restarts from 1.6 with writeInterval 0.1, giving writes at 1.7 ... 3.0 on the
+    absolute grid;
+  - DENSE_AT 2.49 then lands the 0.02 s writes on 2.5, 2.52, ... (1.6 + k x 0.02).
+- **controlDict:** stopAt writeNow -> endTime; startFrom startTime -> latestTime; endTime 3.
+- **The arc stays on the plate.** x = -5 + 8.3 t mm is 19.9 mm at 3.0 s. The 0.5 mm core spans
+  cell centres -11.75 .. 32.75 mm, and the plate (plateEnds wall) runs to x = 40 mm. That leaves
+  ~10 mm of fine mesh ahead of the arc at 3.0 s.
+- **Solver binary unchanged:** built 2026-12-10 14:04:15, 31 s after commit 4a019a1 and before
+  the original launch, and not rebuilt since (later solver work was built only in scratch HOMEs).
+- **Known restart artefact.** The solver's owed droplet volume (dropOwed_) is not restart-
+  persistent. The 1.50208 s state owed 164.32 - 58 spheres x 2.787 = ~2.7 mm³, about one
+  droplet. On restart it is forgotten, so the next droplet arrives up to one period (~25 ms) late,
+  and the run ends with at most one droplet less (2.8 mm³ of ~328 mm³ at 3.0 s, 0.8 %). It is
+  recorded, not corrected: no input sets it.
+
+**Checkpoint at t = 2.0 s (user).** Report:
+- width, depth, d/w and fused area at 1585 and 1745 K, each with its increment per 0.1 s over
+  the last 0.5 s;
+- the full per-plane A(x) and crown profile, and whether the x ≈ -1.25 pile has grown, spread or
+  stabilised;
+- total deposited volume against the case's wire rate;
+- energy residual and iteration-cap hits.
+
+STOP and report instead of continuing if any of these holds:
+- any plane's A above > ~20 mm²;
+- deposit centroid lag > 2.5 mm;
+- energy residual outside -2.5 .. -3.5 %.
+
+Otherwise continue to 3.0 s.

@@ -10,7 +10,18 @@
 #                 penetration.py and section_shape.py (crown, fused area, ratios),
 #                 corrector pass histogram, energy audit with the z = 0 split.
 #   MODE live     per write: reconstruct it, section_shape headline (d/w);
-#                 tripwire TRIP_W mm at TRIP_T s; dense writes from DENSE_AT.
+#                 optional tripwire (TRIP_W mm at TRIP_T s; OFF by default,
+#                 Project erratum P1); CHECK_T marks a checkpoint write;
+#                 dense writes from DENSE_AT.
+# The fusion isotherm is NOT set here: section_shape/pool_width read it from the
+# case's PROVENANCE.txt VALIDATION TARGET line (1585 K for all-H13 cases since
+# 2026-12-11, setup doc sec. 23.1), so the w column follows that line.
+# RESTARTS (2026-12-11): the end-of-run sentinels must be NEWER than this
+# watcher's start, or a restarted case's old logs end the watch at once.
+#   SENT_RECON (default log.reconstructPar)            live mode stops when it appears
+#   SENT_DONE  (default log.postProcess.cellVolumes)   final mode starts when it appears
+# tools/restart_aligned.sh writes log.reconstructPar.restart and log.restart.done;
+# pass those names when watching a restart.
 # Output goes to OUT (a file), so the result survives the session that started it.
 #   setsid nohup bash tools/watch_wfuse.sh <case> interim results/x.txt &
 set -uo pipefail
@@ -31,6 +42,10 @@ mkdir -p "$(dirname "$OUT")"
 # with '> OUT' it reopened it O_TRUNC and erased every line written before
 # pool_width ran (the header, 'Allrun finished', the death banner).
 : > "$OUT"
+START=$(date +%s)
+SENT_RECON=${SENT_RECON:-log.reconstructPar}
+SENT_DONE=${SENT_DONE:-log.postProcess.cellVolumes}
+fresh() { [ -f "$1" ] && [ "$(stat -c %Y "$1")" -ge "$START" ]; }
 {
 echo "watch_wfuse $MODE  case $CASE  started $(date)"
 # Launched alongside Allrun, the watcher used to grep the log while blockMesh was
@@ -56,8 +71,14 @@ elif [ "$MODE" = live ]; then
     #     reconstructs and the final watcher reports).
     #   DENSE_AT: from this solver time, writeInterval 0.02 (output only;
     #     runTimeModifiable). 2.49 so the switch lands before the 2.5 write.
-    TRIP_T=${TRIP_T:-1.5}; TRIP_W=${TRIP_W:-5.5}; DENSE_AT=${DENSE_AT:-2.49}
-    echo "live: tripwire w fuse < $TRIP_W mm at t = $TRIP_T s -> stopAt writeNow; writeInterval 0.02 from t >= $DENSE_AT s"
+    # TRIPWIRE OFF BY DEFAULT (2026-12-11, Project erratum P1): the 5.5 mm @1745 K
+    # test fired on the H13 production run on a 0.46 mm write-to-write dip, on an
+    # isotherm 20 K above the metal's liquidus. A single-sample threshold on a
+    # metric with that scatter is not a gate. Set TRIP_W (mm, on the PRIMARY
+    # isotherm's w column) explicitly to arm it.
+    TRIP_T=${TRIP_T:-1.5}; TRIP_W=${TRIP_W:-off}; DENSE_AT=${DENSE_AT:-2.49}; CHECK_T=${CHECK_T:-none}
+    if [ "$TRIP_W" = off ]; then echo "live: tripwire OFF"; else echo "live: tripwire w < $TRIP_W mm at t = $TRIP_T s -> stopAt writeNow"; fi
+    echo "live: writeInterval 0.02 from t >= $DENSE_AT s; checkpoint marker at t = $CHECK_T s; sentinel $SENT_RECON (newer than $(date -d @$START))"
     until [ -d processor0 ] && [ -n "$(now)" ]; do sleep 30; done
     [ -f 0/Cx ] || postProcess -func writeCellCentres -time 0 > log.cellCentres.live 2>&1
     [ -f 0/V ]  || postProcess -func writeCellVolumes -time 0 > log.cellVolumes.live 2>&1
@@ -66,17 +87,22 @@ elif [ "$MODE" = live ]; then
     dense=0; seen=" "
     while :; do
         died && { echo "*** RUN DIED at t = $(now) s: $(grep -m1 -oE "$DEATH" "$L") ***"; break; }
-        [ -f log.reconstructPar ] && { echo "Allrun reconstructing: live monitor ends $(date)"; break; }
+        fresh "$SENT_RECON" && { echo "run reconstructing ($SENT_RECON): live monitor ends $(date)"; break; }
         tn=$(now)
         for t in $(ls processor0 | grep -E '^[0-9]+(\.[0-9]+)?$' | sort -g); do
             case "$seen" in *" $t "*) continue;; esac
+            # already reconstructed before this watcher started (a restart): skip
+            if [ -f "$t/T" ] && [ "$(stat -c %Y "$t/T")" -lt "$START" ]; then seen="$seen$t "; continue; fi
             awk -v a="$t" -v b="$tn" 'BEGIN{exit !(a > 0 && b > a + 1e-4)}' || continue
-            [ -f log.reconstructPar ] && break
+            fresh "$SENT_RECON" && break
             reconstructPar -time "$t" > log.reconstructPar.live 2>&1 || { echo "reconstructPar $t failed"; continue; }
             seen="$seen$t "
             row=$(python3 "$TOOLS/section_shape.py" --table="$t" 2>/dev/null | awk -v t="$t" '$1 ~ /^[0-9.]+$/ && ($1 - t)^2 < 1e-12')
             echo "$(date +%m-%d_%H:%M) $row"
-            if awk -v a="$t" -v b="$TRIP_T" 'BEGIN{exit !((a - b)^2 < 1e-12)}'; then
+            if awk -v a="$t" -v b="$CHECK_T" 'BEGIN{exit !(b != "none" && (a - b)^2 < 1e-12)}'; then
+                echo "*** CHECKPOINT WRITE t = $t s reconstructed $(date) ***"
+            fi
+            if [ "$TRIP_W" != off ] && awk -v a="$t" -v b="$TRIP_T" 'BEGIN{exit !((a - b)^2 < 1e-12)}'; then
                 w=$(echo "$row" | awk '{print $12}')
                 if awk -v w="$w" -v m="$TRIP_W" 'BEGIN{exit !(w < m)}'; then
                     foamDictionary -entry stopAt -set writeNow system/controlDict > /dev/null
@@ -111,7 +137,7 @@ else
     # On a death Allrun still reconstructs and writes cell volumes; give it
     # up to 30 min to do so before reading whatever is there.
     dead_for=0
-    until [ -f log.postProcess.cellVolumes ]; do
+    until fresh "$SENT_DONE"; do
         if died; then
             [ $dead_for -eq 0 ] && echo "RUN DIED at t = $(now); waiting for Allrun to reconstruct"
             [ $dead_for -ge 1800 ] && { echo "no reconstruction after 30 min"; break; }
