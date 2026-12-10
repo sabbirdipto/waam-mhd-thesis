@@ -7,7 +7,10 @@
 #                 pool_width.py on every write, a PLATEAU verdict on
 #                 'w fuse max' over the last 0.5 s of simulated time, and
 #                 deposit_area.py (A(x), pool length, backward drift),
-#                 penetration.py and section_shape.py (crown, fused area, ratios).
+#                 penetration.py and section_shape.py (crown, fused area, ratios),
+#                 corrector pass histogram, energy audit with the z = 0 split.
+#   MODE live     per write: reconstruct it, section_shape headline (d/w);
+#                 tripwire TRIP_W mm at TRIP_T s; dense writes from DENSE_AT.
 # Output goes to OUT (a file), so the result survives the session that started it.
 #   setsid nohup bash tools/watch_wfuse.sh <case> interim results/x.txt &
 set -uo pipefail
@@ -45,6 +48,50 @@ if [ "$MODE" = densify ]; then
     done
     foamDictionary -entry writeInterval -set 0.02 system/controlDict > /dev/null \
         && echo "writeInterval 0.1 -> 0.02 at solver t = $(now) s, $(date)"
+elif [ "$MODE" = live ]; then
+    # (user, 2026-12-10) d/w at EVERY write while the run goes; the
+    # pre-registered tripwire; dense writes for the plateau window.
+    #   TRIP_T/TRIP_W: at the TRIP_T write, if w fuse @ the fit isotherm is
+    #     below TRIP_W mm, set stopAt writeNow (state saved, Allrun then
+    #     reconstructs and the final watcher reports).
+    #   DENSE_AT: from this solver time, writeInterval 0.02 (output only;
+    #     runTimeModifiable). 2.49 so the switch lands before the 2.5 write.
+    TRIP_T=${TRIP_T:-1.5}; TRIP_W=${TRIP_W:-5.5}; DENSE_AT=${DENSE_AT:-2.49}
+    echo "live: tripwire w fuse < $TRIP_W mm at t = $TRIP_T s -> stopAt writeNow; writeInterval 0.02 from t >= $DENSE_AT s"
+    until [ -d processor0 ] && [ -n "$(now)" ]; do sleep 30; done
+    [ -f 0/Cx ] || postProcess -func writeCellCentres -time 0 > log.cellCentres.live 2>&1
+    [ -f 0/V ]  || postProcess -func writeCellVolumes -time 0 > log.cellVolumes.live 2>&1
+    python3 "$TOOLS/section_shape.py" --table=-1 2>&1 | sed -n 1,5p
+    echo "  (one headline row per write, columns as in tools/section_shape.py; d/w is THE diagnostic)"
+    dense=0; seen=" "
+    while :; do
+        died && { echo "*** RUN DIED at t = $(now) s: $(grep -m1 -oE "$DEATH" "$L") ***"; break; }
+        [ -f log.reconstructPar ] && { echo "Allrun reconstructing: live monitor ends $(date)"; break; }
+        tn=$(now)
+        for t in $(ls processor0 | grep -E '^[0-9]+(\.[0-9]+)?$' | sort -g); do
+            case "$seen" in *" $t "*) continue;; esac
+            awk -v a="$t" -v b="$tn" 'BEGIN{exit !(a > 0 && b > a + 1e-4)}' || continue
+            [ -f log.reconstructPar ] && break
+            reconstructPar -time "$t" > log.reconstructPar.live 2>&1 || { echo "reconstructPar $t failed"; continue; }
+            seen="$seen$t "
+            row=$(python3 "$TOOLS/section_shape.py" --table="$t" 2>/dev/null | awk -v t="$t" '$1 ~ /^[0-9.]+$/ && ($1 - t)^2 < 1e-12')
+            echo "$(date +%m-%d_%H:%M) $row"
+            if awk -v a="$t" -v b="$TRIP_T" 'BEGIN{exit !((a - b)^2 < 1e-12)}'; then
+                w=$(echo "$row" | awk '{print $12}')
+                if awk -v w="$w" -v m="$TRIP_W" 'BEGIN{exit !(w < m)}'; then
+                    foamDictionary -entry stopAt -set writeNow system/controlDict > /dev/null
+                    echo "*** TRIPWIRE FIRED: w fuse $w mm < $TRIP_W mm at t = $t s; stopAt writeNow set $(date) ***"
+                else
+                    echo "tripwire PASSED: w fuse $w mm >= $TRIP_W mm at t = $t s"
+                fi
+            fi
+        done
+        if [ $dense -eq 0 ] && awk -v t="$(now)" -v d="$DENSE_AT" 'BEGIN{exit !(t >= d)}'; then
+            foamDictionary -entry writeInterval -set 0.02 system/controlDict > /dev/null \
+                && echo "writeInterval 0.1 -> 0.02 at solver t = $(now) s, $(date)"; dense=1
+        fi
+        sleep 120
+    done
 elif [ "$MODE" = interim ]; then
     # 1.5 s written AND the solver already past it, so the write is complete
     until [ -d processor0/1.5 ] && awk -v t="$(now)" 'BEGIN{exit !(t > 1.51)}'; do
@@ -111,6 +158,13 @@ else
     # "still early" from "wrong geometry".
     echo; echo "SECTION SHAPE: CROWN, AREA ABOVE, FUSED AREA BELOW, d/w, DILUTION:"
     python3 "$TOOLS/section_shape.py" 2>&1
+    echo; echo "LATENT-HEAT CORRECTOR: passes per step, and every step that hit the cap:"
+    MAXC=$(foamDictionary -entry MELTING/maxTempCorrector -value system/fvSolution 2>/dev/null || echo 150)
+    awk -v cap="$MAXC" '/^Time = /{if(t!="")f(); t=$3; n=0} /Correcting epsilon1/{n++; last=$NF}
+        function f(){ h[n]++; N++; if(n > cap){ k++; if(k <= 40) printf "  CAP  t %s  passes %d  final max residual %s\n", t, n, last } }
+        END{ if(t!="")f(); printf "  %d steps; histogram (passes:steps):", N; for(i=0;i<=cap+1;i++) if(h[i]) printf " %d:%d", i, h[i]; printf "\n  steps at the cap (> %d passes): %d\n", cap, k+0 }' "$L"
+    echo; echo "ENERGY AUDIT (LATENT=alpha) AND THE SPLIT AT z = 0:"
+    LATENT=alpha ZSPLIT=1 python3 "$TOOLS/energy_audit.py" 2>&1
 fi
 echo "done $(date)"
 } >> "$OUT" 2>&1

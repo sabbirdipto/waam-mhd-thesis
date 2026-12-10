@@ -153,7 +153,8 @@ print(f"  macrograph targets (setup doc sec. 17): crown {TGT['crown'][0]} +- {TG
       f"A above {TGT['above'][0]} mm2, A fus {TGT['below'][0]} +- {TGT['below'][1]} mm2, "
       f"d/w {TGT['dw']:.3f}, dilution {100*TGT['dil']:.1f} %")
 hdr = (f"  {'t':>5}  {'crown':>6} {'x':>6}  {'A above':>7} {'x':>6}  "
-       + "  ".join(f"{'A fus@'+format(l,'g'):>11} {'x':>6} {'env':>6}" for l in LV))
+       + "  ".join(f"{'A fus@'+format(l,'g'):>11} {'x':>6} {'env':>6}" for l in LV)
+       + "  " + "  ".join(f"{'w@'+format(l,'g'):>7} {'d':>6} {'d/w':>6} {'x':>6} {'d/w med':>7}" for l in LV))
 print("\n" + hdr + "\n  " + "-" * (len(hdr) - 2))
 Tenv = None
 last = None
@@ -171,11 +172,23 @@ for t, d in times:
         rb = pick(f"A{l:g}"); eb = max(env.values(), key=lambda r: r[f"A{l:g}"])
         xs_ = f"{rb['x']:6.2f}" if rb[f'A{l:g}'] > 0 else f"{'-':>6}"
         line += f"  {rb[f'A{l:g}']:11.2f} {xs_} {eb[f'A{l:g}']:6.2f}"
+    # d/w (user, 2026-12-10: THE primary diagnostic). In the plane of the
+    # widest fusion at that isotherm, and the median over every plane at least
+    # 80 % as wide (robust to which plane happens to be widest).
+    for l in LV:
+        rw = pick(f"w{l:g}"); wm = rw[f"w{l:g}"]
+        if wm <= 0:
+            line += f"  {0:7.3f} {'-':>6} {'-':>6} {'-':>6} {'-':>7}"; continue
+        dev = sorted(r[f"d{l:g}"] / r[f"w{l:g}"] for r in rows.values() if r[f"w{l:g}"] >= 0.8 * wm)
+        med = dev[len(dev) // 2] if len(dev) % 2 else 0.5 * (dev[len(dev) // 2 - 1] + dev[len(dev) // 2])
+        line += f"  {wm:7.3f} {rw[f'd{l:g}']:6.3f} {rw[f'd{l:g}'] / wm:6.3f} {rw['x']:6.2f} {med:7.3f}"
     print(line)
     last = (t, d, rows, env)
     if want and abs(float(want) - t) < 1e-9:
         break
 
+if last is None:
+    sys.exit(0)                         # header only (no write yet, or --table before the first)
 t, d, rows, env = last
 ax = (x0 + us * t) * 1e3
 print(f"\n  PER PLANE at t = {d.name} s (arc at x = {ax:.2f} mm; planes from the arc start"
@@ -206,4 +219,6 @@ print(f"""
   d/w      d@{L1:g} / w@{L1:g}, this plane; macrograph {TGT['dw']:.3f}
   dil      Afus / (A above + Afus), this plane; macrograph {100*TGT['dil']:.1f} %
   env      Afus from the max T over all saved writes up to t (lower bound on the
-           peak: the solver writes no peak-temperature field)""")
+           peak: the solver writes no peak-temperature field)
+  headline w@K d d/w x: width, depth and d/w in the plane of the widest fusion at K;
+           d/w med: median d/w over every plane >= 80 % of that width""")

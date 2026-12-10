@@ -294,9 +294,12 @@ def main():
     print(hdr)
     print(f"  {'s':>5} {'J':>9} {'W':>8} {'J':>7} {'W':>7} {'W':>7} {'W':>7} {'W':>7} "
           f"{'J':>9} {'J':>8} {'J':>9} {'%':>7}")
-    rows, E0 = [], None
+    rows, E0, Eb0 = [], None, None
     prev = None
-    cum_arc = cum_loss = 0.0
+    cum_arc = cum_loss = cum_arc_b = cum_loss_b = 0.0
+    zrows = []
+    below = C[:, 2] < 0.0                    # plate side of the original surface
+    fbelow = Cf[:, 2] < 0.0
     for t, p in times:
         if t > tmax + 1e-9:
             break
@@ -308,19 +311,22 @@ def main():
         rho = a*d["rho1"] + (1 - a)*d["rho2"]
         Lmix = af*d["L1"] + (1 - af)*d["L2"] if latent == "mixed" else d["L1"]
         lat = a*d["rho1"]*d["L1"]*e1 if latent == "alpha" else rho*Lmix*e1
-        E = np.sum(V*(a*d["rho1"]*(P1(T) - P1(TR)) + (1 - a)*d["rho2"]*cp2*(T - TR)
-                      + lat))
+        ecell = V*(a*d["rho1"]*(P1(T) - P1(TR)) + (1 - a)*d["rho2"]*cp2*(T - TR) + lat)
+        E = np.sum(ecell)
+        E_b = float(np.sum(ecell[below]))
         if E0 is None:
             E0 = E
         arcf = slurp(p/"arcSource")
         P_arc = float(np.sum(internal(arcf, n)*V)) if arcf else float("nan")
+        P_arc_b = float(np.sum((internal(arcf, n)*V)[below])) if arcf else float("nan")
         # walls
         Ttxt = slurp(p/"T")
-        P_wall = 0.0
+        P_wall = P_wall_b = 0.0
         for wname, (h, Ta) in walls.items():
             s, k = patches[wname]
             Tb = patch_value(Ttxt, wname, k)
-            P_wall += float(np.sum(h*(Tb - Ta)*magSf[s:s+k]))
+            q = h*(Tb - Ta)*magSf[s:s+k]
+            P_wall += float(np.sum(q)); P_wall_b += float(np.sum(q[fbelow[s:s+k]]))
         # interface terms
         atxt = slurp(p/"alpha.metal")
         af_face = np.empty(len(own))
@@ -338,15 +344,17 @@ def main():
         em = e1*d["emL"] + (1 - e1)*d["emS"]
         qv = slurp(p/"Qv")
         Qv = internal(qv, n) if qv else 0.0
-        P_if = float(np.sum((d["hconv"]*(T - TR) + SB*em*(T**4 - TR**4) + Qv)*magG*damper*V))
+        qif = (d["hconv"]*(T - TR) + SB*em*(T**4 - TR**4) + Qv)*magG*damper*V
+        P_if = float(np.sum(qif)); P_if_b = float(np.sum(qif[below]))
         # outflow of argon enthalpy
         ftxt = slurp(p/"phi")
-        P_out = 0.0
+        P_out = P_out_b = 0.0
         for pname in (("inlet", "outlet") if ftxt else ()):
             s, k = patches[pname]
             ph = patch_value(ftxt, pname, k)
             Tb = patch_value(Ttxt, pname, k)
-            P_out += float(np.sum(ph*d["rho2"]*cp2*(Tb - TR)))
+            q = ph*d["rho2"]*cp2*(Tb - TR)
+            P_out += float(np.sum(q)); P_out_b += float(np.sum(q[fbelow[s:s+k]]))
         # conduction through inlet/outlet faces. inletOutlet T switches to
         # fixedValue 300 K wherever phi < 0, and on the substrate's x-ends
         # phi is round-off (+-1e-10), so parts of the plate end act as a
@@ -360,7 +368,8 @@ def main():
                 oc = own[s:s+k]
                 Tb = patch_value(Ttxt, pname, k)
                 dn = np.abs(np.einsum("ij,ij->i", nf[s:s+k], Cf[s:s+k] - C[oc]))
-                P_cond += float(np.sum(kap[oc]*(T[oc] - Tb)/dn*magSf[s:s+k]))
+                q = kap[oc]*(T[oc] - Tb)/dn*magSf[s:s+k]
+                P_cond += float(np.sum(q)); P_out_b += float(np.sum(q[fbelow[s:s+k]]))
         P_out += P_cond
         # METAL enthalpy advected out (added 2026-12-06, after case A).
         # inletOutlet brings alpha = 0 on inflow, so metal only ever LEAVES;
@@ -374,22 +383,49 @@ def main():
                 oc = own[s:s+k]
                 ph = np.maximum(patch_value(ftxt, pname, k), 0.0)
                 hm = (P1(T[oc]) - P1(TR)) + d["L1"]*np.where(a[oc] > 0.05, e1[oc], 0.0)
-                P_met += float(np.sum(ph*a[oc]*d["rho1"]*hm))
+                q = ph*a[oc]*d["rho1"]*hm
+                P_met += float(np.sum(q)); P_out_b += float(np.sum(q[fbelow[s:s+k]]))
         P_out += P_met
         loss = P_wall + P_if + P_out
+        loss_b = P_wall_b + P_if_b + P_out_b
         if prev is not None:
             dt = t - prev[0]
             pa0 = prev[1] if math.isfinite(prev[1]) else P_arc   # no arcSource at t = 0
             cum_arc += 0.5*(P_arc + pa0)*dt
             cum_loss += 0.5*(loss + prev[2])*dt
-        prev = (t, P_arc, loss)
+            pb0 = prev[4] if math.isfinite(prev[4]) else P_arc_b
+            cum_arc_b += 0.5*(P_arc_b + pb0)*dt
+            cum_loss_b += 0.5*(loss_b + prev[3])*dt
+        if Eb0 is None:
+            Eb0 = E_b
+        prev = (t, P_arc, loss, loss_b, P_arc_b)
         Jd = drop_cum(t)
         cin = cum_arc + Jd
         res = (E - E0) - (cin - cum_loss)
         rows.append((t, E - E0, P_arc, Jd, P_wall, P_if, P_out, loss, cin, cum_loss, res))
+        zrows.append((t, E_b - Eb0, (E - E0) - (E_b - Eb0), cum_arc, cum_arc_b, Jd, cum_loss_b,
+                      (E_b - Eb0) + cum_loss_b - cum_arc_b))
         print(f"  {t:5.2f} {E-E0:9.2f} {P_arc:8.2f} {Jd:7.1f} {P_wall:7.2f} {P_if:7.2f} "
               f"{P_out:7.2f} {loss:7.2f} {cin:9.2f} {cum_loss:8.2f} {res:9.2f} "
               f"{(100*res/cin if cin else float('nan')):7.2f}")
+    if os.environ.get("ZSPLIT"):
+        # Where the energy went relative to the ORIGINAL plate surface z = 0
+        # (user, 2026-12-10: how much droplet enthalpy crossed z = 0). Heat is
+        # not tagged by source: Q_down is the NET energy that crossed z = 0
+        # downward (conduction + metal advected down), from the plate-side
+        # balance  Q_down = dE_below + int(losses below) - int(arc below).
+        # Droplets all enter above z = 0. Same write-time trapezoids as above.
+        print("\n  SPLIT AT z = 0 (ZSPLIT=1): Q_down = dE_below + losses_below - arc_below")
+        print(f"  {'t':>5} {'dE above':>9} {'dE below':>9} {'cum arc':>9} {'arc below':>9} "
+              f"{'cum drop':>9} {'loss bel':>8} {'Q_down':>9} {'Q/drop':>7} {'Q/in_above':>10}")
+        for t, eb, ea, ca, cab, jd, clb, qd in zrows:
+            ina = ca - cab + jd
+            print(f"  {t:5.2f} {ea:9.2f} {eb:9.2f} {ca:9.2f} {cab:9.2f} {jd:9.2f} {clb:8.2f} {qd:9.2f} "
+                  f"{(qd/jd if jd else float('nan')):7.3f} {(qd/ina if ina else float('nan')):10.3f}")
+        print("  dE above/below: stored-energy change of all cells above/below z = 0 (J)\n"
+              "  arc below: cumulative arc power deposited in cells below z = 0 (J)\n"
+              "  Q/drop: Q_down over cumulative droplet enthalpy; Q/in_above: over all\n"
+              "  energy entering above z = 0 (arc above + droplets)")
     return rows
 
 
