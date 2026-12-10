@@ -2080,3 +2080,37 @@ audit that goes with them is `melting-efficiency-audit.md`. In short: the energy
 where the deficit is; the plate takes all 2406 W, and 87 % of it stays below 1745 K, mostly in
 H13's 1200-1745 K band. At the model metal's own melting onset (1585 K), the fused area matches
 the macrograph (9.59 vs 10.08 mm²), but the depth does not (1.77 vs 2.80 mm).
+
+### 21.11 PRE-REGISTERED decision rule: were the 0.6 s screening runs transient-confounded? (user, 2026-12-11)
+
+Recorded as given, before the reading below is written. **Timing, stated honestly:** the user
+wrote this rule assuming the 3.0 s production run was still live. In fact it had already stopped
+at 1.50208 s (04:00, tripwire, sec. 21.9). Its trajectory had already been read and reported
+(sec. 21.9). cavC-pinned and cavC-klam had already been submitted (jobs 95338/95339, sec. 21.10)
+on the user's earlier instruction. So the rule is applied to numbers already seen, and its
+"hold the 42 vCPU-h" branch could no longer prevent the spend.
+
+**Physics (user).** At 0.6 s, the thermal diffusion length in H13 is sqrt(alpha t) =
+sqrt(6.03e-6 x 0.6) = 1.9 mm. The steady dwell time is pool length / U = 10.0/8.3 = 1.2 s, which
+gives sqrt(alpha x 1.2) = 2.7 mm, the right order for the measured 2.80 mm penetration. A 0.6 s
+reading cannot reach steady-state depth in principle.
+
+**Rule, on d/w against time at the latest write:**
+- d/w >= 0.30 and still rising -> the deficit is TRANSIENT. The two cloud hypotheses are not
+  warranted yet: hold the 42 vCPU-h and let the run finish.
+- d/w <= 0.25 and flat (change < 0.02 over the last 0.5 s of simulated time) -> the shape deficit
+  is REAL, not transient: submit cavC-pinned and cavC-klam.
+- Anything between -> AMBIGUOUS: report it and stop; do not pick.
+
+Also report whether w fuse is still climbing or has plateaued: the r_b fit needs a plateau.
+Width targets for comparison: 7.10 +- 0.12 mm at the 0.25 mm plane (pool_width.py's top plate
+layer, cell centres at z = -0.250 mm), 7.40 +- 0.12 at the surface.
+
+**Reading (production, smoke5 inputs, latest write t = 1.50208 s):**
+- d/w @1745 K (widest plane) is 0.265. It was 0.184 at 1.0 s and 0.262 at 1.4 s, so +0.081
+  over the last 0.5 s: RISING.
+- d/w @1585 K is 0.295 (0.248 at 1.0 s), also rising.
+- **Verdict: AMBIGUOUS.** 0.265 is between 0.25 and 0.30. It is not >= 0.30, and it is not
+  <= 0.25 and flat. Per the rule: reported, no branch picked.
+- **w fuse is still climbing, not plateaued:** 4.350 (1.0 s), 4.687, 4.781, 4.993, 5.095 (1.4),
+  4.639 (1.5), 4.929 mm (1.502). The plateau verdict is INDETERMINATE, leaning upward.
