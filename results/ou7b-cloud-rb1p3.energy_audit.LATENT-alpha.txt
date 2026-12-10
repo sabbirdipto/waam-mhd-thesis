@@ -1,0 +1,28 @@
+  metal cp TWO-BRANCH, blended over 1585-1725 K (cpMetal)
+  latent storage formulation: LATENT=alpha
+  metal rho 7800, L 274000; gas rho 1.6228 cp 520.3; TRef 300; h_conv 8; walls {'substrateBottom': (8.4, 300.0), 'farField': (8.4, 300.0), 'plateEnds': (8.4, 300.0)}
+  droplets injected (log): 23, 975.57 J total
+
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   0.00      0.00      nan     0.0    0.00    0.00    0.00    0.00      0.00     0.00      0.00     nan
+   0.10    288.78  1739.79   124.3    0.00    2.59    0.00    2.59    298.28     0.13     -9.37   -3.14
+   0.20    627.10  1739.79   297.6    0.01    3.62    0.00    3.63    645.53     0.44    -17.99   -2.79
+   0.30    955.37  1739.79   463.3    0.05    4.76    0.04    4.85    985.24     0.86    -29.01   -2.94
+   0.40   1289.37  1739.79   636.6    0.11    5.78    0.19    6.08   1332.49     1.41    -41.71   -3.13
+   0.50   1619.52  1739.79   806.1    0.19    6.74    0.39    7.32   1675.97     2.08    -54.37   -3.24
+   0.60   1949.76  1739.79   975.6    0.29    8.06    0.70    9.04   2019.44     2.90    -66.79   -3.31
+
+  SPLIT AT z = 0 (ZSPLIT=1): Q_down = dE_below + losses_below - arc_below
+      t  dE above  dE below   cum arc arc below  cum drop loss bel    Q_down  Q/drop Q/in_above
+   0.00      0.00      0.00      0.00      0.00      0.00     0.00      0.00     nan        nan
+   0.10     64.55    224.23    173.98     91.86    124.30     0.05    132.42   1.065      0.642
+   0.20    181.61    445.49    347.96    152.61    297.57     0.15    293.03   0.985      0.594
+   0.30    283.98    671.38    521.94    175.79    463.30     0.25    495.84   1.070      0.613
+   0.40    388.80    900.57    695.92    194.35    636.57     0.39    706.61   1.110      0.621
+   0.50    485.22   1134.30    869.90    215.49    806.07     0.56    919.37   1.141      0.630
+   0.60    579.80   1369.95   1043.87    259.68    975.57     0.77   1111.04   1.139      0.631
+  dE above/below: stored-energy change of all cells above/below z = 0 (J)
+  arc below: cumulative arc power deposited in cells below z = 0 (J)
+  Q/drop: Q_down over cumulative droplet enthalpy; Q/in_above: over all
+  energy entering above z = 0 (arc above + droplets)

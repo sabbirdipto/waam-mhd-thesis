@@ -1982,3 +1982,55 @@ flattened in job 95221; otherwise byte-identical (diff: controlDict, PROVENANCE,
 writeSchedule files gone). Clean-env verification at 8 ranks, 20 steps, scaled writes
 (every 10 steps): exit 0, 0 deaths, writes 0.0001/0.0002, r_b 1.3 / 3 mm in the logs.
 Upload sha256 (repacked, 85 files byte-identical): 514d634f... / e34eecb0...
+
+### 21.7 r_b pair result: rb1p3 and rb3p0 at 0.5 and 0.6 s (2026-12-11 02:00)
+
+Jobs 95315 (rb1p3, 21.37 vCPU-h) and 95316 (rb3p0, 21.65 vCPU-h), 60,000 steps each,
+0.148 / 0.150 s/step, no errors. Cumulative cloud spend 68.4 vCPU-h + the running option C
+job (95327, ~21). Table: `results/ou7b-cloud-sweep.shape_table.txt`; per-case
+`results/ou7b-cloud-rb{1p3,3p0}.{section_shape,section_shape.t0p5,energy_audit.LATENT-alpha}.txt`.
+
+| 0.6 s, widest 1745 K plane | smoke5 r_b 2 | preheat850 r_b 2 | rb1p3 | rb3p0 | macrograph |
+|---|---|---|---|---|---|
+| fused half-width @1745 (mm) | 1.88 | 2.67 | **2.44** | **0.92** | 3.55 |
+| half-width / own r_b | 0.94 | 1.34 | **1.88** | **0.31** | 1.78 at r_b 2 (2.73 at 1.3, 1.18 at 3.0) |
+| penetration (mm) | 0.77 | 1.24 | **1.22** | **0.53** | 2.80 |
+| d/w | 0.204 | 0.233 | **0.250** | **0.286** | 0.394 |
+| crown (mm) | 2.08 | 1.61 | 2.07 | 2.23 | 2.76 |
+| deposit area A above (mm2) | 11.34 | 10.28 | 11.87 | 11.81 | 13.43 |
+| fused area below plate @1745 (mm2) | 2.25 | 4.46 | 4.31 | 0.85 | 10.08 |
+| d/w @1585 | 0.213 | 0.262 | 0.248 | 0.188 | - |
+| audit residual | -2.80 % | -2.71 % | -3.31 % | -2.15 % | - |
+
+At 0.5 s: rb1p3 half 2.29 (1.76 r_b), d 1.14, d/w 0.248, crown 1.81, A above 10.41, A fus 3.81;
+rb3p0 half 0.88 (0.29 r_b), d 0.42, d/w 0.239, crown 1.85, A above 10.37, A fus 0.72.
+
+**Not one curve.** The smoke5 -> preheat850 line, d/w = 0.204 + 0.0725 (x - 0.94), predicts
+0.272 at rb1p3's x = 1.88 (got 0.250) and 0.158 at rb3p0's 0.31 (got 0.286), and reaches the
+macrograph's 0.394 only at x = 3.56. Two reasons the r_b points cannot sit on it:
+1. **The x axis moves with r_b.** Dividing by each case's own r_b puts the variable in the
+   denominator, and the macrograph's own x is not fixed: 3.55 / r_b is 1.78 at 2.0, 2.73 at 1.3,
+   1.18 at 3.0. rb1p3 "passes" 1.78 while its fused zone is 31 % too narrow in millimetres
+   (2.44 vs 3.55).
+2. **rb3p0's 1745 K zone is near the resolution limit**: 1.84 mm wide, 0.53 mm deep (about one
+   0.5 mm cell), 0.85 mm2. Its d/w 0.286 is not resolved. At the 1585 K contour (6.75 mm wide,
+   1.27 deep) it is 0.188, below smoke5.
+
+**What the pair does show (inference, single runs):**
+- r_b is a strong lever on fused size and penetration and a weak one on shape. 3.0 -> 2.0 -> 1.3
+  mm: half-width 0.92 -> 1.88 -> 2.44 mm; penetration 0.53 -> 0.77 -> 1.22 mm; A fus 0.85 ->
+  2.25 -> 4.31 mm2; d/w at the resolved 1585 K contour 0.188 -> 0.213 -> 0.248, monotonic.
+- The deposit is set by the mass, not by r_b: A above 11.3-11.9 mm2 and crown 2.07-2.23 mm in
+  all three r_b cases.
+- Even at r_b 1.3 the fused zone is 69 % of the macrograph's half-width, 44 % of its penetration
+  and 43 % of its fused area, with d/w 0.250 vs 0.394. Extrapolating the 2.0 -> 1.3 step, r_b 1.0
+  (the floor of the pre-registered [1, 3] mm) would give roughly half 2.7, d 1.4 mm: still
+  short (extrapolation, not a run).
+- preheat850 (r_b 2) and rb1p3 reach the same penetration (1.24 vs 1.22) by different routes;
+  preheat is wider (2.67 vs 2.44), rb1p3 rounder (0.250 vs 0.233).
+
+**Audit residual depends on r_b**: -2.15 % (3.0), -2.80 % (2.0), -3.31 % (1.3) at 0.6 s; the
+tighter, hotter arc loses more. The residual is therefore not only a droplet-injection effect;
+it grows with surface temperature too. That bears directly on reading option C's -0.05 %
+(cavity-source-design.md sec. 8.3): the improvement there was measured at r_b 2 against -2.95 %
+at 0.1 s, and the 0.6 s comparison must be against smoke5 (same r_b), -2.80 %.
