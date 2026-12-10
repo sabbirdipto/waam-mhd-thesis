@@ -515,3 +515,35 @@ cells of the rough deposit); the alpha gate and renormalisation raise the peak b
 12 % (4.46e10 vs 3.98e10 W/m3). No undelivered steps, no hot spot (max T 1851 K, vaporisation
 threshold 3134 K). y-mirror: max |T(y) - T(-y)| 282 K at 0.1 s vs smoke5's 609 K -- both
 lose exact symmetry at the interface; the cavity does not add to it.
+
+### 8.3 Before the 0.6 s result: the run differs from smoke5 in TWO ways (user, 2026-12-11)
+
+Recorded before job submission, so before any part of the result exists.
+
+**Decision:** the 0.6 s option C run is submitted UNCHANGED, `droplet_T_inject_K 1725`. The
+stage 4 transient hit only the first droplet on a plate with no pool; every later droplet
+stayed mobile (0.5-0.7 m/s); the 0.5-0.6 s window is 400 ms clear of it. Raising T_inject to fix
+a start-up effect would edit a pre-registered input. Footprint settled (sec. 8.1). The
+pre-registration stands: **PASS d/w >= 0.32 AND penetration >= 1.5 mm; FAIL d/w < 0.27; between
+is partial; overshooting 0.394 while still too narrow is informative.**
+
+**Two differences, not one.** Against smoke5, option C changes
+(a) **the intended variable**: 666.5 W of droplet superheat relocated from the spheres into the
+    K&B cavity; and
+(b) **an unintended one**: the energy-audit residual, -2.95 % of input in smoke5 at 0.1 s,
+    is -0.05 % in option C. About 2.9 % of 3388 W = **~98 W no longer lost, ~15 % of the
+    666.5 W lever**. Any shape change in the 0.6 s comparison carries both; it is stated with
+    the comparison, not afterwards.
+
+**The improvement is more than proportional.** Injected sphere enthalpy fell 40.4 % (1648.2 ->
+981.7 W); the residual fell 98 % (-8.79 J -> -0.16 J at 0.1 s). If the loss scaled with the
+injected enthalpy, the expectation is -2.95 x 0.596 = **-1.76 %**, not -0.05 %. Either
+(i) the error is SUPERLINEAR in the temperature jump at injection -- consistent with integrating
+    the mixture cp across a 2373 K step (300 K gas -> 2673 K sphere) in a temperature-form
+    TEqn, CLAUDE.md's standing suspicion; with T_inject = 1725 K the step is 1425 K, and if the
+    error goes as the step squared (or worse, through cp(T) across the liquidus) the residual
+    falls much faster than the enthalpy; or
+(ii) something else is also at work (e.g. superheated sphere cells losing heat through the
+    interface terms before they merge, which a 1725 K sphere barely has).
+To be read on the 0.6 s run against **smoke5's -2.80 % at 0.6 s** (and -2.54..-2.95 % at
+0.1-0.5 s), and to say which.
