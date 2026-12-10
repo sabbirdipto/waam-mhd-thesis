@@ -476,3 +476,42 @@ count of columns the disc touches at all, not an area. The cavity is narrower th
 regular, estimate 4.1 vCPU-h at 0.15 s/step (3.6 at the measured 0.126). Read at 0.1 s against
 smoke5's own audit write (-2.95 %). Watch: injected 1725 K cells entering the mush (Darcy
 1.6e11); budget 3388.00 W; cavity/droplet overlap.
+
+### 8.2 Stage 4 result (cloud job 95319, 2026-12-11): PASS on all three criteria, one transient
+
+Job 95319: 10,000 steps, 0.143 s/step on 8 ranks, **4.53 vCPU-h (EUR 0.45)**. Results in
+`cases/ou-steel/ou7b-cloud-cavC-st4`; `results/ou7b-cloud-cavC-st4.{energy_audit.LATENT-alpha,
+mush_check}.txt`; `tools/cavity_stage4_check.py`. Three droplets (25.48, 50.62, 75.76 ms; the
+4th is due at ~100.9 ms, past the end), each **24.68 J** of new metal = rho x 2.75 mm3 placed x
+h(1725 K) (41.6 J at 2673 K); "reheating overlapped metal" ~1e-9 J.
+
+**1. Budget.** Inputs = arc 1739.79 + cavity 666.50 + spheres at h(1725) (nominal 981.71) =
+**3388.00 W**. Cavity log: delivered 66.6504 J at 0.1 s = P_cav x t (closure 1.6e-13), 0 J
+undelivered at every step. Metal volume +8.25 mm3 = 3 x 2.75 exactly (smoke5 identical).
+**Audit residual at 0.1 s: -0.05 % (-0.16 J of 314.67 J in), vs smoke5's -2.95 %** at the
+same write; never worse than -0.19 % over 0.01-0.1 s.
+
+> FINDING (tentative, one comparison at 0.1 s): moving the 948 K of droplet superheat from the
+> spheres into a volumetric source removes almost all of smoke5's energy-audit residual. That
+> points at the superheated-sphere injection into the temperature-form TEqn (the mixture-cp
+> interface suspect in CLAUDE.md, "Energy does NOT close") as the residual's source. Check
+> on the 0.6 s run, whose writes match smoke5's to 0.6 s (-2.80 %).
+
+**2. Injected cells and the mush (Darcy 1.6e11).** Above the original plate top at 0.1 s
+(cavC vs smoke5): alpha-weighted metal 8.25 vs 8.25 mm3, of it eps1 < 0.99 **2.51 vs 5.18 mm3
+(30 vs 63 %)**; deposit min T 1680 vs 1589 K; max T 1851 vs 1780 K; liquid metal anywhere 11.5
+vs 9.6 mm3; |U| in the mushy deposit 0.38 vs 0.05 mm/s. No droplet hangs: alpha > 0.5 cells
+above the plate-connected surface appear only at the write right after a landing (0.03: 6
+cells, 0.06: 10 cells, moving 520-735 mm/s, i.e. falling/merging, not damped) and are gone at
+the next write. **Transient:** the FIRST droplet, landing at 25 ms on a plate with no pool
+yet, was 64-82 % mushy at 0.04-0.05 s (|U| 0.1-6.7 mm/s) until the second droplet and the
+cavity heat remelted it -- the flagged mode, once, at start-up. smoke5 has no writes before
+0.1 s to say whether its first 2673 K droplet did better.
+
+**3. Cavity / droplet overlap.** The slab follows the deposit as droplets land: heat centroid
+z -0.891 (flat plate) -> -0.72 (0.03-0.05) -> -0.23..-0.51 (0.06-0.1 s); x on the arc axis
+within 0.02 mm. Metal fraction of the slab 89-96 % after landings (the slab top cuts interface
+cells of the rough deposit); the alpha gate and renormalisation raise the peak by at most
+12 % (4.46e10 vs 3.98e10 W/m3). No undelivered steps, no hot spot (max T 1851 K, vaporisation
+threshold 3134 K). y-mirror: max |T(y) - T(-y)| 282 K at 0.1 s vs smoke5's 609 K -- both
+lose exact symmetry at the interface; the cavity does not add to it.
