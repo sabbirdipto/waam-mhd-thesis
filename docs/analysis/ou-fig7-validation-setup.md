@@ -586,6 +586,8 @@ sec. 6.
 | fused width at the original plate surface | **7.42 ± 0.10 mm** |
 | penetration below that surface | **2.80 ± 0.20 mm** |
 | deposit area above the plate | **13.43 mm²** |
+| crown height (added 2026-12-10, sec. 17) | **2.76 ± 0.05 mm** |
+| fused area below the plate (added 2026-12-10, sec. 17) | **10.08 ± 0.35 mm²** |
 
 **Ou's calculated half.** Measured against the plot axes: 118.5 px/mm
 horizontal and 130.6 px/mm vertical, with the plate surface at depth
@@ -1413,3 +1415,81 @@ Reading:
   past each with no sub-ambient or NaN cell. NOT diagnosed: no write near
   those times; the epsdiag instrumentation would locate the cell in a restart
   from 0 (~30 min to 0.0583 s).
+
+## 17. Two more macrograph observables, and the shape ratios (user, 2026-12-10)
+
+**Corrected macrograph measurements (user).** Re-measured with continuity-
+tracked gradient edge detection (416 boundary points, closing at d = 2.8 mm).
+The earlier 9.53 mm2 sub-plate fused area was a luminance-threshold trace that
+pulled the boundary inward near the toe: 5.8 % low.
+
+| quantity | value |
+|---|---|
+| crown height above the plate | **2.76 ± 0.05 mm** (apex at the centreline, profile monotone outward) |
+| fused area below the plate | **10.08 ± 0.35 mm²** (was 9.53) |
+| dilution = A_below / (A_above + A_below) | **42.9 %** (10.08 / 23.51; was 41.5 %) |
+| depth / width | **0.394** (2.80 / 7.10) |
+| Ou's computed sub-plate fused area vs macrograph | **+25 %** (was +32 %) |
+
+Both Ou pairs imply the same computed area, about 12.6 mm2 (9.53 x 1.32 =
+12.58; 10.08 x 1.25 = 12.60): the correction is in the macrograph, not in the
+reading of Ou's curve. The crown is the observable most directly tied to the
+droplet model, the current leading suspect for the aspect-ratio problem.
+
+**Tool: `tools/section_shape.py`**, now in `watch_wfuse.sh final`. Per x-plane:
+crown (max over y of the plate-connected equivalent metal thickness above
+z = 0; airborne metal excluded), area above (integral of that profile; equals
+deposit_area's sum(alpha V)/dx to 0.01 mm2 when nothing is airborne), fused
+area below z = 0 at each isotherm (column depth, interpolated as in
+penetration.py, integrated over y; a plain cell count agrees to within its
+0.25 mm2 quantum: 2.50 vs 2.25, 8.50 vs 8.34). Headline values are maxima
+over planes (the width convention); **d/w and dilution are taken in ONE plane,
+never mixed across planes**. T is INSTANTANEOUS, like w fuse and penetration:
+the solver writes no peak-temperature field; the `env` column (max over saved
+writes) is a lower bound on the peak.
+
+### Smoke5 at 0.6 s, all five observables and both ratios
+(`results/ou7b-H13enh-smoke5.section_shape.txt`)
+
+| observable | macrograph | smoke5 0.6 s | plane x (mm) | vs target |
+|---|---|---|---|---|
+| fused width @1745 | 7.10 | 3.77 | -0.25 | -47 % |
+| (width @1585) | | 7.44 | -1.75 | |
+| penetration @1745 | 2.80 ± 0.20 | 0.77 | -0.25 | -73 % |
+| (penetration @1585) | | 1.59 | -1.75 | |
+| crown height | 2.76 ± 0.05 | 2.08 | -3.75 | -25 % |
+| deposit area above | 13.43 | 11.34 | -3.25 | -16 % |
+| fused area below @1745 | 10.08 ± 0.35 | 2.25 | -0.25 | -78 % |
+| (fused area below @1585) | | 8.34 | -1.75 | |
+| **d/w @1745, one plane** | **0.394** | **0.18-0.23** (0.204 at -0.25) | each fused plane | **-48 %** |
+| d/w @1585, one plane | | 0.196-0.213 | each plane | |
+| **dilution @1745, one plane** | **42.9 %** | **<= 32 %** (see below) | -0.25 | |
+| dilution @1585, one plane | | 40-47 % (47.4 at -1.75) | | |
+
+**d/w is the clean result: about 0.20, half the macrograph's 0.394, and it
+has NOT moved while the pool grew.** From the watcher's maxima: 0.209, 0.184,
+0.188, 0.197, 0.204 at 0.2-0.6 s @1745, and 0.197-0.213 @1585, while the
+width roughly doubled (1.9 -> 3.8 mm @1745). Per plane at 0.6 s it is
+0.18-0.23 across every fused plane, at both isotherms. A ratio that holds
+constant through a doubling of size is not a transient: **the pool is about
+half as deep as it should be for its width.** (Ou's own computed contour:
+3.37 / 7.73 = 0.436.)
+
+**Dilution is low, and the deficit is the fused area, not the deposit.** At
+1745 K no plane at 0.6 s has more than 2.25 mm2 fused (22 % of target), while
+the deposit is at 84 %. The single plane with the most fusion (x = -0.25,
+under the arc) gives 32.0 %, but its deposit (4.79 mm2) is still arriving, so
+32 % is an UPPER bound on that plane's eventual dilution; with the bead's full
+11.34 mm2 it would be 16.6 %. The early planes (x <= -2.75) have resolidified
+below 1745 K at the plate, and their envelope peak was only 0.3-1.3 mm2: the
+start transient fused them shallowly. At 1585 K (H13's solidus: a HAZ contour
+in a 1040 plate, Ou's computed isotherm) dilution is 40-47 %, near the
+target, which is the same 160 K isotherm gap that separates the widths
+(sec. 8.2).
+
+**Crown and deposit area are NOT final.** The liquid pool spans x -5.75 to
++2.25 mm at 0.6 s: every plane of the bead is still liquid, so the crown is a
+pool-surface shape, not a frozen bead. For the record, crown / sqrt(A above)
+in its plane is 0.62 (x -3.75: 2.083 / sqrt 11.12) against the macrograph's
+0.75 (2.76 / sqrt 13.43): a flatter section than measured, -17 %. This ratio
+is ours, not a user target.

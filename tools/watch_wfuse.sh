@@ -6,7 +6,8 @@
 #   MODE final    wait until Allrun has finished (cell volumes written), then
 #                 pool_width.py on every write, a PLATEAU verdict on
 #                 'w fuse max' over the last 0.5 s of simulated time, and
-#                 deposit_area.py (A(x), pool length, backward drift).
+#                 deposit_area.py (A(x), pool length, backward drift),
+#                 penetration.py and section_shape.py (crown, fused area, ratios).
 # Output goes to OUT (a file), so the result survives the session that started it.
 #   setsid nohup bash tools/watch_wfuse.sh <case> interim results/x.txt &
 set -uo pipefail
@@ -105,6 +106,11 @@ else
     python3 "$TOOLS/deposit_area.py" 2>&1
     echo; echo "PENETRATION BELOW z = 0 AT BOTH FUSION ISOTHERMS:"
     python3 "$TOOLS/penetration.py" 2>&1
+    # Crown height, area above, fused area below, d/w and dilution in ONE plane
+    # (user, 2026-12-10): the shape ratios are size-independent, so they tell
+    # "still early" from "wrong geometry".
+    echo; echo "SECTION SHAPE: CROWN, AREA ABOVE, FUSED AREA BELOW, d/w, DILUTION:"
+    python3 "$TOOLS/section_shape.py" 2>&1
 fi
 echo "done $(date)"
 } >> "$OUT" 2>&1

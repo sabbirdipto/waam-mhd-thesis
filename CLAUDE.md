@@ -357,7 +357,8 @@ In `docs/analysis/`:
   Erratum 11). Fig. 7's computed contour is H13's 1585 K solidus. Our 4 mm
   1040 plate matches the experiment, which is the target. **7b fit targets
   are the MACROGRAPH values (user, 2026-12-08): width 7.42 +- 0.10, penetration
-  2.80 +- 0.20, area 13.43**; Ou's curve over-predicts them by +4/+20/+15%.
+  2.80 +- 0.20, area 13.43; crown 2.76 +- 0.05, fused area below 10.08 +- 0.35
+  (2026-12-10; d/w 0.394, dilution 42.9 %, `tools/section_shape.py`)**; Ou's curve over-predicts them by +4/+20/+15%.
   **`w fuse` is the case's Tsolidus contour (1745 K for 1040); at 1585 K it
   reads ~0.87 mm wider, which flips the r_b correction's sign. OPEN, decide
   before the plateau:** `ou-fig7-validation-setup.md` sec. 8.2.
