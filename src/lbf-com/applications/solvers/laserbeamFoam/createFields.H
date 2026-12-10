@@ -690,9 +690,7 @@ if (dropOn)
 
     Info<< "Droplet: spheres, Zhao Eq. 30" << nl
         << "     r=" << dropR_*1e3 << "mm  v_impact=" << dropV_ << " m/s"
-        << "  T=" << dropT_ << " K"
-        << (dropTinj_ != dropT_ ? "  (defines Hd; spheres INJECTED at " : "")
-        << (dropTinj_ != dropT_ ? Foam::name(dropTinj_) + " K)" : word::null) << nl
+        << "  T=" << dropT_ << " K" << nl
         << "     volume rate " << dropVdot_ << " m3/s"
         << "  -> " << dropVdot_*rho1.value()*1e3 << " g/s"
         << "  -> " << dropVdot_/dropVdrop_ << " Hz" << nl
@@ -708,6 +706,12 @@ if (dropOn)
         << "   time-averaged " << dropVdot_*rho1.value()*dropV_ << " N" << nl
         << "     standoff " << dropGap_*1e3 << " mm above the free surface"
         << endl;
+    if (dropTinj_ != dropT_)
+    {
+        Info<< "     droplet_T_K " << dropT_ << " K DEFINES Hd and the arc power;"
+            << " spheres are INJECTED at droplet_T_inject_K " << dropTinj_
+            << " K" << endl;
+    }
     if (dropPressure_)
     {
         Info<< "     momentum: PRESSURE, Ou 2021 Eq. 9 in momentum-flux form,"
