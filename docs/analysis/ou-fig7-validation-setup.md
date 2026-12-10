@@ -1561,3 +1561,53 @@ solver 4a019a1, inputs = smoke5 except endTime 3.0). ~0.27 s/step: ~23-25 h,
 ETA 2026-12-11 afternoon. Live d/w per write: `results/ou7b-H13enh-prod.watch-live.txt`;
 tripwire (w fuse @1745 < 5.5 mm at 1.5 s -> stopAt writeNow) automated there;
 writeInterval 0.02 from 2.49 s. Final report: `results/ou7b-H13enh-prod.watch-final.txt`.
+
+## 19. PREHEAT FALSIFIER (user, 2026-12-10) -- deliberately unphysical, NOT a validation case
+
+`cases/ou-steel/ou7b-H13enh-preheat850`: smoke5 copied exactly (solver 4a019a1),
+except the substrate (z < 0) is initialised at a **uniform 850 K** instead of
+300 K (one line in setFieldsDict); 0.6 s. A uniform preheat, not a computed
+quasi-steady field. It is a falsifier of a hypothesis, never a validation point.
+
+**The argument (user).** d/w is not an independent shape: it is set by how far
+the fusion contour sits from the heat source relative to r_b. Close to a
+distributed surface source (r << r_b) the field is a flat pancake and d/w is
+small; far from it (r >> r_b) the source looks like a point, dT ~ 1/r, the
+isotherms are hemispheres and d/w -> 0.5. Our pool and the real one sit at
+different points on that same curve:
+
+| | fused half-width @1745 | / r_b (2.0 mm) | d/w |
+|---|---|---|---|
+| smoke5 @0.6 s | 1.885 mm | 0.94 | 0.20 |
+| macrograph | 3.55 mm | 1.78 | 0.394 |
+
+Preheating reaches the melting isotherm at a smaller temperature rise, which
+selects a contour further out: the pool should get BIGGER and ROUNDER together.
+The test is whether the model moves along that curve.
+
+**Report** at 0.5 and 0.6 s: fused half-width @1745 K, / r_b, penetration, d/w;
+the (half-width/r_b, d/w) pair against (0.94, 0.20) and (1.78, 0.394).
+
+**Interpretation, PRE-REGISTERED (user, 2026-12-10, before the run):**
+1. Pool grows AND d/w rises with it, landing near the line between those two
+   points -> the shape is NOT structural; it follows pool size, and the real
+   problem is that too little energy reaches the plate (user's estimate: 165 W
+   of melting achieved against the 750 W the macrograph implies). The droplet
+   heat-placement model becomes the target.
+2. Pool grows but d/w stays near 0.20 at a larger half-width/r_b -> the shape
+   is pinned by something other than source geometry, most likely Marangoni
+   spreading or the x8.9 enhanced liquid conductivity flattening the field.
+   More serious; its own investigation before any r_b fit.
+3. Pool barely grows -> something limits the pool independently of the plate's
+   base temperature. Report and stop rather than interpret.
+If the pool lands well short of 1.78 r_b but d/w clearly tracks upward, say so:
+a second run at ~950 K would put it near the target size (cheap follow-up).
+
+**Concurrency (machine: Ryzen 5 7500F, 6 physical cores x 2 SMT threads, 32 MB
+L3, 4.9 GB RAM visible to WSL; each rank ~170 MB, no rank pinned).** The
+production run's 6 ranks occupy the 6 physical cores; "underused" in the host's
+monitor was the idle SMT siblings. A second 6-rank case shares the cores
+through SMT. Rule, fixed before measuring: run concurrently unless production
+slows by more than 2x or the combined throughput (sum of each run's
+alone/concurrent speed ratio) is <= 1.0; otherwise stop the falsifier and queue
+it behind production.
