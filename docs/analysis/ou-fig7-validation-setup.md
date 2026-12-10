@@ -2402,3 +2402,10 @@ cavC-pinned (heat 1.05 mm deeper) and cavC-klam (laminar k) are the live candida
 can pass at 0.6 s, which is not converged. Their job is to show which one moves d/w OFF the
 r_b = 2 line (sec. 8.4 of `cavity-source-design.md`); a converged run of the winner then
 decides the criterion.
+
+**Restart verified (2026-12-11 05:47).** Stage A ran 1.50208 -> 1.6 s in 49.4 min and wrote
+**1.6** exactly. Stage B started at 05:44:53 (writeInterval 0.1, endTime 3). No FATAL or signal.
+- **Energy residual -2.92 % at 1.6 s** (-2.94 % at 1.50208). The restart interval added -9.2 J in
+  0.098 s, the pre-stop rate (about -10 J per 0.1 s): NO JUMP.
+- **1.6 s headline at 1585 K:** w 7.781, d 2.308, d/w 0.297, A fus 13.54 mm², crown 3.081;
+  A above max 17.24 mm² still at x = -1.25 (pile unchanged).
