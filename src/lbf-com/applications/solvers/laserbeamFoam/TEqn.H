@@ -346,9 +346,13 @@
     if (epsDiagOn && Pstream::master())
     {
         const label n = epsDiagLines.size();
+        // A stuck step (> 20 passes) prints EVERY pass, so the per-pass
+        // trajectory of a limit cycle is visible (2026-12-10); otherwise the
+        // last 5. Diagnostic output only.
+        const label nShow = (n > 20) ? n : label(5);
         Info<< "EPSDIAG step " << runTime.timeIndex() << " passes " << n
-            << " (last 5 follow)" << nl;
-        for (label k = max(n - 5, label(0)); k < n; ++k)
+            << (n > 20 ? " (ALL follow)" : " (last 5 follow)") << nl;
+        for (label k = max(n - nShow, label(0)); k < n; ++k)
         {
             Info<< epsDiagLines[k].c_str() << nl;
         }
