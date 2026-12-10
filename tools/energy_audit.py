@@ -300,6 +300,7 @@ def main():
     prev = None
     cum_arc = cum_loss = cum_arc_b = cum_loss_b = 0.0
     zrows = []
+    cav_rows = []
     below = C[:, 2] < 0.0                    # plate side of the original surface
     fbelow = Cf[:, 2] < 0.0
     for t, p in times:
@@ -321,6 +322,16 @@ def main():
         arcf = slurp(p/"arcSource")
         P_arc = float(np.sum(internal(arcf, n)*V)) if arcf else float("nan")
         P_arc_b = float(np.sum((internal(arcf, n)*V)[below])) if arcf else float("nan")
+        # Cavity source (option C, 2026-12-10): a written volumetric input exactly
+        # like arcSource, so it is integrated the same way and folded into the
+        # 'arc' column (heat INPUTS other than droplets); listed separately below.
+        cavf = slurp(p/"cavitySource")
+        if cavf and arcf:
+            qc = internal(cavf, n)*V
+            P_cav = float(np.sum(qc))
+            P_arc += P_cav
+            P_arc_b += float(np.sum(qc[below]))
+            cav_rows.append((t, P_cav))
         # walls
         Ttxt = slurp(p/"T")
         P_wall = P_wall_b = 0.0
@@ -410,6 +421,9 @@ def main():
         print(f"  {t:5.2f} {E-E0:9.2f} {P_arc:8.2f} {Jd:7.1f} {P_wall:7.2f} {P_if:7.2f} "
               f"{P_out:7.2f} {loss:7.2f} {cin:9.2f} {cum_loss:8.2f} {res:9.2f} "
               f"{(100*res/cin if cin else float('nan')):7.2f}")
+    if cav_rows:
+        print("\n  cavitySource present: the 'arc' column above = arcSource + cavitySource."
+              "\n  cavity alone (W): " + "  ".join(f"{t:g}: {w:.2f}" for t, w in cav_rows))
     if os.environ.get("ZSPLIT"):
         # Where the energy went relative to the ORIGINAL plate surface z = 0
         # (user, 2026-12-10: how much droplet enthalpy crossed z = 0). Heat is

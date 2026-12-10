@@ -427,3 +427,33 @@ decided value is 0.67 (Ou 2018)"; the cases run 0.77 and CLAUDE.md decides 0.77 
 as the sensitivity. Now states 0.77 decided, 0.67 (and 0.70/0.86) sensitivity, with the
 Haelsig reason. Comment-only: no recompile (the production run is live; the next build
 picks it up, and its behaviour is unchanged because arc_eta is REQUIRED, never defaulted).
+
+## 8. Implementation and staged tests (2026-12-10)
+
+Solver `5745ce4` + compile fix `7fc76df` (`updateCavitySource.H`, keys in `createFields.H`,
+`droplet_T_inject_K` in `updateDropletSource.H`, `+ cavitySource` in `TEqn.H`). Built in a clean
+HOME (`env -i`, own FOAM_USER_APPBIN/LIBBIN, nice 19) from bundle `ou7b-cloud-cavC`
+(`tools/make_cloud_bundle.py --commit=7fc76df --only=ou7b-cloud-cavC`); the installed binary
+the production run uses was not touched. Stage cases: smoke5 inputs from that bundle, 2 ranks
+x-only, `stage.py` / `cmpfields.py` (scratch).
+
+Startup (8 ranks, verify run): P_cav = 7800 x 1.09394e-7 x int_1725^2673 cp dT = **666.5037 W**;
+budget printed `I*U*eta 3388 = arc 1739.791217 + spheres 981.7050727 + cavity 666.5037106`.
+
+| stage | test | result |
+|---|---|---|
+| 1 | new solver, no option-C keys, vs 99589cc reference, 20 steps | **PASS**: 26/26 fields byte-identical at steps 10 and 20; residual log identical |
+| 1b | `cavity_source true`, T_inject = T_d (P_cav = 0) | **PASS**: 26/26 identical; extra `cavitySource` field (zero) |
+| 2 | cavity on, 100 steps (before the first droplet, ~25 ms) | **PASS**: written field integrates to 666.5037 W; log energy = P_cav (t - t0) to 1e-16, 0 J undelivered; 52 columns x 4 layers below the flat plate top: 28.6 / 28.6 / 28.6 / 14.1 % (bottom layer overlap 0.492 = 0.246/0.5); gas cell above ~0 W; slab on mesh 16.75 vs pi r^2 h 16.72 mm3; y-mirror exact (2.6e-21 vs peak 3.98e10 W/m3); centroid on axis (x within 2 um); energy audit arc+cavity 2406.29 W, residual 0.01 % = reference's |
+| 3 | `droplet_T_inject_K 1725`, cavity off, `droplet_T_inject_unbalanced_test true` | **PASS**: H_d 1648.208783 W, arc 1739.791217 W, identical to the reference; WARNING "budget SHORT by 666.5037 W"; fields at step 10 byte-identical (no droplet yet). Without the test key: FATAL (guard works) |
+| 4 | both, 0.05 s | **NOT RUN**: see below |
+
+**Stopped before stage 4: the 2-rank tests drag the production run.** Production s/step,
+per 200 steps, mapped to wall clock: 0.295-0.325 during the compile (no drag); **0.365-0.495
+while stages 1-3 ran (23:28-23:35, +20-60 %)**; 0.345 and falling once they ended. nice 19
+does not protect it (6 + 2 ranks on 12 logical CPUs under WSL; shared cores and memory
+bandwidth, as `solver-runs-sequential` found for 6 + 6). Stage 4 is ~5000 steps, ~90 min at 2
+ranks. Not run, per the user's instruction to stop rather than push through.
+
+The sphere temperature at injection (1725 K) is exercised only once a droplet lands (~25 ms),
+so stage 4 is also the first test of that path.

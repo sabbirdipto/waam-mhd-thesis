@@ -68,6 +68,14 @@ CASES = {
     "ou7b-cloud-rb1p3": dict(T_sub=None, rb=1.3e-3,
         what="r_b = 1.3 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
+    # Option C (user, 2026-12-10; docs/analysis/cavity-source-design.md secs. 6-7).
+    # Needs the option-C solver: build with --commit=<that commit> --only=ou7b-cloud-cavC.
+    "ou7b-cloud-cavC": dict(T_sub=None, rb=None, T_inject=1725.0,
+        what="cavity option C: spheres injected at the H13 liquidus (droplet_T_inject_K 1725; "
+             "droplet_T_K 2673 still defines H_d and the arc power) + K&B/Ou cavity source "
+             "(r = h = 2 r_d = 1.746 mm) releasing the superheat rho*Vdot*int_1725^2673 cp dT = 666.50 W",
+        label="cavity option C, the heat-placement test; read against the pre-registration "
+              "(PASS d/w >= 0.32 AND penetration >= 1.5 mm; FAIL d/w < 0.27)"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
@@ -208,6 +216,14 @@ def build(name, spec):
         diffs.append(f"constant/caseParameters: arc_rb_m {rb:g}, sigma_p_m {rb:g} (= r_b), "
                      f"sigma_j_m {sj:.6g} (= sqrt(2) r_b); was 0.002 / 0.002 / 0.00282843. "
                      f"Arc power unchanged (I U eta - H_d does not depend on r_b)")
+    if spec.get("T_inject") is not None:
+        cp = dest / "constant/caseParameters"
+        sub1(cp, r"^(droplet_T_K\s+[^\n]*\n)",
+             rf"\g<1>droplet_T_inject_K     {spec['T_inject']:g};   // spheres placed here (option C); droplet_T_K above still DEFINES H_d and the arc power\n"
+             rf"cavity_source          true;   // K&B/Ou S_V cylinder, r = h = 2 r_d, P_cav = rho Vdot int_Tinject^Td cp dT (solver-derived)\n")
+        diffs.append(f"constant/caseParameters: + droplet_T_inject_K {spec['T_inject']:g}, + cavity_source true "
+                     f"(r = h = 2 x droplet_radius_m = 1.746 mm, P_cav derived by the solver: 666.50 W at 1725 K); "
+                     f"droplet_T_K 2673, H_d 1648.21 W and arc 1739.79 W UNCHANGED. Solver {COMMIT}")
     # --- mesh and fields, with smoke5's own (uncompressed) controlDict ------
     run(foam_env("blockMesh"), dest, "log.blockMesh")
     run(foam_env("setFields"), dest, "log.setFields")
@@ -248,8 +264,8 @@ def build(name, spec):
 === CLOUD SWEEP CASE {name} (user, 2026-12-10) ===
 {spec['label']}.
 Built by tools/make_cloud_bundle.py from {SMOKE5.name} (inputs byte-identical
-except the lines below). Solver: git {COMMIT} (smoke5's solver; the phase-change
-package, setup doc sec. 15), source sha256 {sha}.
+except the lines below). Solver: git {COMMIT} ({'smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source); identical to it when those keys are absent'}),
+source sha256 {sha}.
 INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
