@@ -1911,3 +1911,51 @@ to 0.6 s. Projection: smoke5's full-run mean 0.303 s/step / ~2.0 = **~0.15 s/ste
 solve + ~0.15 h setup/compile = **~21 vCPU-h** for this case, **~85 for all four**
 (user's pre-run assumption: ~134). Caveat: extrapolated from the first 5 % of the run;
 the cases differ (850 K plate vs 300 K), so the ratio is per window, not per case.
+
+### 21.5 Job 95221 result: preheat850 at 0.4 and 0.6 s (2026-12-10 20:13)
+
+**Run.** COMPLETED 20:12, **20.81 vCPU-h, EUR 2.08** (projection ~21), 60000 steps, 0
+crashes. Results downloaded with `tools/cloudhpc.py download` into
+`cases/ou-steel/ou7b-cloud-preheat850/` (the listing returns `FOLDER/name`; download now
+matches on the basename -- before the fix it would have skipped log.laserbeamFoam).
+Energy residual -2.69 / -2.67 / -2.71 % at 0.2 / 0.4 / 0.6 s (smoke5 -2.80 %); 23
+droplets, 975.6 J. Q_down / droplet enthalpy 1.10-1.12 (smoke5 0.98-1.03).
+
+**No 0.5 s write: the platform REWROTE system/controlDict** before the run
+(`results/ou7b-cloud-preheat850.platform-controlDict.txt`): it flattened
+`#include "writeSchedule"` into a literal `writeInterval 0.2;` and set `startFrom
+latestTime` (its own warning). The timeActivatedFileUpdate still copied writeSchedule.045
+at 0.45 s, but controlDict no longer read it, and the log has no "Re-reading" line at all
+(the local verification has two). Physics unaffected: every other difference is
+formatting; decomposeParDict identical. Writes: 0.2, 0.4, 0.6. **The report uses 0.4 s in
+place of 0.5 s.** Fix for the other three (user's call): plain `writeInterval 0.1` from the
+start (writes 0.1-0.6, two extra ~16 MB directories; no include, nothing to flatten).
+
+**Observables at the widest plane (r_b = 2.0 mm; isotherm 1745 K):**
+
+| | preheat850 0.4 s | preheat850 0.6 s | smoke5 0.4 s | smoke5 0.6 s | macrograph |
+|---|---|---|---|---|---|
+| fused width w@1745 (mm) | 5.00 | 5.34 | 3.38 | 3.77 | 7.42 +- 0.10 |
+| half-width / r_b | 1.25 | **1.34** | 0.84 | **0.94** | **1.78** (user's point) |
+| penetration d@1745 (mm) | 0.99 | 1.24 | 0.62 | 0.77 | 2.80 +- 0.20 |
+| d/w, widest plane | 0.199 | **0.233** | 0.182 | **0.204** | **0.394** |
+| d/w, median (planes >= 80 % of max w) | 0.189 | 0.214 | 0.186 | 0.196 | -- |
+| crown (mm, max plane) | 1.11 | 1.61 | 1.41 | 2.08 | 2.76 +- 0.05 |
+| deposit area A above (mm2, max plane) | 6.83 | 10.28 | 7.81 | 11.34 | 13.43 |
+| fused area below A fus@1745 (mm2, max plane) | 3.66 | 4.46 | 1.56 | 2.25 | 10.08 +- 0.35 |
+| dilution @1745, widest plane | -- | 42.0 % | -- | 32.0 % | 42.9 % |
+| (1585 K: w / d / d/w) | 8.44 / 1.99 / 0.236 | 9.05 / 2.37 / 0.262 | 6.63 / 1.32 / 0.200 | 7.44 / 1.59 / 0.213 | |
+
+**Against the pre-registration (sec. 19 / 20).** The pool grew: half-width/r_b 0.94 -> 1.34
+(+42 %), i.e. 48 % of the way to 1.78. d/w rose 0.204 -> 0.233 (median 0.196 -> 0.214).
+The straight line from smoke5 (0.94, 0.20) to the macrograph (1.78, 0.394) passes 0.292 at
+1.34; the case reached 0.233, **about one third of the rise the line predicts (median: one
+fifth)**. Neither outcome 1 (d/w tracks the line) nor a flat outcome 2 (d/w pinned at
+0.20): d/w moved, but far less than size. The user's ~0.30 threshold for "preheat
+confirmed" is NOT reached. Two caveats against reading it as final: (a) neither case is at
+a plateau -- w, d and d/w all still climb from 0.4 to 0.6 s in BOTH cases, preheat850's
+d/w by +0.034 and smoke5's by +0.022; (b) d/w is measured in one plane while the section
+is still developing (per-plane d/w at 0.6 s runs 0.16-0.36 along x).
+Side result: preheat makes the deposit flatter and the dilution right -- crown 2.08 ->
+1.61, A above 11.34 -> 10.28, and 42.0 % dilution at the widest plane against the
+macrograph's 42.9 % -- while both areas stay far short (A fus 44 %, A above 77 % of target).

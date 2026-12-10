@@ -365,11 +365,14 @@ def cmd_download(folder, into, bundle, jid=None):
     item = api("POST", "/storage/view-by-path", {"path": folder}, t=t)
     item = item[0] if isinstance(item, list) else item
     files = api("GET", f"/storage/index/size/desc/parent_id/{item['id']}/1", t=t) or []
-    wanted = [f for f in files if re.search(r"(OPENFOAM-solution|OPENFOAM-constant)\.tar\.gz$|^log\.|\.log$",
-                                            f.get("name", ""))]
-    print(f"  {folder}: {len(files)} items; fetching {[f['name'] for f in wanted]}")
+    base = lambda f: f.get("basename") or f.get("name", "").rsplit("/", 1)[-1]   # names carry "FOLDER/"
+    wanted = [f for f in files if re.search(r"^(OPENFOAM-solution|OPENFOAM-constant)\.tar\.gz$|^log\.|\.log$",
+                                            base(f))]
+    print(f"  {folder}: {len(files)} items; fetching {[base(f) for f in wanted]}")
+    if not any(base(f) == "log.laserbeamFoam" for f in wanted):
+        print("  WARNING: no log.laserbeamFoam in storage -- energy_audit needs it")
     for f in wanted:
-        dest = staging / f["name"]
+        dest = staging / base(f)
         get_file(media_link(f["id"], t), dest)
         if dest.name.endswith(".tar.gz"):
             with tarfile.open(dest) as tf:
