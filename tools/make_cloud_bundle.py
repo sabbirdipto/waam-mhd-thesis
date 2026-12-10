@@ -17,11 +17,10 @@ one input its definition names (CASES below), plus the cloud packaging:
   0/                  fully populated (initial/ copied to 0/, then setFields) --
                       no initial/ folder, no Allrun
   system/controlDict  application laserbeamFoam; endTime 0.6; adjustableRunTime;
-                      writes at 0.2, 0.4, 0.5, 0.6 s ONLY: writeInterval comes
-                      from system/writeSchedule (#include), 0.2 s until a
-                      timeActivatedFileUpdate function object swaps in
-                      writeSchedule.045 (0.1 s) at t = 0.45 s (the ESI
-                      windshieldCondensation tutorial's mechanism). ASCII with
+                      writeInterval 0.1 s (writes 0.1-0.6). The earlier
+                      #include "writeSchedule" + timeActivatedFileUpdate switch
+                      was flattened by the platform (job 95221: no 0.5 s
+                      write); a plain interval cannot be. ASCII with
                       writeCompression on: our tools read .gz ASCII, not binary.
   system/decomposeParDict  smoke5's: method simple, simpleCoeffs n (6 1 1)
                       (CLAUDE.md: never scotch while y-symmetry is a diagnostic)
@@ -214,37 +213,16 @@ def build(name, spec):
     run(foam_env("setFields"), dest, "log.setFields")
     # --- cloud controlDict --------------------------------------------------
     cd = dest / "system/controlDict"
-    sub1(cd, r"^writeInterval\s+[^;]+;", '#include "writeSchedule"   // writeInterval: 0.2 s, then 0.1 s from t = 0.45 s')
+    # Plain writeInterval 0.1 s (writes 0.1 ... 0.6). cloudHPC REWRITES controlDict
+    # before the run and flattened the old '#include "writeSchedule"' + time-activated
+    # switch into a literal 0.2 s, so job 95221 never wrote 0.5 s (setup doc 21.5).
+    # Nothing here can be flattened; two extra ~16 MB writes (0.1, 0.3) are the cost.
+    sub1(cd, r"^writeInterval\s+[^;]+;", "writeInterval   0.1;   // writes 0.1-0.6 s; no #include (the platform flattens them)")
     sub1(cd, r"^writeCompression\s+\w+;", "writeCompression on;")
     for k, v in (("application", "laserbeamFoam"), ("startFrom", "startTime"), ("startTime", "0"),
                  ("stopAt", "endTime"), ("endTime", "0.6"), ("writeControl", "adjustableRunTime"),
                  ("writeFormat", "ascii")):
         sub1(cd, rf"^{k}\s+[^;]+;", f"{k:<16}{v};")
-    s = cd.read_text()
-    fo = """
-// Writes at 0.2, 0.4, 0.5, 0.6 s only (user, 2026-12-10): no shell on the
-// platform, so the interval switches itself at t = 0.45 s.
-functions
-{
-    writeScheduleSwitch
-    {
-        type            timeActivatedFileUpdate;
-        libs            (utilityFunctionObjects);
-        writeControl    timeStep;
-        writeInterval   1;
-        fileToUpdate    "<system>/writeSchedule";
-        timeVsFile
-        (
-            ( -1    "<system>/writeSchedule.000" )
-            ( 0.45  "<system>/writeSchedule.045" )
-        );
-    }
-}
-"""
-    s = s.replace("\n// ************", fo + "\n// ************", 1) if "\n// ************" in s else s + fo
-    cd.write_text(s)
-    for nm, w in (("writeSchedule", 0.2), ("writeSchedule.000", 0.2), ("writeSchedule.045", 0.1)):
-        (dest / "system" / nm).write_text(HDR + f"\nwriteInterval   {w};\n")
     # --- solver + Allwmake ----------------------------------------------------
     njunk, sha = export_solver(dest)
     (dest / "Allwmake").write_text(ALLWMAKE)
@@ -276,9 +254,8 @@ INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
     no initial/, no Allrun
-  - controlDict: writeInterval via system/writeSchedule (0.2 s, then 0.1 s from
-    0.45 s: writes 0.2, 0.4, 0.5, 0.6 only); writeCompression on (ASCII); the
-    timeActivatedFileUpdate function object that does the switch
+  - controlDict: writeInterval 0.1 s (writes 0.1-0.6), no #include (cloudHPC
+    flattens them, setup doc 21.5); writeCompression on (ASCII)
   - solver/ = git archive {COMMIT} of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; {njunk} tracked editor backups
     (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)
@@ -299,7 +276,10 @@ Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20
 if __name__ == "__main__":
     only = [a for a in sys.argv[1:] if not a.startswith("--")]
     OUT.mkdir(parents=True, exist_ok=True)
+    ONLY = [x for x in flags.get("only", "").split(",") if x]
     for name, spec in CASES.items():
+        if ONLY and name not in ONLY:
+            continue
         if only and name not in only:
             continue
         d = build(name, spec)

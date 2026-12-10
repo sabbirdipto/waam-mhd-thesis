@@ -1969,3 +1969,16 @@ Cavity for 7b, blind-verified: r_e = h_e = a = 1.746 mm (3.49 mm ACROSS), V 16.7
 S_V = 1648.2 W / V = 9.86e10 W/m^3; K&B Table IV's two 200 A rows (same wire) bracket it
 (densities 465 and 15 W/mm^3; ours 98.6). Design and the mass options:
 `cavity-source-design.md` (A recommended, not implemented; user's call).
+
+### 21.6 r_b pair submitted; preheat950 dropped (user, 2026-12-10 23:16)
+
+**preheat950 DROPPED** (user): the preheat axis already answered (d/w moved a third of the
+way, on a shallow slope); a second point refines a curve no longer bet on. Sweep = 42 vCPU-h
+for the r_b pair, ~84 of 300 committed in total, ~84 held back for a 3.0 s run of the
+winning model. **rb1p3 (job 95315) and rb3p0 (job 95316)** submitted, 8 x highcore,
+regular, openFoam-v2506. Both bundles were REBUILT first with a plain `writeInterval 0.1`
+(writes 0.1-0.6 s) instead of the #include + timeActivatedFileUpdate switch the platform
+flattened in job 95221; otherwise byte-identical (diff: controlDict, PROVENANCE, the three
+writeSchedule files gone). Clean-env verification at 8 ranks, 20 steps, scaled writes
+(every 10 steps): exit 0, 0 deaths, writes 0.0001/0.0002, r_b 1.3 / 3 mm in the logs.
+Upload sha256 (repacked, 85 files byte-identical): 514d634f... / e34eecb0...

@@ -31,9 +31,8 @@ INPUT DIFFERING FROM SMOKE5 (physics): r_b = 1.3 mm (arc_rb_m), with the existin
 PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
     no initial/, no Allrun
-  - controlDict: writeInterval via system/writeSchedule (0.2 s, then 0.1 s from
-    0.45 s: writes 0.2, 0.4, 0.5, 0.6 only); writeCompression on (ASCII); the
-    timeActivatedFileUpdate function object that does the switch
+  - controlDict: writeInterval 0.1 s (writes 0.1-0.6), no #include (cloudHPC
+    flattens them, setup doc 21.5); writeCompression on (ASCII)
   - solver/ = git archive 99589cc of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; 5 tracked editor backups
     (*bak, *.orig) dropped; app Make/options gains -Wl,-rpath,$(FOAM_USER_LIBBIN)

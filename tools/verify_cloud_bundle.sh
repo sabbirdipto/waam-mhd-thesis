@@ -23,7 +23,11 @@ tar -xzf "$ARCH" -C "$W/run"
 C="$(ls -d "$W"/run/*/)"; C="${C%/}"
 END=$(python3 -c "print(f'{$N*1e-5:.10g}')")
 sed -i "s/^endTime .*/endTime         $END;/" "$C/system/controlDict"
-if [ "$SCALE" = yes ]; then
+if [ "$SCALE" = yes ] && [ ! -e "$C/system/writeSchedule" ]; then
+    # plain-interval bundles (2026-12-10): 0.1 s -> 0.0001 s, i.e. every 10 steps
+    sed -i 's/^writeInterval .*/writeInterval   0.0001;/' "$C/system/controlDict"
+    grep -q '^writeInterval   0.0001;' "$C/system/controlDict" || { echo "write scaling failed"; exit 1; }
+elif [ "$SCALE" = yes ]; then
     for f in writeSchedule writeSchedule.000; do sed -i 's/^writeInterval .*/writeInterval   0.0002;/' "$C/system/$f"; done
     sed -i 's/^writeInterval .*/writeInterval   0.0001;/' "$C/system/writeSchedule.045"
     sed -i 's/( 0.45  "<system>\/writeSchedule.045" )/( 0.00045  "<system>\/writeSchedule.045" )/' "$C/system/controlDict"
