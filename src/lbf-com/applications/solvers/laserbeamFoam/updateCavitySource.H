@@ -20,6 +20,8 @@
 //     (first outer iteration); 'closure' in the log compares it with
 //     P_cav*(t - t0). Undelivered energy (no metal under the arc) is counted
 //     in cavLost_ and WARNED, never silently dropped.
+//   * cavity_anchor_z_m (optional): z_s is that value in every column (the
+//     flat-plate cylinder, z_anchor - h .. z_anchor); the scan is skipped.
 {
     if (cavOn)
     {
@@ -67,14 +69,21 @@
 
                 const labelList& col = cavCols_[k];
                 scalar zs = cavZmax_[col.last()];       // full column of metal
-                forAll(col, i)
+                if (cavPin_)
                 {
-                    const label c = col[i];
-                    if (a1[c] < 0.5)
+                    zs = cavPinZ_;                      // cavity_anchor_z_m
+                }
+                else
+                {
+                    forAll(col, i)
                     {
-                        zs = cavZmin_[c]
-                           + max(a1[c], 0.0)*(cavZmax_[c] - cavZmin_[c]);
-                        break;
+                        const label c = col[i];
+                        if (a1[c] < 0.5)
+                        {
+                            zs = cavZmin_[c]
+                               + max(a1[c], 0.0)*(cavZmax_[c] - cavZmin_[c]);
+                            break;
+                        }
                     }
                 }
                 const scalar zb = zs - cavH_;

@@ -828,6 +828,22 @@ volScalarField arcSource
 // Off unless cavity_source is true; then a no-op field, never written.
 const bool cavOn = arcDict.lookupOrDefault<Switch>("cavity_source", false);
 scalar cavR_ = 0.0, cavH_ = 0.0, cavP_ = 0.0, cavE_ = 0.0, cavLost_ = 0.0;
+// cavity_anchor_z_m (optional; 2026-12-11, user: run cavC-pinned): pin the
+// slab top to this z for EVERY column (z_anchor - h <= z <= z_anchor) instead
+// of the local plate-connected free surface. z = 0 is the flat-plate geometry
+// Ou/K&B assume. Absent: the surface-tracking slab, code path unchanged.
+bool cavPin_ = false;
+scalar cavPinZ_ = 0.0;
+if (arcDict.found("cavity_anchor_z_m"))
+{
+    if (!cavOn)
+    {
+        FatalErrorInFunction << "cavity_anchor_z_m is set but cavity_source"
+            << " is not true: the key would do nothing." << exit(FatalError);
+    }
+    cavPin_ = true;
+    cavPinZ_ = arcDict.get<scalar>("cavity_anchor_z_m");
+}
 const scalar cavT0_ = runTime.value();
 List<labelList> cavCols_;
 scalarField cavColX_, cavColY_, cavColDx_, cavColDy_;
@@ -975,6 +991,17 @@ if (cavOn)
         << " + cavity " << cavP_ << " W" << nl
         << "     " << cavCols_.size() << " columns of " << nMax
         << " cells on this processor" << endl;
+    if (cavPin_)
+    {
+        Info<< "     slab PINNED: " << cavPinZ_ - cavH_ << " <= z <= "
+            << cavPinZ_ << " m in every column (cavity_anchor_z_m), not the"
+            << " local free surface" << endl;
+    }
+    else
+    {
+        Info<< "     slab tracks the local plate-connected free surface"
+            << " (z_s - h <= z <= z_s)" << endl;
+    }
 }
 
 volScalarField cavitySource
