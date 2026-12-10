@@ -184,6 +184,7 @@ int main(int argc, char *argv[])
                 mthd->solve(phi, U);
             }
             #include "updateArcSource.H"
+            #include "updateCavitySource.H"
             #include "TEqn.H"
 
             // --- Pressure corrector loop

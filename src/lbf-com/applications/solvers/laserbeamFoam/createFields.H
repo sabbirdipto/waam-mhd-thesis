@@ -628,7 +628,7 @@ else
 // did before this patch existed.
 const bool dropOn = arcDict.found("droplet_radius_m");
 
-scalar dropR_ = 0.0, dropV_ = 0.0, dropT_ = 0.0, dropGap_ = 0.0,
+scalar dropR_ = 0.0, dropV_ = 0.0, dropT_ = 0.0, dropTinj_ = 0.0, dropGap_ = 0.0,
        dropVdot_ = 0.0, dropVdrop_ = 0.0, dropMass_ = 0.0, dropTau_ = 0.0,
        dropOwed_ = 0.0, dropImpactEnd_ = -1.0,
        dropXc_ = 0.0, dropYc_ = 0.0, dropZc_ = 0.0,
@@ -652,6 +652,16 @@ if (dropOn)
     dropR_    = readScalar(arcDict.lookup("droplet_radius_m"));
     dropV_    = readScalar(arcDict.lookup("droplet_v_impact_m_s"));
     dropT_    = readScalar(arcDict.lookup("droplet_T_K"));
+    // Injection temperature (cavity option C, 2026-12-10). droplet_T_K stays
+    // T_d: it DEFINES H_d and so the arc power (Ou block above). The spheres
+    // may be placed cooler, at droplet_T_inject_K, with the difference
+    // rho*Vdot*int_Tinj^Td cp dT released by the cavity source instead. A
+    // SEPARATE key is the only form in which the arc_Hd_W / arc_power_W
+    // guards still protect the arc power: regenerating a case with a lower
+    // droplet_T_K would rewrite both check values and pass silently with the
+    // wrong arc (docs/analysis/cavity-source-design.md secs. 6-7). Absent:
+    // dropTinj_ == dropT_ exactly, bit-identical to before.
+    dropTinj_ = arcDict.lookupOrDefault<scalar>("droplet_T_inject_K", dropT_);
     dropVdot_ = readScalar(arcDict.lookup("wire_volume_rate_m3_s"));
     dropGap_  = arcDict.lookupOrDefault<scalar>("droplet_standoff_m", 5e-4);
 
@@ -680,7 +690,9 @@ if (dropOn)
 
     Info<< "Droplet: spheres, Zhao Eq. 30" << nl
         << "     r=" << dropR_*1e3 << "mm  v_impact=" << dropV_ << " m/s"
-        << "  T=" << dropT_ << " K" << nl
+        << "  T=" << dropT_ << " K"
+        << (dropTinj_ != dropT_ ? "  (defines Hd; spheres INJECTED at " : "")
+        << (dropTinj_ != dropT_ ? Foam::name(dropTinj_) + " K)" : word::null) << nl
         << "     volume rate " << dropVdot_ << " m3/s"
         << "  -> " << dropVdot_*rho1.value()*1e3 << " g/s"
         << "  -> " << dropVdot_/dropVdrop_ << " Hz" << nl
@@ -792,6 +804,184 @@ volScalarField arcSource
         mesh,
         IOobject::NO_READ,
         IOobject::AUTO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimPower/dimVolume, 0.0)
+);
+
+
+// ---------------------------------------------------------------- cavity
+// K&B 1995 / Ou 2018 App. A cylindrical cavity heat source S_V, option C
+// (docs/analysis/cavity-source-design.md; user, 2026-12-10). A cylinder of
+// radius cavity_radius_m and height cavity_height_m (both default a = 2 r_d,
+// K&B's drop DIAMETER: s >> h at globular frequencies, so h_e = a, Errata
+// 14) on the arc axis, its depth measured column by column from the top of
+// the PLATE-CONNECTED metal (scanned upward from the substrate bottom, so
+// droplets in flight and spatter are excluded). It releases
+//     P_cav = rho * Vdot * int_{droplet_T_inject_K}^{droplet_T_K} cp dT
+// exactly the enthalpy the spheres no longer carry, so the budget is
+//     I*U*eta = P_arc + rho*Vdot*h(T_inject) + P_cav   (to the last digit).
+// Off unless cavity_source is true; then a no-op field, never written.
+const bool cavOn = arcDict.lookupOrDefault<Switch>("cavity_source", false);
+scalar cavR_ = 0.0, cavH_ = 0.0, cavP_ = 0.0, cavE_ = 0.0, cavLost_ = 0.0;
+const scalar cavT0_ = runTime.value();
+List<labelList> cavCols_;
+scalarField cavColX_, cavColY_, cavColDx_, cavColDy_;
+scalarField cavZmin_(mesh.nCells(), 0.0), cavZmax_(mesh.nCells(), 0.0);
+
+if (dropOn && dropTinj_ != dropT_)
+{
+    if (dropTinj_ > dropT_ || dropTinj_ < Tliquidus1.value())
+    {
+        FatalErrorInFunction
+            << "droplet_T_inject_K " << dropTinj_ << " K must lie between the"
+            << " liquidus " << Tliquidus1.value() << " K and droplet_T_K "
+            << dropT_ << " K (the spheres are placed fully liquid)."
+            << exit(FatalError);
+    }
+    if
+    (
+        !cavOn
+     && !arcDict.lookupOrDefault<Switch>
+         ("droplet_T_inject_unbalanced_test", false)
+    )
+    {
+        FatalErrorInFunction
+            << "droplet_T_inject_K " << dropTinj_ << " K < droplet_T_K "
+            << dropT_ << " K without cavity_source: rho*Vdot*int cp dT "
+            << "between them would vanish from the energy budget (the arc"
+            << " still gives up all of Hd). Set cavity_source true." << nl
+            << "    (droplet_T_inject_unbalanced_test true allows it, for the"
+            << " injection-temperature stage test ONLY.)" << exit(FatalError);
+    }
+    if (!cavOn)
+    {
+        Info<< "Droplet: WARNING droplet_T_inject_unbalanced_test -- the "
+            << "budget is SHORT by "
+            << rho1.value()*(dropVdot_/arcSym_)
+              *cpMetalIntegral(dropTinj_, dropT_)
+            << " W. A test configuration, never a result." << endl;
+    }
+}
+
+if (cavOn)
+{
+    if (!dropOn || !arcOu)
+    {
+        FatalErrorInFunction
+            << "cavity_source needs the Ou arc (arc_rb_m) and droplets"
+            << " (droplet_radius_m): P_cav is derived from the droplet"
+            << " enthalpy identity." << exit(FatalError);
+    }
+    cavR_ = arcDict.lookupOrDefault<scalar>("cavity_radius_m", 2.0*dropR_);
+    cavH_ = arcDict.lookupOrDefault<scalar>("cavity_height_m", 2.0*dropR_);
+    cavP_ = rho1.value()*(dropVdot_/arcSym_)
+           *cpMetalIntegral(dropTinj_, dropT_);              // full domain, W
+    if (cavR_ <= 0.0 || cavH_ <= 0.0)
+    {
+        FatalErrorInFunction << "cavity_radius_m and cavity_height_m must be"
+            << " > 0" << exit(FatalError);
+    }
+
+    // Column map, built once. A column = all cells sharing the (x, y) of their
+    // centre (rounded to 0.1 um), sorted by z. Requires every column to be
+    // whole on one processor: x-only decomposition (simple (N 1 1)) does
+    // that; anything else is refused, because the surface scan would
+    // otherwise need cross-processor communication.
+    const vectorField& Cc0 = mesh.C().primitiveField();
+    const pointField& pts = mesh.points();
+    const labelListList& cPts = mesh.cellPoints();
+    HashTable<label, word> colIndex;
+    DynamicList<scalar> cx, cy, cdx, cdy;
+    labelList cellCol(mesh.nCells(), -1);
+    forAll(Cc0, celli)
+    {
+        scalar xmn = GREAT, xmx = -GREAT, ymn = GREAT, ymx = -GREAT,
+               zmn = GREAT, zmx = -GREAT;
+        forAll(cPts[celli], pi)
+        {
+            const point& pp = pts[cPts[celli][pi]];
+            xmn = min(xmn, pp.x()); xmx = max(xmx, pp.x());
+            ymn = min(ymn, pp.y()); ymx = max(ymx, pp.y());
+            zmn = min(zmn, pp.z()); zmx = max(zmx, pp.z());
+        }
+        cavZmin_[celli] = zmn;
+        cavZmax_[celli] = zmx;
+        const word key
+        (
+            Foam::name(label(std::floor(Cc0[celli].x()*1e7 + 0.5))) + "_"
+          + Foam::name(label(std::floor(Cc0[celli].y()*1e7 + 0.5)))
+        );
+        label k = -1;
+        if (colIndex.found(key))
+        {
+            k = colIndex[key];
+        }
+        else
+        {
+            k = cx.size();
+            colIndex.insert(key, k);
+            cx.append(0.5*(xmn + xmx)); cy.append(0.5*(ymn + ymx));
+            cdx.append(xmx - xmn);      cdy.append(ymx - ymn);
+        }
+        cellCol[celli] = k;
+    }
+    cavColX_ = cx; cavColY_ = cy; cavColDx_ = cdx; cavColDy_ = cdy;
+    labelList nPer(cx.size(), 0);
+    forAll(cellCol, celli) { nPer[cellCol[celli]]++; }
+    cavCols_.setSize(cx.size());
+    forAll(cavCols_, k) { cavCols_[k].setSize(nPer[k]); nPer[k] = 0; }
+    forAll(cellCol, celli)
+    {
+        const label k = cellCol[celli];
+        cavCols_[k][nPer[k]++] = celli;
+    }
+    label nMin = labelMax, nMax = 0;
+    forAll(cavCols_, k)
+    {
+        scalarList zs(cavCols_[k].size());
+        forAll(zs, i) { zs[i] = Cc0[cavCols_[k][i]].z(); }
+        const labelList ord(sortedOrder(zs));
+        labelList sorted(ord.size());
+        forAll(ord, i) { sorted[i] = cavCols_[k][ord[i]]; }
+        cavCols_[k].transfer(sorted);
+        nMin = min(nMin, cavCols_[k].size());
+        nMax = max(nMax, cavCols_[k].size());
+    }
+    reduce(nMin, minOp<label>());
+    reduce(nMax, maxOp<label>());
+    if (nMin != nMax)
+    {
+        FatalErrorInFunction
+            << "cavity_source: columns hold " << nMin << " to " << nMax
+            << " cells. A column is split across processors (or the mesh is"
+            << " not a structured stack): decompose x-only, method simple,"
+            << " n (N 1 1)." << exit(FatalError);
+    }
+
+    const scalar Vcyl = M_PI*cavR_*cavR_*cavH_;
+    Info<< "Cavity: K&B/Ou S_V cylinder (option C), r " << cavR_*1e3
+        << " mm, h " << cavH_*1e3 << " mm, V " << Vcyl*1e9 << " mm^3" << nl
+        << "     P_cav = rho*Vdot*int cp dT (" << dropTinj_ << " -> " << dropT_
+        << " K) = " << cavP_ << " W  (S_V " << cavP_/Vcyl << " W/m^3)" << nl
+        << "     budget: I*U*eta " << arcPower_ + arcHd_ << " = arc "
+        << arcPower_ << " + spheres "
+        << rho1.value()*(dropVdot_/arcSym_)
+          *(cpMetalIntegral(TRef.value(), dropTinj_) + LatentHeat1.value())
+        << " + cavity " << cavP_ << " W" << nl
+        << "     " << cavCols_.size() << " columns of " << nMax
+        << " cells on this processor" << endl;
+}
+
+volScalarField cavitySource
+(
+    IOobject
+    (
+        "cavitySource",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        cavOn ? IOobject::AUTO_WRITE : IOobject::NO_WRITE
     ),
     mesh,
     dimensionedScalar("zero", dimPower/dimVolume, 0.0)

@@ -207,6 +207,7 @@
           ==
             laser.deposition()
           + arcSource
+          + cavitySource
           + Joulesource
           + (Qrad_expl - Qv)*gradAlphaDamper
           + hConvSurf*TRef*gradAlphaDamper
