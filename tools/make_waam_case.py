@@ -1438,13 +1438,17 @@ darcy_A           {DARCY_A:.6g};
     # Written first; the hand-written provenance goes BELOW it (append).
     if OU_STEEL and OU_CONDITIONS[OU_CONDITION].get("w_sub_mm"):
         w, lo, hi = OU_CONDITIONS[OU_CONDITION]["w_sub_mm"]
-        # Fusion isotherm of the MEASUREMENT, not the case material's solidus
-        # (user, 2026-12-08): Ou 2018 Figs. 7-8 are H13 wire on an AISI 1040
-        # plate, and the macrograph's fusion line is where the PLATE melted,
-        # 1745 K. 1585 K (H13 solidus, Ou's computed contour) is reported too.
+        # Fit isotherm = the CASE METAL's solidus (user, 2026-12-11, setup doc
+        # sec. 23.1; supersedes 1745 K of 2026-12-08). The solver has one metal:
+        # in an all-H13 case 1585/1725 K is the only melting range it knows, so
+        # 1585 K is fitted and 1745 K (the 1040 plate's solidus, where the real
+        # plate melted) is reported alongside as the single-material offset.
+        # An all-AISI1040 case fits its own solidus, 1745 K.
+        _iso = "isotherm 1585 K, also 1745 K" if OU_MATERIAL.startswith("H13") \
+            else "isotherm 1745 K, also 1585 K"
         (CASE / "PROVENANCE.txt").write_text(
             f"VALIDATION TARGET: w_fuse_max {w:.2f} mm, range {lo:.2f}-{hi:.2f} mm, "
-            f"isotherm 1745 K, also 1585 K "
+            f"{_iso} "
             f"(Ou 2018 Fig. {OU_CONDITION}, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, "
             f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
 

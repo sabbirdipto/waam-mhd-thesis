@@ -296,3 +296,54 @@ Neither form reproduces K&B's own Table IV h_eff from its Table I constants (row
 **What we do.** Nothing changes at 7b: s >> h under either form, so h_e = a (Erratum 14).
 It would matter for any condition where the cavity stays open. The user's own working
 (h 0.27 mm, s 15.9 mm) used Ou's A10/A12 form.
+
+---
+
+# Project errata (ours, not Ou's)
+
+Errors in this project's own tooling or decisions, recorded with the same care as Ou's.
+
+## P1. The production tripwire tested the wrong isotherm with a single-sample threshold (2026-12-11)
+
+**What happened.** `tools/watch_wfuse.sh` live mode: "w fuse @1745 K < 5.5 mm at t = 1.5 s ->
+stopAt writeNow". It fired on the all-H13 production run (`ou7b-H13enh-rb2-prod`) at w fuse =
+4.639 mm and stopped it at 1.50208 s of 3.0.
+
+**Two independent faults.**
+1. **Wrong isotherm.** 1745 K is AISI 1040's solidus. The run is all-H13 (solidus 1585,
+   liquidus 1725 K, from 2026-12-08), which puts 1745 K 20 K ABOVE the metal's liquidus:
+   inside the pool, not on its boundary. The real fusion boundary, w@1585, was 7.68-7.78 mm from
+   1.0 s on, near-converged and healthy.
+2. **A single-sample threshold on a noisy metric.** w fuse @1745 moved -0.456 mm between the 1.4
+   and 1.5 s writes and +0.290 mm in the next 2.08 ms. It was below 5.5 mm at every write of the
+   run (max 5.095), so a test at any write after 0.2 s would have fired.
+
+**Origin.** The tripwire was set on 2026-12-10 for this H13 run. Its 5.5 mm was calibrated on
+run 1's 6.77 mm at 1.5 s, and run 1 was all-AISI-1040, where 1745 K WAS the metal's solidus and
+the test was a correct fusion-boundary test. Keeping the isotherm at 1745 K was a decision (setup
+doc sec. 8.3, since superseded by sec. 23.1). Carrying a threshold calibrated on another material
+into the H13 run was an oversight.
+
+**Fix.** The fit isotherm is now 1585 K (setup doc sec. 23.1). The tripwire is disabled by
+default, and the restart is gated by a checkpoint at 2.0 s on several observables (setup doc
+sec. 23.4).
+
+## P2. `adjustableRunTime` does NOT protect the write grid across a restart (2026-12-11)
+
+CLAUDE.md said: "`writeControl runTime` counts from `startTime`, so after a restart the write
+grid is offset ... Use `adjustableRunTime`." That is only half right. Tested on ESI v2506
+(laserbeamFoam, scratch case):
+- a restart from t = 0.001 with `adjustableRunTime`, writeInterval 0.0003, wrote **0.0013 and
+  0.0016**, not 0.0012 and 0.0015;
+- so adjustableRunTime ALSO counts from the restart time, and differs from runTime only in
+  adjusting deltaT to land on its own grid;
+- a restart from a time ON the grid is unaffected; one from an off-grid time (a writeNow stop,
+  e.g. 1.50208 s) offsets every later write.
+
+**Fix (tested):** restart in two stages.
+1. Set writeInterval = (next grid point - restart time) and endTime = that grid point. The run
+   writes exactly there.
+2. Restart from the grid point with the original writeInterval. The grid is realigned.
+
+On the scratch case: stage 1 wrote 0.0018; stage 2 wrote 0.0021 and 0.0024.
+`tools/restart_aligned.sh` does both stages.

@@ -101,8 +101,18 @@ darcy_A 1.6e11, sigma 1.2 N/m SOURCED (Y&D99 Table IV pairs it with the same
 dgamma/dT -0.43e-3; K&B95; sensitivity 1.8/1.9). KEPT: eta 0.77 (0.67 =
 sensitivity), vaporisation off pending max T (watch for 3134 K), mesh 0.5 mm,
 sigma_b = r_b. Arc pressure CODE is right (= Ou 2021 Eq. 8 with typos fixed,
-Erratum 12; integral mu0 I^2/4 = 12.57 mN at 200 A). **Measurement isotherm is a
-parameter: 1745 K (the 1040 plate's solidus) for Fig. 7, 1585 K reported alongside.**
+Erratum 12; integral mu0 I^2/4 = 12.57 mN at 200 A). **FIT ISOTHERM = 1585 K (H13's solidus;
+DECIDED user 2026-12-11, supersedes 1745 K of 2026-12-08): the model is all-H13 and 1585/1725 K
+is the only melting range it (and ExaCA) knows. 1745 K (1040's solidus) is reported alongside as
+the single-material offset, never fitted. Target width stays 7.10 (6.98-7.22) mm at the 0.25 mm
+plane.** setup doc sec. 23.1.
+**r_b correction rule (sec. 7.2) FALSIFIED (2026-12-11): w FALLS with r_b at both isotherms;
+width and depth move opposite ways, so THE r_b FIT IS ON HOLD** until the depth mechanism is
+resolved (cavC-pinned/klam + the converged baseline). Do not fit r_b. Production
+(`ou7b-H13enh-rb2-prod`) was stopped at 1.502 s by a faulty tripwire (Project erratum P1,
+`ou-errata.md`) and restarted to 3.0 s with a 2.0 s checkpoint (sec. 23.4-23.5).
+**The deposit MASS is right (163.75 of 164.32 mm3 at 1.502 s); the DISTRIBUTION is not**:
+backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
@@ -376,9 +386,9 @@ In `docs/analysis/`:
   are the MACROGRAPH values (user, 2026-12-08): width 7.42 +- 0.10, penetration
   2.80 +- 0.20, area 13.43; crown 2.76 +- 0.05, fused area below 10.08 +- 0.35
   (2026-12-10; d/w 0.394, dilution 42.9 %, `tools/section_shape.py`)**; Ou's curve over-predicts them by +4/+20/+15%.
-  **`w fuse` is the case's Tsolidus contour (1745 K for 1040); at 1585 K it
-  reads ~0.87 mm wider, which flips the r_b correction's sign. OPEN, decide
-  before the plateau:** `ou-fig7-validation-setup.md` sec. 8.2.
+  **`w fuse` is measured at 1585 K (H13 solidus): DECIDED 2026-12-11, setup doc
+  sec. 23.1** (was OPEN; 1745 K, the 1040 solidus, sits 20 K above H13's liquidus
+  in an all-H13 model and is reported alongside only).
 - **Zhao's printed Eqs. 22-24 have the radial and axial expressions
   transposed**, plus a factor-2 error in Eq. 23. `updateArcLorentz.H` uses the
   derived form. F_r = 5.10e4 N/m3 (pinch), F_z = 1.48e4.
@@ -420,7 +430,11 @@ In `docs/analysis/`:
 - **`writeControl runTime` counts from `startTime`**, so after a restart the
   write grid is offset. This has corrupted two comparisons — an offset grid put
   a droplet boundary between two "matched" times and produced a 5% mass
-  difference that looked like a physical result. Use `adjustableRunTime`.
+  difference that looked like a physical result. **`adjustableRunTime` DOES
+  TOO (tested 2026-12-11, Project erratum P2)**: it only adjusts deltaT to its
+  own grid, counted from the restart time. Restarting from an OFF-grid time (a
+  writeNow stop) offsets every later write. Use `tools/restart_aligned.sh`
+  (two stages: run to the next grid point, then restart from it).
 - **Zero-cell droplet spawns are BLOCKED SPAWNS** (message reworded in
   `2c95d7a`; older logs say "the mesh cannot resolve a 2.21 mm droplet",
   which is wrong). Cause in case A/C1: spatter frozen at the domain ceiling

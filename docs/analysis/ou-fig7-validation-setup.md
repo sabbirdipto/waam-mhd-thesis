@@ -365,6 +365,8 @@ factor.
 
 ### 7.2 PRE-REGISTERED r_b correction rule — committed 2026-12-07 18:34 (116af4e), BEFORE the plateau is known
 
+> **FALSIFIED 2026-12-11 (sec. 23.3):** the cloud sweep measured d ln w / d ln r_b < 0 at both isotherms. The secant fallback below is the correction route; the fit is ON HOLD.
+
 Rule set by the user, with the arithmetic checked here. At the time of
 writing, 7b is at t ≈ 1.7 s of 3.614 s. The plateau verdict
 (`watch_wfuse.sh final`) does not exist yet.
@@ -679,6 +681,8 @@ consistent, conservative choice, but it carries a systematic offset from the
 photograph's definition that has not been quantified.
 
 ### 8.3 DECIDED: the isotherm is 1745 K (user, 2026-12-08, before the plateau verdict)
+
+> **SUPERSEDED 2026-12-11 (user): the fit isotherm is 1585 K, sec. 23.1.** 1745 K is still reported alongside.
 
 **Compare the AISI 1040 solidus, 1745 K.** The macrograph's fusion line is
 where the AISI 1040 plate melted, and 1040's solidus is 1745 K. 1585 K is
@@ -2114,3 +2118,153 @@ layer, cell centres at z = -0.250 mm), 7.40 +- 0.12 at the surface.
   <= 0.25 and flat. Per the rule: reported, no branch picked.
 - **w fuse is still climbing, not plateaued:** 4.350 (1.0 s), 4.687, 4.781, 4.993, 5.095 (1.4),
   4.639 (1.5), 4.929 mm (1.502). The plateau verdict is INDETERMINATE, leaning upward.
+
+## 23. Fit isotherm DECIDED 1585 K; what the stopped production run shows; the r_b rule falsified (user, 2026-12-11)
+
+Every number below was checked against the committed result files before it was written. Where
+the user's reading was wrong, the correction is stated in place, marked **CORRECTED**.
+
+### 23.1 DECIDED (user, 2026-12-11): the fit isotherm is 1585 K
+
+This closes the OPEN item in CLAUDE.md ("w fuse is the case's Tsolidus contour (1745 K for 1040);
+at 1585 K it reads ~0.87 mm wider, which flips the r_b correction's sign. OPEN, decide before the
+plateau"). It SUPERSEDES the 2026-12-08 decision of 1745 K (sec. 8.3).
+
+**Reasoning (user).** The simulation is all-H13. 1585/1725 K is the only melting range the solver
+knows: latent heat, Darcy damping, the mushy zone and the liquid fraction eps1 are all defined
+against it. 1745 K is AISI 1040's solidus, a temperature with no status anywhere in the model. The
+1725/1585 pair is also what ExaCA consumes downstream, so fitting against a contour that is not a
+phase boundary in the model would be an inconsistency to explain later.
+
+1745 K is still reported alongside, as the single-material offset: shown, not fitted. The
+validation target width stays **7.10 mm (range 6.98-7.22)**, measured at the 0.25 mm plane (the
+top plate layer, cell centres at z = -0.250 mm), which is where pool_width.py measures.
+
+**Where it was changed:**
+- The production case's PROVENANCE.txt VALIDATION TARGET line now reads "isotherm 1585 K, also
+  1745 K". pool_width.py, section_shape.py and penetration.py read their primary/secondary
+  isotherms from that line.
+- `tools/make_waam_case.py` writes it that way for H13 cases (an all-AISI1040 case keeps 1745,
+  its own solidus).
+- **CORRECTED:** `tools/watch_wfuse.sh` has no isotherm default of its own. It reaches the
+  isotherm only through those tools, so its tripwire column follows the PROVENANCE line (sec. 23.4).
+- The fallback in section_shape.py and penetration.py (used only when a case has no target line)
+  is unchanged at 1745/1585. Old cloud cases carry smoke5's 1745-first line; analyses comparing
+  them pass `--levels` explicitly.
+
+### 23.2 Findings from the stopped production run (t = 1.50208 s)
+
+**2A. The tripwire fired on a noise dip, on a metric that cannot mean what it was defined to
+mean.** Our own erratum, also in `docs/references/ou-errata.md` (Project erratum P1).
+- **w fuse @1745 K near the end:** 4.993 (1.3 s), 5.095 (1.4), 4.639 (1.5, fired), 4.929
+  (1.50208). It moved -0.456 mm from 1.4 to 1.5 s and +0.290 mm in the 2.08 ms that followed.
+  It was below 5.5 mm at EVERY write (1.905 mm at 0.2 s, never above 5.095), so a 5.5 mm test at
+  any write after 0.2 s would have fired.
+- **Fault 1, wrong isotherm.** 1745 K is 20 K above H13's liquidus, inside the pool, not on its
+  boundary. w@1585, the model's real fusion boundary, was 7.678-7.777 mm from 1.0 s on. It was
+  still creeping (+0.10 mm over the last 0.5 s, about +0.02 mm per 0.1 s; inside the ±0.12 target
+  band) and was healthy when the run was killed.
+- **Fault 2, a single-sample threshold** on a metric with ~0.3-0.46 mm write-to-write scatter.
+- **CORRECTED provenance of the threshold.** The tripwire was not inherited from a 2026-12-07
+  decision. It was set on 2026-12-10, for this H13 production run (user's launch instruction,
+  tool commit 83b29e7). Its 5.5 mm was calibrated on run 1's 6.77 mm at 1.5 s, and run 1 was the
+  all-AISI-1040 case, where 1745 K was the metal's own solidus. So the substance stands: the
+  threshold's reference value came from a different material. Keeping the isotherm at 1745 K was
+  a decision (sec. 8.3); calibrating the threshold on a 1040 run was an oversight.
+
+**2B. 4.64 vs 4.93 mm at "t = 1.5 s": two different WRITES, not two planes.**
+- 4.639 mm is the **t = 1.5 s** write, widest at x = 6.25 mm.
+- 4.929 mm is the **t = 1.50208 s** write: the state stopAt writeNow saved 208 steps later,
+  widest at x = 6.75 mm.
+- Both are measured in the same layer, the top plate layer at z = -0.250 mm.
+- **The tripwire tested 4.639:** the live loop tests only the write whose time equals TRIP_T = 1.5.
+
+**2C. Convergence at t = 1.50208 s, 1585 K, against the macrograph.**
+
+| | value | macrograph | | state (last 0.5 s, 1.0 -> 1.502 s) |
+|---|---|---|---|---|
+| width | 7.776 mm | 7.10 | +9.5 % | near-converged: +0.098 mm, about +0.02 per 0.1 s |
+| crown | 3.083 mm | 2.76 | +11.7 % | flat over the last two writes (3.082 -> 3.083) but +0.31 over 0.5 s |
+| depth | 2.295 mm | 2.80 | -18.0 % | NOT converged: +0.391; per 0.1 s +0.125, +0.125, +0.039, +0.021 at 1.2-1.5 s |
+| d/w | 0.295 | 0.394 | -25.1 % | NOT converged: 0.248 -> 0.295 |
+| fused area | 13.25 mm² | 10.08 | +31.4 % | NOT converged: 10.97 -> 13.25 |
+
+**CORRECTED:** width is "flat" only to within its target band, not strictly flat since 0.8 s
+(7.605 at 0.8 s). The crown is the max over planes, i.e. the top of the drainage pile (2E), not a
+bead crown.
+
+Crossing times (linear between writes): width ≈ 0.53 s, fused area ≈ 0.80 s (10.08 exactly at
+the 0.8 s write), crown ≈ 0.99 s. All three overshot and kept going. Depth and d/w never crossed.
+
+**Framing (user):** the model is not converging onto the macrograph. It passes through it in three
+dimensions and lags in two. This is a SHAPE error, not a size error.
+
+**2D. The deposit is NOT over-predicted: the mass is right, the distribution is wrong.** 17.24 mm²
+is the top of a hump, not a bead section. Per plane at 1.50208 s (arc at x = 7.47):
+
+| x | -5.25 | -3.25 | -1.25 | 0.75 | 2.75 | 4.75 | 6.75 |
+|---|---|---|---|---|---|---|---|
+| A above (mm²) | 9.17 | 15.62 | 17.24 | 15.85 | 11.55 | 7.15 | 2.70 |
+
+**CORRECTED volume:** computed from the 1.50208 s fields, every 0.5 mm plane:
+- metal above z = 0 is **163.75 mm³**, 163.71 of it plate-connected;
+- net metal added to the domain is 163.50 mm³, and the plate's own metal deficit below z = 0 is
+  0.25 mm³;
+- the case's own wire rate is wire_volume_rate_m3_s 1.09394e-7 (A_d 13.18 mm² x 8.3 mm/s), so
+  1.50208 s owes **164.32 mm³**;
+- deposited/expected = **99.65 %**, not ~92 %. The mean section over the 12.47 mm of arc travel is
+  **13.13 mm²** (A_d set point 13.18; macrograph 13.43), not 12.4.
+
+The ~154 mm³ estimate came from 7 planes at 2 mm spacing, which miss the tails: metal extends to
+x = -7.75 mm, 2.75 mm behind the arc start, and forms a ~2 mm² sheet to x = 9.75 mm, beyond the
+arc. There is no uniform bead anywhere along the track.
+
+**2E. Backward drainage persists: the thing to watch.**
+- The arc passed x = 4.75 0.327 s before the final write; that plane holds 7.15 mm². It passed
+  x = -1.25 1.050 s before; that plane holds 17.24 mm².
+- From the 2 mm A(x) stations in the final report, each plane keeps growing for ~0.9-1.0 s after
+  the arc leaves it, then SATURATES:
+  - x = -4.25 at 13.13 from ~1.0 s;
+  - x = -2.25 at 16.82-16.83 from 1.2-1.3 s;
+  - x = -0.25 still rising at 1.4 s, 16.83 at 1.5 s.
+- So the pile is not growing without bound: it settles at ~16.8-17.2 mm². smoke5's A(x) looked
+  flat only because it ran 0.6 s.
+- **OPEN QUESTION, not a result.** Where the crown is thick (3.08 mm at x = -1.25) penetration
+  @1585 is shallow (1.61 mm); where it is thin (1.21 mm at x = 4.75) it is deep (2.30 mm). A
+  thick raft insulating the plate would explain it, but the planes also differ in cooling time
+  (1.05 s vs 0.33 s since the arc). Confounded; testing it needs a uniform bead.
+
+### 23.3 The pre-registered r_b correction rule (sec. 7.2) is FALSIFIED: a finding, not a failure
+
+Sec. 7.2 derived, from a conduction threshold-crossing model, d ln w / d ln r_b = +0.651: bigger
+r_b, wider pool. The cloud sweep (0.6 s; results/ou7b-cloud-*.section_shape.txt and smoke5)
+measured the opposite at every pair:
+
+| widths (mm) | r_b 1.3 | r_b 2.0 | r_b 3.0 | exponent 1.3->2.0 | exponent 2.0->3.0 |
+|---|---|---|---|---|---|
+| w@1585 | 7.501 | 7.444 | 6.753 | -0.02 | -0.24 |
+| w@1745 | 4.889 | 3.766 | 1.844 | -0.61 | -1.76 |
+| A fus@1585 (mm²) | 10.26 | 8.34 | 6.26 | | |
+| A fus@1745 (mm²) | 4.31 | 2.25 | 0.85 | | |
+
+Mechanism: widening the Gaussian lowers the peak flux faster than it widens the footprint, so
+total melting falls (A fus drops at both isotherms) and the pool narrows. The rule was committed
+2026-12-07 (116af4e), before any sweep existed. Sec. 7.2 states its own limitation (conduction-only;
+melt-pool Peclet ≈ 200). The secant fallback written into 7.2 becomes the correction route.
+
+**THE FIT IS ON HOLD.**
+- **Width.** The secant on measured points, with each 0.6 s width scaled by r_b 2.0's 0.6 ->
+  1.5 s growth (7.776/7.444 = 1.0446), gives r_b ≈ **2.94 mm** to reach 7.10 at 1585 K.
+- **Depth, at that r_b.** r_b 3.0's d/w@1585 is 0.188 at 0.6 s, about 0.260 scaled by r_b 2.0's
+  d/w growth (0.295/0.213). That is against r_b 2.0's 0.295 and the macrograph's 0.394.
+- **Width and depth respond to r_b in opposite directions,** so one parameter cannot fit both.
+- **Check of the scaling (user's request): it is load-bearing.**
+  - It assumes the 0.6 -> 1.5 s growth factor does not depend on r_b. Nothing tests that: only
+    r_b 2.0 ran past 0.6 s.
+  - Unscaled (0.6 s widths), the same secant gives **r_b ≈ 2.50 mm**.
+  - So the width-fit r_b is somewhere in 2.5-2.9 mm depending on an untested assumption.
+  - Either way it lies in the direction that makes d/w worse.
+
+**r_b is NOT fitted.** The fit is held until the depth mechanism is resolved by cavC-pinned /
+cavC-klam plus the converged baseline (sec. 23.5). Fitting now would hide a physical shortfall
+inside a parameter that is supposed to be a physical arc radius.
