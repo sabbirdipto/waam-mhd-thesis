@@ -460,6 +460,18 @@ if MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
     Z0, Z1   = -0.004, 0.012
+    # --plate MM (2026-12-12, setup doc sec. 23.14): substrate thickness. Default 4 mm,
+    # Ou's coupon. Below -ZFINE the substrate block is GRADED (first cell = CELL at
+    # -ZFINE, geometric ratio <= 1.3 per cell); -ZFINE..+Z1 stays uniform CELL. The
+    # arc-Lorentz slab (substrate_L_m) stays the 4 mm COUPON: it is the current path,
+    # not the thermal backing, and changing it would add a second variable.
+    PLATE_CLI = _argval("--plate", float)
+    if PLATE_CLI is not None:
+        Z0 = -PLATE_CLI*1e-3
+    ZFINE = (_argval("--zfine", float) or -Z0*1e3)*1e-3
+    if not 0 < ZFINE <= -Z0 + 1e-12:
+        sys.exit(f"ERROR: --zfine {ZFINE*1e3:g} mm must be in (0, plate {-Z0*1e3:g} mm]")
+    LORENTZ_L = 0.004
     ARC_X0   = -0.005
     H_WALL   = 8.4             # Ou 2021 Sec. 2.1, domain boundary
     # The arc has no off-switch: endTime DEFINES the track. Fix the TRACK
@@ -919,7 +931,7 @@ arc_p_zmax_m      {Z1:g};           // UNGATED within the domain. The 3 mm gate
 // z0-L .. z0 only (updateArcLorentz.H): none in the deposit above z = 0.
 arc_lorentz       true;
 sigma_j_m         {_SJ:.6g};        // = sqrt(2)*arc_rb_m: same sigma as the heat
-substrate_L_m     {-Z0:g};          // Ou's 4 mm plate
+substrate_L_m     {LORENTZ_L:g};          // Ou's 4 mm coupon: the current slab (sec. 23.14: NOT the plate thickness when --plate is set)
 // No gas_* keys: no shielding-gas jet (Ou has no gas phase).
 """
     CASE_PARAMS = CASE_PARAMS.replace(_mech_old, _mech_new)
@@ -1089,14 +1101,35 @@ def _blockmesh_v2(nx, ny, gx, gy, ysym):
     stays on the open 'outlet'. Uniform CELL in z throughout."""
     if SYM != "full":
         sys.exit("ERROR: MESH_V2 is written for the full domain only.")
-    nzl, nzu = round(-Z0/CELL), round(Z1/CELL)
-    if abs(nzl*CELL + Z0) > 1e-12 or abs(nzu*CELL - Z1) > 1e-12:
-        sys.exit("ERROR: MESH_V2 needs Z0 and Z1 on whole cells.")
+    nzf, nzu = round(ZFINE/CELL), round(Z1/CELL)
+    if abs(nzf*CELL - ZFINE) > 1e-12 or abs(nzu*CELL - Z1) > 1e-12:
+        sys.exit("ERROR: MESH_V2 needs ZFINE and Z1 on whole cells.")
+    Lg = -Z0 - ZFINE                       # graded substrate below -ZFINE
+    if Lg < 1e-12:
+        nzg, zgrade, gnote = 0, "1", "uniform"
+    else:
+        # fewest cells with ratio <= 1.3: CELL*(r^n - 1)/(r - 1) = Lg, first cell CELL at -ZFINE
+        def _ratio(n):
+            lo, hi = 1.0 + 1e-9, 3.0
+            for _ in range(200):
+                r = 0.5*(lo + hi)
+                lo, hi = (r, hi) if CELL*(r**n - 1)/(r - 1) < Lg else (lo, r)
+            return 0.5*(lo + hi)
+        nzg = next(n for n in range(1, 200) if _ratio(n) <= 1.3)
+        r = _ratio(nzg)
+        big = CELL*r**(nzg - 1)
+        # blockMesh expansion = last/first cell along +z: the large cell is at Z0 (first)
+        zgrade = (f"( ({Lg/-Z0:.6g} {nzg/(nzg + nzf):.6g} {1/r**(nzg - 1):.6g}) "
+                  f"({ZFINE/-Z0:.6g} {nzf/(nzg + nzf):.6g} 1) )")
+        gnote = (f"graded {Z0*1e3:g}..{-ZFINE*1e3:g} mm: {nzg} cells, ratio {r:.4f}/cell, "
+                 f"{CELL*1e3:g} -> {big*1e3:.2f} mm; uniform {CELL*1e3:g} mm above {-ZFINE*1e3:g} mm")
+    nzl = nzg + nzf
     s = HEAD.format(cls="dictionary", loc="system", obj="blockMeshDict")
     s += f"""convertToMeters 1;
 
 // MESH_V2 (make_waam_case.py, 2026-12-07): substrate block z[{Z0*1e3:g},0] mm
 // and gas block z[0,{Z1*1e3:g}] mm. plateEnds = substrate x-ends (wall).
+// substrate z: {gnote}
 vertices
 (
     ({X0} {Y0} {Z0})
@@ -1120,7 +1153,7 @@ blocks
     (
         {gx}
         {gy}
-        1
+        {zgrade}
     )
     hex (4 5 6 7 8 9 10 11) ({nx} {ny} {nzu})
     simpleGrading

@@ -3162,3 +3162,28 @@ the sec. 23.13 caveat).**
 
 **Cost.** Production ran ~8.67 h per simulated second on 6 local ranks. x 1.4375 x 3.614 s gives
 **~45 h**. Sequential: nothing else runs locally. Cloud job 95411 is unaffected.
+
+**LAUNCHED 2026-12-12 01:49 (+06): `cases/ou-steel/ou7b-H13enh-rb2-plate25`, 6 ranks, solver binary
+4a019a1 (production's own; built 2026-12-10 14:04:15).**
+- **Build.** `make_waam_case.py ... --plate 25 --zfine 6`: new generator options, with the default
+  4 mm output unchanged against production's blockMeshDict apart from one comment line. Then every
+  input except blockMeshDict was replaced by production's and diff-verified identical. controlDict
+  takes production's original schedule.
+- **checkMesh** (on a scratch copy, so the real case's Allrun stays unrun until launch): Mesh OK,
+  257,600 cells.
+  - Max aspect ratio 9.80, in the 4.51 mm bottom layer.
+  - At the -6 mm interface: 1.09-1.39 in the 0.5 mm core, 2.08 in the graded x/y margins. Cell
+    size steps 0.5 -> 0.638 mm (1.277).
+  - Non-orthogonality 0; skewness 7e-14.
+  - substrateBottom at z = -25.000 mm.
+  - alpha.metal = 1 on all 123,200 z < 0 cells (centres -22.74..-0.25 mm) and 0 above.
+- **Startup print:** Hd = 1648.208783 W and power I U eta - Hd = 1739.791217 W, both identical to
+  production. Lorentz `L=4 mm`.
+- **Watchers:**
+  - `watch_wfuse.sh` live (CHECK_T 2.0, DENSE_AT 2.49) -> `results/ou7b-H13enh-plate25.watch-live.txt`;
+  - final -> `.watch-final.txt`;
+  - **`tools/stop_guard.sh`** enforces the stop rules unattended (A above > 20 mm² at any write;
+    residual outside -3.5..-2.5 % at 2.0 s) and logs to `.stop-guard.txt`. It was tested on
+    production's files: residual -2.93 % at 2.0 s read correctly; a 17 mm² test threshold trips at
+    17.24.
+- **ETA** ~45 h: the 2.0 s checkpoint at ~2026-12-13 03:00, the end at ~2026-12-13 23:00.

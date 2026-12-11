@@ -148,6 +148,12 @@ AE keeps rising. Preheat calibration (1.41 mm2/100 K at 1585 K) explains 10 % of
 effectively adiabatic (84 J out of 12,228; walls 7 J); heat accumulates in the WAKE, with the 4 mm
 plate's bottom 9 mm behind the arc at 1577 K. Plate is 60 x 30 x 4 mm (0.0562 kg; experiment 20.8x).
 Only a larger-domain run can show whether removing the walls gives a plateau. `tools/heat_sink_audit.py`.
+**25 mm SUBSTRATE RUN (pre-registered sec. 23.14, LAUNCHED 2026-12-12 01:49, ~45 h): upper end of the underside
+bracket (4 mm adiabatic = lower end).** `cases/ou-steel/ou7b-H13enh-rb2-plate25`, production's inputs exactly,
+z graded -25..-6 (`make_waam_case.py --plate 25 --zfine 6`), 257,600 cells, substrate_L_m KEPT 0.004.
+GATE 1 plateau (sec. 23.9), GATE 2 underside within a few K of 300 K: report both FIRST. Ou's underside
+condition is UNPUBLISHED (confirmed: Ou 2018 sec. 3 names only a 'workbench'). `tools/stop_guard.sh` enforces
+the 2.0 s stop rules.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
