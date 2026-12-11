@@ -2658,3 +2658,52 @@ plane). This is for the live diagnostic only; the criterion uses the protocol's 
     13.06-13.30)** is 1.9 %: two readings of the same photograph.
   - The model can be compared with the macrograph only at a plane where A has settled to a
     plateau. That is exactly what the plane rule demands.
+
+### 23.10 3.0 s RESULT under the pre-registered protocol (2026-12-11 18:00): NO INTERVAL, null clause step 1
+
+The run reached 3.0 s at 17:36 (stage B exit 0, reconstructPar exit 0). `section_shape.py --protocol`
+applied to all writes from t = 0, unchanged since e66d13b. Output:
+`results/ou7b-H13enh-prod.protocol.t3p0.txt`.
+
+**Run health.**
+- Energy residual is **-2.95 %** at 3.0 s, flat since 2.0 s (-2.93 %).
+  `results/ou7b-H13enh-prod.energy_audit.LATENT-alpha.t3p0.txt`.
+- Deposit is 326.75 mm³ above z = 0.
+- The latent corrector hit its cap of 151 passes **twice** since the restart, at 1.88668 and
+  2.01622 s, each in a single step.
+
+**Time rule.** Planes are final at x = -5.25 .. 8.75. That is 11.15 mm or more behind the arc, which
+sits at x = 19.90. The x = 9.25 plane, 10.65 mm behind, is still growing at 1.61 % per 0.3 s.
+
+**Depth peak passage.** The lag behind the arc when the live depth peaks keeps lengthening: 6.4 mm
+at x = 0.25, 9.0 mm at x = 7, 9.3 mm at x = 10. The width lag stays at 2.5-3.2 mm.
+
+**PLANE RULE: NO INTERVAL.**
+- Candidates are the final planes at x = 0.25 .. 8.75.
+- The fused-area envelope at 1585 K rises monotonically across all of them, from 11.57 to
+  15.95 mm².
+- The flattest window of 3 mm or more is x = 5.75 .. 8.75, which varies by **5.5 %**. The rule
+  needs 2 %.
+- The rise is slowing. Per 0.5 mm, A fus grows by 0.47 at x = 0.25, 0.25 at x = 4.75 and 0.10 at
+  x = 8.75.
+- **Per the null clause, the next step is to extend the run to 3.614 s** (arc at x = 25.0). At the
+  current finality lag, the final planes would then reach about x = 13.5-14.
+
+**Diagnostics at the last final plane, x = 8.75 (NOT a verdict; sec. 23.9 forbids one).**
+
+| metric | envelope | macrograph | error | Ou's bar |
+|---|---|---|---|---|
+| width | 7.794 | 7.42 | +5.0 % | 4.2 % |
+| depth | 3.164 | 2.80 | +13.0 % | 20.4 % |
+| d/w | 0.406 | 0.394 | +3.0 % | 15.5 % |
+| fused area | 15.95 | 10.08 | **+58 %** | 25 % |
+
+- The envelope d/w along the final planes climbs from 0.275 at x = 0.25 and passes 0.394 at
+  x ≈ 7.5. The 0.345-0.355 recorded at 2.0 s was the lower bound it was said to be.
+- **The fused area is the problem metric, not d/w.** The envelope fused area at 1585 K is
+  already 58 % over the macrograph at a plane that is still on a rising curve.
+- **Crown / A above at 10 mm behind the arc** (x = 9.75): 2.629 mm (-4.7 %) / 13.06 mm²
+  (-2.8 %). The headline max is still the frozen pile, 3.078 / 17.24 at x = -1.25.
+
+**Deposit at h > 0.2 mm.** The bead runs from x = -7.25 to 22.25, **30.0 mm** long, with a mean
+section of 10.89 mm². The length-mean dilution of sec. 23.9 still applies.
