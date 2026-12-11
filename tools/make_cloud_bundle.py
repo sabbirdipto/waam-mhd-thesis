@@ -97,6 +97,18 @@ CASES = {
              "(Ou 2021 Table 1, H13) instead of the enhanced 304.0 (Ou 2018 Table 1); enhanced viscosity "
              "0.105 kg/m.s KEPT for stability; solid branch unchanged (18.39 + 7.52e-3 T = 31.36 at 1725 K)",
         label="option C single-variable test: does Ou's ~9.8x enhanced k double-count mixing the solver resolves?"),
+    # eta sensitivity pair of PRODUCTION (user, 2026-12-11; setup doc sec. 23.11, pre-registered
+    # in bef171e before this bundle existed). Inputs copied from the production case, not smoke5.
+    # Build with --commit=ec0d217 --nproc=8 --only=ou7b-cloud-eta0p67.
+    "ou7b-cloud-eta0p67": dict(T_sub=None, rb=None, eta=0.67, endTime=3.614, writeInterval=0.02,
+        src="cases/ou-steel/ou7b-H13enh-rb2-prod",
+        prereg="23.11 (prediction, decision rule) and 23.9 (measurement protocol)",
+        what="arc efficiency arc_eta 0.67 (Ou 2018's own value) instead of 0.77; arc_power_W follows "
+             "(I U eta - H_d, the solver's 0.1 % cross-check); H_d 1648.209 W UNCHANGED (wire feed and "
+             "T_d 2673 K, not eta)",
+        label="eta SENSITIVITY PAIR of production (pre-registered 2026-12-06), like-for-like with Ou's model; "
+              "0.67 is NOT our physical value (Erratum 8: below every calorimetric eta in its own citation, "
+              "Haelsig); eta 0.77 remains ours. Prediction and decision rule: setup doc sec. 23.11"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
@@ -218,9 +230,12 @@ def build(name, spec):
     if dest.exists():
         sys.exit(f"{dest} exists: refusing to overwrite (move it aside yourself)")
     dest.mkdir(parents=True)
+    SRC = ROOT / spec["src"] if spec.get("src") else SMOKE5
+    # *.to3p0 etc.: hand backups beside live dictionaries in a restarted case, never inputs
+    skip = shutil.ignore_patterns("polyMesh", "*.to[0-9]*", "*.bak", "*.orig", "*~")
     for d in ("constant", "system"):
-        shutil.copytree(SMOKE5 / d, dest / d, ignore=shutil.ignore_patterns("polyMesh"))
-    shutil.copytree(SMOKE5 / "initial", dest / "0")
+        shutil.copytree(SRC / d, dest / d, ignore=skip)
+    shutil.copytree(SRC / "initial", dest / "0", ignore=skip)
     diffs = []
     # --- the case's one input change --------------------------------------
     if spec["T_sub"] is not None:
@@ -251,6 +266,19 @@ def build(name, spec):
              rf"\g<1>cavity_anchor_z_m      {spec['cav_anchor_z']:g};   // slab pinned to z_anchor - h .. z_anchor in every column (flat-plate cylinder), not the local free surface\n")
         diffs.append(f"constant/caseParameters: + cavity_anchor_z_m {spec['cav_anchor_z']:g} (slab "
                      f"{spec['cav_anchor_z']*1e3 - 1.746:.3f} .. {spec['cav_anchor_z']*1e3:g} mm in every column). Solver {COMMIT}")
+    if spec.get("eta") is not None:
+        cp = dest / "constant/caseParameters"
+        txt = cp.read_text()
+        val = lambda k: float(re.search(rf"^{k}\s+([0-9.eE+-]+);", txt, re.M).group(1))
+        I, U, Hd, eta0, P0 = (val("arc_current_A"), val("arc_voltage_V"), val("arc_Hd_W"),
+                              val("arc_eta"), val("arc_power_W"))
+        eta = spec["eta"]; P = I * U * eta - Hd
+        if abs(P0 - (I * U * eta0 - Hd)) > 1e-3 * P0:
+            sys.exit(f"source arc_power_W {P0} != I U eta - Hd = {I*U*eta0 - Hd}: source case inconsistent")
+        sub1(cp, r"^(arc_eta\s+)[0-9.eE+-]+;", rf"\g<1>{eta:g};")
+        sub1(cp, r"^(arc_power_W\s+)[0-9.eE+-]+;", rf"\g<1>{P:.3f};")
+        diffs.append(f"constant/caseParameters: arc_eta {eta:g} (was {eta0:g}); arc_power_W {P:.3f} "
+                     f"= {I:g} x {U:g} x {eta:g} - {Hd:.3f} (was {P0:.3f}); arc_Hd_W {Hd:.3f} UNCHANGED")
     if spec.get("k_liq") is not None:
         tp = dest / "constant/transportProperties"
         sub1(tp, r"^(\s*poly_kappa_liquid\s+)\(3\.040000e\+02 ",
@@ -267,7 +295,11 @@ def build(name, spec):
     # switch into a literal 0.2 s, so job 95221 never wrote 0.5 s (setup doc 21.5).
     # Nothing here can be flattened; two extra ~16 MB writes (0.1, 0.3) are the cost.
     ET, WI = spec.get("endTime", 0.6), spec.get("writeInterval", 0.1)
-    sub1(cd, r"^writeInterval\s+[^;]+;", f"writeInterval   {WI:g};   // writes {WI:g}-{ET:g} s; no #include (the platform flattens them)")
+    k_last = math.floor(ET / WI + 1e-6); t_last = round(k_last * WI, 10)
+    # ESI v2506 does not write an off-grid endTime under stopAt endTime (setup doc 23.11)
+    wnote = (f"writes {WI:g}-{ET:g} s" if abs(ET - t_last) < 1e-9 else
+             f"writes {WI:g}-{t_last:g} s; endTime {ET:g} is OFF the write grid, last write {t_last:g}")
+    sub1(cd, r"^writeInterval\s+[^;]+;", f"writeInterval   {WI:g};   // {wnote}; no #include (the platform flattens them)")
     sub1(cd, r"^writeCompression\s+\w+;", "writeCompression on;")
     for k, v in (("application", "laserbeamFoam"), ("startFrom", "startTime"), ("startTime", "0"),
                  ("stopAt", "endTime"), ("endTime", f"{ET:g}"), ("writeControl", "adjustableRunTime"),
@@ -291,20 +323,20 @@ def build(name, spec):
     for log in dest.glob("log.*"):
         log.rename(dest / ("bundle-" + log.name))       # keep, but not as solver logs
     # --- provenance -----------------------------------------------------------
-    pv = (SMOKE5 / "PROVENANCE.txt").read_text()
-    pv = pv.split("\n=== SMOKE5")[0]
+    pv = (SRC / "PROVENANCE.txt").read_text()
+    pv = pv.split("\n=== SMOKE5")[0] if SRC == SMOKE5 else pv
     pv += f"""
 
-=== CLOUD SWEEP CASE {name} (user, 2026-12-10) ===
+=== CLOUD CASE {name} (bundle built {__import__('datetime').date.today().isoformat()}) ===
 {spec['label']}.
-Built by tools/make_cloud_bundle.py from {SMOKE5.name} (inputs byte-identical
+Built by tools/make_cloud_bundle.py from {SRC.name} (inputs byte-identical
 except the lines below). Solver: git {COMMIT} ({'smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source, cavity_anchor_z_m); identical to it when those keys are absent'}),
 source sha256 {sha}.
-INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
+INPUT DIFFERING FROM {SRC.name} (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
   - constant/polyMesh pre-built (blockMesh); 0/ populated (initial/ + setFields);
     no initial/, no Allrun
-  - controlDict: endTime {spec.get("endTime", 0.6):g}, writeInterval {spec.get("writeInterval", 0.1):g} s, no #include (cloudHPC
+  - controlDict: endTime {ET:g}, writeInterval {WI:g} s ({wnote}), no #include (cloudHPC
     flattens them, setup doc 21.5); writeCompression on (ASCII)
   - solver/ = git archive {COMMIT} of src/MTHD, src/laserHeatSource,
     applications/solvers/laserbeamFoam; {njunk} tracked editor backups
@@ -314,7 +346,7 @@ INPUT DIFFERING FROM SMOKE5 (physics): {spec['what']}
 Run with {NPROC} MPI ranks = {NPROC} vCPU, machine type highcore (no hyper-threading),
 REGULAR (not spot). decomposeParDict: simple, n ({NPROC} 1 1).
 Analysis is local: download the reconstructed time directories.
-Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. 20.
+Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. {spec.get("prereg", "20")}.
 """
     (dest / "PROVENANCE.txt").write_text(pv)
     (dest / "SOLVER_COMMIT").write_text(COMMIT + "\n")
