@@ -122,6 +122,17 @@ area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). No r_b passes (width needs r_b >= 2
 1745 K; 0.300 vs 0.235 at 1585 K, residual -0.04 %) at 0.6 s; cavC-klam (liquid k 30.96) moves it
 DOWN (rejected).** Criterion undecided until a converged pinned run; fused area is the risk.
 cavity-source-design.md sec. 8.6, setup doc sec. 23.7.
+**MEASUREMENT PROTOCOL (user, PRE-REGISTERED 2026-12-11 12:55, before the 3.0 s write; setup doc
+sec. 23.9): every criterion number is an ENVELOPE (cell-wise max T over all writes) read in ONE
+plane.** Time rule: a plane is final when its 1585 K depth envelope grew < 1 % over 0.3 s (depth
+governs; width peaks ~3 mm behind the arc, depth 6-8 mm, final ~10 mm). Plane rule: the centre of
+the longest run (>= 3 mm, x >= 0) of final planes whose fused-area envelope varies <= 2 %. No
+interval at 3.0 s -> extend to 3.614 s; still none -> the criterion cannot be judged on the run
+(publish the envelope-vs-x curve; asymptotes diagnostic only).
+`tools/section_shape.py --protocol`. **Never quote 0.309 (live widest plane) or 0.382 (live one
+plane, shrunk width / near-peak depth) as the model's d/w; the full envelope gives 0.345-0.355,
+not final.** The headline crown/A above (3.078/17.24) is the frozen pile at x = -1.25, not the
+bead: read them 10 mm behind the arc (2.0 s: 2.973 / 15.63).
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

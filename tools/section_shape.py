@@ -3,6 +3,24 @@
 below the plate, and the two size-independent shape ratios.
 
     python3 tools/section_shape.py [--levels=1745,1585] [--tmin=T] [--table=t] [CASEDIR]
+    python3 tools/section_shape.py --protocol[=1585] [--table=t] [CASEDIR]
+
+--protocol (PRE-REGISTERED measurement protocol, setup doc sec. 23.9, user 2026-12-11)
+appends, after the usual output, the per-plane ENVELOPE table and the protocol verdict
+at the last write processed (or at --table=t). The default output is unchanged.
+  envelope   w, d, A fus: from the cell-wise max T over ALL saved writes up to t
+             (the same field as the 'env' column; needs --tmin unset, i.e. 0).
+             crown, A above: max over writes of the per-plane live value.
+  time rule  a plane is FINAL when its depth envelope at the gate isotherm (default
+             1585 K) grew < 1 % over the last 0.3 s (vs the latest write <= t - 0.3).
+  plane rule candidates: final planes with centre x >= 0 and <= arc - 3 mm. The
+             measurement interval is the LONGEST run of mesh-adjacent candidates,
+             outermost centres >= 3 mm apart, over which the A fus envelope at the gate
+             isotherm varies by <= 2 % ((max - min) / mean). Ties: smaller variation,
+             then farther from the arc. Measurement plane = its centre plane (even
+             count: the central plane farther from the arc). Every metric is read there;
+             its min-max over the interval is its uncertainty.
+  null       no interval -> say so and print the envelope-vs-x curve; choose no plane.
 
 WHY (user, 2026-12-10). Width and penetration are single extreme points, and
 both grow while the pool is still heating. The shape ratios depth/width and
@@ -60,6 +78,13 @@ else:
     i1, i2 = pw.case_isotherms(case)
     LV = [i1 or 1745.0] + ([i2] if i2 else [1585.0])
 L1 = LV[0]
+PROTO = any(a == "--protocol" or a.startswith("--protocol=") for a in _argv)
+GATE = float(flags.get("protocol", "1585"))
+if PROTO:
+    if GATE not in LV:
+        sys.exit(f"--protocol gate isotherm {GATE:g} K is not among the levels {LV}")
+    if tmin > 0:
+        sys.exit("--protocol needs every write from t = 0 for the envelope: drop --tmin")
 TGT = dict(crown=(2.76, 0.05), above=(13.43, None), below=(10.08, 0.35),
            width=(7.10, 0.12), depth=(2.80, 0.20))
 TGT["dw"] = TGT["depth"][0] / TGT["width"][0]
@@ -158,6 +183,7 @@ hdr = (f"  {'t':>5}  {'crown':>6} {'x':>6}  {'A above':>7} {'x':>6}  "
 print("\n" + hdr + "\n  " + "-" * (len(hdr) - 2))
 Tenv = None
 last = None
+hist = []
 for t, d in times:
     T = pw.read_field(d / "T"); A = pw.read_field(d / "alpha.metal")
     if len(A) == 1: A = A * n
@@ -184,6 +210,8 @@ for t, d in times:
         line += f"  {wm:7.3f} {rw[f'd{l:g}']:6.3f} {rw[f'd{l:g}'] / wm:6.3f} {rw['x']:6.2f} {med:7.3f}"
     print(line)
     last = (t, d, rows, env)
+    if PROTO:
+        hist.append((t, rows, env))
     if want and abs(float(want) - t) < 1e-9:
         break
 
@@ -222,3 +250,143 @@ print(f"""
            peak: the solver writes no peak-temperature field)
   headline w@K d d/w x: width, depth and d/w in the plane of the widest fusion at K;
            d/w med: median d/w over every plane >= 80 % of that width""")
+
+
+# ------------------------------------------------------------------ --protocol
+def protocol():
+    t, rows, env = hist[-1]; tname = last[1].name
+    ax = (x0 + us * t) * 1e3
+    G = GATE
+    others = [l for l in LV if l != G]
+    xsel = [x for x in xs]
+    # deposit envelopes: max over writes of the live per-plane value
+    cenv = {x: max(h[1][x]["crown"] for h in hist) for x in xs}
+    aenv = {x: max(h[1][x]["above"] for h in hist) for x in xs}
+    # time rule: compare with the latest write <= t - 0.3
+    prev = [h for h in hist if h[0] <= t - 0.3 + 1e-9]
+    p_env = prev[-1][2] if prev else None
+    tp = prev[-1][0] if prev else None
+    grow, final = {}, {}
+    for x in xs:
+        dn = env[x][f"d{G:g}"]
+        if p_env is None or dn <= 0:
+            grow[x], final[x] = None, False
+            continue
+        g = (dn - p_env[x][f"d{G:g}"]) / dn
+        grow[x], final[x] = g, g < 0.01
+
+    print(f"\n  ===== MEASUREMENT PROTOCOL (setup doc sec. 23.9) at t = {tname} s, arc x = {ax:.2f} mm; "
+          f"gate isotherm {G:g} K =====")
+    print(f"  time rule: depth envelope growth since t = {tp if tp is not None else '-'} s (< 1 % -> FINAL)")
+    h = (f"  {'x':>6} {'behind':>6}  "
+         + "  ".join(f"{'wE@'+format(l,'g'):>7} {'dE@'+format(l,'g'):>7} {'AE@'+format(l,'g'):>7} {'d/w':>6}" for l in [G] + others)
+         + f"  {'crown':>6} {'crownE':>6} {'Aab':>6} {'AabE':>6} {'dilE':>6} {'dE grow':>8} {'final':>5}")
+    print(h + "\n  " + "-" * (len(h) - 2))
+    for x in xs:
+        r, e = rows[x], env[x]
+        if not (x0 * 1e3 - 0.5 <= r["x"] <= ax + 1.0):
+            continue
+        s = f"  {r['x']:6.2f} {ax - r['x']:6.2f}  "
+        for l in [G] + others:
+            w, dd, a = e[f"w{l:g}"], e[f"d{l:g}"], e[f"A{l:g}"]
+            s += f"{w:7.3f} {dd:7.3f} {a:7.2f} {dd / w if w > 0 else float('nan'):6.3f}  "
+        dil = e[f"A{G:g}"] / (aenv[x] + e[f"A{G:g}"]) if aenv[x] + e[f"A{G:g}"] > 0 else float("nan")
+        gs = f"{100*grow[x]:7.2f}%" if grow[x] is not None else f"{'-':>8}"
+        s += (f"{r['crown']:6.3f} {cenv[x]:6.3f} {r['above']:6.2f} {aenv[x]:6.2f} {100*dil:5.1f}% {gs} "
+              f"{'yes' if final[x] else 'no':>5}")
+        print(s)
+
+    # peak passage (live contour): write at which each plane's live w and d at G peaked
+    print(f"\n  PEAK PASSAGE at {G:g} K (live contour; resolution one write = {us*0.1*1e3:.2f} mm of travel):"
+          f" distance behind the arc when the plane's live width / depth was largest; 'rising' = largest at t")
+    print(f"  {'x':>6}  {'w peak t':>8} {'behind':>6}  {'d peak t':>8} {'behind':>6}")
+    for x in xs:
+        if not (0.0 <= rows[x]["x"] <= ax):
+            continue
+        tw, rw = max(((hh[0], hh[1][x][f"w{G:g}"]) for hh in hist), key=lambda q: q[1])
+        td, rd = max(((hh[0], hh[1][x][f"d{G:g}"]) for hh in hist), key=lambda q: q[1])
+        if rw <= 0:
+            continue
+        fw = "rising" if abs(tw - t) < 1e-9 else f"{(x0 + us*tw)*1e3 - rows[x]['x']:6.2f}"
+        fd = "rising" if abs(td - t) < 1e-9 else f"{(x0 + us*td)*1e3 - rows[x]['x']:6.2f}"
+        print(f"  {rows[x]['x']:6.2f}  {tw:8.5g} {fw:>6}  {td:8.5g} {fd:>6}")
+
+    # deposit: bead length and volume at t
+    vol_pc = sum(rows[x]["above"] * dx[x] * 1e3 for x in xs)
+    vol_al = sum(rows[x]["aalpha"] * dx[x] * 1e3 for x in xs)
+    print(f"\n  DEPOSIT at t = {tname} s: volume above z = 0 {vol_al:.2f} mm3 (sum alpha V), "
+          f"{vol_pc:.2f} mm3 plate-connected")
+    for thr in (0.1, 0.2, 0.5):
+        on = [rows[x]["x"] for x in xs if rows[x]["crown"] > thr]
+        if on:
+            print(f"    bead at crown h > {thr} mm: x {min(on):.2f} .. {max(on):.2f} (plane centres), "
+                  f"length {max(on) - min(on) + 0.5:.2f} mm cell-inclusive; mean section over it "
+                  f"{vol_pc / (max(on) - min(on) + 0.5):.2f} mm2")
+
+    # crown / A above fix (sec. 23.9): the headline max is pinned to the drainage pile at
+    # x = -1.25; report the deposit at a STATED distance behind the arc instead.
+    for D in (10.0,):
+        xp = min(xs, key=lambda x: abs((ax - D) - rows[x]["x"]))
+        print(f"    crown / A above at {D:g} mm behind the arc (plane x = {rows[xp]['x']:.2f}, "
+              f"{ax - rows[xp]['x']:.2f} mm behind): crown {rows[xp]['crown']:.3f} mm, "
+              f"A above {rows[xp]['above']:.2f} mm2 (headline max over x, pile-pinned: "
+              f"{max(r['crown'] for r in rows.values()):.3f} / {max(r['above'] for r in rows.values()):.2f})")
+
+    # plane rule
+    cand = [x for x in xs if final[x] and rows[x]["x"] >= 0.0 and rows[x]["x"] <= ax - 3.0]
+    idx = {x: j for j, x in enumerate(xs)}
+    runs, cur = [], []
+    for x in cand:
+        if cur and idx[x] != idx[cur[-1]] + 1:
+            runs.append(cur); cur = []
+        cur.append(x)
+    if cur:
+        runs.append(cur)
+    best = None
+    for run in runs:
+        for i in range(len(run)):
+            for j in range(i + 1, len(run) + 1):
+                seg = run[i:j]
+                span = rows[seg[-1]]["x"] - rows[seg[0]]["x"]
+                if span < 3.0 - 1e-9:
+                    continue
+                v = [env[x][f"A{G:g}"] for x in seg]
+                var = (max(v) - min(v)) / (sum(v) / len(v))
+                if var > 0.02:
+                    continue
+                # ties: smaller variation, then farther from the arc (smaller x)
+                key = (len(seg), -var, -sum(rows[x]["x"] for x in seg) / len(seg))
+                if best is None or key > best[0]:
+                    best = (key, seg, var)
+    print(f"\n  PLANE RULE: candidates (final, x >= 0, x <= arc - 3 = {ax - 3:.2f}): "
+          + (", ".join(f"{rows[x]['x']:.2f}" for x in cand) if cand else "NONE"))
+    if best is None:
+        print("  NO INTERVAL satisfies the plane rule (>= 3 mm of final planes with A fus envelope within 2 %).")
+        print("  NULL RESULT (sec. 23.9): choose no plane; the envelope-vs-x curve above is the result.")
+        return
+    _, seg, var = best
+    c = seg[(len(seg) - 1) // 2]          # odd: centre; even: the central plane farther from the arc
+    print(f"  INTERVAL x {rows[seg[0]]['x']:.2f} .. {rows[seg[-1]]['x']:.2f} ({len(seg)} planes), "
+          f"A fus envelope variation {100*var:.2f} %; MEASUREMENT PLANE x = {rows[c]['x']:.2f} mm "
+          f"({ax - rows[c]['x']:.2f} mm behind the arc)")
+    tg = dict(w=TGT["width"][0], d=TGT["depth"][0], A=TGT["below"][0], crown=TGT["crown"][0],
+              above=TGT["above"][0], dw=TGT["dw"], dil=TGT["dil"])
+
+    def metrics(x, l):
+        e = env[x]
+        w, dd, a = e[f"w{l:g}"], e[f"d{l:g}"], e[f"A{l:g}"]
+        return dict(w=w, d=dd, A=a, crown=cenv[x], above=aenv[x], dw=dd / w if w > 0 else float("nan"),
+                    dil=a / (aenv[x] + a) if aenv[x] + a > 0 else float("nan"))
+    for l in [G] + others:
+        m = metrics(c, l)
+        ms = [metrics(x, l) for x in seg]
+        print(f"  at {l:g} K{' (GATE isotherm)' if l == G else ' (alongside)'}{' = FIT ISOTHERM (sec. 23.1)' if l == 1585 else ', never fitted'}:")
+        for k, lab in (("w", "width mm"), ("d", "penetration mm"), ("A", "fused area mm2"),
+                       ("crown", "crown mm"), ("above", "deposit area mm2"), ("dw", "d/w"), ("dil", "dilution")):
+            lo, hi = min(q[k] for q in ms), max(q[k] for q in ms)
+            print(f"    {lab:17s} {m[k]:8.3f}   interval {lo:.3f} .. {hi:.3f}   macrograph {tg[k]:.3f}"
+                  f"   error {100*(m[k]/tg[k]-1):+6.1f} %")
+
+
+if PROTO and hist:
+    protocol()

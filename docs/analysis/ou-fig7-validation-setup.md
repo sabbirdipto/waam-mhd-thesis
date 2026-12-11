@@ -2484,3 +2484,177 @@ A fus only. A depth/width envelope is needed before the criterion is judged.
   15.85 -> 6.18 to 16.28 -> 13.37, i.e. 1.24 -> 1.01 A_d at the last fully solid planes.
 - **Crown:** 3.078 at the pile, 2.683 at x = 4.75, 2.591 at 5.25 (macrograph 2.76).
   Files: `results/ou7b-H13enh-prod.{section_shape.t2p0,deposit_area.t1p5-2p0,energy_audit.LATENT-alpha.t2p0}.txt`.
+
+### 23.9 PRE-REGISTERED MEASUREMENT PROTOCOL (user, 2026-12-11), written BEFORE the 3.0 s write
+
+**Timestamp.** Written 2026-12-11 12:55 +06. At that time the production run was at model time
+t = 2.448 s, the last write was 2.4 s, and the 3.0 s write was about 4.5 h away. This applies to
+every acceptance-criterion number (sec. 23.6) from this run and from any later converged run.
+
+**Rationale.** Ou's macrograph is:
+- (i) a TIME ENVELOPE: the furthest melting ever reached, not a live contour;
+- (ii) cut in the QUASI-STEADY part of the track;
+- (iii) a SINGLE section, so width, depth and area must share one plane.
+
+**Evidence from this run** (verified against `results/ou7b-H13enh-prod.watch-final.txt`, whose
+per-plane table is the 1.50208 s write, and `.section_shape.t2p0.txt`):
+- **(i) The live contour under-reports the fusion boundary.** At x = 0.75 the live 1585 K width
+  fell from 6.882 to 5.273 mm between t = 1.50208 and 2.0 s as the section froze (-23.4 %). The
+  full envelope there is 7.682 mm, from the t = 1.0 s write: the live 2.0 s contour is 31 % below
+  it, and even the 1.50208 s value was already 10 % below.
+- **(iii) Ratios must come from one plane.** At x = 5.25 the one-plane live d/w is 0.382.
+  CORRECTION: the user's version said "taking depth from the deepest plane and width from the
+  widest gives 0.309". It does not. 0.309 is the widest plane's OWN ratio (x = 8.75, 2.408/7.794).
+  Mixing planes (deepest 2.762 / widest 7.794) gives 0.354.
+
+**The d/w numbers. Record them so the wrong one is not carried forward:**
+
+| d/w | what | status |
+|---|---|---|
+| 0.394 | Ou's macrograph | THE TARGET |
+| 0.309 | model, live contour, widest plane (x = 8.75), at 2.0 s | the headline; UNDERSTATES |
+| 0.382 | model, live contour, x = 5.25, at 2.0 s | OVERSTATES: a shrunk width divided by a near-peak depth |
+| 0.345-0.361 (~0.355) | model, 2-point envelope (1.50208 and 2.0 s), x = 3.75-6.25 | user's estimate, -10 % |
+| 0.345-0.355 | model, FULL envelope (all writes, `--protocol`), x = 3.75-6.25 | best current estimate; provisional |
+
+- **Why 0.382 overstates.** Behind the arc the width is already shrinking while the depth is
+  still growing. At x = 4.25, over 1.50208 -> 2.0 s, the width went 7.758 -> 6.874 while the
+  depth went 2.315 -> 2.731 (verified).
+- **Why the full envelope reads lower than the 2-point one.** Its widths come from earlier writes
+  (wE 7.750-7.794) and are larger.
+- **These planes are NOT final.** Their depth envelopes grew 6.5-13.9 % over the last 0.3 s, so
+  ~0.355 is a LOWER BOUND for those planes. It is superseded by the protocol value.
+
+**ENVELOPE (definition).**
+- **Width, depth and fused area at isotherm K** come from the cell-wise maximum T over every saved
+  write up to t: the metal cells' max T, the same field as section_shape's 'env' column.
+  - Width is at the top plate layer (z = -0.25 mm), as the 7.10 target is.
+  - Depth is the deepest point of the K contour of that field, in the plane.
+  - A lower bound on the true peak: writes are 0.1 s (0.83 mm of travel) apart, 0.02 s after 2.49 s.
+- **Crown and deposit area** are the maximum over writes of each plane's live value. The deposit
+  settles about 8-9 mm behind the arc: A above at x = 1.75 has been unchanged since 1.8 s, and at
+  2.75 it rose only +0.01 between 1.9 and 2.0 s. There, max-over-writes equals the final
+  section. The tool prints live and envelope side by side; if they differ by more than 2 % at the
+  measurement plane, both are reported and the difference is flagged.
+- **d/w = dE/wE and dilution = AE/(A above E + AE)**, both in the measurement plane.
+
+**TIME RULE: depth governs.** A plane is FINAL when its depth envelope at 1585 K grew less than
+1 % over the last 0.3 s. The comparison is with the latest write at or before t - 0.3 s: three
+writes at 0.1 s spacing.
+- **Depth is the gate, not width or area.** The surface cools first while heat keeps diffusing
+  downward, so width turns over long before depth. At x = 4.25 at t = 2.0 s the width has turned
+  over while the depth is still rising.
+- **Full solidification is neither required nor reachable here.** It needs about 20 mm of travel
+  past the plane (Ou's L_AB for H13 is 20.7 mm), and the whole 3.0 s run is 19.9 mm of travel.
+  The fusion line in a macrograph is written at the thermal peak, not at the freeze.
+
+**Peak passage: the user's estimate, checked independently** (`--protocol` at 2.0 s, live
+contour at 1585 K, resolution one write = 0.83 mm):
+- **Width peaks 2.4-3.2 mm behind the arc**, at every plane from 0.25 to 8.25. CORRECTION: not
+  9-11 mm.
+- **Depth peaks 6.4-8.0 mm behind the arc** at planes 0.25-3.25, and the lag GROWS with x: 6.37 at
+  x = 0.25, 8.02 at 2.75. Planes x >= 3.75 are still rising at 2.0 s (>= 7.85 mm behind).
+- **FINAL (the time rule) is reached about 9.5-10 mm behind the arc.** x = 1.75 is final at 9.85
+  mm behind; x = 2.25 at 9.35 mm grew 1.09 %. The user's "9-11 mm" matches this FINALITY
+  distance, not the peak. The user's two data points are right: x = 0.75 had turned over by
+  10.9 mm, and x = 4.25 (depth) had not by 7.4 mm.
+- **The usable window at 3.0 s (arc at 19.9) is NOT [5, 11] as given.**
+  - Upper end: x <= 19.9 - (finality distance), about 10 if it stays near 10 mm. But the
+    depth-peak lag grew 1.65 mm over 2.5 mm of x. If that continues, the upper end falls toward
+    about 8.
+  - Lower end: set by the 2 % flatness, not by x >= 0. The final planes at 2.0 s have A fus
+    envelopes rising 11.57 -> 12.73 mm² over x = 0.25-1.75 (+10 % in 1.5 mm; start transient).
+  - Estimate: x in about [3-5, 8-10]. The 2 % flatness, not the window length, is the binding
+    test.
+  - Precedent: run 1 (AISI1040, 3.6 s, gate 1745) has final planes over x = 0-21.9 and still NO
+    2 % interval. A null result is a live possibility.
+
+**PLANE RULE.**
+- **Candidates:** FINAL planes (the time rule) with centre x >= 0 and centre <= arc - 3 mm.
+  x < 0 is excluded: the start transient, cold plate and drainage pile at x = -1.25.
+- **Interval:** the LONGEST run of mesh-adjacent candidates whose outermost centres are >= 3 mm
+  apart (at least 7 planes at 0.5 mm), over which the 1585 K fused-area envelope varies by
+  <= 2 %, i.e. (max - min)/mean.
+- **Ties:** the smaller variation first, then the run farther from the arc.
+- **Measurement plane:** the interval's centre plane. With an even count, the central plane
+  farther from the arc. Never an average of planes.
+- **Uncertainty:** each metric's min-max over the interval.
+- The arc - 3 mm exclusion is never binding in practice: finality is about 10 mm behind the arc.
+
+**METRICS.** Width, penetration, fused area, crown, deposit area, d/w and dilution, all as
+envelopes, all from that single plane. They are measured at 1585 K, with 1745 K reported
+alongside and never fitted. They are scored against sec. 23.6's bars.
+
+**NULL RESULT CLAUSE.**
+- If no interval satisfies the plane rule at 3.0 s, extend to 3.614 s and re-test. The arc is then
+  at x = 25.0 mm, inside the 0.5 mm core (to 32.75) and the plate (to 40).
+- CORRECTION: 3.614 s is 7b's planned endTime from sec. 6 (run 1 ran to it). It is not in
+  CLAUDE.md.
+- The extension is a restart from the on-grid 3.0 s write. The machine's allocation (production
+  vs cavC-pinned, sec. 23.7) is the user's call, so it is launched on the user's go.
+- If there is still no interval: record that the run does not reach quasi-steady state in the
+  available track, and that the acceptance criterion cannot be judged on it. Publish the
+  envelope-vs-x curve instead of choosing a plane. An extrapolated asymptote may be reported as a
+  diagnostic, never as a criterion value.
+
+**TOOL.** `python3 tools/section_shape.py --protocol[=1585] [--table=t] CASE`. It is a new option,
+so the default output and the watcher's calls are unchanged. Verified before the 3.0 s write:
+- **Default output** at 2.0 s is identical to the committed `section_shape.t2p0.txt`.
+- **The envelope is >= the snapshot maxima:** x = 4.25 gives wE 7.764 >= 7.758 and dE 2.732 >= 2.731;
+  x = 0.75 gives wE 7.682 >= 6.882.
+- **AE equals the existing 'Afus env' column** at every plane (14.39 at 4.25, 14.57 at 4.75, ...).
+- **The success path was exercised** on run 1 with a scratch copy at 10 % tolerance: an 11-plane
+  interval and its centre-plane metrics with ranges. The tool keeps the pre-registered 2 %.
+- **At 2.0 s the protocol gives NO INTERVAL:** the final candidates are only x = 0.25-1.75. That is
+  expected mid-run and is not a verdict.
+
+`results/ou7b-H13enh-prod.protocol.t2p0.txt`.
+
+**CORRECTING THE RECORD: crown and deposit area.**
+- **The user is right that the headline is pinned to the pile.** Since t = 1.4 s the headline max
+  has sat on the solidified pile at x = -1.25. Crown read 3.082, 3.083, 3.083, 3.081, 3.080,
+  3.079, 3.079 and 3.078 over eight writes (1.4 to 2.0 s, including 1.50208): within 0.005, not
+  exactly unchanged. A above read 17.24 at all eight. It stopped tracking the bead being laid.
+  At x = 4.75 the crown went 1.206 -> 2.683 mm and A above 7.15 -> 13.73 mm² (over 1.50208 -> 2.0
+  s, not 1.4 -> 2.0).
+- **Sec. 23.6 implied convergence; sec. 23.8 did not.** Sec. 23.6 listed only depth, d/w and fused
+  area as still rising, and scored crown PASS. Sec. 23.8 called the PILE stabilised, which is
+  true for the pile, but quoted no converged bead crown.
+- **Both 23.6 rows (crown PASS, deposit area) are SUPERSEDED:** undetermined until the protocol
+  plane exists.
+
+**THE FIX: report crown and A above at a STATED DISTANCE BEHIND THE ARC, 10 mm** (the nearest
+plane). This is for the live diagnostic only; the criterion uses the protocol's plane.
+- Excluding the first 5 mm (x < 0) does not work. The pile's flank runs past x = 0: the max over
+  x in [0, arc] at 2.0 s is crown 3.046 / A 16.60 at x = 0.25, still the pile.
+- Why 10 mm: the deposit section settles 8-9 mm behind the arc (above), and depth finality is
+  about 10 mm.
+- **Restated at 2.0 s** (x = 1.75, 9.85 mm behind): **crown 2.973 mm (+7.7 % vs 2.76) and A above
+  15.63 mm² (+16.4 % vs 13.43).** Both still sit in the drainage-affected start region
+  (A > A_d). This is a reading, not a converged value.
+- `--protocol` prints both this and the pile-pinned headline.
+
+**THE DEPOSIT ARITHMETIC, resolved.**
+- **The user's 9.90 mm² mixes two times.** It is 164.32 mm³ (the wire volume at 1.502 s) / 16.6 mm
+  (the travel at 2.0 s). At the same time the quotient is A_d by construction (wire_volume_rate =
+  A_d x U_S): 164.32/12.47 = 13.18, and 218.79/16.6 = 13.18 mm².
+- **Wire-fed section pi r_w² w_f / U, with r_w = 0.6 mm:**
+  - the case's w_f of 96.7 mm/s gives **13.18 mm²**. That w_f was set FROM the macrograph's
+    A_d: sec. 6, implied w_f 95.8-97.6.
+  - Ou Table 2's 68 mm/s would give **9.27 mm²**. Table 2's feed does not match its own deposit
+    (sec. 6; the Erratum 5 class).
+- **Bead length at h > 0.2 mm** (the adopted criterion) at 2.0 s: x = -7.25 .. 13.75 (plane
+  centres), **21.5 mm** cell-inclusive. The mean section over it is 216.86/21.5 = **10.09 mm²**
+  (h > 0.1: 22.0 mm, 9.86; h > 0.5: 17.5 mm, 12.39). The volume above z = 0 is 217.00 mm³, or
+  216.86 plate-connected, against 218.79 fed.
+- **Where the discrepancy sits: all three numbers are right, and they measure different things.**
+  - **(a) The bead is 4.9 mm longer than the travel.** It starts 2.25 mm behind the arc start
+    (-7.5 vs -5, from backward spread and drainage) and runs a thin front (h 0.2-0.4 mm) 2.4 mm
+    past the arc. A length-mean therefore dilutes A_d by 16.6/21.5.
+  - **(b) 16.3 mm² at x = 0.75 is +24 % over A_d because metal drained BACKWARD.** The planes with
+    A > A_d (x = -4.75 .. 5.25) hold 23.4 mm³ of excess. It is balanced by the thin tail before
+    -4.75 and the unfilled front ramp.
+  - **(c) 13.43 (macrograph, sec. 8.1) vs 13.18 (case set point, the middle of sec. 6's
+    13.06-13.30)** is 1.9 %: two readings of the same photograph.
+  - The model can be compared with the macrograph only at a plane where A has settled to a
+    plateau. That is exactly what the plane rule demands.
