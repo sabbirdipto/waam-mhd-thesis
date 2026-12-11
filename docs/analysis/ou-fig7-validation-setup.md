@@ -3070,3 +3070,95 @@ interpolated from every write in the arc's frame.
   compared at matched planes at the common 3.6 s write.
 - `heat_sink_audit.py` runs on it unchanged (`--U`/`--x0` defaults are 7b's). Its wake and
   bottom temperatures at lower power show whether the slower heat-up tracks the envelope.
+
+### 23.14 PRE-REGISTERED: the 25 mm substrate run, the UPPER end of an underside bracket (user, 2026-12-12), written BEFORE the build
+
+**What this run is.** 7b, eta 0.77, r_b 2.0, everything identical to the finished production run
+(`ou7b-H13enh-rb2-prod`) except the plate thickness (4 -> 25 mm) and the z-mesh below -6 mm.
+**This run is one end of a bracket, not a correction.**
+
+**The underside condition is unpublished (CONFIRMED 2026-12-12 by re-reading both papers, closing
+the sec. 23.13 caveat).**
+- Ou 2018 sec. 3 says only that the builds were deposited "on a 250 mm x 150 mm x 4 mm AISI 1040
+  steel substrate", and that "the specimens were fabricated using a welding robot combined with
+  control box, workbench and wire feed system".
+- It names no clamping, backing bar, table contact or underside condition.
+- Ou 2018 sec. 2.4 gives boundary conditions only for the top surface and the symmetry plane.
+- Ou 2021 sec. 2.1 gives "a boundary flux based on convective heat loss (h_c = 8.4 W m^-2 [K^-1])"
+  on the metal region's domain boundaries, which are the boundaries of its SIMULATED plate, not the
+  coupon.
+- Also recorded: the experimental builds were **120 mm long** single tracks. Ours is 30 mm.
+- A clamped coupon bows off the table as it heats, so the contact conductance under the arc is
+  unknown and spans orders of magnitude. **No value is picked; it is bracketed.**
+
+| bracket end | underside | plate | status |
+|---|---|---|---|
+| LOWER (no backing contact) | 4 mm, adiabatic (h 8.4) | 4 mm | ALREADY RUN: fused +65.4 %, width +10.3 %, depth +21.4 %, d/w 0.434 (diagnostic, x = 13.25, 3.614 s) |
+| UPPER (perfect backing) | never reached | 25 mm | THIS RUN |
+
+**Why 25 mm.**
+- A 25 mm plate never feels its own underside in these runs. It is thermally equivalent to a
+  coupon in perfect contact with a thick steel table.
+- 4 sqrt(alpha t) with alpha = 5.5-6.0e-6 m²/s (H13 solid, sec. 23.13) and each condition's
+  30 mm track time (7c 2.564 s, 7b 3.614 s, 7a 6.0 s) gives **15.0-15.7 / 17.8-18.6 /
+  23.0-24.0 mm**. The user's 15.6 / 18.2 / 23.5 are reproduced within the alpha band.
+- So 25 mm covers all three conditions with ONE mesh. The prediction test requires that: 7a and
+  7c must differ from 7b only in travel speed and wire feed.
+
+**Predictions: DIRECTION only, no magnitudes.** Fused area, depth and width all FALL. The adiabatic
+4 mm underside reflects heat back up (the image-source effect), which is why its bottom sits at
+1577 K nine millimetres behind the arc (sec. 23.13).
+
+**The two gates, written before the numbers.**
+- **GATE 1 (the point of the run).** Does the 1585 K fused-area envelope now plateau, i.e. a
+  >= 3 mm window of final planes varying <= 2 %, per sec. 23.9 exactly?
+  - YES -> the criterion becomes judgeable for the first time.
+  - NO -> the adiabatic underside was not the cause, and the hypothesis is dead.
+- **GATE 2 (did the fix work at all).** The underside (substrateBottom, z = -25 mm) must end within
+  a few K of 300 K, against 1577 K now (the 4 mm bottom 9 mm behind the arc). If it does not, the
+  plate still is not thick enough and nothing else in the run means anything.
+- Reported FIRST at the end, before any criterion metric. Then all six metrics as envelopes at
+  the protocol's plane, against the 4 mm values, as the bracket. Then the underside temperature
+  profile along the track. **No r_b fit; no bar or target adjusted.**
+
+**2.0 s CHECKPOINT (as before).**
+- Report:
+  - the fused-area envelope against x;
+  - the underside temperature;
+  - A(x);
+  - the deposit centroid lag;
+  - the energy residual (production -2.9 %).
+- **STOP AND REPORT instead of continuing** if:
+  - the residual leaves -2.5 .. -3.5 %; or
+  - the deposit pile exceeds 20 mm² at any plane (A above, any write).
+
+**Mesh.**
+- z from -25 to +12 mm:
+  - 0.5 mm uniform from -6 to +12 mm (12 + 24 = 36 cells). The fusion zone reached only -3.4 mm,
+    so every graded cell stays in solid metal, clear of the VOF interface.
+  - Graded from -25 to -6 mm (19 mm): **10 cells**, geometric ratio **1.2769 per cell (<= 1.3)**,
+    first cell 0.5 mm at -6 mm, largest **4.51 mm** at -25 mm (block expansion 9.023).
+- **46 z-cells; 112 x 50 x 46 = 257,600 cells = 1.4375x** production.
+- x and y unchanged. Decomposition simple (6 1 1), x-only: never scotch, the y-symmetry is still
+  a diagnostic.
+- Built by an EXPLICIT generator option. `make_waam_case.py` has no thickness key (MESH_V2
+  hard-codes Z0 = -0.004), so `--plate` / `--zfine` are added. The case is not hand-patched.
+- Checks: checkMesh clean, max aspect ratio and non-orthogonality at the -6 mm interface,
+  substrateBottom at z = -25 mm, alpha.metal = 1 over the whole -25..0.
+
+**Inputs: single variable.**
+- Copied from the production case: eta 0.77, r_b 2.0, H13enh, darcy_A 1.6e11, endTime 3.614,
+  adjustableRunTime, the same write schedule (0.1 s; 0.02 s from 2.49 s).
+- **`substrate_L_m` stays 0.004.** It is the depth of the arc-Lorentz current slab
+  (updateArcLorentz.H: force only for 0 <= z0 - z <= L, with f = 1 - d/L).
+  - The generator writes it as -Z0, which would make it 0.025, a SECOND variable: an electrical
+    change inside a thermal bracket.
+  - The current path is the 4 mm coupon's. A thermally perfect backing says nothing about current
+    entering the table.
+  - Copying production's caseParameters keeps 0.004, and with it a Lorentz field identical cell for
+    cell: the top 4 mm is still uniform 0.5 mm.
+- Startup print must show **H_d 1648.209 W and arcPower_ 1739.791 W**. If either moves, something
+  other than the mesh changed.
+
+**Cost.** Production ran ~8.67 h per simulated second on 6 local ranks. x 1.4375 x 3.614 s gives
+**~45 h**. Sequential: nothing else runs locally. Cloud job 95411 is unaffected.
