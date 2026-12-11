@@ -2690,7 +2690,7 @@ at x = 0.25, 9.0 mm at x = 7, 9.3 mm at x = 10. The width lag stays at 2.5-3.2 m
   current finality lag, the final planes would then reach about x = 13.5-14.
 
 **Diagnostics at the last final plane, x = 8.75 (NOT a verdict; sec. 23.9 forbids one).**
-(CORRECTED 2026-12-11 19:30. The width row first read +5.0 % against 7.42 mm, which is the plate-surface
+(CORRECTED 2026-12-11, in bef171e at 19:20. The width row first read +5.0 % against 7.42 mm, which is the plate-surface
 macrograph width. The model's width is measured at the 0.25 mm plane, whose target is 7.10 mm, the
 same target sec. 23.6 uses: 7.794 is **+9.8 %**, a FAIL against the 4.2 % bar. The other rows already
 used the right targets.)
@@ -2818,7 +2818,7 @@ Range on fused area: +20 % to +39 %, central +29 %. It straddles the bar.
 clause, step 1). Started 2026-12-11 19:16 with `tools/restart_aligned.sh`, whose new stage C writes
 the off-grid 3.614 s endTime.
 
-**Bundle status (2026-12-11 19:40). Built, verified and uploaded. NOT submitted: waiting for the user's
+**Bundle status (2026-12-11 19:28). Built, verified and uploaded. NOT submitted: waiting for the user's
 confirmation.**
 - **Build:** `make_cloud_bundle.py --commit=ec0d217 --nproc=8 --only=ou7b-cloud-eta0p67`, commit
   b42a03f.
