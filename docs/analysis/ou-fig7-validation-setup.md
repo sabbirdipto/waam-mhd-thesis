@@ -2690,10 +2690,14 @@ at x = 0.25, 9.0 mm at x = 7, 9.3 mm at x = 10. The width lag stays at 2.5-3.2 m
   current finality lag, the final planes would then reach about x = 13.5-14.
 
 **Diagnostics at the last final plane, x = 8.75 (NOT a verdict; sec. 23.9 forbids one).**
+(CORRECTED 2026-12-11 19:30. The width row first read +5.0 % against 7.42 mm, which is the plate-surface
+macrograph width. The model's width is measured at the 0.25 mm plane, whose target is 7.10 mm, the
+same target sec. 23.6 uses: 7.794 is **+9.8 %**, a FAIL against the 4.2 % bar. The other rows already
+used the right targets.)
 
 | metric | envelope | macrograph | error | Ou's bar |
 |---|---|---|---|---|
-| width | 7.794 | 7.42 | +5.0 % | 4.2 % |
+| width | 7.794 | 7.10 | **+9.8 %** | 4.2 % |
 | depth | 3.164 | 2.80 | +13.0 % | 20.4 % |
 | d/w | 0.406 | 0.394 | +3.0 % | 15.5 % |
 | fused area | 15.95 | 10.08 | **+58 %** | 25 % |
@@ -2707,3 +2711,109 @@ at x = 0.25, 9.0 mm at x = 7, 9.3 mm at x = 10. The width lag stays at 2.5-3.2 m
 
 **Deposit at h > 0.2 mm.** The bead runs from x = -7.25 to 22.25, **30.0 mm** long, with a mean
 section of 10.89 mm². The length-mean dilution of sec. 23.9 still applies.
+
+### 23.11 PRE-REGISTERED: production at eta = 0.67, ONE cloud run (user, 2026-12-11), written BEFORE the bundle exists
+
+**The run.**
+- The production case `ou7b-H13enh-rb2-prod` with ONE change: arc efficiency `arc_eta` 0.77 -> 0.67.
+- `arc_power_W` must follow: the solver checks it against I U eta - H_d to 0.1 %.
+- H_d (1648.209 W) is set by the wire feed and T_d = 2673 K, NOT by eta. If it moves, the build is
+  wrong.
+- eta enters the solver in one place only, `createFields.H:575`
+  (`arcPower_ = ouI*arcU_*arc_eta_ - arcHd_`).
+- endTime 3.614 s (7b's original). The protocol found no interval at 3.0 s, so this run gets the
+  longest track from the start.
+- 8 ranks, simple (8 1 1), solver ec0d217. cavity_source is absent, so the code path is
+  bit-identical to production's (cavity-source-design.md sec. 8, 27/27 fields).
+
+**eta = 0.67 is Ou 2018's own value,** used here for a like-for-like comparison with Ou's model. It
+is NOT adopted as our physical value. Erratum 8 records that 0.67 sits below every calorimetric
+eta in its own citation (Häelsig). **eta = 0.77 remains our value; this run is its sensitivity pair
+(pre-registered 2026-12-06) and is reported as such.**
+
+**Rationale (user).**
+- Production at 3.0 s fails 2 of 6 criterion metrics, both of which want less melting: width
+  +9.8 % (bar 4.2 %) and fused area +58 % (bar 25 %).
+- H_d is fixed by the wire feed, so the cut is larger than eta's 13 %.
+  - Surface flux: 200 x 22 x eta - 1648.209 = **1739.79 -> 1299.79 W (-25.3 %)**.
+  - Melting budget, surface flux + droplet superheat 666.5 W: **2406.3 -> 1966.3 W (-18.3 %)**.
+    The superheat is rho Vdot cp_liq (2673 - 1725) with cp_liq 824 J/kg.K, independent of eta.
+
+**Predicted values (user). Arithmetic verified independently, 2026-12-11.**
+- Fused area is taken to scale with the melting budget (exponent n = 1).
+- Shape is held at the measured values at x = 8.75: d/w 0.406, fill factor A/(w d) 0.647.
+- So A/w² = 0.2626, w = sqrt(A / 0.2626) and d = 0.406 w.
+
+| metric | now (0.77), x = 8.75 | predicted (0.67) | macrograph | bar |
+|---|---|---|---|---|
+| width | 7.794, +9.8 % FAIL | 7.04, -0.8 % | 7.10 +- 0.12 | 4.2 % |
+| penetration | 3.164, +13.0 % | 2.86, +2.1 % | 2.80 +- 0.20 | 20.4 % |
+| d/w | 0.406, +3.0 % | 0.406, +3.0 % | 0.394 | 15.5 % |
+| crown | 2.629, -4.7 % | ~2.60, -5.8 % | 2.76 +- 0.05 | 25.7 % |
+| deposit area | 13.06, -2.8 % | ~13.0, -3.2 % | 13.43 | 14.7 % |
+| fused area | 15.95, +58.2 % FAIL | 13.0, +29.3 % | 10.08 +- 0.35 | 25 % |
+
+Range on fused area: +20 % to +39 %, central +29 %. It straddles the bar.
+
+**Verification notes (recorded with the prediction, before any result).**
+1. **Every number reproduces:**
+   - 15.95 x 0.8172 = 13.03 mm² (+29.3 %);
+   - w = sqrt(13.03/0.2626) = 7.045 (-0.8 %);
+   - d = 2.860 (+2.1 %);
+   - at w = 7.10 the fused area is 0.2626 x 7.10² = 13.24 (+31.3 %).
+   - The window: width needs w >= 7.10 x 0.958 = 6.802; fused area needs A < 12.60, i.e.
+     w < sqrt(12.60/0.2626) = 6.927.
+2. **The +20 % .. +39 % range corresponds to A_fus ~ budget^n with n = 1.37 .. 0.64.**
+   - At its low end (n = 1.37, +20 %) the width is 6.79 mm (-4.4 %): **the width then fails
+     LOW**.
+   - Both metrics pass only for n in [1.17, 1.35], i.e. A_fus in [12.14, 12.60] mm², a 3.7 %
+     window in fused area.
+   - **At the central n = 1 the prediction is "only fused area misses".**
+3. **CORRECTION to the fill-factor argument: falling fill factor narrows the window rather than
+   widening it.**
+   - The quantity that fixes fused area at a given width is A/w² = fill factor x d/w, not the fill
+     factor alone.
+   - Along the final planes at 3.0 s the fill factor falls (0.676 at x = 4.25, 0.662 at 6.25,
+     0.647 at 8.75) because DEPTH grows at nearly fixed width and d/w rises faster
+     (0.354 -> 0.380 -> 0.406). A/w² therefore RISES: 0.239 -> 0.251 -> 0.263.
+   - The user's 0.640 is x = 10.25, a plane that is NOT yet final. A/w² is 0.267 there, and peaks
+     at 0.268 at x = 11.25 (also not final, depth still growing).
+   - So the both-pass window is:
+     - w in [6.80, 6.93] at A/w² 0.2626;
+     - [6.80, 6.87] at 0.268;
+     - **closed** at A/w² >= 0.2725.
+   - The widening to [6.80, 7.13] needs fill factor 0.61 at FIXED d/w 0.406 (A/w² 0.248). That is
+     the opposite of the trend the planes show.
+   - The steady-state shape remains the run's main uncertainty, as the user states. The observed
+     direction is adverse.
+4. **Crown direction.** With the deposit area fixed by the wire feed and the bead narrower, the
+   crown more likely RISES, to ~2.9 mm (+5 %) if the bead width scales with the fused width,
+   rather than falling to ~2.60. It passes the 25.7 % bar either way.
+5. **d/w upper bar.** d/w must stay below 0.453. Along the 3.0 s planes it peaks at 0.419 at
+   x = 10.75-11.25 (not final). Not at risk at the predicted shape.
+
+**DECISION RULE (user; recorded now, not after the numbers).**
+- **All six pass** -> validated; close the 7b validation.
+- **Only fused area misses** -> record as "pre-registered criterion NOT met on fused area; cause:
+  fill factor 0.647 vs 0.507". **Not a pass.** The user then decides whether Phase 3 proceeds
+  with the bias documented.
+- **Two or more miss** -> do not proceed to Phase 3.
+- The numbers are measured by sec. 23.9 exactly as written: envelopes, the time rule on the
+  1585 K depth envelope, the plane rule on the fused-area envelope, and the null clause.
+- The rule presupposes an interval. Under sec. 23.9 a null result means the criterion cannot be
+  judged on the run. The report then gives the envelope-vs-x curve and the fill factor at each
+  final plane, with no verdict.
+- **No bar or target is adjusted after the result.**
+- Reported against the predictions above, with the fill factor at the measurement plane.
+
+**Write schedule.**
+- A plain writeInterval of 0.02 s from t = 0, the same interval production used over 2.49-3.614 s,
+  where its measured planes were sampled. The envelope is a max over writes, so a coarser grid
+  biases it low.
+- 181 writes x ~16 MB (compressed ASCII) is ~2.9 GB.
+- The platform flattens #include schedules (sec. 21.5), so a single plain interval is the only
+  safe form.
+
+**The eta 0.77 reference.** Production continues locally from 3.0 to 3.614 s (sec. 23.9 null
+clause, step 1). Started 2026-12-11 19:16 with `tools/restart_aligned.sh`, whose new stage C writes
+the off-grid 3.614 s endTime.
