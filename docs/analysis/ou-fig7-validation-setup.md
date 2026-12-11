@@ -3055,9 +3055,12 @@ interpolated from every write in the arc's frame.
 - (iii) **The audit cannot separate the two.** That would need the same run with the lateral and
   end walls moved out, keeping the 4 mm thickness and the same bottom condition. **Only a
   larger-domain run can show whether removing the walls produces a plateau. No audit can.**
-- The experiment's bottom condition is not published, as far as sec. 6/Erratum 11 record. That
-  is whether the 1040 plate sat on a backing bar or a table. It is the open physical question, and
-  it is marked as such, not inferred.
+- Whether the experiment's 1040 plate sat on a backing bar or a table is the open physical question.
+  The bottom boundary decides how much of the through-thickness heating is real.
+  - Nothing in this repo's Ou records (ou-tables-reference.md, ou-errata.md, this doc) states that
+    bottom condition.
+  - The papers themselves were NOT re-read for it in this audit, so "unpublished" is unverified.
+  - The model's bottom is Ou 2021's h = 8.4 W/m²K domain boundary (sec. 2 table).
 
 **For cloud job 95411 (eta 0.67, same domain).**
 - This audit does not change how its result is read. Sec. 23.9 and sec. 23.11 apply exactly as
