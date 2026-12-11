@@ -1,0 +1,1225 @@
+watch_wfuse final  case /home/sabbirdipto/thesis/cases/ou-steel/ou7b-H13enh-rb2-prod  started Fri Dec 11 19:16:50 +06 2026
+solver log present Fri Dec 11 19:16:50 +06 2026
+Allrun finished Sat Dec 12 00:32:43 +06 2026; last solver time 3.614
+ExecutionTime = 439.49 s  ClockTime = 440 s
+  case solidus 1585 K, liquidus 1725 K  (from constant/transportProperties)
+  FUSION ISOTHERM for w fuse / w melt: 1585 K  (from PROVENANCE.txt VALIDATION TARGET line);  also reported: w@1745 K
+  mesh: 179,200 cells from 0/  (112 x-planes, 50 y-planes)
+  substrate surface layer at z = -0.250 mm, 5,600 cells
+  validation target: w fuse 7.10 mm, range 6.98-7.22 mm  (from PROVENANCE.txt, VALIDATION TARGET line)
+
+            time  w fuse max   x fuse  w liq max    x liq  w liq @fuse  w melt max  trough    w@1745  vs target        
+               s          mm       mm         mm       mm           mm          mm      mm        mm         mm       %
+  --------------------------------------------------------------------------------------------------------------------
+             0.1       3.580    -4.75      0.000        -        0.000       3.580    0.00     0.000     -3.520   -49.6
+             0.2       5.327    -4.25      2.684    -4.25        2.684       5.327    0.00     1.905     -1.773   -25.0
+             0.3       6.139    -3.25      3.551    -3.25        3.551       6.139    0.00     2.642     -0.961   -13.5
+             0.4       6.631    -2.75      4.114    -2.25        4.045       6.631    0.00     3.375     -0.469    -6.6
+             0.5       6.984    -2.25      4.434    -1.75        4.234       6.984    0.00     3.731     -0.116    -1.6
+             0.6       7.444    -1.75      4.352    -0.75        3.957       7.444    0.00     3.766     +0.344    +4.9
+             0.7       7.543    -1.25      4.432    -0.25        3.974       7.543    0.00     3.501     +0.443    +6.2
+             0.8       7.605    -0.75      4.575     0.25        3.985       7.605    0.00     3.629     +0.505    +7.1
+             0.9       7.640     0.25      4.765     1.75        4.312       7.640    0.00     3.936     +0.540    +7.6
+               1       7.678     0.75      5.059     2.25        4.246       7.678    0.00     4.350     +0.578    +8.1
+             1.1       7.697     1.75      5.304     3.25        4.680       7.697    0.00     4.687     +0.597    +8.4
+             1.2       7.713     2.25      5.381     3.75        4.424       7.713    0.00     4.781     +0.613    +8.6
+             1.3       7.735     3.25      5.455     4.75        4.692       7.735    0.00     4.993     +0.635    +8.9
+             1.4       7.750     3.75      5.467     5.75        4.448       7.750    0.00     5.095     +0.650    +9.2
+             1.5       7.777     4.75      5.288     6.25        4.622       7.777    0.00     4.639     +0.677    +9.5
+         1.50208       7.776     4.75      5.360     6.25        4.631       7.776    0.00     4.929     +0.676    +9.5
+             1.6       7.781     5.75      5.372     6.75        4.906       7.781    0.00     4.707     +0.681    +9.6
+             1.7       7.794     6.25      5.415     7.75        4.699       7.794    0.00     4.790     +0.694    +9.8
+             1.8       7.783     7.25      5.434     8.75        4.860       7.783    0.00     4.837     +0.683    +9.6
+             1.9       7.796     7.75      5.456     9.25        4.587       7.796    0.00     4.835     +0.696    +9.8
+               2       7.794     8.75      5.487    10.25        4.848       7.794    0.00     4.927     +0.694    +9.8
+             2.1       7.799     9.75      5.469    11.25        4.925       7.799    0.00     4.919     +0.699    +9.8
+             2.2       7.799    10.25      5.581    12.25        4.670       7.799    0.00     5.110     +0.699    +9.8
+             2.3       7.805    11.25      5.468    12.75        4.708       7.805    0.00     5.105     +0.705    +9.9
+             2.4       7.820    12.25      5.404    13.75        4.876       7.820    0.00     4.925     +0.720   +10.1
+        2.493132       7.823    12.75      5.486    14.25        4.693       7.823    0.00     4.876     +0.723   +10.2
+             2.5       7.820    12.75      5.407    14.25        4.568       7.820    0.00     4.752     +0.720   +10.1
+            2.52       7.823    13.25      5.475    14.75        4.946       7.823    0.00     4.880     +0.723   +10.2
+            2.54       7.823    13.25      5.519    14.75        4.883       7.823    0.00     4.988     +0.723   +10.2
+            2.56       7.820    13.25      5.634    15.25        4.687       7.820    0.00     5.208     +0.720   +10.1
+            2.58       7.828    13.75      5.401    15.25        4.896       7.828    0.00     4.844     +0.728   +10.3
+             2.6       7.831    13.75      5.469    15.25        4.828       7.831    0.00     4.836     +0.731   +10.3
+            2.62       7.826    13.75      5.490    15.25        4.637       7.826    0.00     4.927     +0.726   +10.2
+            2.64       7.828    14.25      5.475    15.75        5.034       7.828    0.00     4.963     +0.728   +10.3
+            2.66       7.830    14.25      5.641    15.75        4.829       7.830    0.00     5.248     +0.730   +10.3
+            2.68       7.829    14.25      5.425    15.75        4.599       7.829    0.00     4.776     +0.729   +10.3
+             2.7       7.833    14.75      5.489    16.25        4.971       7.833    0.00     4.902     +0.733   +10.3
+            2.72       7.833    14.75      5.520    16.25        4.910       7.833    0.00     4.995     +0.733   +10.3
+            2.74       7.831    14.75      5.647    16.75        4.703       7.831    0.00     5.239     +0.731   +10.3
+            2.76       7.840    15.25      5.408    16.75        4.933       7.840    0.00     4.782     +0.740   +10.4
+            2.78       7.843    15.25      5.482    16.75        4.847       7.843    0.00     4.854     +0.743   +10.5
+             2.8       7.837    15.25      5.496    16.75        4.654       7.837    0.00     4.942     +0.737   +10.4
+            2.82       7.839    15.75      5.487    17.25        5.068       7.839    0.00     4.977     +0.739   +10.4
+            2.84       7.842    15.75      5.627    17.25        4.825       7.842    0.00     5.249     +0.742   +10.5
+            2.86       7.841    15.75      5.439    17.25        4.635       7.841    0.00     4.796     +0.741   +10.4
+            2.88       7.844    16.25      5.497    17.75        4.986       7.844    0.00     4.918     +0.744   +10.5
+             2.9       7.843    16.25      5.516    17.75        4.936       7.843    0.00     5.000     +0.743   +10.5
+            2.92       7.842    16.25      5.637    18.25        4.702       7.842    0.00     5.240     +0.742   +10.5
+            2.94       7.850    16.75      5.426    17.75        4.963       7.850    0.00     4.786     +0.750   +10.6
+            2.96       7.854    16.75      5.492    18.25        4.871       7.854    0.00     4.871     +0.754   +10.6
+            2.98       7.848    16.75      5.498    18.75        4.686       7.848    0.00     4.952     +0.748   +10.5
+               3       7.848    17.25      5.498    18.75        5.100       7.848    0.00     4.991     +0.748   +10.5
+            3.02       7.853    17.25      5.529    18.75        4.800       7.853    0.00     5.124     +0.753   +10.6
+            3.04       7.849    17.25      5.431    18.75        4.641       7.849    0.00     4.776     +0.749   +10.6
+            3.06       7.853    17.75      5.485    19.25        5.010       7.853    0.00     4.892     +0.753   +10.6
+            3.08       7.853    17.75      5.545    19.25        4.902       7.853    0.00     4.981     +0.753   +10.6
+             3.1       7.848    17.75      5.538    19.25        4.793       7.848    0.00     5.009     +0.748   +10.5
+            3.12       7.854    18.25      5.586    19.75        4.972       7.854    0.96     5.174     +0.754   +10.6
+            3.14       7.859    18.25      5.454    19.75        4.843       7.859    0.00     4.807     +0.759   +10.7
+            3.16       7.856    18.25      5.509    19.75        4.717       7.856    0.00     4.916     +0.756   +10.7
+            3.18       7.854    18.75      5.486    20.25        5.066       7.854    0.00     4.966     +0.754   +10.6
+             3.2       7.855    18.75      5.742    20.25        4.964       7.855    0.00     5.318     +0.755   +10.6
+            3.22       7.858    18.75      5.465    20.25        4.721       7.858    0.00     4.805     +0.758   +10.7
+            3.24       7.864    19.25      5.499    20.25        5.036       7.864    0.00     4.907     +0.764   +10.8
+            3.26       7.865    19.25      5.540    20.75        4.932       7.865    0.00     4.988     +0.765   +10.8
+            3.28       7.861    19.25      5.574    20.75        4.791       7.861    0.00     5.046     +0.761   +10.7
+             3.3       7.864    19.75      5.541    21.25        4.964       7.864    0.96     5.152     +0.764   +10.8
+            3.32       7.868    19.75      5.463    21.25        4.870       7.868    0.00     4.820     +0.768   +10.8
+            3.34       7.864    19.75      5.522    21.25        4.744       7.864    0.00     4.935     +0.764   +10.8
+            3.36       7.860    20.25      5.484    21.75        5.096       7.860    0.00     4.973     +0.760   +10.7
+            3.38       7.863    20.25      5.741    21.75        4.962       7.863    0.00     5.334     +0.763   +10.7
+             3.4       7.866    20.25      5.473    21.75        4.742       7.866    0.00     4.817     +0.766   +10.8
+            3.42       7.870    20.75      5.506    21.75        5.054       7.870    0.00     4.919     +0.770   +10.8
+            3.44       7.870    20.75      5.533    22.25        4.945       7.870    0.00     4.989     +0.770   +10.8
+            3.46       7.866    20.75      5.612    22.25        4.813       7.866    0.00     5.099     +0.766   +10.8
+            3.48       7.868    21.25      5.488    22.75        4.963       7.868    0.96     5.116     +0.768   +10.8
+             3.5       7.873    21.25      5.466    22.75        4.880       7.873    0.00     4.823     +0.773   +10.9
+            3.52       7.869    21.25      5.526    22.75        4.745       7.869    0.00     4.941     +0.769   +10.8
+            3.54       7.862    21.75      5.492    23.25        5.111       7.862    0.00     4.977     +0.762   +10.7
+            3.56       7.865    21.75      5.726    23.25        4.942       7.865    0.00     5.342     +0.765   +10.8
+            3.58       7.868    21.75      5.477    23.25        4.762       7.868    0.00     4.828     +0.768   +10.8
+             3.6       7.870    22.25      5.516    23.25        5.059       7.870    0.00     4.937     +0.770   +10.8
+           3.614       7.868    22.25      5.710    23.75        5.038       7.868    0.00     5.264     +0.768   +10.8
+
+  HOW TO READ THIS
+
+  w fuse   Transverse extent of MELTED SUBSTRATE at the plate surface --
+           substrate metal above the 1585 K FUSION ISOTHERM, in the topmost layer
+           below z = 0. This is the puddle the bead can spread across, and it
+           is the number compared with the measured width at the substrate
+           line (the case's validation target, below).
+
+  w@K      The same width above the SECOND isotherm (--iso2 / 'also <K> K').
+           For Ou Fig. 7: 1745 K is the AISI 1040 plate's solidus (the
+           macrograph's fusion line, the fit quantity); 1585 K is H13's solidus
+           (Ou's computed contour; a HAZ contour in a 1040 plate). The gap is
+           the single-material effect, shown, not fitted.
+
+  w liq max    Widest liquid extent at the plate surface over ALL x-planes,
+           and its x. w liq @fuse is the liquid width on the plane where w fuse
+           peaks (the only value printed before 2026-12-06, mislabelled 'max').
+
+  w liq    Above the liquidus rather than the solidus. The gap between w fuse and w liq
+           is the mushy rim. If that rim is a large fraction of w fuse, the
+           pool edge is slush rather than liquid, and slush does not flow --
+           note that laserbeamFoam also zeroes the Marangoni force below the
+           liquidus, so the rim gets no outward drive either.
+
+  trough   Widest run of plate-layer cells that are no longer metal (melted
+           and displaced: a pool depressed below z = -0.25 mm). Those cells
+           count as fused, with the edge at the cell face. Non-zero trough
+           means the surface under the arc has sunk below the measurement
+           plane; check the deposit section A(x) (tools/deposit_area.py).
+
+  w melt   Widest molten extent at ANY depth in the substrate. Wider than
+           w fuse means the pool is undercut -- broader below the surface than
+           at it. That is the shape the Lorentz force is supposed to produce,
+           so it is worth having a before-and-after number for it.
+
+  THE READING
+
+    Target: w fuse 7.10 mm, measured range 6.98-7.22 mm
+            (PROVENANCE.txt, VALIDATION TARGET line).
+    At t = 3.614 s: w fuse 7.868 mm, +0.768 mm
+            (+10.8%) from the target.
+
+    Compare only a PLATEAUED w fuse. While heat is still diffusing through
+    the plate the instantaneous value keeps climbing, and an early reading
+    says where r_b is, not what it is. tools/watch_wfuse.sh final gives the
+    plateau verdict; the r_b correction rule and acceptance band are
+    pre-registered in docs/analysis/ou-fig7-validation-setup.md sec. 7.2.
+
+PLATEAU CHECK, w fuse max over the last 0.5 s (t >= 3.114):
+  t   3.120  w fuse   7.854 mm
+  t   3.140  w fuse   7.859 mm
+  t   3.160  w fuse   7.856 mm
+  t   3.180  w fuse   7.854 mm
+  t   3.200  w fuse   7.855 mm
+  t   3.220  w fuse   7.858 mm
+  t   3.240  w fuse   7.864 mm
+  t   3.260  w fuse   7.865 mm
+  t   3.280  w fuse   7.861 mm
+  t   3.300  w fuse   7.864 mm
+  t   3.320  w fuse   7.868 mm
+  t   3.340  w fuse   7.864 mm
+  t   3.360  w fuse   7.860 mm
+  t   3.380  w fuse   7.863 mm
+  t   3.400  w fuse   7.866 mm
+  t   3.420  w fuse   7.870 mm
+  t   3.440  w fuse   7.870 mm
+  t   3.460  w fuse   7.866 mm
+  t   3.480  w fuse   7.868 mm
+  t   3.500  w fuse   7.873 mm
+  t   3.520  w fuse   7.869 mm
+  t   3.540  w fuse   7.862 mm
+  t   3.560  w fuse   7.865 mm
+  t   3.580  w fuse   7.868 mm
+  t   3.600  w fuse   7.870 mm
+  t   3.614  w fuse   7.868 mm
+  first 7.854 -> last 7.868 mm (+0.014 mm); slope +0.028 +- 0.004 mm/s (1 s.e., 26 writes)
+  change over 0.5 s: +0.014 +- 0.002 mm (tolerance 0.05 mm = the target uncertainty)
+  VERDICT: PLATEAUED: within +-0.05 mm per 0.5 s at 2 s.e.
+
+DEPOSIT SECTION ALONG THE TRACK, POOL LENGTH, BACKWARD DRIFT:
+  case ou7b-H13enh-rb2-prod: arc x0 -5 mm, U_S 8.3 mm/s, liquidus 1725 K
+
+  t = 0.1 s   arc at x = -4.17 mm
+    pool (T >= 1725 K): x -5.75 .. -3.25 mm, length 3.00 mm (cell-inclusive), rear end 1.58 mm behind the arc; Ux (liquid mean) +0.0132 m/s vs U_S +0.0083
+    max T anywhere 1780 K at (-4.25, 0.25, 0.25) mm, alpha 0.70; max T in metal 1780 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 8.3 mm3; centroid x -4.81 mm vs uniform-bead -4.58 mm (lag +0.23 mm)
+    x (mm)   
+    A (mm2)  
+
+  t = 0.2 s   arc at x = -3.34 mm
+    pool (T >= 1725 K): x -6.25 .. -1.75 mm, length 5.00 mm (cell-inclusive), rear end 2.91 mm behind the arc; Ux (liquid mean) -0.0112 m/s vs U_S +0.0083
+    max T anywhere 1921 K at (-3.75, -0.25, 0.75) mm, alpha 0.46; max T in metal 1920 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 19.7 mm3; centroid x -4.30 mm vs uniform-bead -4.17 mm (lag +0.13 mm)
+    x (mm)     -4.25
+    A (mm2)     4.49
+
+  t = 0.3 s   arc at x = -2.51 mm
+    pool (T >= 1725 K): x -6.25 .. -0.25 mm, length 6.50 mm (cell-inclusive), rear end 3.74 mm behind the arc; Ux (liquid mean) +0.0038 m/s vs U_S +0.0083
+    max T anywhere 1948 K at (-2.75, -0.25, 1.25) mm, alpha 0.08; max T in metal 1935 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 30.8 mm3; centroid x -3.74 mm vs uniform-bead -3.75 mm (lag -0.01 mm)
+    x (mm)     -4.25
+    A (mm2)     6.41
+
+  t = 0.4 s   arc at x = -1.68 mm
+    pool (T >= 1725 K): x -6.25 .. 0.75 mm, length 7.50 mm (cell-inclusive), rear end 4.57 mm behind the arc; Ux (liquid mean) -0.0032 m/s vs U_S +0.0083
+    max T anywhere 1981 K at (-1.75, -0.25, 1.25) mm, alpha 0.02; max T in metal 1979 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 42.2 mm3; centroid x -3.41 mm vs uniform-bead -3.34 mm (lag +0.07 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)     7.55    6.45
+
+  t = 0.5 s   arc at x = -0.85 mm
+    pool (T >= 1725 K): x -6.25 .. 1.25 mm, length 8.00 mm (cell-inclusive), rear end 5.40 mm behind the arc; Ux (liquid mean) -0.0094 m/s vs U_S +0.0083
+    max T anywhere 1993 K at (-1.25, -0.25, 1.25) mm, alpha 0.07; max T in metal 1989 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 53.5 mm3; centroid x -3.07 mm vs uniform-bead -2.92 mm (lag +0.14 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)     9.17    8.09
+
+  t = 0.6 s   arc at x = -0.02 mm
+    pool (T >= 1725 K): x -5.75 .. 2.25 mm, length 8.50 mm (cell-inclusive), rear end 5.73 mm behind the arc; Ux (liquid mean) -0.0083 m/s vs U_S +0.0083
+    max T anywhere 2070 K at (-0.25, -0.25, 0.25) mm, alpha 0.87; max T in metal 2070 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 64.7 mm3; centroid x -2.80 mm vs uniform-bead -2.51 mm (lag +0.29 mm)
+    x (mm)     -4.25   -2.25
+    A (mm2)    10.28   10.38
+
+  t = 0.7 s   arc at x = 0.81 mm
+    pool (T >= 1725 K): x -5.75 .. 2.75 mm, length 9.00 mm (cell-inclusive), rear end 6.56 mm behind the arc; Ux (liquid mean) +0.0015 m/s vs U_S +0.0083
+    max T anywhere 2683 K at (0.75, -0.25, 1.75) mm, alpha 0.15; max T in metal 2637 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 76.0 mm3; centroid x -2.57 mm vs uniform-bead -2.10 mm (lag +0.47 mm)
+    x (mm)     -4.25   -2.25   -0.25
+    A (mm2)    11.48   11.21    7.39
+
+  t = 0.8 s   arc at x = 1.64 mm
+    pool (T >= 1725 K): x -4.75 .. 3.25 mm, length 8.50 mm (cell-inclusive), rear end 6.39 mm behind the arc; Ux (liquid mean) -0.0060 m/s vs U_S +0.0083
+    max T anywhere 2689 K at (1.75, -0.25, 1.75) mm, alpha 0.56; max T in metal 2689 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 87.2 mm3; centroid x -2.28 mm vs uniform-bead -1.68 mm (lag +0.60 mm)
+    x (mm)     -4.25   -2.25   -0.25
+    A (mm2)    12.62   12.70    8.06
+
+  t = 0.9 s   arc at x = 2.47 mm
+    pool (T >= 1725 K): x -4.25 .. 4.25 mm, length 9.00 mm (cell-inclusive), rear end 6.72 mm behind the arc; Ux (liquid mean) -0.0019 m/s vs U_S +0.0083
+    max T anywhere 1891 K at (2.25, -0.25, 0.75) mm, alpha 0.20; max T in metal 1883 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 95.7 mm3; centroid x -2.07 mm vs uniform-bead -1.27 mm (lag +0.81 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75
+    A (mm2)    12.89   14.11    9.43    4.98
+
+  t = 1 s   arc at x = 3.30 mm
+    pool (T >= 1725 K): x -3.75 .. 4.75 mm, length 9.00 mm (cell-inclusive), rear end 7.05 mm behind the arc; Ux (liquid mean) +0.0003 m/s vs U_S +0.0083
+    max T anywhere 1900 K at (2.75, -0.25, 0.75) mm, alpha 0.20; max T in metal 1884 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 107.0 mm3; centroid x -1.81 mm vs uniform-bead -0.85 mm (lag +0.96 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75
+    A (mm2)    13.10   15.27   11.59    5.93
+
+  t = 1.1 s   arc at x = 4.13 mm
+    pool (T >= 1725 K): x -2.75 .. 5.25 mm, length 8.50 mm (cell-inclusive), rear end 6.88 mm behind the arc; Ux (liquid mean) +0.0011 m/s vs U_S +0.0083
+    max T anywhere 1920 K at (3.25, -0.25, 0.75) mm, alpha 0.32; max T in metal 1907 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 118.5 mm3; centroid x -1.54 mm vs uniform-bead -0.43 mm (lag +1.11 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75
+    A (mm2)    13.12   16.45   13.25    7.67    3.08
+
+  t = 1.2 s   arc at x = 4.96 mm
+    pool (T >= 1725 K): x -1.75 .. 6.25 mm, length 8.50 mm (cell-inclusive), rear end 6.71 mm behind the arc; Ux (liquid mean) -0.0025 m/s vs U_S +0.0083
+    max T anywhere 1936 K at (4.75, -0.25, 0.25) mm, alpha 0.50; max T in metal 1930 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 129.5 mm3; centroid x -1.25 mm vs uniform-bead -0.02 mm (lag +1.23 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75
+    A (mm2)    13.13   16.69   14.97    9.40    4.46
+
+  t = 1.3 s   arc at x = 5.79 mm
+    pool (T >= 1725 K): x -0.75 .. 7.75 mm, length 9.00 mm (cell-inclusive), rear end 6.54 mm behind the arc; Ux (liquid mean) -0.0193 m/s vs U_S +0.0083
+    max T anywhere 1987 K at (5.25, -0.25, 0.25) mm, alpha 0.67; max T in metal 1987 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 141.0 mm3; centroid x -0.88 mm vs uniform-bead 0.40 mm (lag +1.27 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75
+    A (mm2)    13.13   16.82   15.39   11.50    5.95
+
+  t = 1.4 s   arc at x = 6.62 mm
+    pool (T >= 1725 K): x 0.25 .. 8.75 mm, length 9.00 mm (cell-inclusive), rear end 6.37 mm behind the arc; Ux (liquid mean) -0.0157 m/s vs U_S +0.0083
+    max T anywhere 2015 K at (5.75, -0.25, 0.25) mm, alpha 0.66; max T in metal 2015 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 152.2 mm3; centroid x -0.55 mm vs uniform-bead 0.81 mm (lag +1.36 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75
+    A (mm2)    13.13   16.83   16.47   12.40    7.99    3.11
+
+  t = 1.5 s   arc at x = 7.45 mm
+    pool (T >= 1725 K): x 0.75 .. 8.75 mm, length 8.50 mm (cell-inclusive), rear end 6.70 mm behind the arc; Ux (liquid mean) +0.0006 m/s vs U_S +0.0083
+    max T anywhere 2579 K at (7.25, 0.25, 0.75) mm, alpha 0.21; max T in metal 2483 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 163.5 mm3; centroid x -0.21 mm vs uniform-bead 1.22 mm (lag +1.43 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75
+    A (mm2)    13.13   16.83   16.83   14.16    8.59    4.82
+
+  t = 1.50208 s   arc at x = 7.47 mm
+    pool (T >= 1725 K): x 0.75 .. 9.25 mm, length 9.00 mm (cell-inclusive), rear end 6.72 mm behind the arc; Ux (liquid mean) -0.0083 m/s vs U_S +0.0083
+    max T anywhere 2167 K at (6.75, 0.25, 1.25) mm, alpha 0.00; max T in metal 2142 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 163.8 mm3; centroid x -0.20 mm vs uniform-bead 1.23 mm (lag +1.43 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75
+    A (mm2)    13.13   16.83   16.83   14.02    8.88    4.85
+
+  t = 1.6 s   arc at x = 8.28 mm
+    pool (T >= 1725 K): x 1.75 .. 9.75 mm, length 8.50 mm (cell-inclusive), rear end 6.53 mm behind the arc; Ux (liquid mean) +0.0004 m/s vs U_S +0.0083
+    max T anywhere 2709 K at (8.25, -0.25, 2.25) mm, alpha 0.71; max T in metal 2709 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 174.7 mm3; centroid x 0.15 mm vs uniform-bead 1.64 mm (lag +1.49 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75
+    A (mm2)    13.13   16.83   16.84   15.21   10.72    5.35    3.98
+
+  t = 1.7 s   arc at x = 9.11 mm
+    pool (T >= 1725 K): x 2.75 .. 10.25 mm, length 8.00 mm (cell-inclusive), rear end 6.36 mm behind the arc; Ux (liquid mean) -0.0078 m/s vs U_S +0.0083
+    max T anywhere 1891 K at (8.75, 0.25, 0.25) mm, alpha 0.43; max T in metal 1885 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 183.2 mm3; centroid x 0.38 mm vs uniform-bead 2.05 mm (lag +1.68 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75
+    A (mm2)    13.13   16.83   16.85   15.53   12.57    7.13    3.23
+
+  t = 1.8 s   arc at x = 9.94 mm
+    pool (T >= 1725 K): x 3.25 .. 11.25 mm, length 8.50 mm (cell-inclusive), rear end 6.69 mm behind the arc; Ux (liquid mean) -0.0033 m/s vs U_S +0.0083
+    max T anywhere 1892 K at (9.75, 0.25, 0.25) mm, alpha 0.35; max T in metal 1888 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 194.5 mm3; centroid x 0.73 mm vs uniform-bead 2.47 mm (lag +1.74 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75
+    A (mm2)    13.13   16.83   16.85   15.63   13.73    9.48    4.45
+
+  t = 1.9 s   arc at x = 10.77 mm
+    pool (T >= 1725 K): x 4.25 .. 12.25 mm, length 8.50 mm (cell-inclusive), rear end 6.52 mm behind the arc; Ux (liquid mean) -0.0008 m/s vs U_S +0.0083
+    max T anywhere 1889 K at (10.75, -0.25, 0.25) mm, alpha 0.30; max T in metal 1878 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 205.5 mm3; centroid x 1.10 mm vs uniform-bead 2.88 mm (lag +1.79 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.36   11.35    6.07    2.52
+
+  t = 2 s   arc at x = 11.60 mm
+    pool (T >= 1725 K): x 5.25 .. 12.75 mm, length 8.00 mm (cell-inclusive), rear end 6.35 mm behind the arc; Ux (liquid mean) -0.0028 m/s vs U_S +0.0083
+    max T anywhere 1937 K at (11.25, -0.25, 0.25) mm, alpha 0.39; max T in metal 1931 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 217.0 mm3; centroid x 1.48 mm vs uniform-bead 3.30 mm (lag +1.82 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.46   12.46    8.08    4.27
+
+  t = 2.1 s   arc at x = 12.43 mm
+    pool (T >= 1725 K): x 5.75 .. 13.75 mm, length 8.50 mm (cell-inclusive), rear end 6.68 mm behind the arc; Ux (liquid mean) -0.0033 m/s vs U_S +0.0083
+    max T anywhere 1939 K at (12.25, 0.25, 0.25) mm, alpha 0.29; max T in metal 1913 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 228.0 mm3; centroid x 1.85 mm vs uniform-bead 3.71 mm (lag +1.87 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.36    9.94    5.80    2.06
+
+  t = 2.2 s   arc at x = 13.26 mm
+    pool (T >= 1725 K): x 6.75 .. 15.75 mm, length 9.50 mm (cell-inclusive), rear end 6.51 mm behind the arc; Ux (liquid mean) -0.0140 m/s vs U_S +0.0083
+    max T anywhere 1970 K at (12.75, -0.25, 0.25) mm, alpha 0.48; max T in metal 1942 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 239.5 mm3; centroid x 2.25 mm vs uniform-bead 4.13 mm (lag +1.88 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.66   11.19    7.71    3.34
+
+  t = 2.3 s   arc at x = 14.09 mm
+    pool (T >= 1725 K): x 7.75 .. 16.25 mm, length 9.00 mm (cell-inclusive), rear end 6.34 mm behind the arc; Ux (liquid mean) -0.0152 m/s vs U_S +0.0083
+    max T anywhere 2077 K at (14.75, 0.25, 1.25) mm, alpha 0.00; max T in metal 2054 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 250.9 mm3; centroid x 2.66 mm vs uniform-bead 4.54 mm (lag +1.89 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   12.32    8.74    5.60    1.66
+    hole        0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.14   <- plate section EMPTY (trough)
+
+  t = 2.4 s   arc at x = 14.92 mm
+    pool (T >= 1725 K): x 8.25 .. 16.75 mm, length 9.00 mm (cell-inclusive), rear end 6.67 mm behind the arc; Ux (liquid mean) -0.0040 m/s vs U_S +0.0083
+    max T anywhere 2320 K at (14.75, 0.25, 0.75) mm, alpha 0.00; max T in metal 2286 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 262.1 mm3; centroid x 3.04 mm vs uniform-bead 4.96 mm (lag +1.92 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.21   10.61    6.20    3.36
+
+  t = 2.493132 s   arc at x = 15.69 mm
+    pool (T >= 1725 K): x 9.25 .. 17.25 mm, length 8.50 mm (cell-inclusive), rear end 6.44 mm behind the arc; Ux (liquid mean) -0.0061 m/s vs U_S +0.0083
+    max T anywhere 1894 K at (15.25, 0.25, 0.25) mm, alpha 0.41; max T in metal 1884 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 270.5 mm3; centroid x 3.30 mm vs uniform-bead 5.35 mm (lag +2.04 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.26   12.17    7.95    3.85
+
+  t = 2.5 s   arc at x = 15.75 mm
+    pool (T >= 1725 K): x 9.25 .. 17.25 mm, length 8.50 mm (cell-inclusive), rear end 6.50 mm behind the arc; Ux (liquid mean) +0.0056 m/s vs U_S +0.0083
+    max T anywhere 2702 K at (15.75, -0.25, 1.75) mm, alpha 0.55; max T in metal 2702 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 273.2 mm3; centroid x 3.43 mm vs uniform-bead 5.38 mm (lag +1.95 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.26   12.11    7.93    3.80
+
+  t = 2.52 s   arc at x = 15.92 mm
+    pool (T >= 1725 K): x 9.25 .. 17.25 mm, length 8.50 mm (cell-inclusive), rear end 6.67 mm behind the arc; Ux (liquid mean) -0.0075 m/s vs U_S +0.0083
+    max T anywhere 1898 K at (15.75, 0.25, 0.25) mm, alpha 0.32; max T in metal 1880 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 273.2 mm3; centroid x 3.40 mm vs uniform-bead 5.46 mm (lag +2.06 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.27   12.31    8.54    4.18
+
+  t = 2.54 s   arc at x = 16.08 mm
+    pool (T >= 1725 K): x 9.75 .. 17.75 mm, length 8.50 mm (cell-inclusive), rear end 6.33 mm behind the arc; Ux (liquid mean) -0.0047 m/s vs U_S +0.0083
+    max T anywhere 1932 K at (15.75, 0.25, 0.25) mm, alpha 0.37; max T in metal 1920 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 276.2 mm3; centroid x 3.51 mm vs uniform-bead 5.54 mm (lag +2.04 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.27   12.57    8.89    5.01    1.68
+
+  t = 2.56 s   arc at x = 16.25 mm
+    pool (T >= 1725 K): x 9.75 .. 18.75 mm, length 9.50 mm (cell-inclusive), rear end 6.50 mm behind the arc; Ux (liquid mean) -0.0163 m/s vs U_S +0.0083
+    max T anywhere 1979 K at (15.75, -0.25, 0.25) mm, alpha 0.33; max T in metal 1963 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 279.0 mm3; centroid x 3.62 mm vs uniform-bead 5.62 mm (lag +2.00 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   12.33    9.33    5.40    2.14
+
+  t = 2.58 s   arc at x = 16.41 mm
+    pool (T >= 1725 K): x 9.75 .. 18.25 mm, length 9.00 mm (cell-inclusive), rear end 6.66 mm behind the arc; Ux (liquid mean) -0.0016 m/s vs U_S +0.0083
+    max T anywhere 2478 K at (16.25, 0.25, 0.25) mm, alpha 0.28; max T in metal 2319 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 281.7 mm3; centroid x 3.72 mm vs uniform-bead 5.71 mm (lag +1.98 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   12.80    9.52    5.13    2.62
+
+  t = 2.6 s   arc at x = 16.58 mm
+    pool (T >= 1725 K): x 9.75 .. 18.25 mm, length 9.00 mm (cell-inclusive), rear end 6.83 mm behind the arc; Ux (liquid mean) -0.0030 m/s vs U_S +0.0083
+    max T anywhere 1891 K at (16.25, 0.25, 0.25) mm, alpha 0.35; max T in metal 1882 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 281.7 mm3; centroid x 3.70 mm vs uniform-bead 5.79 mm (lag +2.09 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   12.94    9.97    5.25    2.38
+
+  t = 2.62 s   arc at x = 16.75 mm
+    pool (T >= 1725 K): x 10.25 .. 18.25 mm, length 8.50 mm (cell-inclusive), rear end 6.50 mm behind the arc; Ux (liquid mean) -0.0090 m/s vs U_S +0.0083
+    max T anywhere 1905 K at (16.75, -0.25, 0.25) mm, alpha 0.25; max T in metal 1894 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 284.5 mm3; centroid x 3.79 mm vs uniform-bead 5.87 mm (lag +2.08 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   12.92   10.17    6.15    2.51
+
+  t = 2.64 s   arc at x = 16.91 mm
+    pool (T >= 1725 K): x 10.25 .. 18.25 mm, length 8.50 mm (cell-inclusive), rear end 6.66 mm behind the arc; Ux (liquid mean) -0.0043 m/s vs U_S +0.0083
+    max T anywhere 1956 K at (16.75, -0.25, 0.25) mm, alpha 0.31; max T in metal 1927 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 287.2 mm3; centroid x 3.89 mm vs uniform-bead 5.96 mm (lag +2.07 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   12.93   10.83    6.37    2.99
+
+  t = 2.66 s   arc at x = 17.08 mm
+    pool (T >= 1725 K): x 10.75 .. 19.25 mm, length 9.00 mm (cell-inclusive), rear end 6.33 mm behind the arc; Ux (liquid mean) -0.0182 m/s vs U_S +0.0083
+    max T anywhere 2001 K at (16.75, -0.25, 0.25) mm, alpha 0.20; max T in metal 1995 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 290.3 mm3; centroid x 4.02 mm vs uniform-bead 6.04 mm (lag +2.02 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.00   10.38    7.49    3.08
+
+  t = 2.68 s   arc at x = 17.24 mm
+    pool (T >= 1725 K): x 10.75 .. 18.75 mm, length 8.50 mm (cell-inclusive), rear end 6.49 mm behind the arc; Ux (liquid mean) +0.0036 m/s vs U_S +0.0083
+    max T anywhere 2695 K at (17.25, 0.25, 1.75) mm, alpha 0.74; max T in metal 2695 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 293.0 mm3; centroid x 4.12 mm vs uniform-bead 6.12 mm (lag +2.00 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.02   11.21    6.72    2.97
+
+  t = 2.7 s   arc at x = 17.41 mm
+    pool (T >= 1725 K): x 10.75 .. 18.75 mm, length 8.50 mm (cell-inclusive), rear end 6.66 mm behind the arc; Ux (liquid mean) -0.0073 m/s vs U_S +0.0083
+    max T anywhere 1901 K at (17.25, -0.25, 0.25) mm, alpha 0.32; max T in metal 1882 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 293.0 mm3; centroid x 4.09 mm vs uniform-bead 6.21 mm (lag +2.11 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.03   11.53    7.31    3.31
+
+  t = 2.72 s   arc at x = 17.58 mm
+    pool (T >= 1725 K): x 10.75 .. 19.25 mm, length 9.00 mm (cell-inclusive), rear end 6.83 mm behind the arc; Ux (liquid mean) -0.0045 m/s vs U_S +0.0083
+    max T anywhere 1937 K at (17.25, 0.25, 0.25) mm, alpha 0.35; max T in metal 1925 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 296.0 mm3; centroid x 4.20 mm vs uniform-bead 6.29 mm (lag +2.09 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.04   11.82    7.70    4.10
+
+  t = 2.74 s   arc at x = 17.74 mm
+    pool (T >= 1725 K): x 11.25 .. 20.25 mm, length 9.50 mm (cell-inclusive), rear end 6.49 mm behind the arc; Ux (liquid mean) -0.0181 m/s vs U_S +0.0083
+    max T anywhere 1985 K at (17.25, -0.25, 0.25) mm, alpha 0.19; max T in metal 1978 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 298.8 mm3; centroid x 4.31 mm vs uniform-bead 6.37 mm (lag +2.06 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   11.56    8.39    4.45
+
+  t = 2.76 s   arc at x = 17.91 mm
+    pool (T >= 1725 K): x 11.25 .. 19.75 mm, length 9.00 mm (cell-inclusive), rear end 6.66 mm behind the arc; Ux (liquid mean) +0.0032 m/s vs U_S +0.0083
+    max T anywhere 2610 K at (17.75, -0.25, 0.75) mm, alpha 0.18; max T in metal 2530 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 301.5 mm3; centroid x 4.42 mm vs uniform-bead 6.45 mm (lag +2.04 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.20    8.24    4.31
+
+  t = 2.78 s   arc at x = 18.07 mm
+    pool (T >= 1725 K): x 11.25 .. 19.75 mm, length 9.00 mm (cell-inclusive), rear end 6.82 mm behind the arc; Ux (liquid mean) -0.0035 m/s vs U_S +0.0083
+    max T anywhere 1893 K at (17.75, -0.25, 0.25) mm, alpha 0.35; max T in metal 1885 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 301.5 mm3; centroid x 4.39 mm vs uniform-bead 6.54 mm (lag +2.14 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.43    8.73    4.42    1.68
+
+  t = 2.8 s   arc at x = 18.24 mm
+    pool (T >= 1725 K): x 11.75 .. 19.75 mm, length 8.50 mm (cell-inclusive), rear end 6.49 mm behind the arc; Ux (liquid mean) -0.0097 m/s vs U_S +0.0083
+    max T anywhere 1909 K at (17.75, 0.25, 0.25) mm, alpha 0.39; max T in metal 1898 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 304.2 mm3; centroid x 4.49 mm vs uniform-bead 6.62 mm (lag +2.13 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.45    9.18    5.16    1.97
+
+  t = 2.82 s   arc at x = 18.41 mm
+    pool (T >= 1725 K): x 11.75 .. 20.75 mm, length 9.50 mm (cell-inclusive), rear end 6.66 mm behind the arc; Ux (liquid mean) -0.0064 m/s vs U_S +0.0083
+    max T anywhere 1960 K at (18.25, -0.25, 0.25) mm, alpha 0.35; max T in metal 1929 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 307.0 mm3; centroid x 4.59 mm vs uniform-bead 6.70 mm (lag +2.11 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.49    9.82    5.27    2.09
+
+  t = 2.84 s   arc at x = 18.57 mm
+    pool (T >= 1725 K): x 11.75 .. 20.75 mm, length 9.50 mm (cell-inclusive), rear end 6.82 mm behind the arc; Ux (liquid mean) -0.0191 m/s vs U_S +0.0083
+    max T anywhere 2010 K at (18.25, 0.25, -0.25) mm, alpha 0.98; max T in metal 2010 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 310.1 mm3; centroid x 4.72 mm vs uniform-bead 6.79 mm (lag +2.07 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.73    9.39    6.46    2.32
+
+  t = 2.86 s   arc at x = 18.74 mm
+    pool (T >= 1725 K): x 12.25 .. 20.25 mm, length 8.50 mm (cell-inclusive), rear end 6.49 mm behind the arc; Ux (liquid mean) +0.0017 m/s vs U_S +0.0083
+    max T anywhere 2686 K at (18.75, -0.25, 1.75) mm, alpha 0.87; max T in metal 2686 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 312.7 mm3; centroid x 4.81 mm vs uniform-bead 6.87 mm (lag +2.05 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   10.19    5.48    2.59
+
+  t = 2.88 s   arc at x = 18.90 mm
+    pool (T >= 1725 K): x 12.25 .. 20.25 mm, length 8.50 mm (cell-inclusive), rear end 6.65 mm behind the arc; Ux (liquid mean) -0.0081 m/s vs U_S +0.0083
+    max T anywhere 1904 K at (18.75, 0.25, 0.25) mm, alpha 0.32; max T in metal 1885 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 312.7 mm3; centroid x 4.79 mm vs uniform-bead 6.95 mm (lag +2.16 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.89   10.61    6.15    2.58
+
+  t = 2.9 s   arc at x = 19.07 mm
+    pool (T >= 1725 K): x 12.75 .. 20.75 mm, length 8.50 mm (cell-inclusive), rear end 6.32 mm behind the arc; Ux (liquid mean) -0.0053 m/s vs U_S +0.0083
+    max T anywhere 1943 K at (18.75, -0.25, 0.25) mm, alpha 0.33; max T in metal 1930 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 315.7 mm3; centroid x 4.90 mm vs uniform-bead 7.04 mm (lag +2.14 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.89   10.87    6.83    3.22
+
+  t = 2.92 s   arc at x = 19.24 mm
+    pool (T >= 1725 K): x 12.75 .. 21.75 mm, length 9.50 mm (cell-inclusive), rear end 6.49 mm behind the arc; Ux (liquid mean) -0.0178 m/s vs U_S +0.0083
+    max T anywhere 1994 K at (18.75, 0.25, 0.25) mm, alpha 0.07; max T in metal 1993 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 318.6 mm3; centroid x 5.02 mm vs uniform-bead 7.12 mm (lag +2.10 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.93   10.59    7.57    3.47
+
+  t = 2.94 s   arc at x = 19.40 mm
+    pool (T >= 1725 K): x 12.75 .. 21.25 mm, length 9.00 mm (cell-inclusive), rear end 6.65 mm behind the arc; Ux (liquid mean) +0.0054 m/s vs U_S +0.0083
+    max T anywhere 2674 K at (19.25, 0.25, 1.25) mm, alpha 0.10; max T in metal 2633 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 321.2 mm3; centroid x 5.12 mm vs uniform-bead 7.20 mm (lag +2.08 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.93   11.40    7.02    3.58
+
+  t = 2.96 s   arc at x = 19.57 mm
+    pool (T >= 1725 K): x 12.75 .. 21.25 mm, length 9.00 mm (cell-inclusive), rear end 6.82 mm behind the arc; Ux (liquid mean) -0.0038 m/s vs U_S +0.0083
+    max T anywhere 1895 K at (19.25, -0.25, 0.25) mm, alpha 0.35; max T in metal 1887 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 321.2 mm3; centroid x 5.09 mm vs uniform-bead 7.28 mm (lag +2.19 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.94   11.75    7.49    3.60
+
+  t = 2.98 s   arc at x = 19.73 mm
+    pool (T >= 1725 K): x 13.25 .. 21.25 mm, length 8.50 mm (cell-inclusive), rear end 6.48 mm behind the arc; Ux (liquid mean) -0.0097 m/s vs U_S +0.0083
+    max T anywhere 1913 K at (19.25, -0.25, 0.25) mm, alpha 0.37; max T in metal 1901 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 324.0 mm3; centroid x 5.19 mm vs uniform-bead 7.37 mm (lag +2.17 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.95   11.78    8.14    4.22
+
+  t = 3 s   arc at x = 19.90 mm
+    pool (T >= 1725 K): x 13.25 .. 22.25 mm, length 9.50 mm (cell-inclusive), rear end 6.65 mm behind the arc; Ux (liquid mean) -0.0055 m/s vs U_S +0.0083
+    max T anywhere 1964 K at (19.75, -0.25, 0.25) mm, alpha 0.40; max T in metal 1956 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 326.7 mm3; centroid x 5.29 mm vs uniform-bead 7.45 mm (lag +2.16 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.96   11.86    8.78    4.64
+
+  t = 3.02 s   arc at x = 20.07 mm
+    pool (T >= 1725 K): x 13.25 .. 22.25 mm, length 9.50 mm (cell-inclusive), rear end 6.82 mm behind the arc; Ux (liquid mean) -0.0166 m/s vs U_S +0.0083
+    max T anywhere 2030 K at (19.75, 0.25, -0.25) mm, alpha 0.88; max T in metal 2030 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 329.6 mm3; centroid x 5.42 mm vs uniform-bead 7.53 mm (lag +2.12 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.96   12.01    8.50    5.34    1.52
+    hole        0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.10   <- plate section EMPTY (trough)
+
+  t = 3.04 s   arc at x = 20.23 mm
+    pool (T >= 1725 K): x 13.75 .. 21.75 mm, length 8.50 mm (cell-inclusive), rear end 6.48 mm behind the arc; Ux (liquid mean) +0.0032 m/s vs U_S +0.0083
+    max T anywhere 2703 K at (20.25, -0.25, 1.75) mm, alpha 0.05; max T in metal 2686 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 332.2 mm3; centroid x 5.51 mm vs uniform-bead 7.62 mm (lag +2.11 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.96   12.58    9.04    4.56    3.23
+
+  t = 3.06 s   arc at x = 20.40 mm
+    pool (T >= 1725 K): x 13.75 .. 21.75 mm, length 8.50 mm (cell-inclusive), rear end 6.65 mm behind the arc; Ux (liquid mean) -0.0007 m/s vs U_S +0.0083
+    max T anywhere 1897 K at (20.25, -0.25, 0.25) mm, alpha 0.29; max T in metal 1879 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 332.2 mm3; centroid x 5.48 mm vs uniform-bead 7.70 mm (lag +2.22 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.06   12.96   12.65    9.70    4.86    2.10
+
+  t = 3.08 s   arc at x = 20.56 mm
+    pool (T >= 1725 K): x 13.75 .. 22.25 mm, length 9.00 mm (cell-inclusive), rear end 6.81 mm behind the arc; Ux (liquid mean) -0.0043 m/s vs U_S +0.0083
+    max T anywhere 1923 K at (20.25, 0.25, 0.25) mm, alpha 0.40; max T in metal 1911 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 335.0 mm3; centroid x 5.59 mm vs uniform-bead 7.78 mm (lag +2.19 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.71    9.58    5.76    2.35
+
+  t = 3.1 s   arc at x = 20.73 mm
+    pool (T >= 1725 K): x 14.25 .. 22.25 mm, length 8.50 mm (cell-inclusive), rear end 6.48 mm behind the arc; Ux (liquid mean) -0.0110 m/s vs U_S +0.0083
+    max T anywhere 1961 K at (20.25, -0.25, 0.25) mm, alpha 0.44; max T in metal 1934 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 337.7 mm3; centroid x 5.69 mm vs uniform-bead 7.86 mm (lag +2.18 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.67   10.44    5.96    2.82
+
+  t = 3.12 s   arc at x = 20.90 mm
+    pool (T >= 1725 K): x 14.25 .. 23.25 mm, length 9.50 mm (cell-inclusive), rear end 6.65 mm behind the arc; Ux (liquid mean) -0.0114 m/s vs U_S +0.0083
+    max T anywhere 2043 K at (20.75, 0.25, -0.25) mm, alpha 0.48; max T in metal 2020 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 340.9 mm3; centroid x 5.82 mm vs uniform-bead 7.95 mm (lag +2.13 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.85   10.17    6.82    2.87
+
+  t = 3.14 s   arc at x = 21.06 mm
+    pool (T >= 1725 K): x 14.25 .. 22.75 mm, length 9.00 mm (cell-inclusive), rear end 6.81 mm behind the arc; Ux (liquid mean) +0.0074 m/s vs U_S +0.0083
+    max T anywhere 2702 K at (20.75, -0.25, 1.75) mm, alpha 0.30; max T in metal 2682 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 343.5 mm3; centroid x 5.92 mm vs uniform-bead 8.03 mm (lag +2.11 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.87   10.81    6.22    2.90
+
+  t = 3.16 s   arc at x = 21.23 mm
+    pool (T >= 1725 K): x 14.75 .. 22.75 mm, length 8.50 mm (cell-inclusive), rear end 6.48 mm behind the arc; Ux (liquid mean) -0.0076 m/s vs U_S +0.0083
+    max T anywhere 1898 K at (21.25, -0.25, 0.25) mm, alpha 0.28; max T in metal 1886 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 343.5 mm3; centroid x 5.89 mm vs uniform-bead 8.11 mm (lag +2.22 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.86   11.27    6.76    3.04
+
+  t = 3.18 s   arc at x = 21.39 mm
+    pool (T >= 1725 K): x 14.75 .. 22.75 mm, length 8.50 mm (cell-inclusive), rear end 6.64 mm behind the arc; Ux (liquid mean) -0.0062 m/s vs U_S +0.0083
+    max T anywhere 1949 K at (21.25, -0.25, 0.25) mm, alpha 0.29; max T in metal 1921 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 346.2 mm3; centroid x 5.99 mm vs uniform-bead 8.20 mm (lag +2.20 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.13   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.87   11.48    7.25    3.82
+
+  t = 3.2 s   arc at x = 21.56 mm
+    pool (T >= 1725 K): x 14.75 .. 23.75 mm, length 9.50 mm (cell-inclusive), rear end 6.81 mm behind the arc; Ux (liquid mean) -0.0217 m/s vs U_S +0.0083
+    max T anywhere 1998 K at (21.25, -0.25, 0.25) mm, alpha 0.25; max T in metal 1986 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 349.3 mm3; centroid x 6.11 mm vs uniform-bead 8.28 mm (lag +2.17 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.89   11.19    8.35    3.83
+
+  t = 3.22 s   arc at x = 21.73 mm
+    pool (T >= 1725 K): x 15.25 .. 23.25 mm, length 8.50 mm (cell-inclusive), rear end 6.48 mm behind the arc; Ux (liquid mean) +0.0087 m/s vs U_S +0.0083
+    max T anywhere 2704 K at (21.75, 0.25, 1.75) mm, alpha 0.50; max T in metal 2704 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 352.0 mm3; centroid x 6.22 mm vs uniform-bead 8.36 mm (lag +2.15 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.91   11.93    7.73    3.61
+
+  t = 3.24 s   arc at x = 21.89 mm
+    pool (T >= 1725 K): x 15.25 .. 23.25 mm, length 8.50 mm (cell-inclusive), rear end 6.64 mm behind the arc; Ux (liquid mean) -0.0088 m/s vs U_S +0.0083
+    max T anywhere 1899 K at (21.75, -0.25, 0.25) mm, alpha 0.32; max T in metal 1881 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 352.0 mm3; centroid x 6.19 mm vs uniform-bead 8.45 mm (lag +2.25 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.91   12.08    8.40    4.18
+
+  t = 3.26 s   arc at x = 22.06 mm
+    pool (T >= 1725 K): x 15.25 .. 23.75 mm, length 9.00 mm (cell-inclusive), rear end 6.81 mm behind the arc; Ux (liquid mean) -0.0016 m/s vs U_S +0.0083
+    max T anywhere 1923 K at (21.75, 0.25, 0.25) mm, alpha 0.33; max T in metal 1913 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 354.7 mm3; centroid x 6.29 mm vs uniform-bead 8.53 mm (lag +2.24 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.34    8.74    4.79    1.58
+
+  t = 3.28 s   arc at x = 22.22 mm
+    pool (T >= 1725 K): x 15.75 .. 24.25 mm, length 9.00 mm (cell-inclusive), rear end 6.47 mm behind the arc; Ux (liquid mean) -0.0112 m/s vs U_S +0.0083
+    max T anywhere 1965 K at (21.75, 0.25, 0.25) mm, alpha 0.46; max T in metal 1937 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 357.5 mm3; centroid x 6.40 mm vs uniform-bead 8.61 mm (lag +2.21 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   11.97    9.51    4.99    2.09
+
+  t = 3.3 s   arc at x = 22.39 mm
+    pool (T >= 1725 K): x 15.75 .. 24.75 mm, length 9.50 mm (cell-inclusive), rear end 6.64 mm behind the arc; Ux (liquid mean) -0.0122 m/s vs U_S +0.0083
+    max T anywhere 2080 K at (22.25, -0.25, 0.75) mm, alpha 0.00; max T in metal 2050 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 360.7 mm3; centroid x 6.54 mm vs uniform-bead 8.69 mm (lag +2.16 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.53    9.11    5.83    2.07
+    hole        0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.00    0.21   <- plate section EMPTY (trough)
+
+  t = 3.32 s   arc at x = 22.56 mm
+    pool (T >= 1725 K): x 15.75 .. 24.25 mm, length 9.00 mm (cell-inclusive), rear end 6.81 mm behind the arc; Ux (liquid mean) +0.0042 m/s vs U_S +0.0083
+    max T anywhere 2697 K at (22.75, -0.25, 1.75) mm, alpha 0.39; max T in metal 2696 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 363.2 mm3; centroid x 6.63 mm vs uniform-bead 8.78 mm (lag +2.15 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.75    9.70    5.07    2.99
+
+  t = 3.34 s   arc at x = 22.72 mm
+    pool (T >= 1725 K): x 16.25 .. 24.25 mm, length 8.50 mm (cell-inclusive), rear end 6.47 mm behind the arc; Ux (liquid mean) -0.0098 m/s vs U_S +0.0083
+    max T anywhere 1900 K at (22.75, -0.25, 0.25) mm, alpha 0.26; max T in metal 1889 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 363.2 mm3; centroid x 6.60 mm vs uniform-bead 8.86 mm (lag +2.26 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.82   10.30    5.75    2.52
+
+  t = 3.36 s   arc at x = 22.89 mm
+    pool (T >= 1725 K): x 16.25 .. 24.25 mm, length 8.50 mm (cell-inclusive), rear end 6.64 mm behind the arc; Ux (liquid mean) -0.0047 m/s vs U_S +0.0083
+    max T anywhere 1954 K at (22.75, -0.25, 0.25) mm, alpha 0.30; max T in metal 1926 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 366.0 mm3; centroid x 6.70 mm vs uniform-bead 8.94 mm (lag +2.24 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.77   10.58    6.25    2.91
+
+  t = 3.38 s   arc at x = 23.05 mm
+    pool (T >= 1725 K): x 16.25 .. 25.25 mm, length 9.50 mm (cell-inclusive), rear end 6.80 mm behind the arc; Ux (liquid mean) -0.0202 m/s vs U_S +0.0083
+    max T anywhere 2007 K at (22.75, -0.25, 0.25) mm, alpha 0.16; max T in metal 2000 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 369.0 mm3; centroid x 6.82 mm vs uniform-bead 9.03 mm (lag +2.21 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.86   10.34    7.37    2.82
+
+  t = 3.4 s   arc at x = 23.22 mm
+    pool (T >= 1725 K): x 16.75 .. 24.75 mm, length 8.50 mm (cell-inclusive), rear end 6.47 mm behind the arc; Ux (liquid mean) +0.0061 m/s vs U_S +0.0083
+    max T anywhere 2697 K at (23.25, -0.25, 1.75) mm, alpha 0.68; max T in metal 2697 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 371.7 mm3; centroid x 6.93 mm vs uniform-bead 9.11 mm (lag +2.18 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.89   11.12    6.61    2.88
+
+  t = 3.42 s   arc at x = 23.39 mm
+    pool (T >= 1725 K): x 16.75 .. 24.75 mm, length 8.50 mm (cell-inclusive), rear end 6.64 mm behind the arc; Ux (liquid mean) -0.0069 m/s vs U_S +0.0083
+    max T anywhere 1900 K at (23.25, -0.25, 0.25) mm, alpha 0.32; max T in metal 1882 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 371.7 mm3; centroid x 6.91 mm vs uniform-bead 9.19 mm (lag +2.29 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.88   11.41    7.20    3.26
+
+  t = 3.44 s   arc at x = 23.55 mm
+    pool (T >= 1725 K): x 16.75 .. 25.25 mm, length 9.00 mm (cell-inclusive), rear end 6.80 mm behind the arc; Ux (liquid mean) -0.0028 m/s vs U_S +0.0083
+    max T anywhere 1929 K at (23.25, -0.25, 0.25) mm, alpha 0.35; max T in metal 1918 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 374.5 mm3; centroid x 7.01 mm vs uniform-bead 9.28 mm (lag +2.27 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.90   11.65    7.57    3.92
+
+  t = 3.46 s   arc at x = 23.72 mm
+    pool (T >= 1725 K): x 17.25 .. 26.25 mm, length 9.50 mm (cell-inclusive), rear end 6.47 mm behind the arc; Ux (liquid mean) -0.0132 m/s vs U_S +0.0083
+    max T anywhere 1969 K at (23.25, -0.25, 0.25) mm, alpha 0.45; max T in metal 1939 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 377.2 mm3; centroid x 7.12 mm vs uniform-bead 9.36 mm (lag +2.24 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.91   11.42    8.40    4.15
+
+  t = 3.48 s   arc at x = 23.88 mm
+    pool (T >= 1725 K): x 17.25 .. 26.25 mm, length 9.50 mm (cell-inclusive), rear end 6.63 mm behind the arc; Ux (liquid mean) -0.0107 m/s vs U_S +0.0083
+    max T anywhere 2132 K at (23.75, -0.25, 0.75) mm, alpha 0.00; max T in metal 2096 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 380.5 mm3; centroid x 7.25 mm vs uniform-bead 9.44 mm (lag +2.20 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   11.92    7.99    4.96
+
+  t = 3.5 s   arc at x = 24.05 mm
+    pool (T >= 1725 K): x 17.25 .. 25.75 mm, length 9.00 mm (cell-inclusive), rear end 6.80 mm behind the arc; Ux (liquid mean) +0.0033 m/s vs U_S +0.0083
+    max T anywhere 2688 K at (24.25, 0.25, 1.75) mm, alpha 0.66; max T in metal 2688 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 383.0 mm3; centroid x 7.34 mm vs uniform-bead 9.52 mm (lag +2.19 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.33    8.49    4.32    3.52
+
+  t = 3.52 s   arc at x = 24.22 mm
+    pool (T >= 1725 K): x 17.75 .. 25.75 mm, length 8.50 mm (cell-inclusive), rear end 6.47 mm behind the arc; Ux (liquid mean) -0.0074 m/s vs U_S +0.0083
+    max T anywhere 1902 K at (24.25, -0.25, 0.25) mm, alpha 0.28; max T in metal 1890 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 383.0 mm3; centroid x 7.32 mm vs uniform-bead 9.61 mm (lag +2.29 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.37    9.21    4.67    2.00
+
+  t = 3.54 s   arc at x = 24.38 mm
+    pool (T >= 1725 K): x 17.75 .. 25.75 mm, length 8.50 mm (cell-inclusive), rear end 6.63 mm behind the arc; Ux (liquid mean) -0.0076 m/s vs U_S +0.0083
+    max T anywhere 1958 K at (24.25, -0.25, 0.25) mm, alpha 0.33; max T in metal 1928 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 385.7 mm3; centroid x 7.42 mm vs uniform-bead 9.69 mm (lag +2.27 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.32    9.59    5.18    2.09
+
+  t = 3.56 s   arc at x = 24.55 mm
+    pool (T >= 1725 K): x 17.75 .. 26.75 mm, length 9.50 mm (cell-inclusive), rear end 6.80 mm behind the arc; Ux (liquid mean) -0.0206 m/s vs U_S +0.0083
+    max T anywhere 2014 K at (24.25, -0.25, -0.25) mm, alpha 0.96; max T in metal 2014 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 388.8 mm3; centroid x 7.54 mm vs uniform-bead 9.77 mm (lag +2.23 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.60    9.48    6.22    2.16
+
+  t = 3.58 s   arc at x = 24.71 mm
+    pool (T >= 1725 K): x 18.25 .. 26.25 mm, length 8.50 mm (cell-inclusive), rear end 6.46 mm behind the arc; Ux (liquid mean) +0.0045 m/s vs U_S +0.0083
+    max T anywhere 2688 K at (24.75, 0.25, 1.75) mm, alpha 0.84; max T in metal 2688 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 391.5 mm3; centroid x 7.64 mm vs uniform-bead 9.86 mm (lag +2.21 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.86   10.09    5.33    2.56
+
+  t = 3.6 s   arc at x = 24.88 mm
+    pool (T >= 1725 K): x 18.25 .. 26.25 mm, length 8.50 mm (cell-inclusive), rear end 6.63 mm behind the arc; Ux (liquid mean) -0.0112 m/s vs U_S +0.0083
+    max T anywhere 1902 K at (24.75, 0.25, 0.25) mm, alpha 0.32; max T in metal 1884 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 391.5 mm3; centroid x 7.62 mm vs uniform-bead 9.94 mm (lag +2.32 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.79   10.51    6.14    2.57
+
+  t = 3.614 s   arc at x = 25.00 mm
+    pool (T >= 1725 K): x 18.25 .. 27.25 mm, length 9.50 mm (cell-inclusive), rear end 6.75 mm behind the arc; Ux (liquid mean) -0.0168 m/s vs U_S +0.0083
+    max T anywhere 1983 K at (24.75, 0.25, 0.25) mm, alpha 0.33; max T in metal 1965 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 394.2 mm3; centroid x 7.73 mm vs uniform-bead 10.00 mm (lag +2.27 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75   11.75   13.75   15.75   17.75   19.75   21.75   23.75
+    A (mm2)    13.12   16.83   16.85   15.63   14.48   13.71   13.28   13.07   12.96   12.92   12.92   12.83   10.46    7.03    2.67
+
+  Steady, healthy deposition: A/A_d ~ 1 behind the pool and ramping to 0 at the
+  arc; no hole; centroid lag ~ half the pool length and NOT growing; Ux about
+  zero. A growing lag, A/A_d >> 1 near the start, or a hole = backward drainage.
+
+PENETRATION BELOW z = 0 AT BOTH FUSION ISOTHERMS:
+  case ou7b-H13enh-rb2-prod; levels 1745, 1585 K; depth below z = 0
+        t  d@1745 K  d@1585 K    diff   x,y of deepest (mm)     G_cell     G_span   dT/diff
+    0.100  no fusion
+    0.200    0.398    1.052   0.655      -4.25, -0.25   1.77e+05   2.44e+05     0.655
+    0.300    0.485    1.265   0.770      -2.75, -0.25   1.41e+05   2.08e+05     0.781
+    0.400    0.636    1.324   0.639      -1.75, -0.25   1.81e+05    2.5e+05     0.688
+    0.500    0.736    1.436   0.623      -1.25, -0.25    1.8e+05   2.57e+05     0.701
+    0.600    0.768    1.586   0.615      -0.25, -0.25   2.26e+05    2.6e+05     0.818
+    0.700    0.735    1.754   0.839       0.25,  0.25   3.35e+05   1.91e+05     1.019
+    0.800    0.641    1.788   0.979       1.25, -0.25   1.33e+05   1.63e+05     1.147
+    0.900    0.671    1.833   1.095       1.75, -0.25   9.58e+04   1.46e+05     1.162
+    1.000    0.798    1.906   0.977       2.75,  0.25   1.07e+05   1.64e+05     1.108
+    1.100    0.959    2.005   0.823       3.75, -0.25   1.26e+05   1.94e+05     1.046
+    1.200    1.086    2.129   0.771       4.25, -0.25   1.32e+05   2.07e+05     1.043
+    1.300    1.233    2.254   0.626       5.25, -0.25   2.29e+05   2.56e+05     1.021
+    1.400    1.333    2.289   0.643       5.75, -0.25   2.27e+05   2.49e+05     0.955
+    1.500    1.148    2.339   0.796       6.75,  0.25   2.81e+05   2.01e+05     1.191
+    1.502    1.305    2.340   0.644       6.75,  0.25   2.25e+05   2.48e+05     1.036
+    1.600    0.990    2.409   1.130       7.25,  0.25   8.88e+04   1.42e+05     1.419
+    1.700    1.040    2.497   1.012       8.25,  0.25   1.01e+05   1.58e+05     1.457
+    1.800    1.068    2.593   0.960       9.25,  0.25   1.09e+05   1.67e+05     1.525
+    1.900    1.071    2.689   0.895      10.25, -0.25   1.14e+05   1.79e+05     1.618
+    2.000    1.263    2.762   0.894      10.75,  0.25   1.41e+05   1.79e+05     1.499
+    2.100    1.250    2.807   0.811      11.75,  0.25   1.35e+05   1.97e+05     1.557
+    2.200    1.324    2.863   0.681      12.75,  0.25   2.02e+05   2.35e+05     1.539
+    2.300    1.568    2.920   0.582      13.25, -0.25   3.62e+05   2.75e+05     1.352
+    2.400    1.279    2.978   0.796      14.25,  0.25   1.78e+05   2.01e+05     1.699
+    2.493    1.091    3.033   0.917      15.25, -0.25   1.16e+05   1.75e+05     1.942
+    2.500    1.038    3.037   0.978      15.25,  0.25   1.15e+05   1.64e+05     1.999
+    2.520    1.103    3.049   0.997      15.25,  0.25    1.1e+05    1.6e+05     1.946
+    2.540    1.238    3.059   0.944      15.25, -0.25   1.24e+05   1.69e+05     1.821
+    2.560    1.368    3.070   0.655      15.75,  0.25   2.18e+05   2.44e+05     1.702
+    2.580    1.232    3.083   0.847      15.75,  0.25   3.45e+05   1.89e+05     1.851
+    2.600    1.063    3.094   1.101      15.75,  0.25      1e+05   1.45e+05     2.031
+    2.620    1.144    3.104   0.882      16.25, -0.25   1.25e+05   1.81e+05     1.960
+    2.640    1.326    3.115   0.789      16.25, -0.25   1.66e+05   2.03e+05     1.789
+    2.660    1.420    3.127   0.554      16.75, -0.25   2.62e+05   2.89e+05     1.708
+    2.680    1.033    3.138   0.996      16.75, -0.25   1.08e+05   1.61e+05     2.105
+    2.700    1.120    3.146   0.995      16.75, -0.25   1.12e+05   1.61e+05     2.026
+    2.720    1.258    3.158   0.938      16.75, -0.25   1.36e+05   1.71e+05     1.900
+    2.740    1.392    3.169   0.640      17.25, -0.25   2.29e+05    2.5e+05     1.777
+    2.760    1.197    3.178   0.895      17.25, -0.25   2.57e+05   1.79e+05     1.982
+    2.780    1.078    3.186   1.102      17.25, -0.25   1.01e+05   1.45e+05     2.108
+    2.800    1.159    3.198   0.877      17.75,  0.25   1.27e+05   1.83e+05     2.039
+    2.820    1.339    3.208   0.783      17.75, -0.25   1.69e+05   2.04e+05     1.869
+    2.840    1.437    3.215   0.540      18.25, -0.25   2.76e+05   2.96e+05     1.778
+    2.860    1.038    3.224   0.999      18.25, -0.25   1.07e+05    1.6e+05     2.186
+    2.880    1.136    3.234   0.991      18.25, -0.25   1.13e+05   1.62e+05     2.099
+    2.900    1.278    3.242   0.928      18.25,  0.25   1.39e+05   1.73e+05     1.964
+    2.920    1.406    3.248   0.631      18.75,  0.25   2.38e+05   2.53e+05     1.842
+    2.940    1.150    3.254   0.950      18.75,  0.25   1.89e+05   1.68e+05     2.105
+    2.960    1.088    3.261   1.100      18.75, -0.25   1.02e+05   1.45e+05     2.173
+    2.980    1.176    3.267   0.866      19.25, -0.25    1.3e+05   1.85e+05     2.091
+    3.000    1.365    3.271   0.764      19.25, -0.25   1.76e+05   2.09e+05     1.906
+    3.020    1.473    3.280   0.509      19.75, -0.25   3.07e+05   3.14e+05     1.807
+    3.040    1.110    3.287   0.939      19.75,  0.25   1.46e+05    1.7e+05     2.178
+    3.060    1.119    3.294   1.029      19.75,  0.25   1.09e+05   1.56e+05     2.175
+    3.080    1.210    3.298   1.010      19.75, -0.25   1.16e+05   1.58e+05     2.088
+    3.100    1.332    3.308   0.725      20.25, -0.25   1.84e+05   2.21e+05     1.976
+    3.120    1.433    3.315   0.680      20.25, -0.25   2.39e+05   2.35e+05     1.882
+    3.140    1.065    3.321   0.900      20.75, -0.25   1.29e+05   1.78e+05     2.256
+    3.160    1.118    3.328   0.938      20.75, -0.25   1.16e+05   1.71e+05     2.209
+    3.180    1.300    3.337   0.835      20.75, -0.25   1.55e+05   1.92e+05     2.036
+    3.200    1.421    3.343   0.777      20.75, -0.25   2.01e+05   2.06e+05     1.922
+    3.220    1.055    3.348   0.981      21.25, -0.25   1.18e+05   1.63e+05     2.293
+    3.240    1.113    3.358   1.012      21.25, -0.25    1.1e+05   1.58e+05     2.244
+    3.260    1.227    3.365   0.978      21.25, -0.25   1.21e+05   1.64e+05     2.138
+    3.280    1.338    3.370   0.708      21.75,  0.25   1.91e+05   2.26e+05     2.032
+    3.300    1.429    3.378   0.674      21.75, -0.25   2.42e+05   2.37e+05     1.950
+    3.320    1.052    3.387   1.133      21.75, -0.25   1.01e+05   1.41e+05     2.334
+    3.340    1.131    3.392   0.922      22.25, -0.25   1.19e+05   1.74e+05     2.261
+    3.360    1.327    3.399   0.809      22.25, -0.25   1.62e+05   1.98e+05     2.072
+    3.380    1.431    3.408   0.768      22.25, -0.25   2.08e+05   2.08e+05     1.977
+    3.400    1.044    3.415   0.991      22.75, -0.25   1.11e+05   1.61e+05     2.370
+    3.420    1.122    3.420   1.002      22.75, -0.25   1.11e+05    1.6e+05     2.298
+    3.440    1.237    3.430   0.965      22.75, -0.25   1.23e+05   1.66e+05     2.193
+    3.460    1.353    3.437   0.690      23.25, -0.25   1.98e+05   2.32e+05     2.084
+    3.480    1.421    3.441   0.679      23.25, -0.25   2.39e+05   2.36e+05     2.020
+    3.500    1.055    3.452   1.131      23.25, -0.25   9.91e+04   1.41e+05     2.397
+    3.520    1.140    3.459   0.911      23.75, -0.25    1.2e+05   1.76e+05     2.319
+    3.540    1.331    3.464   0.797      23.75, -0.25   1.66e+05   2.01e+05     2.132
+    3.560    1.442    3.473   0.749      23.75, -0.25   2.19e+05   2.14e+05     2.031
+    3.580    1.048    3.481   1.205      23.75, -0.25   9.39e+04   1.33e+05     2.434
+    3.600    1.136    3.486   0.987      24.25,  0.25   1.14e+05   1.62e+05     2.350
+    3.614    1.395    3.491   0.773      24.25,  0.25   1.93e+05   2.07e+05     2.096
+
+  d@...     max depth over all plate columns where T >= level (mm)
+  diff      depth difference between the two levels in the column where the
+            first level is deepest (mm)
+  dT/diff   the same difference taken from the column-wise maxima (mm)
+  G_cell    dT/dz across the cell pair holding the first level (K/m)
+  G_span    level difference / diff (K/m): the gradient that '160 K / G' uses
+
+SECTION SHAPE: CROWN, AREA ABOVE, FUSED AREA BELOW, d/w, DILUTION:
+  case ou7b-H13enh-rb2-prod; isotherms 1585, 1745 K; arc x0 -5 mm, U_S 8.3 mm/s
+  macrograph targets (setup doc sec. 17): crown 2.76 +- 0.05 mm, A above 13.43 mm2, A fus 10.08 +- 0.35 mm2, d/w 0.394, dilution 42.9 %
+
+      t   crown      x  A above      x   A fus@1585      x    env   A fus@1745      x    env   w@1585      d    d/w      x d/w med   w@1745      d    d/w      x d/w med
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+   0.10   0.451  -6.25     2.11  -5.25         1.81  -4.75   1.81         0.00      -   0.00    3.580  0.676  0.189  -4.75   0.172    0.000      -      -      -       -
+   0.20   0.971  -5.25     4.60  -4.75         3.89  -4.25   3.89         0.70  -4.25   0.70    5.327  1.052  0.197  -4.25   0.189    1.905  0.398  0.209  -4.25   0.210
+   0.30   1.480  -4.75     6.47  -3.75         5.56  -3.75   5.56         1.15  -2.75   1.15    6.139  1.265  0.206  -3.25   0.204    2.642  0.485  0.183  -2.75   0.177
+   0.40   1.408  -5.25     7.81  -3.75         6.77  -3.25   6.77         1.56  -1.75   1.56    6.631  1.324  0.200  -2.75   0.200    3.375  0.616  0.182  -2.25   0.186
+   0.50   1.652  -4.75     9.42  -3.75         7.57  -2.25   7.57         2.14  -1.25   2.14    6.984  1.436  0.206  -2.25   0.206    3.731  0.736  0.197  -1.25   0.191
+   0.60   2.083  -3.75    11.34  -3.25         8.34  -1.75   8.34         2.25  -0.25   2.25    7.444  1.586  0.213  -1.75   0.213    3.766  0.768  0.204  -0.25   0.196
+   0.70   2.167  -4.25    12.18  -3.25         9.51  -1.25   9.51         1.89   0.25   2.31    7.543  1.754  0.232  -1.25   0.227    3.501  0.735  0.210   0.25   0.197
+   0.80   2.415  -3.75    13.64  -3.25        10.08  -0.75  10.08         1.92   1.25   2.33    7.605  1.788  0.235  -0.75   0.235    3.629  0.614  0.169   0.75   0.169
+   0.90   2.566  -3.25    14.56  -2.75        10.51  -0.25  10.51         2.14   1.75   2.33    7.640  1.828  0.239   0.25   0.239    3.936  0.671  0.170   1.75   0.170
+   1.00   2.775  -2.75    15.42  -2.75        10.97   0.75  10.97         2.58   2.75   2.58    7.678  1.904  0.248   0.75   0.247    4.350  0.798  0.184   2.75   0.182
+   1.10   2.946  -2.75    16.45  -2.25        11.48   1.25  11.48         3.40   3.25   3.40    7.697  1.984  0.258   1.75   0.256    4.687  0.957  0.204   3.25   0.204
+   1.20   2.995  -2.25    16.74  -1.75        11.92   1.75  11.93         3.81   4.25   3.81    7.713  2.109  0.273   2.25   0.270    4.781  1.086  0.227   4.25   0.227
+   1.30   3.063  -1.75    17.16  -1.75        12.45   2.75  12.45         4.33   5.25   4.33    7.735  2.234  0.289   3.25   0.284    4.993  1.164  0.233   4.75   0.233
+   1.40   3.082  -1.25    17.24  -1.25        12.88   3.25  12.89         4.73   5.75   4.73    7.750  2.273  0.293   3.75   0.293    5.095  1.333  0.262   5.75   0.246
+   1.50   3.083  -1.25    17.24  -1.25        13.25   3.75  13.28         3.80   6.75   4.75    7.777  2.294  0.295   4.75   0.298    4.639  1.045  0.225   6.25   0.231
+   1.50   3.083  -1.25    17.24  -1.25        13.25   3.75  13.28         4.58   6.75   4.75    7.776  2.295  0.295   4.75   0.298    4.929  1.305  0.265   6.75   0.250
+   1.60   3.081  -1.25    17.24  -1.25        13.54   4.75  13.59         3.56   7.25   4.75    7.781  2.308  0.297   5.75   0.308    4.707  0.937  0.199   6.75   0.205
+   1.70   3.080  -1.25    17.24  -1.25        13.81   5.25  13.89         3.76   8.25   4.75    7.794  2.357  0.302   6.25   0.319    4.790  1.007  0.210   7.75   0.215
+   1.80   3.079  -1.25    17.24  -1.25        13.98   5.75  14.18         3.88   9.25   4.75    7.783  2.351  0.302   7.25   0.327    4.837  1.046  0.216   8.75   0.220
+   1.90   3.079  -1.25    17.24  -1.25        14.19   6.25  14.47         3.92   9.75   4.75    7.796  2.409  0.309   7.75   0.334    4.835  1.059  0.219   9.75   0.213
+   2.00   3.078  -1.25    17.24  -1.25        14.38   6.75  14.75         4.50  10.75   4.75    7.794  2.408  0.309   8.75   0.341    4.927  1.234  0.250  10.25   0.248
+   2.10   3.078  -1.25    17.24  -1.25        14.58   7.75  14.96         4.47  11.75   4.75    7.799  2.395  0.307   9.75   0.349    4.919  1.202  0.244  11.25   0.246
+   2.20   3.078  -1.25    17.24  -1.25        14.70   8.25  15.17         4.74  12.75   4.75    7.799  2.458  0.315  10.25   0.348    5.110  1.297  0.254  12.25   0.250
+   2.30   3.078  -1.25    17.24  -1.25        14.81   9.25  15.34         5.42  13.25   5.42    7.805  2.433  0.312  11.25   0.358    5.105  1.568  0.307  13.25   0.284
+   2.40   3.078  -1.25    17.24  -1.25        14.89   9.75  15.52         4.52  14.25   5.45    7.820  2.430  0.311  12.25   0.356    4.925  1.279  0.260  14.25   0.251
+   2.49   3.078  -1.25    17.24  -1.25        14.98  10.75  15.67         4.03  14.75   5.45    7.823  2.473  0.316  12.75   0.359    4.876  1.087  0.223  14.75   0.217
+   2.50   3.078  -1.25    17.24  -1.25        14.98  10.75  15.68         3.71  14.75   5.45    7.820  2.484  0.318  12.75   0.360    4.752  1.019  0.214  14.75   0.207
+   2.52   3.078  -1.25    17.24  -1.25        15.00  10.75  15.71         4.05  15.25   5.45    7.823  2.426  0.310  13.25   0.358    4.880  1.072  0.220  14.75   0.224
+   2.54   3.078  -1.25    17.24  -1.25        15.00  10.75  15.74         4.54  15.25   5.45    7.823  2.454  0.314  13.25   0.358    4.988  1.238  0.248  15.25   0.240
+   2.56   3.078  -1.25    17.24  -1.25        15.01  11.25  15.77         4.90  15.75   5.45    7.820  2.485  0.318  13.25   0.360    5.208  1.328  0.255  15.25   0.251
+   2.58   3.078  -1.25    17.24  -1.25        15.03  11.25  15.80         4.33  15.75   5.45    7.828  2.429  0.310  13.75   0.358    4.844  1.232  0.254  15.75   0.246
+   2.60   3.078  -1.25    17.24  -1.25        15.03  11.25  15.83         3.94  15.75   5.45    7.831  2.458  0.314  13.75   0.362    4.836  1.022  0.211  15.25   0.216
+   2.62   3.078  -1.25    17.24  -1.25        15.05  11.75  15.86         4.18  15.75   5.45    7.826  2.488  0.318  13.75   0.361    4.927  1.130  0.229  15.75   0.228
+   2.64   3.078  -1.25    17.24  -1.25        15.06  11.75  15.90         4.74  16.25   5.45    7.828  2.429  0.310  14.25   0.363    4.963  1.326  0.267  16.25   0.260
+   2.66   3.078  -1.25    17.24  -1.25        15.06  11.75  15.93         5.05  16.25   5.45    7.830  2.459  0.314  14.25   0.362    5.248  1.405  0.268  16.25   0.257
+   2.68   3.078  -1.25    17.24  -1.25        15.08  12.25  15.95         3.75  16.25   5.45    7.829  2.490  0.318  14.25   0.361    4.776  1.022  0.214  16.25   0.208
+   2.70   3.078  -1.25    17.24  -1.25        15.09  12.25  15.98         4.11  16.75   5.45    7.833  2.432  0.311  14.75   0.364    4.902  1.090  0.222  16.25   0.226
+   2.72   3.078  -1.25    17.24  -1.25        15.09  12.25  16.01         4.61  16.75   5.45    7.833  2.462  0.314  14.75   0.358    4.995  1.258  0.252  16.75   0.243
+   2.74   3.078  -1.25    17.24  -1.25        15.10  12.75  16.04         4.98  17.25   5.45    7.831  2.495  0.319  14.75   0.361    5.239  1.348  0.257  16.75   0.251
+   2.76   3.078  -1.25    17.24  -1.25        15.11  12.75  16.06         4.16  17.25   5.45    7.840  2.438  0.311  15.25   0.364    4.782  1.096  0.229  16.75   0.240
+   2.78   3.078  -1.25    17.24  -1.25        15.11  12.75  16.09         4.00  17.25   5.45    7.843  2.468  0.315  15.25   0.363    4.854  1.035  0.213  16.75   0.218
+   2.80   3.078  -1.25    17.24  -1.25        15.13  13.25  16.12         4.23  17.25   5.45    7.837  2.500  0.319  15.25   0.361    4.942  1.146  0.232  17.25   0.230
+   2.82   3.078  -1.25    17.24  -1.25        15.14  13.25  16.14         4.79  17.75   5.45    7.839  2.439  0.311  15.75   0.364    4.977  1.339  0.269  17.75   0.261
+   2.84   3.078  -1.25    17.24  -1.25        15.15  13.25  16.16         5.08  18.25   5.45    7.842  2.470  0.315  15.75   0.363    5.249  1.417  0.270  17.75   0.252
+   2.86   3.078  -1.25    17.24  -1.25        15.16  13.75  16.19         3.80  17.75   5.45    7.841  2.502  0.319  15.75   0.361    4.796  1.028  0.214  17.75   0.209
+   2.88   3.078  -1.25    17.24  -1.25        15.17  13.75  16.22         4.17  18.25   5.45    7.844  2.442  0.311  16.25   0.365    4.918  1.103  0.224  17.75   0.229
+   2.90   3.078  -1.25    17.24  -1.25        15.17  13.75  16.24         4.68  18.25   5.45    7.843  2.472  0.315  16.25   0.359    5.000  1.278  0.256  18.25   0.246
+   2.92   3.078  -1.25    17.24  -1.25        15.18  14.25  16.26         5.01  18.75   5.45    7.842  2.506  0.320  16.25   0.361    5.240  1.357  0.259  18.25   0.250
+   2.94   3.078  -1.25    17.24  -1.25        15.19  13.75  16.29         4.00  18.75   5.45    7.850  2.448  0.312  16.75   0.365    4.786  1.062  0.222  18.25   0.232
+   2.96   3.078  -1.25    17.24  -1.25        15.20  14.25  16.31         4.04  18.75   5.45    7.854  2.478  0.316  16.75   0.363    4.871  1.047  0.215  18.25   0.219
+   2.98   3.078  -1.25    17.24  -1.25        15.22  14.25  16.33         4.29  18.75   5.45    7.848  2.511  0.320  16.75   0.362    4.952  1.164  0.235  18.75   0.232
+   3.00   3.078  -1.25    17.24  -1.25        15.23  14.25  16.35         4.88  19.25   5.45    7.848  2.448  0.312  17.25   0.365    4.991  1.365  0.274  19.25   0.263
+   3.02   3.078  -1.25    17.24  -1.25        15.24  14.25  16.37         5.09  19.25   5.45    7.853  2.480  0.316  17.25   0.364    5.124  1.453  0.284  19.25   0.264
+   3.04   3.077  -1.25    17.24  -1.25        15.25  14.75  16.39         3.85  19.75   5.45    7.849  2.513  0.320  17.25   0.362    4.776  1.061  0.222  19.25   0.222
+   3.06   3.077  -1.25    17.24  -1.25        15.26  14.75  16.41         4.10  19.75   5.45    7.853  2.453  0.312  17.75   0.365    4.892  1.091  0.223  19.25   0.223
+   3.08   3.077  -1.25    17.24  -1.25        15.27  14.75  16.43         4.45  19.75   5.45    7.853  2.485  0.316  17.75   0.364    4.981  1.210  0.243  19.75   0.237
+   3.10   3.077  -1.25    17.24  -1.25        15.28  15.25  16.46         4.76  19.75   5.45    7.848  2.520  0.321  17.75   0.362    5.009  1.314  0.262  19.75   0.256
+   3.12   3.077  -1.25    17.24  -1.25        15.29  15.25  16.48         5.09  20.25   5.45    7.854  2.459  0.313  18.25   0.366    5.174  1.433  0.277  20.25   0.249
+   3.14   3.077  -1.25    17.24  -1.25        15.31  15.25  16.49         3.85  20.25   5.45    7.859  2.491  0.317  18.25   0.364    4.807  1.003  0.209  19.75   0.215
+   3.16   3.077  -1.25    17.24  -1.25        15.31  15.75  16.51         4.13  20.25   5.45    7.856  2.524  0.321  18.25   0.362    4.916  1.111  0.226  20.25   0.223
+   3.18   3.077  -1.25    17.24  -1.25        15.33  15.75  16.53         4.68  20.75   5.45    7.854  2.459  0.313  18.75   0.366    4.966  1.300  0.262  20.75   0.254
+   3.20   3.077  -1.25    17.24  -1.25        15.34  15.75  16.55         5.19  20.75   5.45    7.855  2.491  0.317  18.75   0.370    5.318  1.332  0.250  20.25   0.257
+   3.22   3.077  -1.25    17.24  -1.25        15.34  16.25  16.57         3.84  20.75   5.45    7.858  2.526  0.321  18.75   0.363    4.805  1.041  0.217  20.75   0.212
+   3.24   3.077  -1.25    17.24  -1.25        15.36  16.25  16.59         4.09  21.25   5.45    7.864  2.463  0.313  19.25   0.366    4.907  1.086  0.221  20.75   0.221
+   3.26   3.077  -1.25    17.24  -1.25        15.38  16.25  16.62         4.51  21.25   5.45    7.865  2.495  0.317  19.25   0.370    4.988  1.227  0.246  21.25   0.240
+   3.28   3.077  -1.25    17.24  -1.25        15.40  16.25  16.63         4.77  21.25   5.45    7.861  2.530  0.322  19.25   0.363    5.046  1.316  0.261  21.25   0.254
+   3.30   3.077  -1.25    17.24  -1.25        15.40  16.75  16.65         5.03  21.75   5.45    7.864  2.464  0.313  19.75   0.367    5.152  1.429  0.277  21.75   0.246
+   3.32   3.077  -1.25    17.24  -1.25        15.42  16.75  16.67         3.87  21.75   5.45    7.868  2.496  0.317  19.75   0.370    4.820  1.009  0.209  21.25   0.214
+   3.34   3.077  -1.25    17.24  -1.25        15.44  16.75  16.69         4.18  21.75   5.45    7.864  2.529  0.322  19.75   0.363    4.935  1.125  0.228  21.75   0.222
+   3.36   3.077  -1.25    17.24  -1.25        15.43  17.25  16.71         4.77  22.25   5.45    7.860  2.462  0.313  20.25   0.367    4.973  1.327  0.267  22.25   0.259
+   3.38   3.077  -1.25    17.24  -1.25        15.45  17.25  16.73         5.21  22.25   5.45    7.863  2.494  0.317  20.25   0.371    5.334  1.431  0.268  22.25   0.256
+   3.40   3.077  -1.25    17.24  -1.25        15.47  17.25  16.75         3.86  22.25   5.45    7.866  2.530  0.322  20.25   0.363    4.817  1.040  0.216  22.25   0.211
+   3.42   3.077  -1.25    17.24  -1.25        15.46  17.75  16.77         4.13  22.75   5.45    7.870  2.466  0.313  20.75   0.367    4.919  1.095  0.222  22.25   0.222
+   3.44   3.077  -1.25    17.24  -1.25        15.48  17.75  16.80         4.54  22.75   5.45    7.870  2.499  0.317  20.75   0.371    4.989  1.237  0.248  22.75   0.241
+   3.46   3.077  -1.25    17.24  -1.25        15.50  17.75  16.82         4.83  22.75   5.45    7.866  2.534  0.322  20.75   0.363    5.099  1.330  0.261  22.75   0.257
+   3.48   3.077  -1.25    17.24  -1.25        15.49  18.25  16.83         4.98  23.25   5.45    7.868  2.466  0.313  21.25   0.367    5.116  1.421  0.278  23.25   0.245
+   3.50   3.077  -1.25    17.24  -1.25        15.51  18.25  16.85         3.90  23.25   5.45    7.873  2.498  0.317  21.25   0.371    4.823  1.013  0.210  22.75   0.215
+   3.52   3.077  -1.25    17.24  -1.25        15.53  18.25  16.88         4.21  23.25   5.45    7.869  2.532  0.322  21.25   0.364    4.941  1.134  0.229  23.25   0.226
+   3.54   3.077  -1.25    17.24  -1.25        15.51  18.75  16.89         4.78  23.75   5.45    7.862  2.463  0.313  21.75   0.367    4.977  1.331  0.268  23.75   0.259
+   3.56   3.077  -1.25    17.24  -1.25        15.53  18.75  16.91         5.24  23.75   5.45    7.865  2.496  0.317  21.75   0.371    5.342  1.442  0.270  23.75   0.257
+   3.58   3.077  -1.25    17.24  -1.25        15.56  18.75  16.93         3.90  23.75   5.45    7.868  2.531  0.322  21.75   0.364    4.828  1.048  0.217  23.75   0.213
+   3.60   3.077  -1.25    17.24  -1.25        15.53  19.25  16.95         4.17  24.25   5.45    7.870  2.466  0.313  22.25   0.367    4.937  1.109  0.225  23.75   0.225
+   3.61   3.077  -1.25    17.24  -1.25        15.54  19.25  16.96         5.07  24.25   5.45    7.868  2.489  0.316  22.25   0.370    5.264  1.315  0.250  23.75   0.256
+
+  PER PLANE at t = 3.614 s (arc at x = 25.00 mm; planes from the arc start -5 mm to 1 mm ahead of the arc). One plane per row: the ratios are never mixed across planes.
+       x  crown A above A alpha  w@1585  d@1585 Afus@1585  w@1745  d@1745 Afus@1745    d/w dil@1585 dil@1745 Afus env
+  -------------------------------------------------------------------------------------------------------------------
+   -5.25  2.071    9.16    9.19   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     3.92
+   -4.75  2.294   11.13   11.20   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     5.23
+   -4.25  2.555   13.10   13.12   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     6.06
+   -3.75  2.702   14.59   14.62   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     7.06
+   -3.25  2.848   15.61   15.61   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     7.74
+   -2.75  2.965   16.33   16.33   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     8.40
+   -2.25  3.027   16.83   16.83   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     9.08
+   -1.75  3.059   17.17   17.17   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%     9.85
+   -1.25  3.077   17.24   17.24   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    10.28
+   -0.75  3.072   17.14   17.14   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    10.68
+   -0.25  3.062   16.85   16.85   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    11.10
+    0.25  3.044   16.60   16.60   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    11.57
+    0.75  3.028   16.28   16.28   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    11.99
+    1.25  3.002   15.97   15.97   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    12.36
+    1.75  2.969   15.63   15.63   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    12.73
+    2.25  2.935   15.35   15.35   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    13.09
+    2.75  2.895   15.00   15.00   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    13.47
+    3.25  2.859   14.74   14.74   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    13.83
+    3.75  2.819   14.48   14.48   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    14.13
+    4.25  2.837   14.32   14.32   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    14.42
+    4.75  2.753   14.01   14.01   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    14.67
+    5.25  2.881   14.11   14.11   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    14.90
+    5.75  2.701   13.71   13.71   0.000   0.000      0.00   0.000   0.000      0.00    nan     0.0%     0.0%    15.10
+    6.25  2.902   13.98   13.98   0.867   0.326      0.33   0.000   0.000      0.00  0.376     2.3%     0.0%    15.27
+    6.75  2.668   13.47   13.47   1.821   0.564      0.94   0.000   0.000      0.00  0.309     6.5%     0.0%    15.43
+    7.25  2.906   13.88   13.88   2.525   0.861      1.74   0.000   0.000      0.00  0.341    11.2%     0.0%    15.59
+    7.75  2.648   13.28   13.28   2.844   1.081      2.41   0.000   0.000      0.00  0.380    15.4%     0.0%    15.73
+    8.25  2.910   13.81   13.81   3.227   1.353      3.15   0.000   0.000      0.00  0.419    18.6%     0.0%    15.85
+    8.75  2.633   13.16   13.16   3.619   1.549      4.13   0.000   0.000      0.00  0.428    23.9%     0.0%    15.95
+    9.25  2.909   13.73   13.73   3.845   1.811      4.94   0.000   0.000      0.00  0.471    26.4%     0.0%    16.06
+    9.75  2.624   13.07   13.07   4.117   1.984      5.84   0.000   0.000      0.00  0.482    30.9%     0.0%    16.15
+   10.25  2.898   13.67   13.67   4.505   2.203      6.76   0.000   0.000      0.00  0.489    33.1%     0.0%    16.23
+   10.75  2.619   13.00   13.00   4.656   2.390      7.58   0.000   0.000      0.00  0.513    36.8%     0.0%    16.31
+   11.25  2.898   13.62   13.62   4.828   2.548      8.49   0.000   0.000      0.00  0.528    38.4%     0.0%    16.39
+   11.75  2.613   12.96   12.96   5.032   2.760      9.30   0.000   0.000      0.00  0.548    41.8%     0.0%    16.47
+   12.25  2.908   13.60   13.60   5.275   2.898      9.96   0.000   0.000      0.00  0.549    42.3%     0.0%    16.54
+   12.75  2.611   12.93   12.93   5.543   3.027     10.98   0.000   0.000      0.00  0.546    45.9%     0.0%    16.60
+   13.25  2.900   13.61   13.61   5.660   3.150     11.70   0.000   0.000      0.00  0.557    46.2%     0.0%    16.67
+   13.75  2.611   12.92   12.92   5.796   3.289     12.40   0.000   0.000      0.00  0.567    49.0%     0.0%    16.73
+   14.25  2.903   13.61   13.61   5.960   3.387     13.00   0.000   0.000      0.00  0.568    48.8%     0.0%    16.80
+   14.75  2.615   12.91   12.91   6.147   3.453     13.50   0.000   0.000      0.00  0.562    51.1%     0.0%    16.86
+   15.25  2.904   13.59   13.59   6.376   3.488     13.93   0.000   0.000      0.00  0.547    50.6%     0.0%    16.93
+   15.75  2.617   12.92   12.92   6.554   3.491     14.61   0.000   0.000      0.00  0.533    53.1%     0.0%    16.96
+   16.25  2.917   13.59   13.59   6.644   3.463     14.97   0.000   0.000      0.00  0.521    52.4%     0.0%    16.96
+   16.75  2.623   12.91   12.92   6.750   3.410     15.22   0.000   0.000      0.00  0.505    54.1%     0.0%    16.91
+   17.25  2.924   13.58   13.58   6.875   3.341     15.36   0.000   0.000      0.00  0.486    53.1%     0.0%    16.82
+   17.75  2.617   12.83   12.83   7.018   3.269     15.46   0.000   0.000      0.00  0.466    54.6%     0.0%    16.71
+   18.25  2.564   12.79   12.79   7.184   3.194     15.45   0.000   0.000      0.00  0.445    54.7%     0.0%    16.56
+   18.75  2.301   11.86   11.86   7.380   3.094     15.37   0.000   0.000      0.00  0.419    56.4%     0.0%    16.36
+   19.25  2.164   11.25   11.25   7.532   2.995     15.54   0.000   0.000      0.00  0.398    58.0%     0.0%    16.14
+   19.75  1.967   10.46   10.46   7.593   2.907     15.49   0.000   0.000      0.00  0.383    59.7%     0.0%    15.91
+   20.25  1.801    9.89    9.89   7.661   2.835     15.43   0.000   0.000      0.00  0.370    60.9%     0.0%    15.70
+   20.75  1.622    9.13    9.13   7.732   2.776     15.32   0.000   0.000      0.00  0.359    62.7%     0.0%    15.47
+   21.25  1.374    8.17    8.17   7.800   2.715     15.14   0.000   0.000      0.00  0.348    64.9%     0.0%    15.19
+   21.75  1.111    7.03    7.03   7.851   2.597     14.77   2.821   0.500      1.24  0.331    67.7%    15.0%    14.78
+   22.25  0.837    5.75    5.75   7.868   2.489     14.32   4.087   0.737      2.37  0.316    71.3%    29.2%    14.32
+   22.75  0.640    4.62    4.62   7.835   2.398     13.81   4.768   0.953      3.51  0.306    74.9%    43.2%    13.81
+   23.25  0.547    3.54    3.54   7.749   2.326     13.21   5.100   1.156      4.28  0.300    78.9%    54.7%    13.21
+   23.75  0.458    2.67    2.67   7.633   2.272     12.44   5.264   1.315      4.84  0.298    82.3%    64.5%    12.44
+   24.25  0.388    2.24    2.24   7.520   2.168     11.52   5.234   1.395      5.07  0.288    83.7%    69.3%    11.52
+   24.75  0.328    1.64    1.64   7.062   1.955      9.95   5.054   1.362      4.86  0.277    85.9%    74.8%     9.95
+   25.25  0.340    1.44    1.44   6.621   1.789      8.60   4.631   1.216      4.12  0.270    85.7%    74.1%     8.60
+   25.75  0.329    1.17    1.17   6.039   1.518      6.60   4.028   0.959      2.91  0.251    85.0%    71.3%     6.60
+
+  crown    max over y of the plate-connected equivalent metal thickness above z = 0 (mm)
+  A above  area under that profile (mm2); A alpha = sum(alpha V)/dx above z = 0,
+           which also counts airborne droplets (deposit_area.py's A)
+  w, d     width at the top plate layer and max depth at the isotherm, this plane
+  Afus     fused metal area below z = 0 at the isotherm, CURRENT T (mm2)
+  d/w      d@1585 / w@1585, this plane; macrograph 0.394
+  dil      Afus / (A above + Afus), this plane; macrograph 42.9 %
+  env      Afus from the max T over all saved writes up to t (lower bound on the
+           peak: the solver writes no peak-temperature field)
+  headline w@K d d/w x: width, depth and d/w in the plane of the widest fusion at K;
+           d/w med: median d/w over every plane >= 80 % of that width
+
+LATENT-HEAT CORRECTOR: passes per step, and every step that hit the cap:
+  CAP  t 0.05826  passes 151  final max residual 0.2143833952
+  CAP  t 0.05828  passes 151  final max residual 0.2333851563
+  CAP  t 0.08234  passes 151  final max residual 0.1197752146
+  CAP  t 0.14224  passes 151  final max residual 0.0179948808
+  CAP  t 1.88668  passes 151  final max residual 0.14554792
+  CAP  t 2.01622  passes 151  final max residual 0.002763075087
+  CAP  t 3.60994  passes 151  final max residual 0.2113847586
+  361405 steps; histogram (passes:steps): 1:2668 2:18671 3:101562 4:149911 5:63613 6:20998 7:2017 8:947 9:258 10:261 11:134 12:54 13:49 14:64 15:68 16:18 17:11 18:24 19:28 20:10 21:6 22:6 24:1 25:1 26:2 27:3 28:1 29:1 30:2 31:1 38:1 41:1 46:1 48:1 49:1 60:1 61:1 105:1 151:7
+  steps at the cap (> 150 passes): 7
+
+ENERGY AUDIT (LATENT=alpha) AND THE SPLIT AT z = 0:
+  metal cp TWO-BRANCH, blended over 1585-1725 K (cpMetal)
+  latent storage formulation: LATENT=alpha
+  metal rho 7800, L 274000; gas rho 1.6228 cp 520.3; TRef 300; h_conv 8; walls {'substrateBottom': (8.4, 300.0), 'farField': (8.4, 300.0), 'plateEnds': (8.4, 300.0)}
+  droplets injected (log): 140, 5940.05 J total
+
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   0.00      0.00      nan     0.0    0.00    0.00    0.00    0.00      0.00     0.00      0.00     nan
+   0.10    289.34  1739.79   124.3    0.00    2.91    0.00    2.91    298.28     0.15     -8.79   -2.95
+   0.20    628.63  1739.79   297.6    0.01    3.87    0.00    3.88    645.53     0.49    -16.41   -2.54
+   0.30    958.84  1739.79   463.3    0.04    4.94    0.01    5.00    985.24     0.93    -25.47   -2.59
+   0.40   1295.08  1739.79   636.6    0.10    5.94    0.04    6.08   1332.49     1.48    -35.92   -2.70
+   0.50   1627.72  1739.79   806.1    0.18    6.91    0.08    7.17   1675.97     2.15    -46.10   -2.75
+   0.60   1960.01  1739.79   975.6    0.27    8.13    0.15    8.55   2019.44     2.93    -56.50   -2.80
+   0.70   2293.34  1739.79  1145.1    0.38    9.21    0.32    9.91   2362.92     3.86    -65.73   -2.78
+   0.80   2626.31  1739.79  1314.6    0.49   10.49    0.59   11.57   2706.40     4.93    -75.17   -2.78
+   0.90   2916.94  1739.79  1442.6    0.61   10.63    0.90   12.14   3008.45     6.11    -85.40   -2.84
+   1.00   3248.97  1739.79  1612.1    0.74   11.65    0.92   13.30   3351.93     7.39    -95.57   -2.85
+   1.10   3583.67  1739.79  1785.4    0.86   12.69    0.91   14.46   3699.18     8.78   -106.73   -2.89
+   1.20   3910.81  1739.79  1951.1    0.99   13.74    0.88   15.61   4038.89    10.28   -117.80   -2.92
+   1.30   4245.91  1739.79  2124.4    1.13   14.80    0.70   16.63   4386.14    11.89   -128.33   -2.93
+   1.40   4577.28  1739.79  2293.9    1.26   15.98    0.63   17.88   4729.62    13.62   -138.72   -2.93
+   1.50   4909.03  1739.79  2463.4    1.40   17.48    0.65   19.54   5073.10    15.49   -148.58   -2.93
+   1.50   4912.10  1739.79  2463.4    1.41   17.47    0.65   19.52   5076.71    15.53   -149.08   -2.94
+   1.60   5240.77  1739.79  2632.9    1.55   19.46    0.70   21.70   5416.58    17.54   -158.26   -2.92
+   1.70   5530.51  1739.79  2761.0    1.69   19.11    0.73   21.53   5718.62    19.71   -168.40   -2.94
+   1.80   5861.90  1739.79  2930.5    1.84   20.20    0.80   22.83   6062.10    21.92   -178.28   -2.94
+   1.90   6189.41  1739.79  3096.2    1.98   21.28    0.84   24.10   6401.81    24.27   -188.14   -2.94
+   2.00   6524.58  1739.79  3269.5    2.13   22.36    0.90   25.39   6749.06    26.75   -197.74   -2.93
+   2.10   6851.66  1739.79  3435.2    2.28   23.42    0.90   26.61   7088.77    29.35   -207.77   -2.93
+   2.20   7186.06  1739.79  3608.5    2.43   24.43    0.85   27.71   7436.02    32.06   -217.90   -2.93
+   2.30   7516.90  1739.79  3778.0    2.58   25.85    0.89   29.32   7779.50    34.91   -227.68   -2.93
+   2.40   7847.42  1739.79  3947.5    2.74   27.15    0.96   30.85   8122.98    37.92   -237.64   -2.93
+   2.49   8125.42  1739.79  4075.5    2.88   27.56    0.97   31.42   8413.08    40.82   -246.83   -2.93
+   2.50   8178.07  1739.79  4117.0    2.89   28.70    1.06   32.65   8466.46    41.04   -247.35   -2.92
+   2.52   8210.06  1739.79  4117.0    2.92   27.85    0.99   31.77   8501.26    41.69   -249.51   -2.93
+   2.54   8287.21  1739.79  4162.2    2.95   28.07    1.05   32.08   8581.25    42.32   -251.71   -2.93
+   2.56   8360.39  1739.79  4203.6    2.99   28.27    0.97   32.22   8657.48    42.97   -254.12   -2.94
+   2.58   8434.30  1739.79  4245.0    3.02   29.05    1.03   33.10   8733.71    43.62   -255.79   -2.93
+   2.60   8466.58  1739.79  4245.0    3.05   28.68    1.04   32.77   8768.51    44.28   -257.65   -2.94
+   2.62   8539.96  1739.79  4286.5    3.08   28.87    1.03   32.99   8844.73    44.94   -259.84   -2.94
+   2.64   8613.35  1739.79  4327.9    3.11   29.08    1.06   33.25   8920.96    45.60   -262.02   -2.94
+   2.66   8690.43  1739.79  4373.1    3.14   29.36    1.01   33.51   9000.96    46.27   -264.26   -2.94
+   2.68   8764.58  1739.79  4414.5    3.17   30.78    1.12   35.08   9077.19    46.95   -265.66   -2.93
+   2.70   8796.51  1739.79  4414.5    3.20   29.71    1.05   33.96   9111.99    47.64   -267.83   -2.94
+   2.72   8873.48  1739.79  4459.7    3.24   29.94    1.08   34.26   9191.98    48.32   -270.18   -2.94
+   2.74   8946.63  1739.79  4501.2    3.27   30.18    1.03   34.48   9268.21    49.01   -272.57   -2.94
+   2.76   9020.65  1739.79  4542.6    3.30   30.92    1.13   35.35   9344.44    49.71   -274.08   -2.93
+   2.78   9052.79  1739.79  4542.6    3.33   30.52    1.12   34.97   9379.24    50.41   -276.03   -2.94
+   2.80   9126.10  1739.79  4584.0    3.36   30.72    1.10   35.17   9455.47    51.11   -278.25   -2.94
+   2.82   9199.48  1739.79  4625.5    3.40   30.92    1.08   35.39   9531.69    51.82   -280.39   -2.94
+   2.84   9276.55  1739.79  4670.7    3.43   31.26    1.03   35.72   9611.69    52.53   -282.61   -2.94
+   2.86   9350.57  1739.79  4712.1    3.46   32.94    1.17   37.57   9687.92    53.26   -284.08   -2.93
+   2.88   9382.52  1739.79  4712.1    3.49   31.54    1.10   36.13   9722.72    54.00   -286.20   -2.94
+   2.90   9459.55  1739.79  4757.3    3.52   31.76    1.14   36.42   9802.71    54.73   -288.44   -2.94
+   2.92   9532.68  1739.79  4798.8    3.56   32.07    1.06   36.68   9878.94    55.46   -290.80   -2.94
+   2.94   9606.69  1739.79  4840.2    3.59   32.81    1.12   37.52   9955.17    56.20   -292.28   -2.94
+   2.96   9638.70  1739.79  4840.2    3.62   32.35    1.10   37.07   9989.97    56.95   -294.32   -2.95
+   2.98   9711.94  1739.79  4881.6    3.65   32.54    1.11   37.30  10066.20    57.69   -296.56   -2.95
+   3.00   9785.21  1739.79  4923.1    3.69   32.73    1.10   37.51  10142.42    58.44   -298.77   -2.95
+   3.02   9858.71  1739.79  4964.5    3.72   33.14    1.08   37.94  10218.65    59.19   -300.75   -2.94
+   3.04   9932.75  1739.79  5005.9    3.75   33.98    1.12   38.86  10294.88    59.96   -302.18   -2.94
+   3.06   9964.61  1739.79  5005.9    3.78   33.35    1.11   38.24  10329.68    60.73   -304.34   -2.95
+   3.08  10037.96  1739.79  5047.4    3.82   33.55    1.12   38.48  10405.91    61.50   -306.45   -2.95
+   3.10  10110.99  1739.79  5088.8    3.85   33.70    1.10   38.65  10482.14    62.27   -308.88   -2.95
+   3.12  10184.35  1739.79  5130.2    3.88   34.23    1.12   39.24  10558.37    63.05   -310.97   -2.95
+   3.14  10262.18  1739.79  5175.4    3.92   35.26    1.20   40.38  10638.36    63.84   -312.34   -2.94
+   3.16  10293.80  1739.79  5175.4    3.95   34.34    1.13   39.42  10673.16    64.64   -314.72   -2.95
+   3.18  10367.02  1739.79  5216.9    3.98   34.54    1.14   39.66  10749.39    65.43   -316.93   -2.95
+   3.20  10443.80  1739.79  5262.1    4.02   34.84    1.08   39.93  10829.38    66.23   -319.36   -2.95
+   3.22  10517.86  1739.79  5303.5    4.05   35.97    1.21   41.23  10905.61    67.04   -320.71   -2.94
+   3.24  10549.66  1739.79  5303.5    4.08   35.14    1.13   40.36  10940.41    67.86   -322.89   -2.95
+   3.26  10622.85  1739.79  5344.9    4.12   35.34    1.19   40.64  11016.64    68.67   -325.12   -2.95
+   3.28  10695.91  1739.79  5386.4    4.15   35.48    1.18   40.81  11092.87    69.48   -327.47   -2.95
+   3.30  10769.35  1739.79  5427.8    4.18   36.10    1.19   41.47  11169.10    70.30   -329.45   -2.95
+   3.32  10847.02  1739.79  5473.0    4.22   37.24    1.25   42.71  11249.09    71.15   -330.93   -2.94
+   3.34  10878.60  1739.79  5473.0    4.25   36.13    1.23   41.61  11283.89    71.99   -333.30   -2.95
+   3.36  10951.67  1739.79  5514.4    4.29   36.31    1.24   41.83  11360.12    72.82   -335.62   -2.95
+   3.38  11028.57  1739.79  5559.6    4.32   36.64    1.18   42.14  11440.11    73.66   -337.89   -2.95
+   3.40  11102.45  1739.79  5601.1    4.35   37.94    1.31   43.60  11516.34    74.52   -339.37   -2.95
+   3.42  11134.18  1739.79  5601.1    4.39   36.90    1.21   42.50  11551.14    75.38   -341.58   -2.96
+   3.44  11207.33  1739.79  5642.5    4.42   37.10    1.34   42.87  11627.37    76.24   -343.80   -2.96
+   3.46  11280.44  1739.79  5683.9    4.46   37.24    1.21   42.91  11703.60    77.09   -346.07   -2.96
+   3.48  11353.78  1739.79  5725.4    4.49   37.94    1.24   43.67  11779.83    77.96   -348.09   -2.95
+   3.50  11431.41  1739.79  5770.6    4.53   39.28    1.39   45.20  11859.82    78.85   -349.56   -2.95
+   3.52  11462.96  1739.79  5770.6    4.56   37.88    1.22   43.67  11894.62    79.74   -351.92   -2.96
+   3.54  11536.04  1739.79  5812.0    4.60   38.07    1.37   44.04  11970.85    80.61   -354.20   -2.96
+   3.56  11612.82  1739.79  5857.2    4.63   38.49    1.21   44.33  12050.84    81.50   -356.53   -2.96
+   3.58  11686.70  1739.79  5898.6    4.67   40.00    1.45   46.12  12127.07    82.40   -357.97   -2.95
+   3.60  11718.46  1739.79  5898.6    4.70   38.67    1.28   44.66  12161.87    83.31   -360.10   -2.96
+   3.61  11781.77  1739.79  5940.1    4.73   38.82    1.27   44.82  12227.66    83.94   -361.95   -2.96
+
+  SPLIT AT z = 0 (ZSPLIT=1): Q_down = dE_below + losses_below - arc_below
+      t  dE above  dE below   cum arc arc below  cum drop loss bel    Q_down  Q/drop Q/in_above
+   0.00      0.00      0.00      0.00      0.00      0.00     0.00      0.00     nan        nan
+   0.10     66.87    222.47    173.98    101.15    124.30     0.07    121.40   0.977      0.616
+   0.20    180.95    447.68    347.96    183.56    297.57     0.22    264.34   0.888      0.572
+   0.30    285.45    673.39    521.94    238.79    463.30     0.39    434.99   0.939      0.583
+   0.40    394.07    901.01    695.92    283.03    636.57     0.58    618.55   0.972      0.589
+   0.50    496.00   1131.72    869.90    323.15    806.07     0.80    809.37   1.004      0.598
+   0.60    596.62   1363.39   1043.87    361.65    975.57     1.05   1002.80   1.028      0.605
+   0.70    694.13   1599.20   1217.85    404.05   1145.07     1.35   1196.51   1.045      0.611
+   0.80    784.67   1841.63   1391.83    451.18   1314.57     1.69   1392.14   1.059      0.617
+   0.90    827.28   2089.66   1565.81    498.51   1442.64     2.06   1593.21   1.104      0.635
+   1.00    909.49   2339.49   1739.79    548.95   1612.14     2.46   1793.01   1.112      0.640
+   1.10    991.14   2592.54   1913.77    608.41   1785.41     2.92   1987.05   1.113      0.643
+   1.20   1063.43   2847.38   2087.75    677.60   1951.14     3.42   2173.19   1.114      0.647
+   1.30   1140.25   3105.66   2261.73    751.11   2124.41     3.95   2358.49   1.110      0.649
+   1.40   1211.75   3365.53   2435.71    827.02   2293.91     4.51   2543.02   1.109      0.652
+   1.50   1287.55   3621.47   2609.69    897.60   2463.41     5.12   2729.00   1.108      0.654
+   1.50   1283.78   3628.33   2613.31    899.06   2463.41     5.14   2734.40   1.110      0.655
+   1.60   1360.41   3880.36   2783.67    974.48   2632.91     5.79   2911.67   1.106      0.655
+   1.70   1386.17   4144.34   2957.65   1054.06   2760.98     6.50   3096.78   1.122      0.664
+   1.80   1451.04   4410.85   3131.62   1139.09   2930.48     7.25   3279.01   1.119      0.666
+   1.90   1513.18   4676.23   3305.60   1225.98   3096.21     8.05   3458.30   1.117      0.668
+   2.00   1581.77   4942.81   3479.58   1312.25   3269.48     8.88   3639.45   1.113      0.669
+   2.10   1641.27   5210.39   3653.56   1399.32   3435.21     9.76   3820.83   1.112      0.672
+   2.20   1706.88   5479.17   3827.54   1486.02   3608.48    10.67   4003.83   1.110      0.673
+   2.30   1770.28   5746.63   4001.52   1571.21   3777.98    11.62   4187.04   1.108      0.674
+   2.40   1833.72   6013.69   4175.50   1651.10   3947.48    12.62   4375.22   1.108      0.676
+   2.49   1864.80   6260.62   4337.53   1726.45   4075.55    13.60   4547.78   1.116      0.680
+   2.50   1901.41   6276.66   4349.48   1732.15   4116.98    13.67   4558.18   1.107      0.677
+   2.52   1878.07   6331.99   4384.27   1748.84   4116.98    13.89   4597.04   1.117      0.681
+   2.54   1898.73   6388.48   4419.07   1766.51   4162.18    14.11   4636.08   1.114      0.680
+   2.56   1916.54   6443.85   4453.87   1784.08   4203.61    14.32   4674.09   1.112      0.680
+   2.58   1937.30   6497.00   4488.66   1799.82   4245.05    14.54   4711.72   1.110      0.680
+   2.60   1921.26   6545.31   4523.46   1815.69   4245.05    14.76   4744.39   1.118      0.682
+   2.62   1938.81   6601.15   4558.25   1833.40   4286.48    14.99   4782.74   1.116      0.682
+   2.64   1956.22   6657.13   4593.05   1851.15   4327.92    15.21   4821.19   1.114      0.682
+   2.66   1976.49   6713.94   4627.84   1868.99   4373.12    15.44   4860.39   1.111      0.681
+   2.68   2004.61   6759.96   4662.64   1886.25   4414.55    15.67   4889.38   1.108      0.680
+   2.70   1980.72   6815.79   4697.44   1903.38   4414.55    15.90   4928.31   1.116      0.684
+   2.72   2001.17   6872.31   4732.23   1921.08   4459.75    16.13   4967.36   1.114      0.683
+   2.74   2018.66   6927.96   4767.03   1938.88   4501.18    16.36   5005.45   1.112      0.683
+   2.76   2041.61   6979.04   4801.82   1954.24   4542.62    16.60   5041.39   1.110      0.682
+   2.78   2023.10   7029.69   4836.62   1969.49   4542.62    16.83   5077.03   1.118      0.685
+   2.80   2040.58   7085.52   4871.42   1987.18   4584.05    17.07   5115.42   1.116      0.685
+   2.82   2057.86   7141.62   4906.21   2004.82   4625.48    17.32   5154.11   1.114      0.685
+   2.84   2078.55   7198.00   4941.01   2022.60   4670.68    17.56   5192.96   1.112      0.684
+   2.86   2105.90   7244.67   4975.80   2040.07   4712.12    17.80   5222.40   1.108      0.683
+   2.88   2081.74   7300.77   5010.60   2057.38   4712.12    18.05   5261.45   1.117      0.686
+   2.90   2102.09   7357.45   5045.39   2075.09   4757.32    18.30   5300.67   1.114      0.686
+   2.92   2120.23   7412.45   5080.19   2092.81   4798.75    18.55   5338.19   1.112      0.686
+   2.94   2144.44   7462.25   5114.99   2108.13   4840.18    18.80   5372.92   1.110      0.685
+   2.96   2123.60   7515.10   5149.78   2123.44   4840.18    19.05   5410.71   1.118      0.688
+   2.98   2140.85   7571.09   5184.58   2141.17   4881.62    19.31   5449.23   1.116      0.688
+   3.00   2157.93   7627.28   5219.37   2158.87   4923.05    19.57   5487.98   1.115      0.687
+   3.02   2176.47   7682.24   5254.17   2176.49   4964.48    19.82   5525.58   1.113      0.687
+   3.04   2201.90   7730.84   5288.97   2192.55   5005.92    20.08   5558.38   1.110      0.686
+   3.06   2178.88   7785.72   5323.76   2208.79   5005.92    20.35   5597.28   1.118      0.689
+   3.08   2196.48   7841.48   5358.56   2226.47   5047.35    20.61   5635.62   1.117      0.689
+   3.10   2213.48   7897.51   5393.35   2243.73   5088.78    20.88   5674.66   1.115      0.689
+   3.12   2234.74   7949.60   5428.15   2261.00   5130.22    21.15   5709.75   1.113      0.688
+   3.14   2261.64   8000.54   5462.94   2277.35   5175.42    21.42   5744.60   1.110      0.687
+   3.16   2236.56   8057.24   5497.74   2293.78   5175.42    21.69   5785.15   1.118      0.690
+   3.18   2253.58   8113.44   5532.54   2311.22   5216.85    21.96   5824.18   1.116      0.690
+   3.20   2273.58   8170.22   5567.33   2329.00   5262.05    22.24   5863.46   1.114      0.690
+   3.22   2301.17   8216.69   5602.13   2345.93   5303.49    22.51   5893.28   1.111      0.688
+   3.24   2277.46   8272.21   5636.92   2362.75   5303.49    22.80   5932.25   1.119      0.692
+   3.26   2294.37   8328.48   5671.72   2380.79   5344.92    23.08   5970.77   1.117      0.691
+   3.28   2311.46   8384.46   5706.52   2398.32   5386.35    23.36   6009.50   1.116      0.691
+   3.30   2333.20   8436.15   5741.31   2415.09   5427.79    23.64   6044.71   1.114      0.691
+   3.32   2359.52   8487.49   5776.11   2431.46   5472.99    23.93   6079.96   1.111      0.690
+   3.34   2334.05   8544.55   5810.90   2448.46   5472.99    24.22   6120.31   1.118      0.693
+   3.36   2350.81   8600.86   5845.70   2466.26   5514.42    24.51   6159.11   1.117      0.693
+   3.38   2370.96   8657.60   5880.49   2484.32   5559.62    24.80   6198.09   1.115      0.692
+   3.40   2398.61   8703.84   5915.29   2501.82   5601.05    25.10   6227.12   1.112      0.691
+   3.42   2374.05   8760.13   5950.09   2519.08   5601.05    25.40   6266.44   1.119      0.694
+   3.44   2390.96   8816.37   5984.88   2536.88   5642.49    25.70   6305.19   1.117      0.694
+   3.46   2407.88   8872.55   6019.68   2554.27   5683.92    26.00   6344.28   1.116      0.693
+   3.48   2430.41   8923.37   6054.47   2571.00   5725.35    26.30   6378.67   1.114      0.693
+   3.50   2456.03   8975.38   6089.27   2587.56   5770.55    26.60   6414.42   1.112      0.692
+   3.52   2429.88   9033.09   6124.07   2604.75   5770.55    26.91   6455.25   1.119      0.695
+   3.54   2446.55   9089.49   6158.86   2622.20   5811.99    27.22   6494.50   1.117      0.695
+   3.56   2467.16   9145.66   6193.66   2640.01   5857.19    27.52   6533.17   1.115      0.694
+   3.58   2494.11   9192.59   6228.45   2657.69   5898.62    27.84   6562.74   1.113      0.693
+   3.60   2469.50   9248.97   6263.25   2675.26   5898.62    28.15   6601.86   1.119      0.696
+   3.61   2490.15   9291.62   6287.61   2688.11   5940.05    28.37   6631.88   1.116      0.695
+  dE above/below: stored-energy change of all cells above/below z = 0 (J)
+  arc below: cumulative arc power deposited in cells below z = 0 (J)
+  Q/drop: Q_down over cumulative droplet enthalpy; Q/in_above: over all
+  energy entering above z = 0 (arc above + droplets)
+done Sat Dec 12 00:33:47 +06 2026

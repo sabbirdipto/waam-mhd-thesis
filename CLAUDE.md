@@ -137,6 +137,11 @@ bead: read them 10 mm behind the arc (2.0 s: 2.973 / 15.63).
 (extend to 3.614 s).** Final planes x 0.25-8.75; the 1585 K fused-area envelope rises monotonically
 11.57 -> 15.95 (best 3 mm window 5.5 %, rule 2 %), slowing. DIAGNOSTIC only at x = 8.75: w +9.8 % (vs 7.10 at the 0.25 mm plane),
 d +13.0 %, d/w 0.406 (+3 %), fused area +58 % (the real problem metric, not d/w). Residual -2.95 %.
+**3.614 s (2026-12-12, sec. 23.12): NO INTERVAL AGAIN -> the criterion CANNOT be judged on the eta 0.77
+run (null clause step 2).** Fused-area envelope still rising over final planes (best 3 mm window 2.7 %);
+depth keeps growing along the track (diagnostic x = 13.25: d +21.4 %, d/w 0.434, fused +65 %). eta 0.67
+sensitivity pair: cloud job 95411 (sec. 23.11, pre-registered), compare at the common 3.6 s write
+(`section_shape.py --protocol --tmax=3.6`).
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

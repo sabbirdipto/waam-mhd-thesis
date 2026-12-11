@@ -2842,3 +2842,61 @@ confirmation.**
 
 **SUBMITTED 2026-12-11 21:40:39 (user confirmed): cloudHPC job 95411**, 8 vCPU highcore, regular, estimate
 125.3 vCPU-h.
+
+### 23.12 3.614 s RESULT (eta 0.77, 2026-12-12 00:32): NO INTERVAL again -> the criterion CANNOT be judged on this run
+
+**The extension ran cleanly.**
+- Stage B (3.0 -> 3.6) and the new stage C (3.6 -> 3.614, writeInterval 0.014) both exited 0, and
+  **3.614 s was written**.
+- Energy residual: -2.95 % at 3.3 s, -2.96 % at 3.6 s, unchanged.
+- One more latent-corrector cap hit, at 3.60994 s.
+- Deposit: 394.25 mm³ above z = 0.
+
+**Protocol output.**
+- `results/ou7b-H13enh-prod.protocol.t3p614.txt`.
+- Also `protocol.t3p6.txt` at the 3.6 s write, which is the common time with the eta 0.67 cloud
+  run. The new `--tmax` option produces it; it reproduces `protocol.t3p0.txt` byte for byte with
+  `--tmax=3.0`.
+- At 3.6 s and 3.614 s every final plane is identical to two decimals. Only the non-final planes
+  at x >= 15.25 differ.
+
+**Time rule.** Planes are final at x <= 13.25, i.e. 11.75 mm or more behind the arc (the arc is at
+x = 25.0).
+
+**PLANE RULE: NO INTERVAL.**
+- The fused-area envelope at 1585 K still rises monotonically over every final plane:
+  15.95 mm² at x = 8.75, 16.67 at x = 13.25.
+- The flattest window of 3 mm or more is x = 10.25 .. 13.25, at **2.7 %**. The rule needs 2 %.
+- The per-0.5 mm rise has stopped decelerating: 0.10 at x = 8.75, then 0.08 at every plane from
+  x = 10.25 to 11.75, then 0.06-0.07.
+- **The apparent flattening at x = 11-12 in the 3.0 s table (sec. 23.10) was an artefact of planes
+  that were not yet final.** Those planes have since grown by 0.05-0.15 mm².
+- **NULL CLAUSE, STEP 2 (sec. 23.9): the pre-registered criterion cannot be judged on the eta 0.77
+  production run.** The result is the envelope-vs-x curve in the protocol file. Asymptotes are
+  diagnostic only.
+
+**Diagnostics at the last final plane, x = 13.25 (NOT a verdict).**
+
+| metric | envelope | macrograph | error | bar |
+|---|---|---|---|---|
+| width | 7.831 | 7.10 | +10.3 % | 4.2 % |
+| depth | 3.399 | 2.80 | **+21.4 %** | 20.4 % |
+| d/w | 0.434 | 0.394 | +10.2 % | 15.5 % (< 0.453) |
+| fused area | 16.67 | 10.08 | +65.4 % | 25 % |
+| crown, 10 mm behind (x = 14.75) | 2.615 | 2.76 | -5.3 % | 25.7 % |
+| A above, 10 mm behind | 12.91 | 13.43 | -3.9 % | 14.7 % |
+
+- **The depth envelope keeps growing along the track, by about 0.024 mm per 0.5 mm.**
+  - At x = 13.25 it is already past Ou's 20.4 % bar.
+  - d/w rises with it: 0.406 at x = 8.75, 0.434 at x = 13.25, and 0.445 on the non-final planes
+    at x = 15.25-15.75, which are still growing. **The d/w upper bar of 0.453 is now within
+    reach.**
+- **On sec. 23.11's prediction:**
+  - A/w² rises over the final planes: 0.2626 at x = 8.75, 0.2718 at x = 13.25. That closes the
+    both-pass window (width >= 6.80 and fused area < 12.60) to **w in [6.80, 6.81]**, the closure
+    that sec. 23.11 note 3 anticipated.
+  - At the shape the eta 0.77 run has reached by x = 13.25, no eta can pass width and fused area
+    together.
+  - This is recorded as an observation. The sec. 23.11 predictions and decision rule stand as
+    written. The eta 0.67 run will be read by sec. 23.9 exactly, and a null result there also
+    means no verdict.

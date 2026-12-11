@@ -2,7 +2,7 @@
 """Cross-section shape: crown height, deposit area above the plate, fused area
 below the plate, and the two size-independent shape ratios.
 
-    python3 tools/section_shape.py [--levels=1745,1585] [--tmin=T] [--table=t] [CASEDIR]
+    python3 tools/section_shape.py [--levels=1745,1585] [--tmin=T] [--tmax=T] [--table=t] [CASEDIR]
     python3 tools/section_shape.py --protocol[=1585] [--table=t] [CASEDIR]
 
 --protocol (PRE-REGISTERED measurement protocol, setup doc sec. 23.9, user 2026-12-11)
@@ -72,6 +72,7 @@ flags = dict(a[2:].split("=", 1) for a in _argv if a.startswith("--") and "=" in
 args = [a for a in _argv if not a.startswith("--")]
 case = Path(args[0]).resolve() if args else Path.cwd()
 tmin = float(flags.get("tmin", "0"))
+tmax = float(flags.get("tmax", "inf"))   # last write read (inclusive); compare runs at a common time
 if "levels" in flags:
     LV = [float(v) for v in flags["levels"].split(",")]
 else:
@@ -170,7 +171,7 @@ def plane_rows(T, A):
 
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?", d.name)
-               and float(d.name) > tmin and ((d / "T").exists() or (d / "T.gz").exists()))
+               and tmin < float(d.name) <= tmax + 1e-9 and ((d / "T").exists() or (d / "T.gz").exists()))
 want = flags.get("table")
 print(f"  case {case.name}; isotherms {', '.join(f'{l:g}' for l in LV)} K; "
       f"arc x0 {x0*1e3:g} mm, U_S {us*1e3:g} mm/s")
