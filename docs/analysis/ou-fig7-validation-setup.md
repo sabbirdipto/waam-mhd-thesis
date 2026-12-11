@@ -2425,3 +2425,62 @@ Full table: `cavity-source-design.md` sec. 8.6.
   solver rebuilt at ec0d217 (the installed binary is 4a019a1; ec0d217 only adds an optional
   key).
 
+
+### 23.8 2.0 s CHECKPOINT (2026-12-11 09:09): all three gates PASS, the run continues to 3.0 s
+
+| gate | limit | at 2.0 s | |
+|---|---|---|---|
+| max A above, any plane | ~20 mm² | 17.24 (x = -1.25, unchanged since 1.502 s) | PASS |
+| deposit centroid lag | 2.5 mm | +1.82 mm | PASS |
+| energy residual | -2.5 .. -3.5 % | -2.93 % | PASS |
+
+- **The centroid lag** (`deposit_area.py`) went +1.43 (1.5 s), 1.49, 1.68, 1.74, 1.79, +1.82 mm.
+  It is still rising but decelerating: +0.19, +0.06, +0.05, +0.03 per 0.1 s.
+- **The residual** has held at -2.92 to -2.94 % for every write since 1.5 s.
+- **Latent-corrector passes, 1.50208-2.014 s:** 50 888 steps at <= 7, 271 at 8-20 and 8 above 20.
+  ONE step hit the 151-pass cap, at 1.88668 s: a constant max residual of 0.146, the same
+  one-cell 2-cycle as the four pre-0.15 s hits (sec. 21). There is no energy jump at the next
+  write.
+
+**Headline** (widest plane at each isotherm; `section_shape.py`). Increments are per 0.1 s
+over 1.5 -> 2.0 s, from the on-grid 1.5 s write.
+
+| | 1.5 s | 2.0 s | per 0.1 s |
+|---|---|---|---|
+| w@1585 | 7.777 | 7.794 | +0.003 |
+| d@1585 (widest plane) | 2.294 | 2.408 | +0.023 |
+| d/w@1585 | 0.295 | 0.309 | +0.003 |
+| A fus@1585 (current; envelope 14.75) | 13.25 | 14.38 | +0.23 |
+| w@1745 | 4.639 | 4.927 | +0.058 |
+| d@1745 | 1.045 | 1.234 | +0.038 |
+| d/w@1745 | 0.225 | 0.250 | +0.005 |
+| A fus@1745 | 3.80 | 4.50 | +0.14 |
+
+The 1745 K values are noisy write to write: the 1.50208 write gave 4.929 / 1.305 / 0.265 /
+4.58. Use the trend, not a single write.
+
+**THE DEEPEST 1585 K PLANE IS NOT THE WIDEST ONE, and it is still deepening.** The
+per-plane tables at each write give the maximum d@1585 as 2.340 (1.502 s, x = 2.75), 2.497,
+2.593, 2.689, then **2.762 at 2.0 s, x = 5.25**. That is +0.084 per 0.1 s, not decelerating,
+and it sits 4.7 -> 6.35 mm behind the arc. The headline d (2.408) is taken at the widest plane,
+2.85 mm behind the arc. Behind the arc the 1585 K isotherm runs about 10 mm long, to its
+maximum depth. The macrograph's penetration is the deepest point of the final fusion
+boundary, so **for sec. 23.6 penetration must be read as the per-plane maximum (an envelope)**.
+That is currently 2.762, -1.4 % against 2.80, and still rising. d/w at that plane is
+0.382 (w 7.223). The earlier -18 % (sec. 23.6, 1.502 s) used the widest-plane depth and
+understated the depth. The criterion's metrics must be measured on the FINAL (cold) section,
+where width, depth and area are each the envelope. section_shape.py has an envelope for
+A fus only. A depth/width envelope is needed before the criterion is judged.
+
+**Deposit:**
+- **Volume:** 217.0 mm³ against 109.394 x 2.0 = 218.79 mm³ of wire (99.2 %). Over 1.5 -> 2.0 s,
+  53.5 mm³ was added against 54.7 expected; the difference is airborne or owed droplets.
+- **A(x) at 2.0 s, every 0.5 mm from x = -4.75:** 11.20 13.13 14.63 15.62 16.33 16.83 17.17
+  17.24 17.14 16.85 16.60 16.28 15.97 15.63 15.35 15.00 14.73 14.46 14.24 13.74 13.37 12.46
+  11.51 10.25 9.24 8.08 7.28 6.31 5.27 4.27 3.41 2.54 1.82 (the arc is at 11.60).
+- **The pile at x = -1.25 has STABILISED.** It reads 17.24 at both 1.502 and 2.0 s, and every
+  plane from -4.75 to -0.25 is within 0.02 mm². It has neither grown nor spread: it is frozen.
+- **The bead laid since 1.5 s descends from the pile toward A_d.** Planes 0.75 -> 5.25 went from
+  15.85 -> 6.18 to 16.28 -> 13.37, i.e. 1.24 -> 1.01 A_d at the last fully solid planes.
+- **Crown:** 3.078 at the pile, 2.683 at x = 4.75, 2.591 at 5.25 (macrograph 2.76).
+  Files: `results/ou7b-H13enh-prod.{section_shape.t2p0,deposit_area.t1p5-2p0,energy_audit.LATENT-alpha.t2p0}.txt`.
