@@ -133,6 +133,10 @@ interval at 3.0 s -> extend to 3.614 s; still none -> the criterion cannot be ju
 plane, shrunk width / near-peak depth) as the model's d/w; the full envelope gives 0.345-0.355,
 not final.** The headline crown/A above (3.078/17.24) is the frozen pile at x = -1.25, not the
 bead: read them 10 mm behind the arc (2.0 s: 2.973 / 15.63).
+**3.0 s RESULT (2026-12-11 18:00, setup doc sec. 23.10): NO INTERVAL -> null clause step 1
+(extend to 3.614 s).** Final planes x 0.25-8.75; the 1585 K fused-area envelope rises monotonically
+11.57 -> 15.95 (best 3 mm window 5.5 %, rule 2 %), slowing. DIAGNOSTIC only at x = 8.75: w +5.0 %,
+d +13.0 %, d/w 0.406 (+3 %), fused area +58 % (the real problem metric, not d/w). Residual -2.95 %.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

@@ -15,3 +15,8 @@ Inputs: H13 with Ou 2018 enhanced k_liq 304 / mu 105e-3; darcy_A 1.6e11; eta 0.7
 Measurement: w fuse at 1745 K (the 1040 plate solidus), w@1585 K alongside.
 REPORT against run 1's 0.6 s baseline (setup doc sec. 11.3). STOP AND REPORT when it
 finishes. Do NOT launch the long run.
+
+=== STOPPED 2026-12-08 at t = 0.0982 s (user) ===
+Latent-heat corrector hit maxTempCorrector 150 on 4497 of 9823 steps
+(episodes from t = 0.0324 s), 2.78 s/step vs run 1's 0.24; ETA was ~39 h.
+No time directory written beyond 0. Diagnosed in ../ou7b-H13enh-epsdiag.
