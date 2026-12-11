@@ -142,6 +142,12 @@ run (null clause step 2).** Fused-area envelope still rising over final planes (
 depth keeps growing along the track (diagnostic x = 13.25: d +21.4 %, d/w 0.434, fused +65 %). eta 0.67
 sensitivity pair: cloud job 95411 (sec. 23.11, pre-registered), compare at the common 3.6 s write
 (`section_shape.py --protocol --tmax=3.6`).
+**HEAT-SINK AUDIT (2026-12-12, sec. 23.13): AMBIGUOUS by the pre-registered rule; nothing picked.** Pre-arc
+T (5 mm ahead, z -2) rises 37 K, all of it in x < 5 (start-up); flat 337-340 K from x = 8 to 30 while
+AE keeps rising. Preheat calibration (1.41 mm2/100 K at 1585 K) explains 10 % of the +44 %. Domain
+effectively adiabatic (84 J out of 12,228; walls 7 J); heat accumulates in the WAKE, with the 4 mm
+plate's bottom 9 mm behind the arc at 1577 K. Plate is 60 x 30 x 4 mm (0.0562 kg; experiment 20.8x).
+Only a larger-domain run can show whether removing the walls gives a plateau. `tools/heat_sink_audit.py`.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

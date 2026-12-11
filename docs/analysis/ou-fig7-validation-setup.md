@@ -2953,3 +2953,117 @@ x = 25.0).
   in y and longer in x (250 x 150 x 4 mm, Erratum 11). It does not mean Ou's simulated
   320 x 360 x 17 mm. A thicker plate would remove physical through-thickness heating that the
   macrograph contains.
+
+**RESULT (2026-12-12 ~01:45; `tools/heat_sink_audit.py`, `results/ou7b-H13enh-prod.heat_sink_audit.t3p614.txt`).
+VERDICT BY THE RULE: AMBIGUOUS. Reported; no next run is picked.**
+
+**Verification.** The audit imports energy_audit.py's stored-energy and loss terms. Its total
+residual, -362.0 J = **-2.96 %**, reproduces energy_audit at 3.6-3.614 s.
+
+**Domain facts, corrected against the mesh.**
+- The plate is **60 x 30 x 4 mm** (x -20..40, y -15..15), not 56 x 25: 7200 mm³ = **0.0562 kg**.
+  The mesh is 112 x 50 x 32 = 179,200 cells.
+- The experiment's plate (250 x 150 x 4 mm, 1.170 kg) is **20.8x** heavier, not 27x. Ou's
+  simulated plate (320 x 360 x 17 mm, 15.28 kg) is **272x**, not 350x.
+- Input by 3.614 s: 12,227.7 J. The nominal I U eta t is 12,244 J.
+
+**Test 1: pre-arc temperature.** Measured at (x, 0, -2 mm) when the arc was 5 mm short of plane x,
+interpolated from every write in the arc's frame.
+
+| plane x | 0.25 | 2.25 | 5.25 | 8.75 | 13.25 | (30.0) |
+|---|---|---|---|---|---|---|
+| T_pre at z = -2 mm (K) | 301.1 | 318.1 | 333.4 | 337.1 | 337.0 | 339.6 |
+| AE@1585 (mm²) | 11.57 | 13.09 | 14.90 | 15.95 | 16.67 | - |
+
+- The rise from x = 0 to 13 is **37.3 K**. All of it is the start-up transient: x = 0 -> 5.25, the
+  first 0.63 s, as the arc's forward precursor field builds.
+- **From x = 5.25 to 13.25 it is +3.6 K**, while AE grows 14.90 -> 16.67 (+1.77 mm², +12 %).
+- To x = 30 the plate ahead of the arc stays at 337-340 K, with a ~1 K write-to-write ripple.
+- Correlation with AE: r = 0.96 over x = 0.25-13.25, but driven by x < 5. Over x >= 5.25 the
+  r = 0.90 is computed on a 3.6 K range comparable to the ripple, so it is not meaningful.
+- At the other depths: the near-surface z = -0.25 mm rises 118 K, again entirely by x ~ 5. The y-mean
+  of the plate cross-section ahead of the arc rises only 10.7 K.
+
+**Test 2: boundary reach, values at 3.614 s.**
+- **Walls (area-mean / max T):**
+  - farField, plate part (y = +-15): 330.7 / 393.1 K;
+  - plateEnds x-min: 316.3 / 330.3 K;
+  - plateEnds x-max: 300.0 K (unreached);
+  - substrateBottom: 568 K mean, **1578 K max under the trailing pool**, which reflects
+    through-thickness heating of the 4 mm plate.
+- **At the time the arc passed x = 13 (t ~ 1.6 s)** the farField plate part was at 301 K mean and
+  305 K max, so the walls were effectively at ambient then.
+- **Energy out by 3.614 s is 83.9 J of 12,228 J (0.69 %):**
+  - all walls: 7.1 J (substrateBottom 6.3);
+  - interface radiation: 64.0 J;
+  - interface convection: 10.0 J;
+  - inlet/outlet: 2.8 J.
+  - **The domain is effectively adiabatic**: 99.3 % of the input is stored, less the -2.96 %
+    residual.
+  - The ~125 W outlet sink of the OLD mesh no longer exists. MESH_V2 closes the plate ends with
+    a wall.
+- **Plate mass above 310 K:** 22.4 % at 1.0 s, 44.2 % at 2.0 s, 64.5 % at 3.0 s, 75.1 % at
+  3.614 s.
+- **Diffusion length:** sqrt(alpha t) at 3.614 s = **4.4-4.6 mm** (2 sqrt(alpha t) = 8.8-9.1 mm),
+  with alpha = 5.4-5.8e-6 m²/s for H13 solid over 300-1200 K. The domain half-width is 15 mm.
+  The arc starts 15 mm from the x-min end.
+
+**Test 3: ledger at 3.614 s.**
+- In: 12,227.7 J, of which arc 6,287.6 and droplets 5,940.1.
+- Stored:
+  - plate cells ever melted (envelope >= 1585 K, 443 mm³): **2,741.5 J**;
+  - plate never melted (6,757 mm³): **6,550.1 J**;
+  - deposit: 2,485.3 J;
+  - gas: 4.9 J.
+- Out: 83.9 J. Residual -362.0 J (-2.96 %).
+- **The never-melted plate's mass-mean temperature rises steadily:** +52.8 K at 1.0 s,
+  +115.5 K at 2.0 s, +183.7 K at 3.0 s, **+234.4 K at 3.614 s**. That is ~6.5 K per 0.1 s,
+  creeping up to ~9.5. This heat sits mainly in the WAKE (1b below), not ahead of the arc.
+
+**Test 4: preheat calibration at 1585 K and 0.6 s, max-over-x envelope.**
+- smoke5: 8.34 mm². preheat850: 16.09 mm².
+- The user's 1745 K values reproduce exactly (2.25 / 4.46).
+- Calibration: +7.75 mm² per 550 K = **1.41 mm² per 100 K**, or +12.7 % per 100 K geometric.
+- Applied to test 1's +35.9 K (x = 0.25 -> 13.25, z = -2 mm): **+0.51 mm², 10 % of the observed
+  +5.10 mm² (+44 %)**.
+  - Using the near-surface rise (118 K) instead: 1.66 mm², 33 %.
+  - Using the y-mean (10.7 K): 3 %.
+  - Over x = 5.25 -> 13.25: 0.05 mm² predicted against 1.77 observed.
+- **The calibration explains well under half, whatever the depth.**
+- A uniform whole-plate preheat is also a stronger stimulus than a local pre-arc rise, so these
+  fractions are upper bounds.
+
+**Classification under the pre-registered rule.**
+- CONFIRMED needs > 100 K: fails (37 K), and the calibration explains < half.
+- EXCLUDED needs < 30 K AND boundaries at ambient: fails (37 K; farField +31 K mean at the end).
+- -> **AMBIGUOUS. Report and stop; no next run is picked.**
+
+**What the audit can and cannot say.** Facts, not a pick:
+- (i) **The specific mechanism in the hypothesis is not seen.** The metal about to be melted is NOT
+  getting hotter along the track beyond x ~ 5 mm. It holds at 337-340 K from x = 8 to 30 while AE
+  keeps rising.
+- (ii) **The heat is accumulating in the wake, and the wake is not yet in a steady state.**
+  - Diagnostic 1b, in the arc's frame. Between 2.0 and 3.6 s the plate warms:
+    - 9 mm behind the arc at z = -2: +20 K (1610 -> 1630 K);
+    - 9 mm behind at the plate bottom: +75 K (1502 -> 1577 K, now 8 K under the solidus);
+    - 12 mm behind: +96 K;
+    - 9 mm behind at y = 6 mm: +47 K.
+  - The depth envelope is set 6-9 mm behind the arc (sec. 23.12). There the bottom of the 4 mm
+    plate is approaching the solidus against a near-adiabatic substrateBottom (h 8.4).
+  - Through-thickness heating of a 4 mm plate is shared with the experiment (caveat (a)). Lateral
+    walls at +-15 mm are a domain property. They were at ambient when the arc passed x = 13.
+- (iii) **The audit cannot separate the two.** That would need the same run with the lateral and
+  end walls moved out, keeping the 4 mm thickness and the same bottom condition. **Only a
+  larger-domain run can show whether removing the walls produces a plateau. No audit can.**
+- The experiment's bottom condition is not published, as far as sec. 6/Erratum 11 record. That
+  is whether the 1040 plate sat on a backing bar or a table. It is the open physical question, and
+  it is marked as such, not inferred.
+
+**For cloud job 95411 (eta 0.67, same domain).**
+- This audit does not change how its result is read. Sec. 23.9 and sec. 23.11 apply exactly as
+  written.
+- It may well return no interval too. A null result means no verdict, as pre-registered.
+- The eta comparison is still like-for-like as a diagnostic: same domain, same transient,
+  compared at matched planes at the common 3.6 s write.
+- `heat_sink_audit.py` runs on it unchanged (`--U`/`--x0` defaults are 7b's). Its wake and
+  bottom temperatures at lower power show whether the slower heat-up tracks the envelope.
