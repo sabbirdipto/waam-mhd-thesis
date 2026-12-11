@@ -1,0 +1,37 @@
+  case ou7b-cloud-cavC-klam; isotherms 1745, 1585 K; arc x0 -5 mm, U_S 8.3 mm/s
+  macrograph targets (setup doc sec. 17): crown 2.76 +- 0.05 mm, A above 13.43 mm2, A fus 10.08 +- 0.35 mm2, d/w 0.394, dilution 42.9 %
+
+      t   crown      x  A above      x   A fus@1745      x    env   A fus@1585      x    env   w@1745      d    d/w      x d/w med   w@1585      d    d/w      x d/w med
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+   0.10   0.412  -6.75     1.75  -6.25         0.90  -4.25   0.90         1.68  -4.75   1.68    2.306  0.480  0.208  -4.25   0.209    3.426  0.648  0.189  -4.25   0.196
+   0.20   0.538  -2.25     3.47  -2.25         2.43  -3.75   2.43         3.61  -3.75   3.61    4.073  0.722  0.177  -3.75   0.186    4.852  0.951  0.196  -3.75   0.194
+   0.30   0.877  -5.25     5.77  -4.75         3.15  -3.25   3.17         4.88  -3.25   4.88    4.337  1.010  0.233  -2.75   0.229    5.865  1.186  0.202  -3.75   0.202
+   0.40   1.002  -5.25     7.14  -4.25         3.73  -2.25   3.73         5.32  -2.25   5.32    4.823  1.001  0.208  -2.75   0.208    6.257  1.145  0.183  -3.25   0.183
+   0.50   1.294  -5.25     8.76  -4.25         4.02  -1.25   4.02         5.93  -1.75   5.94    5.211  1.043  0.200  -1.75   0.192    6.623  1.222  0.184  -2.25   0.177
+
+  PER PLANE at t = 0.5 s (arc at x = -0.85 mm; planes from the arc start -5 mm to 1 mm ahead of the arc). One plane per row: the ratios are never mixed across planes.
+       x  crown A above A alpha  w@1745  d@1745 Afus@1745  w@1585  d@1585 Afus@1585    d/w dil@1745 dil@1585 Afus env
+  -------------------------------------------------------------------------------------------------------------------
+   -5.25  1.294    7.92    7.95   2.461   0.316      0.59   4.903   0.663      2.67  0.128     7.0%    25.2%     1.49
+   -4.75  1.276    8.71    8.71   3.537   0.380      1.26   5.577   0.787      3.45  0.107    12.7%    28.4%     2.08
+   -4.25  1.192    8.76    8.76   4.104   0.510      1.54   6.131   0.935      4.03  0.124    15.0%    31.5%     2.55
+   -3.75  1.075    8.53    8.54   4.572   0.655      2.13   6.394   1.014      4.45  0.143    20.0%    34.3%     3.28
+   -3.25  0.924    7.97    7.97   4.793   0.753      2.48   6.525   1.067      5.01  0.157    23.7%    38.6%     3.45
+   -2.75  0.836    7.11    7.11   4.962   0.787      2.78   6.586   1.120      5.31  0.159    28.1%    42.8%     3.59
+   -2.25  0.776    6.59    6.59   5.091   0.934      3.29   6.623   1.222      5.66  0.183    33.3%    46.2%     3.75
+   -1.75  0.721    6.05    6.05   5.211   1.043      3.80   6.597   1.290      5.93  0.200    38.6%    49.5%     3.91
+   -1.25  0.684    5.31    5.31   5.205   1.064      4.02   6.447   1.281      5.64  0.204    43.1%    51.5%     4.02
+   -0.75  0.662    4.88    4.88   4.900   1.036      3.77   6.150   1.235      5.26  0.211    43.6%    51.9%     3.77
+   -0.25  0.601    4.05    4.05   4.315   0.945      2.86   5.583   1.126      4.44  0.219    41.4%    52.3%     2.86
+
+  crown    max over y of the plate-connected equivalent metal thickness above z = 0 (mm)
+  A above  area under that profile (mm2); A alpha = sum(alpha V)/dx above z = 0,
+           which also counts airborne droplets (deposit_area.py's A)
+  w, d     width at the top plate layer and max depth at the isotherm, this plane
+  Afus     fused metal area below z = 0 at the isotherm, CURRENT T (mm2)
+  d/w      d@1745 / w@1745, this plane; macrograph 0.394
+  dil      Afus / (A above + Afus), this plane; macrograph 42.9 %
+  env      Afus from the max T over all saved writes up to t (lower bound on the
+           peak: the solver writes no peak-temperature field)
+  headline w@K d d/w x: width, depth and d/w in the plane of the widest fusion at K;
+           d/w med: median d/w over every plane >= 80 % of that width

@@ -14,3 +14,11 @@ cavC        2.0  300    0.5  3.849   1.925 0.96  (1.78)           0.763   0.198 
 cavC        2.0  300    0.6  4.060   2.030 1.02  (1.78)           0.845   0.208  2.042  11.13    2.61       | 7.523  1.767  0.235    | -0.29 %
   (cavC = option C, cloud job 95327: droplets injected at 1725 K, 666.5 W superheat into the K&B cavity; arc, r_b, droplets as smoke5.
    cavity-source-design.md sec. 8.4)
+pinned      2.0  300    0.5  3.488  1.744 0.87  (1.78)           1.000   0.287  1.739  9.73     2.54       | 6.783  1.988  0.293    | (see 0.6)
+pinned      2.0  300    0.6  3.667  1.834 0.92  (1.78)           1.116   0.304  2.214  11.81    3.16       | 7.100  2.127  0.300    | -0.04 %
+klam        2.0  300    0.5  5.211  2.606 1.30  (1.78)           1.043   0.200  1.294  8.76     4.02       | 6.623  1.222  0.184    | -0.93 %
+klam        2.0  300    0.6  5.428  2.714 1.36  (1.78)           1.055   0.194  1.337  9.75     4.01       | 7.086  1.190  0.168    | -1.11 %
+  (pinned = cavC + cavity_anchor_z_m 0 (slab fixed at -1.746 <= z <= 0), cloud 95338; klam = cavC + liquid k 304 -> 30.96,
+   cloud 95339. Offset from the r_b = 2 line d/w = 0.204 + 0.0725(x - 0.94), x = half/r_b, at 1745 K:
+   smoke5 -0.006/-0.000, cavC -0.008/-0.001, preheat850 +0.000 (0.6); pinned +0.088/+0.102 OFF (up); klam -0.030/-0.040 OFF (down).
+   cavity-source-design.md sec. 8.6)

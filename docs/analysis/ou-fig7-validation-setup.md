@@ -2409,3 +2409,19 @@ decides the criterion.
   0.098 s, the pre-stop rate (about -10 J per 0.1 s): NO JUMP.
 - **1.6 s headline at 1585 K:** w 7.781, d 2.308, d/w 0.297, A fus 13.54 mm², crown 3.081;
   A above max 17.24 mm² still at x = -1.25 (pile unchanged).
+
+### 23.7 cavC-pinned / cavC-klam at 0.6 s against sec. 23.6 (2026-12-11)
+
+Full table: `cavity-source-design.md` sec. 8.6.
+- **pinned moves d/w OFF the r_b = 2 line upward**, by +0.10 at 1745 K; at 1585 K, d/w
+  0.300 against cavC's 0.235. Width falls (7.523 -> 7.100 at 1585) and depth rises (1.767 ->
+  2.127). That is the physics change sec. 23.6 asked for. The energy residual is -0.04 %.
+- **klam moves off the line DOWNWARD** (-0.04). It is rejected: shallower at 1585 K
+  (1.190), A fus 6.23, plate peak 2190 K.
+- **The criterion is UNDECIDED:** 0.6 s is not converged. The likely failing metric for
+  pinned is fused area (an illustrative scaling gives +60 %). The next step is a converged
+  pinned run. That needs either the user's confirmation for cloud vCPU-h (about 104 for
+  3.0 s at 0.15 s/step, against about 167 left), or the local machine, which needs the
+  solver rebuilt at ec0d217 (the installed binary is 4a019a1; ec0d217 only adds an optional
+  key).
+

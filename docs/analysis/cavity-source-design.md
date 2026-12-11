@@ -672,3 +672,73 @@ Bundles `ou7b-cloud-cavC-pinned`, `ou7b-cloud-cavC-klam` (`tools/make_cloud_bund
 Submitted 2026-12-11 as **jobs 95338 (pinned) and 95339 (klam)**, 8 x highcore regular, estimate
 20.8 vCPU-h each (measured 0.15 s/step on 95315/95316/95327). To be read at 0.5 and 0.6 s against
 the line d/w = 0.204 + 0.0725 (x - 0.94), x = half-width/r_b: does each move OFF it or slide along it?
+
+### 8.6 Results: cavC-pinned (95338) and cavC-klam (95339), 0.6 s (2026-12-11)
+
+Both runs COMPLETED (21.51 and 21.78 vCPU-h). Each carries exactly its one change, confirmed
+in the log:
+- **pinned:** "slab PINNED: -0.001746 <= z <= 0 m". The cavity delivered 666.50 of 666.50 W
+  at every write, with 52 columns, 208 cells, 100 % metal and closure 2e-13 J at 0.6 s.
+- **klam:** "slab tracks the local plate-connected free surface"; poly_kappa_liquid 30.96.
+
+There are no FATAL errors. Shape: `tools/section_shape.py --levels=1745,1585`
+(`results/ou7b-cloud-cavC-{pinned,klam}.section_shape*.txt`); the rows are in
+`results/ou7b-cloud-sweep.shape_table.txt`.
+
+| case | t | w@1745 | d@1745 | d/w@1745 | x = half/r_b | line | OFFSET | w@1585 | d@1585 | d/w@1585 | A fus@1585 | crown | residual |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| smoke5 | 0.6 | 3.766 | 0.768 | 0.204 | 0.942 | 0.204 | -0.000 | 7.444 | 1.586 | 0.213 | 8.34 | 2.083 | -2.80 % |
+| cavC | 0.5 | 3.849 | 0.763 | 0.198 | 0.962 | 0.206 | -0.008 | 7.121 | 1.687 | 0.237 | 8.44 | 1.679 | -0.23 % |
+| cavC | 0.6 | 4.060 | 0.845 | 0.208 | 1.015 | 0.209 | -0.001 | 7.523 | 1.767 | 0.235 | 9.59 | 2.042 | -0.29 % |
+| **pinned** | 0.5 | 3.488 | 1.000 | **0.287** | 0.872 | 0.199 | **+0.088** | 6.783 | 1.988 | 0.293 | 9.43 | 1.739 | -0.00 % |
+| **pinned** | 0.6 | 3.667 | 1.116 | **0.304** | 0.917 | 0.202 | **+0.102** | 7.100 | 2.127 | **0.300** | 10.17 | 2.214 | **-0.04 %** |
+| klam | 0.5 | 5.211 | 1.043 | 0.200 | 1.303 | 0.230 | -0.030 | 6.623 | 1.222 | 0.184 | 5.93 | 1.294 | -0.93 % |
+| klam | 0.6 | 5.428 | 1.055 | 0.194 | 1.357 | 0.234 | **-0.040** | 7.086 | 1.190 | 0.168 | 6.23 | 1.337 | -1.11 % |
+
+The line is d/w = 0.204 + 0.0725(x - 0.94). The four other r_b = 2 points sit within
+0.008 of it.
+
+**cavC-pinned moves OFF the line, UPWARD: +0.10 in d/w at the SAME x, 12x the r_b = 2
+scatter, at both times.** It is the first change in this project to move depth and width
+in opposite directions at fixed r_b. Against cavC, its only difference:
+- **at 1745 K:** width -9.7 %, depth +32 %;
+- **at 1585 K:** width 7.523 -> 7.100 (-5.6 %), depth 1.767 -> 2.127 (+20 %), d/w 0.235
+  -> 0.300, A fus 9.59 -> 10.17 mm².
+- **Energy:** residual -0.04 %, the best of any run so far. Placing the superheat at fixed
+  depth also removes the cavC loss.
+- **Melting rate** (melt_audit T1585): the 1585 K envelope lays 13.1-13.25 mm² per mm of
+  travel over 0.2-0.5 s, against cavC's 14.2 -> 10.2 (falling) and the macrograph's 10.08.
+  `results/ou7b-cloud-cavC-pinned.melt_audit.T1585.txt`.
+
+So the depth deficit is about WHERE the droplet enthalpy enters, not how much enters.
+Delivering it 1.75 mm under the plate surface, rather than under the deposit's free
+surface (which by 0.6 s sits up to ~2 mm above the plate), deepens the pool and narrows
+it.
+
+**cavC-klam moves OFF the line in the WRONG direction: -0.04, below it.**
+- **At 1745 K:** width +34 %, depth +25 %, so the d/w at 1745 is flat.
+- **At 1585 K:** depth FALLS 1.767 -> 1.190, d/w 0.168, and A fus is 6.23 (-35 %).
+- The plate peaks at 2190 K, against 1819 K in cavC: liquid k 10x lower traps heat at the top.
+- The envelope lays only 6.6-8.1 mm² per mm, and the residual worsens to -1.11 %.
+- Laminar k is not the lever. It makes the pool hotter and shallower, the opposite of the
+  macrograph.
+
+**What 0.6 s does NOT settle.** Neither run is converged. Against the pre-registered
+acceptance criterion (setup doc sec. 23.6), pinned at 0.6 s reads:
+- w 7.100 (0.0 %);
+- d 2.127 (-24 %);
+- d/w 0.300 (-24 %);
+- A fus 10.17 (+0.9 %).
+
+Scaling by r_b 2.0's 0.6 -> 1.502 s growth factors (width 1.0446, depth 1.447, area 1.589)
+would give:
+- w 7.42 (+4.5 %, just over the 4.2 % bar);
+- d 3.08 (+10 %, pass);
+- d/w 0.415 (pass);
+- A fus 16.2 (+60 %, FAIL).
+
+**That projection is ILLUSTRATIVE ONLY.** The factors come from a run without the cavity
+and with a different depth mechanism. The fused area is the metric most at risk: production
+already reads +34 % at 1.6 s, and pinned adds sub-surface heat. Only a converged pinned run
+decides the criterion.
+

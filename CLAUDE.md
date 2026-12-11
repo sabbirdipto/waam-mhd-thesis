@@ -118,6 +118,10 @@ backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
 converged run. Bars: width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
 area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). No r_b passes (width needs r_b >= 2.49, penetration
 <= 2.12, d/w <= 1.43): it needs a physics change that raises d/w. setup doc sec. 23.6.
+**cavC-pinned (cavity slab fixed at -1.746..0 mm) moves d/w OFF the r_b line UPWARD (+0.10 at
+1745 K; 0.300 vs 0.235 at 1585 K, residual -0.04 %) at 0.6 s; cavC-klam (liquid k 30.96) moves it
+DOWN (rejected).** Criterion undecided until a converged pinned run; fused area is the risk.
+cavity-source-design.md sec. 8.6, setup doc sec. 23.7.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
