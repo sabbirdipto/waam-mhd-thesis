@@ -2839,3 +2839,6 @@ confirmation.**
     run.
   - Production's own wall-time profile has later steps no slower than early ones: 2.5-2.6 h per
     0.3 s after the first bin.
+
+**SUBMITTED 2026-12-11 21:40:39 (user confirmed): cloudHPC job 95411**, 8 vCPU highcore, regular, estimate
+125.3 vCPU-h.
