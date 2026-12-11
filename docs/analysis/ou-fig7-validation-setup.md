@@ -2900,3 +2900,56 @@ x = 25.0).
   - This is recorded as an observation. The sec. 23.11 predictions and decision rule stand as
     written. The eta 0.67 run will be read by sec. 23.9 exactly, and a null result there also
     means no verdict.
+
+### 23.13 HEAT-SINK AUDIT of the eta 0.77 production run: DECISION RULE (user, 2026-12-12), written BEFORE any audit number
+
+**The question.**
+- The fused-area envelope at 1585 K never plateaus over the final planes (sec. 23.12), while the
+  deposit envelope AabE settles at ~13.6 mm².
+- Hypothesis: the substrate saturates thermally and preheats itself, so the same arc melts more
+  plate further along the track.
+- The audit is READ-ONLY on the finished run. No new runs; cloud job 95411 is left alone.
+
+**The tests.**
+1. Pre-arc plate temperature against x. At (x, y = 0, z = -2 mm), sampled when the arc was 5 mm
+   short of plane x, tabulated against AE@1585(x).
+2. Boundary reach:
+   - farField / plateEnds temperature, max and area-mean against time;
+   - cumulative energy through each patch;
+   - fraction of the plate mass above 310 K at 1.0, 2.0, 3.0 and 3.614 s;
+   - sqrt(alpha t) at 3.614 s against the domain half-width.
+3. Energy ledger at 3.614 s:
+   - total in;
+   - plate ever melted / never melted (envelope);
+   - deposit;
+   - radiation and convection;
+   - each patch;
+   - residual;
+   - the mean temperature rise of the never-melted plate, with its history.
+4. Preheat calibration: ou7b-cloud-preheat850 against smoke5 at 1585 K and 0.6 s, giving
+   mm² of fused area per 100 K of preheat. Does the self-preheat from test 1 explain the +44 %
+   (x = 0.25 -> 13.25)?
+
+**DECISION RULE (user, verbatim intent).**
+- **Pre-arc temperature rises > 100 K from x = 0 to x = 13, AND correlates with AE(x), AND the preheat
+  calibration accounts for most of the +44 %** -> domain saturation CONFIRMED. The next run is a
+  graded mesh with a substrate large enough to act as a sink (~2.7x cells, ~3.5 days/run). Not eta,
+  not viscosity, not the cavity.
+- **Pre-arc temperature rise < 30 K AND boundaries at ambient** -> domain EXCLUDED. The envelope growth
+  has another cause and the hypothesis is dead.
+- **Anything between, or the calibration explains less than half** -> AMBIGUOUS. Report and stop; do
+  not pick.
+
+**Caveats recorded before any number (they do not change the rule).**
+- (a) A pre-arc temperature that rises along x is not unique to a finite domain.
+  - On a semi-infinite plate the moving-source field also builds toward its quasi-steady
+    (Rosenthal) form after the arc starts.
+  - A 4 mm plate saturates through its thickness in L²/alpha ~ 2.9 s (production PROVENANCE).
+    **The experiment's plate is also 4 mm**, so that part is physical, not a domain artefact.
+  - Test 1 can show that self-preheating occurs. Only test 2 (has the heat reached the
+    near-adiabatic side and end walls?) can attribute it to the DOMAIN.
+  - **No audit can show that removing it would produce a plateau. Only a larger-domain run can.**
+- (b) "A substrate large enough to act as a sink" means the EXPERIMENT's plate: 4 mm thick, wider
+  in y and longer in x (250 x 150 x 4 mm, Erratum 11). It does not mean Ou's simulated
+  320 x 360 x 17 mm. A thicker plate would remove physical through-thickness heating that the
+  macrograph contains.
