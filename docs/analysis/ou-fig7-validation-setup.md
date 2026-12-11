@@ -2817,3 +2817,25 @@ Range on fused area: +20 % to +39 %, central +29 %. It straddles the bar.
 **The eta 0.77 reference.** Production continues locally from 3.0 to 3.614 s (sec. 23.9 null
 clause, step 1). Started 2026-12-11 19:16 with `tools/restart_aligned.sh`, whose new stage C writes
 the off-grid 3.614 s endTime.
+
+**Bundle status (2026-12-11 19:40). Built, verified and uploaded. NOT submitted: waiting for the user's
+confirmation.**
+- **Build:** `make_cloud_bundle.py --commit=ec0d217 --nproc=8 --only=ou7b-cloud-eta0p67`, commit
+  b42a03f.
+- **Inputs:** polyMesh and every 0/ field byte-identical to production's. constant/ differs only in
+  `arc_eta 0.67` and `arc_power_W 1299.791`.
+- **Clean environment:**
+  - compile OK;
+  - 10 steps on 8 ranks with no deaths;
+  - 8 slabs of exactly 22,400 cells;
+  - ldd: 0 unresolved.
+- **Solver startup print:** Hd = 1648.208783 W (production: identical), and power
+  I U eta - Hd = 1299.791217 W.
+- **Last write:** the 3.614 s endTime is off the 0.02 s write grid, so the job's last write is
+  3.6 s. Compare the two runs at 3.6 s; production writes both 3.6 and 3.614.
+- **Cost estimate:** 361,400 steps x 0.155 s/step, from rb1p3/rb3p0's measured 21.4-21.7 vCPU-h per
+  0.6 s, plus a 0.1 h compile = 15.7 h wall = **125.3 vCPU-h**.
+  - Used so far: 132.96 vCPU-h, the sum over all 8 jobs. That leaves 167.0, and 41.7 after this
+    run.
+  - Production's own wall-time profile has later steps no slower than early ones: 2.5-2.6 h per
+    0.3 s after the first bin.
