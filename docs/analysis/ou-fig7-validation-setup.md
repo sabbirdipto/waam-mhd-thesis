@@ -3187,3 +3187,16 @@ the sec. 23.13 caveat).**
     production's files: residual -2.93 % at 2.0 s read correctly; a 17 mm² test threshold trips at
     17.24.
 - **ETA** ~45 h: the 2.0 s checkpoint at ~2026-12-13 03:00, the end at ~2026-12-13 23:00.
+
+### 23.15 Mid-run comparison, 25 mm vs 4 mm (user, 2026-12-12, PRE-REGISTERED before any number was read)
+
+Read-only on the running case. At the latest write:
+1. T at z = -4 mm along the track, especially ~9 mm behind the arc, against the 4 mm run's 1577 K there.
+2. Vertical T profile under the arc and 9 mm behind, z = 0 down to -25 mm.
+3. Side by side with `ou7b-H13enh-rb2-prod` at every shared write (0.1 to 0.8 s): w, d and A fus at
+   1585 K, crown, A above. Report where they separate and by how much.
+
+**Predicted direction:** the 25 mm case is cooler at depth and has a smaller fused area, and the gap
+widens with time. **Confound rule:** if the 25 mm case is LARGER, or the two diverge immediately at
+t = 0.1 s, then something other than thickness changed in the mesh and the comparison is confounded.
+That is reported as such, not interpreted.
