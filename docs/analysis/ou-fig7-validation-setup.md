@@ -3573,3 +3573,15 @@ registered; reported for comparability with the 4 mm/25 mm bracket).
 - **End report:** the 23.16 midpoint (six metrics, fill factor, along-bead range, crown vs crownE);
   the 23.9 plane as a supplementary check.
 - No bar, target or isotherm is adjusted, and eta is not touched.
+
+**LAUNCHED 2026-12-12 15:39:41 (+06): `cases/ou-steel/ou7b-H13enh-rb3-prod`, 6 ranks, binary 4a019a1.**
+- **The 25 mm run stopped cleanly at its 1.0 s write** (stopAt nextWrite, "End", reconstructed
+  0.1-1.0 s; controlDict copy in system/controlDict.before-stop). It is resumable with
+  `restart_aligned.sh`.
+- **Startup print:**
+  - Hd = 1648.208783 W and power I U eta - Hd = 1739.791217 W, both unchanged from production;
+  - `rb=3mm`, `sigma_p=3 mm`, `sigma_j=4.24264 mm`, `L=4 mm`, `eta=0.77`.
+- **Watchers:** live (CHECK_T 2.0, DENSE_AT 2.49) -> `results/ou7b-H13enh-rb3.watch-live.txt`;
+  final -> `.watch-final.txt`.
+- **Stop guard:** `LAG_MAX=2.5`, `results/ou7b-H13enh-rb3.stop-guard.txt`. Rules: A above > 20 at
+  any write; at 2.0 s, residual outside -3.5..-2.5 % or centroid lag > 2.5 mm.
