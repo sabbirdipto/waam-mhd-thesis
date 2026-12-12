@@ -161,6 +161,11 @@ as a null condition, along-bead range always disclosed. `section_shape.py --midp
 the underside bracket): w +9.9 % FAIL, d +15.6 %, A fus +60.6 % FAIL (along bead 11.57-16.67), crown +1.8 %,
 A above -0.5 %, d/w 0.415 +5.2 %; crown != crownE (1.7 %) -> deposit comparison provisional. Section
 location and underside condition are Ou Errata 16-17.
+**eta 0.67 RESULT (cloud 95411, sec. 23.17, 2026-12-12): sec. 23.9 FINDS an interval (x 9.75-18.25, plane 13.75)
+-> decision rule applies: THREE MISS (w 6.781 -4.5 %, d 2.043 -27.0 %, d/w 0.301 -23.6 %; fused area 10.10 +0.2 %,
+crown +7.4 %, deposit -1.1 % pass) -> 'two or more miss: do not proceed to Phase 3'.** Prediction failed: fused area
+fell as budget^2.5 (not ~1) and the shape went shallow (fill factor 0.729 vs macrograph 0.507). eta 0.77 stays our
+value (null on it). Cloud account: 34.5 vCPU-h left.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

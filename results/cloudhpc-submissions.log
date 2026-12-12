@@ -7,3 +7,4 @@
 2026-12-11 04:09:17 id 95338 folder ou7b-cloud-cavC-pinned cpu 8 ram highcore script openFoam-v2506 regular estimate 20.8 vCPU-h
 2026-12-11 04:09:19 id 95339 folder ou7b-cloud-cavC-klam cpu 8 ram highcore script openFoam-v2506 regular estimate 20.8 vCPU-h
 2026-12-11 21:40:39 id 95411 folder ou7b-cloud-eta0p67 cpu 8 ram highcore script openFoam-v2506 regular estimate 125.3 vCPU-h
+2026-12-12 08:15:14 UTC id 95411 COMPLETED cpu_hrs 132.54 (estimate 125.3); account total used 265.5 of 300 vCPU-h, 34.5 left; downloaded 2026-12-12 14:33 to cases/ou-steel/ou7b-cloud-eta0p67

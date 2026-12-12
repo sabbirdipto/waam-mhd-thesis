@@ -3379,3 +3379,74 @@ x = 0.25..13.25:
   same direction before the rule was written.
 - **This is the LOWER END of the underside bracket (sec. 23.14).** The 25 mm run (upper end) will be
   read by the same `--midpoint` rule.
+
+### 23.17 RESULT of sec. 23.11: eta 0.67 (cloud job 95411), measured by sec. 23.9 exactly as written
+
+**Run.** COMPLETED 2026-12-12 08:15 UTC: 132.54 vCPU-h against an estimate of 125.3. The account
+has now used 265.5 of 300 vCPU-h, leaving 34.5.
+- Clean to 3.614 s ("End").
+- 180 writes, 0.02-3.6 s.
+- 140 droplets, the same count as production.
+- Startup Hd 1648.208783 W and power 1299.791217 W.
+- Energy residual -3.22 % at 3.6 s (production -2.96 % at 3.614 s).
+- Compared at the common 3.6 s write: `section_shape.py --midpoint` on both runs prints the
+  sec. 23.9 table and verdict, then the sec. 23.16 block. Files:
+  - `results/ou7b-cloud-eta0p67.midpoint.t3p6.txt`;
+  - `results/ou7b-H13enh-prod.midpoint.t3p6.txt` (its 23.9 table is identical to the committed
+    `protocol.t3p6`);
+  - plane by plane, with fill factor: `results/ou7b-cloud-eta0p67.vs-prod.t3p6.txt`.
+
+**Sec. 23.9 FINDS AN INTERVAL at eta 0.67** (it found none at 0.77, at 3.0, 3.6 or 3.614 s).
+- Final planes x = 0.25-18.25, 6.6 mm behind the arc; at 0.77 they reached only 13.25.
+- Interval x 9.75-18.25 (18 planes): the fused-area envelope varies 1.83 % (rule: <= 2 %).
+- **Measurement plane x = 13.75 mm**, 11.13 mm behind the arc.
+- So the pre-registered decision rule applies.
+
+| metric (1585 K) | predicted (23.11) | measured, x = 13.75 [interval] | macrograph | error | bar | |
+|---|---|---|---|---|---|---|
+| width | 7.04 (-0.8 %) | 6.781 [6.769-6.785] | 7.10 | **-4.5 %** | 4.2 % | **MISS** |
+| penetration | 2.86 (+2.1 %) | 2.043 [2.014-2.057] | 2.80 | **-27.0 %** | 20.4 % | **MISS** |
+| d/w | 0.406 (+3.0 %) | 0.301 [0.297-0.303] | 0.394 | **-23.6 %** | 15.5 % (0.335-0.453) | **MISS** |
+| crown (crownE) | ~2.60 (-5.8 %); note 4: ~2.9 more likely | 2.964 [2.942-3.012] | 2.76 | +7.4 % | 25.7 % | pass |
+| deposit area (AabE) | ~13.0 (-3.2 %) | 13.284 [13.142-13.394] | 13.43 | -1.1 % | 14.7 % | pass |
+| fused area | 13.0 (+29.3 %; range +20..+39) | 10.096 [9.974-10.158] | 10.08 | **+0.2 %** | 25 % | pass |
+
+- Dilution 0.432 (+0.7 %).
+- **Fill factor at the measurement plane is A/(w d) = 0.729** (macrograph 0.507; the prediction
+  held 0.647). A/w² = 0.220.
+- At 1745 K (alongside): w 4.112, d 1.136, A fus 3.39, d/w 0.276.
+
+**DECISION RULE (23.11), applied as written: THREE metrics miss (width, penetration, d/w) -> "two or
+more miss -> do not proceed to Phase 3."** No bar or target was adjusted.
+- eta 0.67 is Ou's value and our sensitivity pair, not adopted. eta 0.77 remains our value, and on
+  it the criterion cannot be judged (null, sec. 23.12).
+
+**Against the predictions (what failed in the prediction).**
+- **The prediction got fused area wrong in the favourable direction and the shape wrong in the
+  unfavourable one.** Fused area fell far more than the melting budget: at the same plane x = 13.25,
+  16.67 -> 10.09 mm² (x 0.605) for a budget ratio of 0.817. That is A ~ budget^n with **n = 2.5**
+  (2.3 measured from the prediction's x = 8.75 basis), against the pre-registered 0.64-1.37.
+- **The shape did not hold.** Depth fell 40 % (3.399 -> 2.042) while width fell only 13 %
+  (7.831 -> 6.776). d/w went 0.434 -> 0.301, and the fill factor ROSE 0.626 -> 0.729, away from the
+  macrograph's 0.507. Fused area lands on target, but as a shallow, full section, not the
+  macrograph's shape.
+- Crown rose (+7.4 %), as verification note 4 expected, against the user's ~2.60. Deposit area is
+  unchanged, as predicted.
+- The sec. 23.11 both-pass window (width >= 6.80) is missed by 0.02 mm (6.781). Penetration and d/w
+  are far outside their bars, so the outcome is not close.
+
+**Supplementary, NOT the pre-registered measure: sec. 23.16 midpoint** (adopted after 23.11 was
+registered; reported for comparability with the 4 mm/25 mm bracket).
+- At x = 10 (all four planes final): w 6.772 (-4.6 %), d 2.017 (-28.0 %), A fus 9.984 (-0.9 %),
+  crownE 2.983 (+8.1 %), AabE 13.38 (-0.4 %), d/w 0.298 (-24.5 %).
+- The same three miss. Along-bead ranges over 37 final planes: A fus 8.22-10.16 and d 1.685-2.057.
+- crown vs crownE +0.9 %; A above = AabE.
+
+**Observations, not interpreted further.**
+1. A plateau exists at eta 0.67 and not at 0.77. At 0.67 the depth is 2.04 mm, half the 4 mm plate,
+   while at 0.77 the 4 mm plate's bottom approaches the solidus in the wake (sec. 23.13). This is
+   consistent with the underside mattering at 0.77 (an inference; the 25 mm run tests it).
+2. **The two-plane deposit alternation of sec. 23.16 is ABSENT at eta 0.67.** In the window,
+   crownE is 2.972-2.997 (0.8 %), against 2.639-2.988 at 0.77, and AabE is 0.3 %. So the
+   alternation depends on the solution (the hotter, deeper 0.77 pool), not on the mesh and droplet
+   placement alone. This refines the 23.16 diagnosis; the four-plane averaging is unaffected.
