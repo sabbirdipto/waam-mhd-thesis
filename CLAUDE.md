@@ -1,3 +1,5 @@
+**START HERE: `docs/analysis/STATUS.md`** (current model, parameters, findings, running/parked runs, open decisions; verified against source files).
+
 # WAAM-MHD thesis
 
 Undergraduate thesis: the effect of magnetic fields on melt-pool flow and
