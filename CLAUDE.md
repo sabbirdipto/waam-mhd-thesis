@@ -107,7 +107,7 @@ is the only melting range it (and ExaCA) knows. 1745 K (1040's solidus) is repor
 the single-material offset, never fitted. Target width stays 7.10 (6.98-7.22) mm at the 0.25 mm
 plane.** setup doc sec. 23.1.
 **r_b correction rule (sec. 7.2) FALSIFIED (2026-12-11): w FALLS with r_b at both isotherms;
-width and depth move opposite ways, so THE r_b FIT IS ON HOLD** until the depth mechanism is
+width and depth move opposite ways, so THE r_b FIT IS ON HOLD** (lifted 2026-12-12: r_b 3.0 fit run, sec. 23.18) until the depth mechanism is
 resolved (cavC-pinned/klam + the converged baseline). Do not fit r_b. Production
 (`ou7b-H13enh-rb2-prod`) was stopped at 1.502 s by a faulty tripwire (Project erratum P1,
 `ou-errata.md`) and restarted to 3.0 s with a 2.0 s checkpoint (sec. 23.4-23.5).
@@ -116,8 +116,9 @@ backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
 **ACCEPTANCE CRITERION (user, 2026-12-11, pre-registered):** validated when the error vs the
 7b macrograph is SMALLER than Ou's own computed section's on EVERY metric, at 1585 K, on a
 converged run. Bars: width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
-area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). No r_b passes (width needs r_b >= 2.49, penetration
-<= 2.12, d/w <= 1.43): it needs a physics change that raises d/w. setup doc sec. 23.6.
+area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). ~~No r_b passes (width needs r_b >= 2.49, penetration
+<= 2.12, d/w <= 1.43)~~ **INVALID (2026-12-12, sec. 23.18): derived from 0.6 s live contours; redone at the
+23.16 midpoint with envelopes, the bars pass for r_b in [2.89, 3.38] (upper ends extrapolated), [2.89, 3.00] in band.**
 **cavC-pinned (cavity slab fixed at -1.746..0 mm) moves d/w OFF the r_b line UPWARD (+0.10 at
 1745 K; 0.300 vs 0.235 at 1585 K, residual -0.04 %) at 0.6 s; cavC-klam (liquid k 30.96) moves it
 DOWN (rejected).** Criterion undecided until a converged pinned run; fused area is the risk.
@@ -166,6 +167,11 @@ location and underside condition are Ou Errata 16-17.
 crown +7.4 %, deposit -1.1 % pass) -> 'two or more miss: do not proceed to Phase 3'.** Prediction failed: fused area
 fell as budget^2.5 (not ~1) and the shape went shallow (fill factor 0.729 vs macrograph 0.507). eta 0.77 stays our
 value (null on it). Cloud account: 34.5 vCPU-h left.
+**r_b FIT RUN (user, PRE-REGISTERED 2026-12-12, sec. 23.18): r_b = 3.0 mm (secant 2.968, band edge), eta 0.77 FIXED.**
+`cases/ou-steel/ou7b-H13enh-rb3-prod`; --rb takes METRES (0.003). Prediction w 7.077 / d 2.584 / A 12.15 / d/w 0.365,
+fill factor 0.664 (macrograph 0.507). PRINCIPAL RISK, tested on eta: 0.6 s ratios understate the 3.6 s depth/area
+response (log amplification 2.6 / 2.0); r_b transferred the same way gives d -36 %, d/w -35 % (two misses).
+The 25 mm run is STOPPED (sensitivity, after validation; resumable).
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

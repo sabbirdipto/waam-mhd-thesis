@@ -3450,3 +3450,126 @@ registered; reported for comparability with the 4 mm/25 mm bracket).
    crownE is 2.972-2.997 (0.8 %), against 2.639-2.988 at 0.77, and AabE is 0.3 %. So the
    alternation depends on the solution (the hotter, deeper 0.77 pool), not on the mesh and droplet
    placement alone. This refines the 23.16 diagnosis; the four-plane averaging is unaffected.
+
+### 23.18 r_b FIT on 7b: r_b = 3.0 mm, eta 0.77 FIXED (user, PRE-REGISTERED 2026-12-12, before the build)
+
+**1. CORRECTION OF THE RECORD: "No r_b passes" (sec. 23.6) is INVALID.**
+- It was derived 2026-12-11 from 0.6 s live-contour readings at the widest plane, scaled by r_b
+  2.0's 0.6 -> 1.502 s growth factors.
+- Three measurement corrections have landed since, and each changed the errors materially:
+  - envelopes, not live contours (23.9);
+  - one consistent plane, not two (23.12);
+  - the fixed midpoint (23.16).
+- At the midpoint with envelopes the width error is +9.9 % (the old basis said w needs r_b >= 2.49
+  with d/w at -25 %). Width now needs r_b to go UP, and d/w at r_b 2.0 is 0.415 (+5.2 %), passing.
+- **Redone independently** from the 23.16 midpoint values at r_b 2.0, 3.614 s:
+  - basis: w 7.801, d 3.237, A 16.185, d/w 0.4149;
+  - the 0.6 s sweep ratios r_b 3.0 / 2.0 at 1585 K (`results/ou7b-cloud-sweep.shape_table.txt`):
+    w 6.753/7.444 = 0.9072, d 1.266/1.586 = 0.7982, A 6.26/8.34 = 0.7506;
+  - linear in r_b on [2, 3], linear extrapolation beyond 3.0 (marked *).
+
+  | metric | passes for r_b in | user |
+  |---|---|---|
+  | width (4.2 %) | [2.557, 3.380*] | [2.56, 3.38] |
+  | fused area (25 %) | >= 2.889 | >= 2.89 |
+  | penetration (20.4 %) | <= 3.544* | <= 3.54 |
+  | d/w (15.5 %) | <= 3.548* | <= ~3.6 |
+  | **combined** | **[2.889, 3.380*]** | [2.89, 3.38] |
+  | **within the pre-registered [1, 3]** | **[2.889, 3.000]** | [2.89, 3.00] |
+
+  - The user's arithmetic holds. Every upper limit is an extrapolation past the swept 3.0 mm.
+  - My earlier depth ratio from rounded d/w (0.8007) is superseded by the sweep's own depths
+    (0.7982, the user's).
+
+**2. Mechanism (recorded as stated by the user; tested only in DIRECTION).**
+- Total power is fixed and only its distribution changes:
+  Jh(r) = P/(2 pi r_b²) exp(-r²/(2 r_b²)) with P = 1739.79 W. This is the form in
+  `updateArcSource.H:82`.
+- Peak flux: 69.2 MW/m² at r_b 2.0 and 30.8 MW/m² at 3.0, 2.25x lower (verified).
+- **Narrower, not wider.** The pool is convection-dominated (Pe ~ 200). The user's mechanism: width
+  is set mainly by Marangoni spreading, driven by the surface temperature gradient. A flatter
+  source gives a weaker gradient, weaker outward flow and a narrower pool. Depth falls because
+  less flux is concentrated under the arc.
+  - This is why 7.2's conduction-based rule was falsified (23.3).
+  - The sweep confirms the direction only: w, d and A all fall from 2.0 to 3.0. Surface
+    gradients and Marangoni velocities have not been compared between r_b runs, so the mechanism
+    is a hypothesis consistent with the data, not a measured result.
+- **Addition:** r_b is not only the heat radius. By the one-column-radius decision (2026-12-07),
+  sigma_p = r_b and sigma_j = sqrt(2) r_b. At 3.0 mm the peak ARC PRESSURE also falls 2.25x (its
+  integral mu0 I²/4 is fixed), and the Lorentz current spreads. Less surface depression is a second
+  route to a shallower pool. The sweep cannot separate the two.
+- **Why one value can fix three metrics:** the needed and available ratios at r_b 3.0
+  (0.6 s sweep) are:
+  - width: needed 0.9101, available 0.9072;
+  - depth: needed 0.8650, available 0.7982;
+  - fused area: needed 0.6228, available 0.7506.
+
+  The smallest error falls slowest and the largest fastest.
+- At 0.5 mm cells, r_b 3.0 is 6 cells against 4, so the peak is better resolved (CLAUDE.md Mesh
+  section).
+
+**3. The fit is by the pre-registered secant (7.2 fallback), targeting width 7.10:**
+  r = 2.0 + (7.10 - 7.801)(3.0 - 2.0)/(7.077 - 7.801) = **2.968 mm**, rounded to the band edge
+  **3.0 mm**, a point the sweep already sampled.
+- Recorded precisely: the second secant point (7.077) is NOT a measured 3.614 s value. It is r_b
+  2.0's midpoint width x the 0.6 s ratio 0.9072. With a linear ratio model the secant is identical
+  to the interpolation above, so it is not an independent confirmation.
+- 2.968 also lies inside the pre-registered band, so no falsification clause (7.2, condition 2)
+  is triggered.
+
+**4. PREDICTION (user), arithmetic verified:**
+
+| | projected | macrograph | error | bar |
+|---|---|---|---|---|
+| width | 7.077 | 7.10 | -0.3 % | 4.2 % |
+| penetration | 2.584 | 2.80 | -7.7 % | 20.4 % |
+| fused area | 12.15 | 10.08 | +20.5 % (user +20.6, from 16.19) | 25 % |
+| d/w | 0.365 | 0.394 | -7.4 % | 15.5 % |
+| crown, deposit | ~unchanged (set by the wire feed) | | | |
+
+- **The fill factor rises, 0.641 -> 0.664, against the macrograph's 0.507.** A pass would again be
+  compensating errors, and is reported with the fill factor beside it.
+- **PRINCIPAL RISK (user):** 0.6 s live-headline ratios are applied to 3.614 s midpoint envelopes.
+  That assumes the r_b response is independent of time and of the measurement convention, an
+  assumption that has failed repeatedly this week.
+- **That assumption was TESTED today on the one parameter where both ends exist: eta** (23.17;
+  production vs 95411, ratio 0.67/0.77):
+
+  | | 0.6 s live headline | 3.6 s midpoint envelope | amplification ln(r3.6)/ln(r0.6) |
+  |---|---|---|---|
+  | width | 0.8775 | 0.8681 | 1.08 |
+  | depth | 0.8342 | 0.6231 | **2.61** |
+  | fused area | 0.7818 | 0.6169 | **1.96** |
+
+  - Width transfers. Depth and area do NOT: their 3.6 s response is 2-2.6x stronger in log terms.
+  - **If r_b amplifies the same way** (an assumption: eta removes power while r_b redistributes it),
+    the projection becomes:
+    - w 7.020 (-1.1 %);
+    - **d 1.798 (-35.8 %, FAIL)**;
+    - A 9.22 (-8.6 %);
+    - **d/w 0.256 (-35.1 %, FAIL)**;
+    - fill factor 0.730.
+
+    That is the eta-0.67 failure pattern: two misses -> do not proceed to Phase 3.
+  - Recorded as an ALTERNATIVE projection, not a replacement for the user's. The run decides
+    between them.
+- eta stays 0.77: a fixed, measured input (Haelsig band, decided 2026-12-06), not a parameter.
+  r_b is the one free parameter and the only thing being fitted.
+
+**5. The 25 mm run is STOPPED** at its next write (stopAt nextWrite; state preserved, resumable via
+`tools/restart_aligned.sh`).
+- **Why:** 4 mm is the experiment's geometry (250 x 150 x 4 mm), and the underside condition is
+  unpublished (Erratum 17). Ou used h = 8.4 on his own plate.
+- So 25 mm is a SENSITIVITY, not the baseline, and belongs after validation. Sec. 23.15's 0.8 s
+  comparison stands as recorded.
+
+**6. The run.** `cases/ou-steel/ou7b-H13enh-rb3-prod`:
+- production's inputs exactly, except arc_rb_m 0.003, sigma_p_m 0.003 and sigma_j_m 0.00424264;
+- eta 0.77, H13enh, darcy_A 1.6e11, 4 mm plate, endTime 3.614, adjustableRunTime.
+- 2.0 s checkpoint stop rules:
+  - residual outside -2.5..-3.5 %;
+  - any plane's A above > 20 mm²;
+  - deposit centroid lag > 2.5 mm.
+- **End report:** the 23.16 midpoint (six metrics, fill factor, along-bead range, crown vs crownE);
+  the 23.9 plane as a supplementary check.
+- No bar, target or isotherm is adjusted, and eta is not touched.
