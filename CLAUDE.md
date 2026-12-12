@@ -154,6 +154,13 @@ z graded -25..-6 (`make_waam_case.py --plate 25 --zfine 6`), 257,600 cells, subs
 GATE 1 plateau (sec. 23.9), GATE 2 underside within a few K of 300 K: report both FIRST. Ou's underside
 condition is UNPUBLISHED (confirmed: Ou 2018 sec. 3 names only a 'workbench'). `tools/stop_guard.sh` enforces
 the 2.0 s stop rules.
+**PLANE RULE REPLACED (user, PRE-REGISTERED 2026-12-12, setup doc sec. 23.16): the measurement plane is the
+fixed bead MIDPOINT x = +10 mm** (30 mm track from -5 mm in 7a/7b/7c), envelopes averaged over x = 9.25-10.75
+(the deposit metrics carry a mesh-locked two-plane alternation in the deposited MASS itself), time rule kept
+as a null condition, along-bead range always disclosed. `section_shape.py --midpoint`. 4 mm run (LOWER end of
+the underside bracket): w +9.9 % FAIL, d +15.6 %, A fus +60.6 % FAIL (along bead 11.57-16.67), crown +1.8 %,
+A above -0.5 %, d/w 0.415 +5.2 %; crown != crownE (1.7 %) -> deposit comparison provisional. Section
+location and underside condition are Ou Errata 16-17.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

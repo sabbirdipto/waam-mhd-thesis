@@ -27,6 +27,8 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 13 | 2021 | Table 1, Assumption 2 | droplet r_d 0.3 mm / 4.5 m/s are SPRAY-regime values applied at a globular current, per Ou's own cited K&B (globular 200-250 A, spray > 250 A) | inherit nothing from Ou 2021's droplets; K&B radius/velocity kept (0.873 mm, 0.575 m/s) |
 | 14 | 2018 | App. A, Eq. A4 | h_e = h_c - x + a stated unconditionally; omits K&B's floor (cavity depth 0 when x > h_c, so h_e = a) | h_e = a at our condition (x >> h_c); incomplete, not wrong |
 | 15 | 2018 | App. A, Eqs. A7-A10 | A10 is not its cited source's Eq. [1] (factor ~2 in h_c); A7 p = rho*g*h_c conflicts with A8's 1/2 | no effect here (x >> h_c either way); recorded |
+| 16 | 2018 (and 2021 Fig. 6) | Sec. 3, Figs. 6-8 | the section location is never stated, for the macrographs or the computed sections; Ou 2021 Fig. 6 cuts its simulated [15] deposit at the arc's own position after 2.3 s, at 4.3 mm/s, which is none of Ou 2018's speeds | fixed geometric midpoint x = +10 mm (setup doc sec. 23.16); the location is an unresolved comparison uncertainty |
+| 17 | 2018 | Sec. 3, Sec. 2.4 | the experiment's underside/support condition is never stated (only a 'workbench'); the boundary conditions cover the top surface and symmetry plane only | bracketed: 4 mm near-adiabatic (h 8.4) vs 25 mm plate (setup doc secs. 23.13-23.14) |
 
 ---
 
@@ -296,6 +298,41 @@ Neither form reproduces K&B's own Table IV h_eff from its Table I constants (row
 **What we do.** Nothing changes at 7b: s >> h under either form, so h_e = a (Erratum 14).
 It would matter for any condition where the cavity stays open. The user's own working
 (h 0.27 mm, s 15.9 mm) used Ou's A10/A12 form.
+
+---
+
+## 16. The section location is never stated (Ou 2018 Figs. 6-8; Ou 2021 Fig. 6)
+
+**Statement (checked against the PDFs with pdftotext, 2026-12-12).**
+- Ou 2018 sec. 3 describes grinding, polishing and etching the samples. Neither it nor the
+  captions of Figs. 6-8 say where along the 120 mm tracks the macrographs were cut, or where the
+  computed sections were taken.
+- Ou 2018's only "mid-length" is Fig. 9's temperature monitor in the simulation.
+- Ou 2021 Fig. 6 re-simulates "H13 Steel single-track deposit [15]", where [15] = Ou 2018. It takes
+  "the simulation cross-section ... after 2.3 s of deposition. At travel speed 4.3 mm/s, the
+  x-location is 9.89 mm from the starting position" (4.3 x 2.3 = 9.89: the arc's own position).
+  4.3 mm/s is none of Ou 2018's travel speeds (5, 8.3, 11.7; its Fig. 6 is 11.7).
+- Ou 2021 Fig. 7 (Ti) does state "mid-length of the track".
+
+**Consequence.** Where along the bead a model section should be compared with Fig. 7 is not
+specified. Our 4 mm run's 1585 K fused area varies 11.57-16.67 mm² along the final planes
+(+44 %), so the location is an unresolved comparison uncertainty of that size.
+
+**What we do.** A fixed geometric midpoint, x = +10 mm, the same for all three Fig. 7 conditions,
+pre-registered before use (setup doc sec. 23.16). The along-bead range is always quoted with it.
+
+---
+
+## 17. The experiment's underside condition is never stated (Ou 2018 sec. 3)
+
+**Statement (PDFs re-read 2026-12-12; setup doc sec. 23.14).**
+- Ou 2018 sec. 3 gives the substrate (250 x 150 x 4 mm AISI 1040) and a robot "combined with control
+  box, workbench and wire feed system". It says nothing about clamping, backing or contact.
+- Sec. 2.4's boundary conditions cover the top surface and the symmetry plane only.
+- Ou 2021's h = 8.4 W/m²K applies to its simulated plate, not to the coupon.
+
+**What we do.** Bracket it: 4 mm near-adiabatic (h 8.4, the lower end) against a 25 mm plate (the
+upper end), setup doc secs. 23.13-23.14.
 
 ---
 

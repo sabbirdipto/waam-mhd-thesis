@@ -3340,3 +3340,42 @@ old rule's convergence test):
 
 Tool: `tools/section_shape.py --midpoint[=10]` prints (1) first, unchanged, then the window,
 time-rule check, six metrics, spreads, (2) and (3).
+
+**APPLIED to the finished 4 mm run** (`ou7b-H13enh-rb2-prod`, eta 0.77, 3.614 s;
+`section_shape.py --midpoint`, `results/ou7b-H13enh-prod.midpoint.t3p614.txt`). Its `--protocol`
+output is byte-identical to `results/ou7b-H13enh-prod.protocol.t3p614.txt`.
+- Window 9.25-10.75 (mean centre 10.000), 15.00 mm behind the arc.
+- **Time rule: all four planes FINAL** (growth 0.00 %).
+
+At 1585 K: window mean [within-window range]; along-bead range over the 27 final planes
+x = 0.25..13.25:
+
+| metric | value | window range | along bead | macrograph | error | Ou's bar | |
+|---|---|---|---|---|---|---|---|
+| width mm | 7.801 | 7.799-7.804 (0.1 %) | 7.662-7.831 | 7.10 | **+9.9 %** | 4.2 % | FAIL |
+| penetration mm | 3.237 | 3.196-3.276 (2.5 %) | 2.105-3.399 | 2.80 | **+15.6 %** | 20.4 % | pass |
+| fused area mm² | 16.19 | 16.06-16.31 (1.6 %) | **11.57-16.67** | 10.08 | **+60.6 %** | 25 % | FAIL |
+| crown mm (crownE) | 2.810 | 2.639-2.988 (12.5 %) | 2.625-3.068 | 2.76 | +1.8 % | 25.7 % | pass (provisional) |
+| deposit area mm² (AabE) | 13.37 | 13.00-13.74 (5.5 %) | 12.93-16.61 | 13.43 | -0.5 % | 14.7 % | pass (provisional) |
+| d/w | 0.415 | 0.410-0.420 (2.4 %) | 0.275-0.434 | 0.394 | **+5.2 %** | 15.5 % | pass |
+
+- Dilution 0.548 (+27.7 %; no bar).
+- At 1745 K (alongside): w 4.875, d 1.171, A fus 4.22, d/w 0.240.
+- **The user's interpolation is confirmed except d/w**: +5.2 % against 2.80/7.10 = 0.3944, or
+  +5.3 % against the rounded 0.394, not +5.6 %. Depth is +15.6 %, not +15.7 %.
+- **Crown vs crownE: they differ.** Live crown is 2.762, crownE 2.810 (+1.7 %), and per plane
+  0.6-2.7 %. A above equals AabE (+0.01 %). The crest has fallen slightly since its peak while the
+  area has not changed. **By the rule as written, the deposit comparison is PROVISIONAL.**
+  - The rule sets no tolerance for "differ". 1.7 % is far inside the crown bar, and crown passes
+    either way (+0.1 % live, +1.8 % envelope). A tolerance is the user's to set and has not been
+    chosen here.
+- **4 of 6 metrics are inside Ou's bars; width and fused area are not.** The 4 mm run does NOT meet
+  the acceptance criterion at the midpoint.
+- **The midpoint is a MORE FAVOURABLE location than the last final plane (x = 13.25).** At that
+  plane, depth is +21.4 % and d/w 0.434 = +10.1 % (+10.2 % vs 0.394), fused area +65.4 % and width
+  +10.3 %. At the midpoint: +15.6 %, +5.2 %, +60.6 % and +9.9 %. **The location was NOT chosen for
+  that reason.** It is the geometric midpoint of a 30 mm track, fixed before this table was
+  computed, and it is identical for 7a, 7b and 7c. The user's own interpolation already showed the
+  same direction before the rule was written.
+- **This is the LOWER END of the underside bracket (sec. 23.14).** The 25 mm run (upper end) will be
+  read by the same `--midpoint` rule.

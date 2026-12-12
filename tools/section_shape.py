@@ -22,6 +22,18 @@ at the last write processed (or at --table=t). The default output is unchanged.
              its min-max over the interval is its uncertainty.
   null       no interval -> say so and print the envelope-vs-x curve; choose no plane.
 
+--midpoint[=X] (REPLACEMENT plane rule, setup doc sec. 23.16, user 2026-12-12; implies --protocol,
+whose envelope-vs-x table it prints first, unchanged). Default X = +10 mm, the midpoint of the
+30 mm bead (arc x0 -5 mm -> +25 mm in all three Fig. 7 conditions), fixed by geometry before
+any result. Every metric is the envelope averaged over the four planes within 1 mm of X
+(9.25, 9.75, 10.25, 10.75 for X = 10), with its within-window min-max.
+  time rule  kept, as a null condition: every window plane must be FINAL (depth envelope
+             growth < 1 % over the last 0.3 s). If one is not, the measurement is INVALID:
+             no value is reported and no other plane is substituted.
+  disclosure the along-bead range of every metric over all final planes x >= 0 (the
+             measurement uncertainty), and crown vs crownE in the window (they differ ->
+             the bead has not stabilised there and the deposit comparison is provisional).
+
 WHY (user, 2026-12-10). Width and penetration are single extreme points, and
 both grow while the pool is still heating. The shape ratios depth/width and
 dilution are independent of overall pool size, so they separate "the run is
@@ -79,7 +91,9 @@ else:
     i1, i2 = pw.case_isotherms(case)
     LV = [i1 or 1745.0] + ([i2] if i2 else [1585.0])
 L1 = LV[0]
-PROTO = any(a == "--protocol" or a.startswith("--protocol=") for a in _argv)
+MIDPT = any(a == "--midpoint" or a.startswith("--midpoint=") for a in _argv)
+PROTO = MIDPT or any(a == "--protocol" or a.startswith("--protocol=") for a in _argv)
+MID_X = float(flags.get("midpoint", "10"))
 GATE = float(flags.get("protocol", "1585"))
 if PROTO:
     if GATE not in LV:
@@ -389,5 +403,75 @@ def protocol():
                   f"   error {100*(m[k]/tg[k]-1):+6.1f} %")
 
 
+# ------------------------------------------------------------------ --midpoint
+# Ou's own computed-section errors (setup doc sec. 23.6): the acceptance bars, in %.
+BARS = dict(w=4.2, d=20.4, crown=25.7, above=14.7, A=25.0, dw=15.5)
+
+
+def midpoint():
+    t, rows, env = hist[-1]; tname = last[1].name
+    ax = (x0 + us * t) * 1e3
+    G = GATE
+    others = [l for l in LV if l != G]
+    cenv = {x: max(h[1][x]["crown"] for h in hist) for x in xs}
+    aenv = {x: max(h[1][x]["above"] for h in hist) for x in xs}
+    prev = [h for h in hist if h[0] <= t - 0.3 + 1e-9]
+    p_env = prev[-1][2] if prev else None
+    final = {}
+    for x in xs:
+        dn = env[x][f"d{G:g}"]
+        final[x] = bool(p_env is not None and dn > 0 and (dn - p_env[x][f"d{G:g}"]) / dn < 0.01)
+    win = [x for x in xs if abs(rows[x]["x"] - MID_X) < 1.0 - 1e-6]
+    print(f"\n  ===== MIDPOINT RULE (setup doc sec. 23.16) at t = {tname} s, arc x = {ax:.2f} mm: "
+          f"x = {MID_X:g} mm, {ax - MID_X:.2f} mm behind the arc =====")
+    print("  window planes: " + ", ".join(f"{rows[x]['x']:.2f}" for x in win)
+          + f"  (mean centre {sum(rows[x]['x'] for x in win)/max(len(win), 1):.3f})")
+    if len(win) != 4:
+        print(f"  WINDOW ERROR: {len(win)} planes within 1 mm of x = {MID_X:g} (expected 4); no value reported.")
+        return
+    bad = [rows[x]["x"] for x in win if not final[x]]
+    if bad:
+        print("  MEASUREMENT INVALID (time rule): plane(s) " + ", ".join(f"{b:.2f}" for b in bad)
+              + " not final. No value is reported and no other plane is substituted.")
+        return
+    print("  time rule: all four window planes FINAL")
+
+    def m(x, l):
+        e = env[x]
+        w, dd, a = e[f"w{l:g}"], e[f"d{l:g}"], e[f"A{l:g}"]
+        return dict(w=w, d=dd, A=a, crown=cenv[x], above=aenv[x], crownL=rows[x]["crown"],
+                    aboveL=rows[x]["above"], dw=dd / w if w > 0 else float("nan"),
+                    dil=a / (aenv[x] + a) if aenv[x] + a > 0 else float("nan"))
+    tg = dict(w=TGT["width"][0], d=TGT["depth"][0], A=TGT["below"][0], crown=TGT["crown"][0],
+              above=TGT["above"][0], dw=TGT["dw"], dil=TGT["dil"])
+    fin = [x for x in xs if final[x] and rows[x]["x"] >= 0.0]
+    for l in [G] + others:
+        ms = [m(x, l) for x in win]
+        mf = [(rows[x]["x"], m(x, l)) for x in fin]
+        print(f"  at {l:g} K{' (GATE = FIT ISOTHERM, sec. 23.1)' if l == G else ' (alongside, never fitted)'}:"
+              f"  window mean, within-window range; along-bead range over the {len(fin)} final planes "
+              f"x >= 0 ({fin and rows[fin[0]]['x']:.2f} .. {fin and rows[fin[-1]]['x']:.2f})")
+        for k, lab in (("w", "width mm"), ("d", "penetration mm"), ("A", "fused area mm2"),
+                       ("crown", "crown mm (E)"), ("above", "deposit area mm2 (E)"), ("dw", "d/w"),
+                       ("dil", "dilution")):
+            v = [q[k] for q in ms]; mean = sum(v) / 4
+            lo = min(mf, key=lambda p: p[1][k]); hi = max(mf, key=lambda p: p[1][k])
+            err = 100 * (mean / tg[k] - 1)
+            bar = BARS.get(k)
+            verdict = (f"  bar {bar:4.1f} % {'PASS' if abs(err) < bar else 'FAIL'}" if bar is not None and l == G else "")
+            print(f"    {lab:21s} {mean:8.3f}  [{min(v):.3f} .. {max(v):.3f}, {100*(max(v)-min(v))/mean:4.1f} %]"
+                  f"  along bead {lo[1][k]:.3f} (x {lo[0]:.2f}) .. {hi[1][k]:.3f} (x {hi[0]:.2f})"
+                  f"   macrograph {tg[k]:.3f}  error {err:+6.1f} %{verdict}")
+    ms = [m(x, G) for x in win]
+    cL, cE = sum(q["crownL"] for q in ms) / 4, sum(q["crown"] for q in ms) / 4
+    aL, aE = sum(q["aboveL"] for q in ms) / 4, sum(q["above"] for q in ms) / 4
+    print(f"  crown vs crownE in the window: live {cL:.3f} vs envelope {cE:.3f} mm ({100*(cE/cL-1):+.2f} %); "
+          f"per plane " + ", ".join(f"{q['crownL']:.3f}/{q['crown']:.3f}" for q in ms))
+    print(f"  A above vs AabE in the window: live {aL:.2f} vs envelope {aE:.2f} mm2 ({100*(aE/aL-1):+.2f} %)")
+    print("  (bars: Ou's own computed-section errors, sec. 23.6; PASS = |error| < bar. Dilution has no bar.)")
+
+
 if PROTO and hist:
     protocol()
+if MIDPT and hist:
+    midpoint()
