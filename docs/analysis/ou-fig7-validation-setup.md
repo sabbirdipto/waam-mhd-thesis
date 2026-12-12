@@ -3238,3 +3238,105 @@ In the pre-registered direction; NOT confounded.**
   - -10 and below: 300.
   - The +10 K front is at ~-7.5 to -8 mm. The bottom layer (z = -22.74) is 300.0 K everywhere.
   - In the 4 mm case the same heat is held in the plate: 669 / 662 K at its bottom cell.
+
+### 23.16 REPLACEMENT plane rule: the fixed geometric midpoint (user, PRE-REGISTERED 2026-12-12)
+
+**Why sec. 23.9's plane rule is replaced.** It returned NO INTERVAL twice: at 3.0 s (best 3 mm
+window 5.5 %) and at 3.614 s (2.7 %). Precisely, the reason is not "no plateau was found" but
+**"no plateau exists"**:
+- The 1585 K fused-area envelope rises monotonically across every final plane, 11.57 -> 16.67 mm².
+- The heat-sink audit (23.13) showed this is not pre-arc preheating: the metal 5 mm ahead is flat
+  at 337-340 K from x = 8.
+- Nor is it lateral domain saturation: 84 J of 12,228 leave through all boundaries.
+
+**The rule.** The measurement plane is the bead midpoint, **x = +10 mm**, for all three conditions.
+Arc x0 = -5 mm. The generator fixes the TRACK (30 mm), not the time: `END_TIME = round(0.030/U_S, 3)`
+and `ARC_X0 = -0.005` (MESH_V2). Production has endTime 3.614 and arc_x0_m -0.005. The arithmetic
+is verified:
+
+| | U_S (mm/s) | endTime (s) | track (mm) | arc ends | midpoint |
+|---|---|---|---|---|---|
+| 7a | 5.0 | 6.000 | 30.000 | +25.000 | +10.000 |
+| 7b | 8.3 | 3.614 | 29.996 | +24.996 | +9.998 |
+| 7c | 11.7 | 2.564 | 29.999 | +24.999 | +9.999 |
+
+The midpoints differ by at most 0.002 mm, far inside one 0.5 mm plane, so the four-plane window is
+the same in all three conditions.
+
+**Justification.**
+- A macrograph is a fixed geometric location. Ou sectioned the coupon somewhere in the bead and did
+  not search for a converged region.
+- The plateau rule assumed a steady state exists. If the fusion zone genuinely varies along a real
+  bead, that rule demanded of the model something the experiment does not have either.
+- **Ou never states where he sectioned** (verified, pdftotext, 2026-12-12). Ou 2018 sec. 3 and the
+  Figs. 6-8 captions give no section position for the macrographs or the computed sections. This
+  is an unresolved comparison uncertainty, entered as Erratum 16 (`ou-errata.md`) alongside the
+  unpublished underside condition (Erratum 17).
+  - Ou 2018 Fig. 9 monitors temperature "at the mid-height and mid-length of the deposit" of the
+    SIMULATION, not of a section.
+  - Ou 2021 Fig. 6 re-simulates "H13 Steel single-track deposit [15]", where [15] = Ou 2018. It
+    takes "the simulation cross-section ... after 2.3 s of deposition. At travel speed 4.3 mm/s,
+    the x-location is 9.89 mm from the starting position", i.e. at the arc's own position at that
+    moment.
+  - 4.3 mm/s is none of Ou 2018's speeds (5-11.7; its Fig. 6 is 11.7). That is recorded with
+    Erratum 16 and not pursued.
+- **The rule is geometric and independent of any result, so applying it retroactively to the
+  finished 4 mm run is not gameable.** The plane was fixed by the bead's length before any number
+  at it was read, and it would be the same plane whatever the run had produced.
+
+**Kept.**
+- **Time rule, as a null condition.** The plane is valid only if its 1585 K depth envelope grew
+  < 1 % over the last 0.3 s. If x = 10 is not final, the measurement is INVALID and is reported as
+  such; no other plane is substituted.
+- **Envelopes.** Every criterion number is the cell-wise max over all writes.
+- **Isotherms.** 1585 K is the fit isotherm; 1745 K is reported alongside, never fitted.
+
+**Time-rule margin, 7b and 7a (and 7c).**
+- **7b (verified on production).** Depth envelopes are final from 11.75 mm behind the arc. x = 13.25
+  grew 0.62 % and x = 13.75 (11.25 behind) grew 1.89 %. The depth peak passes 6.4-9.2 mm behind
+  (PEAK PASSAGE table). x = 10 sits 15 mm behind at 3.614 s, and all four window planes grew 0.00 %.
+- **7a CANNOT be verified now: no 7a run exists.** Scaling 7b's 11.75 mm three ways:
+  - same distance behind (thick-plate Rosenthal tail, length independent of v): 11.75 mm, passes;
+  - same delay after arc passage (1.42 s): 7.1 mm at 5 mm/s, passes;
+  - heat input per length (thin-plate tail ~ 1/v; the 4 mm plate's bottom nears the solidus, so
+    this regime is plausible): 11.75 x 8.3/5 = **19.5 mm > 15, fails**.
+  - The bounds straddle 15 mm, so 7a at x = 10 is a real risk. The time rule decides when 7a runs.
+  - Note also that 0.3 s is only 1.5 mm of travel at 5 mm/s (2.5 mm at 7b), so at 7a the time rule
+    is a weaker test per unit distance. This is recorded, not changed.
+- **7c** fails the same-delay scaling instead: 1.42 s x 11.7 = 16.6 mm > 15. It passes the other
+  two (11.75 and 8.3 mm). The time rule decides.
+
+**Averaging, required for the deposit metrics.**
+- Every metric is averaged over the four planes x = 9.25, 9.75, 10.25 and 10.75: symmetric about
+  x = 10, two full periods of the alternation below. The within-window spread of each is reported.
+- **The alternation diagnosis was checked, and it is corrected in one respect** (production,
+  3.614 s envelope table, final planes 4.25-13.25):
+  - Crown and A above alternate on 100 % of plane-to-plane steps.
+  - The alternation is phase-locked to the mesh over the whole bead (4.25 to 14.75): high at every
+    x = n.25 plane, low at every n.75. Second-difference residuals are crownE 10.1 % and AabE
+    4.0 % of the mean.
+  - The fusion metrics show no lock: residuals 0.03-0.06 % of the mean, with no phase.
+  - It is not bead ripple. Spawned droplet centres are **0.21-0.23 mm apart**: 140 droplets in
+    3.6 s, ~39 Hz, = 109.4 mm³/s over 2.787 mm³ per droplet, not 30 Hz and 0.277 mm. Either way the
+    spacing is not 1 mm, and a physical ripple would not hold phase with the mesh for 10 mm.
+  - **CORRECTION: it is NOT a measurement staircase of the interface.** The metal volume itself
+    alternates. Σα·V/dx above z = 0 at the final write is 13.73 / 13.07 / 13.67 / 13.00 mm² in the
+    window, equal to A above to 0.01. Each high plane holds 54 metal cells (α > 0.5) against 52 in
+    each low plane.
+  - So the solution carries a two-cell (grid-Nyquist) alternation in deposited mass along x. It is
+    a numerical, mesh-scale artefact; its mechanism is unidentified (odd-even decoupling and
+    droplet rasterisation are candidates, unproven).
+  - Pair sums are smooth (26.80, 26.67, 26.58 mm² for successive pairs), so averaging over whole
+    periods is the right treatment: it conserves the deposited mass.
+
+**Mandatory disclosure alongside the number** (the midpoint always yields a value, so it loses the
+old rule's convergence test):
+1. the full envelope-vs-x curve for every metric across all final planes (the --protocol table);
+2. the along-bead range of each metric over all final planes x >= 0, quoted as the measurement
+   uncertainty. For the 4 mm run, fused area is 11.57-16.67 mm², and it is never hidden behind the
+   midpoint value;
+3. crown vs crownE in the window. If they differ, the bead has not stabilised there and the deposit
+   comparison is PROVISIONAL.
+
+Tool: `tools/section_shape.py --midpoint[=10]` prints (1) first, unchanged, then the window,
+time-rule check, six metrics, spreads, (2) and (3).
