@@ -117,14 +117,14 @@ Targets come from the 7b macrograph (sec. 23.6). Bars are Ou's own computed-sect
 |---|---|---|---|---|---|
 | width mm | 7.10 | ~~4.2~~ 3.2 % | 7.801, +9.9 % **FAIL** | 6.772, −4.6 % **FAIL** | 6.865, −3.3 % **FAIL** (was pass) |
 | penetration mm | 2.80 LB | ~~20.4~~ 11.4 % | 3.237, +15.6 % **FAIL** (was pass) | 2.017, −28.0 % **FAIL** | 1.627, −41.9 % **FAIL** |
-| fused area mm² | 10.08 LB | 25 % | 16.185, +60.6 % **FAIL** | 9.984, −0.9 % pass | 7.863, −22.0 % pass |
+| fused area mm² (DISCLOSED, not a criterion since 2026-12-13 01:41) | 10.08 LB | ~~25 %~~ — | 16.185, +60.6 % | 9.984, −0.9 % | 7.863, −22.0 % |
 | crown mm (envelope) | 2.76 | ~~25.7~~ 2.5 % | 2.810, +1.8 % pass | 2.983, +8.1 % **FAIL** (was pass) | 3.080, +11.6 % **FAIL** (was pass) |
 | deposit area mm² (envelope) | 13.43 | ~~14.7~~ 13.9 % | 13.368, −0.5 % pass | 13.378, −0.4 % pass | 9.512, −29.2 % **FAIL** |
 | d/w | 0.394 LB | ~~15.5~~ 7.9 % (0.363–0.425) | 0.415, +5.2 % pass | 0.298, −24.5 % **FAIL** | 0.237, −39.9 % **FAIL** |
-| fill factor | **0.507** (true ≤ 0.507, Erratum 18) | — | **0.641** | **0.731** | **0.704** |
+| fill factor (disclosed, never a criterion) | **0.507** (true ≤ 0.507, Erratum 18) | — | **0.641** | **0.731** | **0.704** |
 | fused area along the bead (final planes) | | | 11.57–16.67 (rising) | 8.22–10.16 | 3.05–10.85 |
 | crown vs crownE | | | +1.7 %, so deposit provisional | +0.9 % | 0 % |
-| misses | | | ~~2~~ **3** | ~~3~~ **4** | ~~3~~ **5** |
+| misses (5 criteria) | | | ~~2~~ ~~3~~ **2** | ~~3~~ **4** | ~~3~~ **5** |
 
 Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p67.midpoint.t3p6.txt`,
 `results/ou7b-AISI1040-rb2.midpoint.t3p6.txt`.
@@ -232,8 +232,11 @@ The phase numbering below follows CLAUDE.md's current plan. Older documents (Pha
      - fused area 10.08 ± 0.35 mm² (lower bound);
      - d/w 0.394 (lower bound).
    - **Acceptance** (pre-registered, sec. 23.6): the error is smaller than Ou's own computed section's on
-     EVERY metric (bars ~~4.2 / 20.4 / 25.7 / 14.7 / 25 / 15.5 %~~ **3.2 / 11.4 / 2.5 / 13.9 / 25 / 7.9 %**,
+     EVERY metric (bars ~~4.2 / 20.4 / 25.7 / 14.7 / 25 / 15.5 %~~ **3.2 / 11.4 / 2.5 / 13.9 / 7.9 %**,
      re-derived 2026-12-13, sec. 23.6, Project erratum P3), at 1585 K, on a converged run.
+   - **Five metrics: width, penetration, crown, deposit area, d/w.** Fused area and fill factor were
+     dropped as criteria on 2026-12-13 01:41 (user). The decision was made after the results were
+     seen, and is recorded so in sec. 23.6. Both are still reported.
 3. **Phase 3, THE CONTRIBUTION: inject the welding current so an applied field does real work.**
    - laserbeamFoam's MTHD as shipped has motional EMF only: about **1e4 N/m³**, below gravity.
    - A real welding current gives about **5e5 N/m³**, roughly 20× gravity. **That ~50× is the result.**
@@ -256,8 +259,9 @@ measured (setup doc sec. 8.4).
 1. **What follows the r_b 3.0 result.**
    - No rule is pre-registered for a pass with the fill factor still at ~0.66.
    - No rule is pre-registered for a fail.
-   - Whether the **shape** (fill factor against 0.507) becomes an acceptance metric is undecided. Today a
-     pass can be compensating errors.
+   - ~~Whether the **shape** (fill factor against 0.507) becomes an acceptance metric is undecided.~~
+     DECIDED 2026-12-13 01:41 (user): fused area and fill factor are NOT criteria, only disclosed.
+     Consequence: a pass on the five metrics can still have the wrong shape (fill factor 0.64-0.73).
 2. **The shape failure's mechanism.** It is unresolved. Candidates:
    - **Cavity source.** cavC-pinned raised d/w by +0.065 at 0.6 s (0.300 vs 0.235). The criterion stays
      undecided until a converged pinned run exists. Option C is designed in `cavity-source-design.md` but

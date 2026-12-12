@@ -2365,7 +2365,7 @@ curve re-measured 2026-12-08), sec. 17 and `ou-erratum7-computed-vs-experimental
 | penetration | ~~3.37~~ **3.12** mm | 2.80 (LOWER BOUND, Erratum 18) | ~~+20.4 %~~ **+11.4 %** | ~~sec. 8.1~~ Erratum 7 / sec. 8.1 |
 | crown | ~~3.47~~ **2.69** mm | 2.76 | ~~+25.7 %~~ **−2.5 %** (bar 2.5 %) | ~~sec. 8.1 table~~ Erratum 7 / sec. 17 |
 | deposit area | ~~15.40~~ **15.30** mm² | 13.43 | ~~+14.7 %~~ **+13.9 %** | ~~sec. 8.1~~ Erratum 7 / sec. 8.1 |
-| fused area below plate | 12.60 mm² | 10.08 (LOWER BOUND, Erratum 18) | **+25 %** (unchanged) | sec. 17 |
+| ~~fused area below plate~~ (DROPPED as a criterion 2026-12-13 01:41; disclosed only) | 12.60 mm² | 10.08 (LOWER BOUND, Erratum 18) | ~~**+25 %** (unchanged)~~ | sec. 17 |
 | d/w (derived) | ~~0.436 (3.37/7.73)~~ **0.4073 (3.12/7.66)** | 0.3774 (2.80/7.42, same plane) | ~~+15.5 %~~ **+7.9 %** | derived |
 
 > **BARS RE-DERIVED 2026-12-13 01:13 (+06), user. This happened BEFORE the r_b 3.0 run's 2.0 s
@@ -2390,6 +2390,27 @@ curve re-measured 2026-12-08), sec. 17 and `ou-erratum7-computed-vs-experimental
 > - **No decision is reversed.** Both completed runs already failed sec. 23.11's "two or more miss"
 >   rule. Under these bars the misses only deepen: production 2 -> 3 at the midpoint; eta 0.67
 >   3 -> 4 at both its sec. 23.9 plane and the midpoint.
+
+> **FUSED AREA AND FILL FACTOR DROPPED AS CRITERIA (2026-12-13 01:41 (+06), user decision).**
+> - The criterion is now FIVE metrics: width, penetration, crown, deposit area and d/w. The fused-area
+>   row above stays visible but is no longer a bar.
+> - **The fill factor A/(w d) was never a criterion** (it had no bar). It is now explicitly excluded
+>   as well.
+> - Both are still REPORTED in every result, as disclosure. `tools/section_shape.py` still prints a
+>   fused-area PASS/FAIL; that line is not part of the criterion.
+> - **Recorded honestly: this was decided AFTER the results were seen.** Visible at the time:
+>   - every completed run's midpoint values (r_b 2.0 fused area +60.6 %, eta 0.67 -0.9 %, run 1 -22.0 %);
+>   - the r_b 3.0 run's 1.1 s diagnostic at x = -0.5 (fused area -17.4 %, not final, not x = 10).
+>   - No r_b 3.0 value at x = 10, at the 2.0 s checkpoint or at the end existed.
+> - The user stated no reason. Context, recorded but NOT attributed as the reason:
+>   - Erratum 18 makes 10.08 (and so 0.507) a lower bound.
+>   - The same applies to penetration 2.80 and d/w 0.394, which STAY as criteria.
+> - **Effect on completed runs (bars of 01:13): no decision reversed.**
+>   - midpoint misses: r_b 2.0 3 -> 2 (width, penetration); eta 0.67 4 -> 4; run 1 5 -> 5;
+>   - eta 0.67 at its sec. 23.9 plane: 4 -> 4.
+>   - Both completed runs still fail "two or more miss".
+> - The fill factor (0.64-0.73 against <= 0.507) remains the documented shape failure, reported beside
+>   every result.
 
 **CORRECTIONS to the user's statement:**
 - **Width +4.5 %** is Ou's 7.73 against 7.40. Against sec. 8's 7.42 it is +4.2 %, and the original

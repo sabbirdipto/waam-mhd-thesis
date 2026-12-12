@@ -120,8 +120,9 @@ backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
 converged run. Bars: ~~width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
 area 25 %, d/w 15.5 % (0.335 < d/w < 0.453)~~ **RE-DERIVED 2026-12-13 01:13 (sec. 23.6; Project erratum P3:
 sec. 8.1 mis-measured Ou's computed crown/penetration; computed half now Erratum 7): width 3.2 %, penetration
-11.4 %, crown 2.5 %, deposit area 13.9 %, fused area 25 %, d/w 7.9 % (0.363 < d/w < 0.425).** Every bar tightened or
-held; no gate conclusion changes (prod 3 misses, eta 0.67 4). **Erratum 18: 7b's macrograph does not show the
+11.4 %, crown 2.5 %, deposit area 13.9 %, ~~fused area 25 %,~~ d/w 7.9 % (0.363 < d/w < 0.425).** Every bar tightened or
+held. **FUSED AREA AND FILL FACTOR DROPPED as criteria (user, 2026-12-13 01:41, AFTER results were seen; sec. 23.6):
+five metrics; both still reported.** Misses: prod ~~3~~ 2, eta 0.67 4; no gate conclusion changes. **Erratum 18: 7b's macrograph does not show the
 fusion line, so penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS** (targets
 unchanged). The r_b interval below was derived with the OLD bars and has not been re-derived. ~~No r_b passes (width needs r_b >= 2.49, penetration
 <= 2.12, d/w <= 1.43)~~ **INVALID (2026-12-12, sec. 23.18): derived from 0.6 s live contours; redone at the
