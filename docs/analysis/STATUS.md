@@ -1,6 +1,6 @@
 # STATUS — start here
 
-**As of 2026-12-12 23:45 (+06).** This file records the current state only. History, derivations and
+**As of 2026-12-12 23:45 (+06); bars and target bounds corrected 2026-12-13 01:13 (+06).** This file records the current state only. History, derivations and
 pre-registrations are in `docs/analysis/ou-fig7-validation-setup.md` (sec. 23.x) and
 `docs/references/ou-errata.md`. Every number below was checked against the case, material, solver or
 results file named beside it, and was not copied from chat. Where the request that commissioned this
@@ -98,25 +98,40 @@ cells are 0.5 mm only in the core and are graded outside it.
 Targets come from the 7b macrograph (sec. 23.6). Bars are Ou's own computed-section errors; PASS means
 |error| < bar. The fill factor is A/(w·d).
 
+> **BARS RE-DERIVED 2026-12-13 01:13 (+06)** (sec. 23.6; Project erratum P3). The old bars came from
+> sec. 8.1's mis-measurement of Ou's computed crown and penetration. New bar = (Erratum 7 computed) /
+> (macrograph) − 1: width ~~4.2~~ **3.2**, penetration ~~20.4~~ **11.4**, crown ~~25.7~~ **2.5**,
+> deposit ~~14.7~~ **13.9**, fused area **25** (unchanged), d/w ~~15.5~~ **7.9 %**.
+> - Every bar tightened or stayed the same.
+> - **No previous decision is reversed.** Both completed runs had already failed sec. 23.11's "two or
+>   more miss" rule, so the gate conclusion is unchanged; the correction only deepens the misses.
+> - **Targets marked LB are LOWER BOUNDS (Erratum 18):** the 7b macrograph's visible field ends at a flat
+>   edge 2.81 mm down, not at the fusion line. Penetration 2.80, d/w 0.394, fused area 10.08 and the
+>   fill factor 0.507 are therefore lower bounds; for the fill factor, the true value is ≤ 0.507. The
+>   targets themselves are unchanged (`tools/section_shape.py` untouched), so the runs stay comparable.
+> - Written BEFORE the r_b 3.0 run's 2.0 s checkpoint. From that case, only the live watcher's 0.1–0.9 s
+>   rows had been read (one value is quoted in sec. 4). At 0.9 s the arc was at x = 2.47 mm, short of
+>   the x = 10 plane. No midpoint, checkpoint or end number existed, and none informed the correction.
+
 | metric | target | bar | **r_b 2.0, η 0.77** (prod, 3.614 s) | **r_b 2.0, η 0.67** (cloud 95411, 3.6 s) | **run 1, all-1040** (r_b 2.0, η 0.77, 3.6 s; gate 1745 K) |
 |---|---|---|---|---|---|
-| width mm | 7.10 | 4.2 % | 7.801, +9.9 % **FAIL** | 6.772, −4.6 % **FAIL** | 6.865, −3.3 % pass |
-| penetration mm | 2.80 | 20.4 % | 3.237, +15.6 % pass | 2.017, −28.0 % **FAIL** | 1.627, −41.9 % **FAIL** |
-| fused area mm² | 10.08 | 25 % | 16.185, +60.6 % **FAIL** | 9.984, −0.9 % pass | 7.863, −22.0 % pass |
-| crown mm (envelope) | 2.76 | 25.7 % | 2.810, +1.8 % pass | 2.983, +8.1 % pass | 3.080, +11.6 % pass |
-| deposit area mm² (envelope) | 13.43 | 14.7 % | 13.368, −0.5 % pass | 13.378, −0.4 % pass | 9.512, −29.2 % **FAIL** |
-| d/w | 0.394 | 15.5 % | 0.415, +5.2 % pass | 0.298, −24.5 % **FAIL** | 0.237, −39.9 % **FAIL** |
-| fill factor | **0.507** | — | **0.641** | **0.731** | **0.704** |
+| width mm | 7.10 | ~~4.2~~ 3.2 % | 7.801, +9.9 % **FAIL** | 6.772, −4.6 % **FAIL** | 6.865, −3.3 % **FAIL** (was pass) |
+| penetration mm | 2.80 LB | ~~20.4~~ 11.4 % | 3.237, +15.6 % **FAIL** (was pass) | 2.017, −28.0 % **FAIL** | 1.627, −41.9 % **FAIL** |
+| fused area mm² | 10.08 LB | 25 % | 16.185, +60.6 % **FAIL** | 9.984, −0.9 % pass | 7.863, −22.0 % pass |
+| crown mm (envelope) | 2.76 | ~~25.7~~ 2.5 % | 2.810, +1.8 % pass | 2.983, +8.1 % **FAIL** (was pass) | 3.080, +11.6 % **FAIL** (was pass) |
+| deposit area mm² (envelope) | 13.43 | ~~14.7~~ 13.9 % | 13.368, −0.5 % pass | 13.378, −0.4 % pass | 9.512, −29.2 % **FAIL** |
+| d/w | 0.394 LB | ~~15.5~~ 7.9 % (0.363–0.425) | 0.415, +5.2 % pass | 0.298, −24.5 % **FAIL** | 0.237, −39.9 % **FAIL** |
+| fill factor | **0.507** (true ≤ 0.507, Erratum 18) | — | **0.641** | **0.731** | **0.704** |
 | fused area along the bead (final planes) | | | 11.57–16.67 (rising) | 8.22–10.16 | 3.05–10.85 |
 | crown vs crownE | | | +1.7 %, so deposit provisional | +0.9 % | 0 % |
-| misses | | | **2** | **3** | **3** |
+| misses | | | ~~2~~ **3** | ~~3~~ **4** | ~~3~~ **5** |
 
 Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p67.midpoint.t3p6.txt`,
 `results/ou7b-AISI1040-rb2.midpoint.t3p6.txt`.
 
 - **The η 0.67 run's official result** is its pre-registered sec. 23.9 plane (x = 13.75): w −4.5 %, d −27.0 %,
   d/w −23.6 % MISS, which triggers "two or more miss: do not proceed to Phase 3" (sec. 23.17). The midpoint
-  shows the same three misses.
+  shows the same three misses. Under the 2026-12-13 bars both give four (crown +7.4 % / +8.1 % now fails 2.5 %).
 - **The η 0.77 run** has no sec. 23.9 interval (null). The midpoint is the replacement rule.
 - **[CORRECTED] Run 1 had never been measured at the midpoint.** Its only width readings were live,
   non-steady values (sec. 9). The column above was computed for this file, with its own solidus 1745 K
@@ -124,7 +139,7 @@ Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p
   - It is not a steady bead: the deposit drained backward into a ~30 mm² hump at the track start, which
     is why the deposit area at x = 10 is −29 %. Crown varies 28.6 % within the window.
   - Its inputs differ from production: molecular k and μ, darcy_A 5.12e9, all-1040.
-  - Its width "pass" is not evidence about the current model.
+  - Its width "pass" (now a fail under the 2026-12-13 bars: −3.3 % vs 3.2 %) was never evidence about the current model.
 
 ### 3.2 Mechanistic results
 
@@ -163,6 +178,8 @@ Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p
   whatever η or the plate does. It can have the right width, depth or area, but not all three at once.
   - **η 0.67's fused-area pass is compensating errors.** w·d is 31 % small ((6.772 × 2.017)/(7.10 × 2.80) =
     0.687) and the fill factor is 44 % large (0.731/0.507 = 1.442). The product, 0.991, lands on target.
+  - Erratum 18 (2026-12-13): the macrograph's 0.507 is an upper limit on its true fill factor, so the
+    shape gap is AT LEAST this large.
 - **Energy residual −2.9 %** at 2.0 s on production (`energy_audit.py`, LATENT alpha); the η 0.67 run gives
   −3.22 %. The cause is unproven. The deposit mass is right (`deposit_area.py`); its distribution was the
   run 1 failure.
@@ -209,13 +226,14 @@ The phase numbering below follows CLAUDE.md's current plan. Older documents (Pha
    7c (11.7 mm/s)** with r_b fixed.
    - Target: the 7b macrograph.
      - width 7.10 ± 0.12 mm at the 0.25 mm plane (the 1585 K fit isotherm);
-     - penetration 2.80 ± 0.20;
+     - penetration 2.80 ± 0.20 (a LOWER BOUND, Erratum 18);
      - crown 2.76 ± 0.05;
      - deposit area 13.43 mm²;
-     - fused area 10.08 ± 0.35 mm²;
-     - d/w 0.394.
+     - fused area 10.08 ± 0.35 mm² (lower bound);
+     - d/w 0.394 (lower bound).
    - **Acceptance** (pre-registered, sec. 23.6): the error is smaller than Ou's own computed section's on
-     EVERY metric (bars 4.2 / 20.4 / 25.7 / 14.7 / 25 / 15.5 %), at 1585 K, on a converged run.
+     EVERY metric (bars ~~4.2 / 20.4 / 25.7 / 14.7 / 25 / 15.5 %~~ **3.2 / 11.4 / 2.5 / 13.9 / 25 / 7.9 %**,
+     re-derived 2026-12-13, sec. 23.6, Project erratum P3), at 1585 K, on a converged run.
 3. **Phase 3, THE CONTRIBUTION: inject the welding current so an applied field does real work.**
    - laserbeamFoam's MTHD as shipped has motional EMF only: about **1e4 N/m³**, below gravity.
    - A real welding current gives about **5e5 N/m³**, roughly 20× gravity. **That ~50× is the result.**

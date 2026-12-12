@@ -117,8 +117,13 @@ resolved (cavC-pinned/klam + the converged baseline). Do not fit r_b. Production
 backward drainage piles ~17 mm2 behind the arc. sec. 23.2.
 **ACCEPTANCE CRITERION (user, 2026-12-11, pre-registered):** validated when the error vs the
 7b macrograph is SMALLER than Ou's own computed section's on EVERY metric, at 1585 K, on a
-converged run. Bars: width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
-area 25 %, d/w 15.5 % (0.335 < d/w < 0.453). ~~No r_b passes (width needs r_b >= 2.49, penetration
+converged run. Bars: ~~width 4.2 %, penetration 20.4 %, crown 25.7 %, deposit area 14.7 %, fused
+area 25 %, d/w 15.5 % (0.335 < d/w < 0.453)~~ **RE-DERIVED 2026-12-13 01:13 (sec. 23.6; Project erratum P3:
+sec. 8.1 mis-measured Ou's computed crown/penetration; computed half now Erratum 7): width 3.2 %, penetration
+11.4 %, crown 2.5 %, deposit area 13.9 %, fused area 25 %, d/w 7.9 % (0.363 < d/w < 0.425).** Every bar tightened or
+held; no gate conclusion changes (prod 3 misses, eta 0.67 4). **Erratum 18: 7b's macrograph does not show the
+fusion line, so penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS** (targets
+unchanged). The r_b interval below was derived with the OLD bars and has not been re-derived. ~~No r_b passes (width needs r_b >= 2.49, penetration
 <= 2.12, d/w <= 1.43)~~ **INVALID (2026-12-12, sec. 23.18): derived from 0.6 s live contours; redone at the
 23.16 midpoint with envelopes, the bars pass for r_b in [2.89, 3.38] (upper ends extrapolated), [2.89, 3.00] in band.**
 **cavC-pinned (cavity slab fixed at -1.746..0 mm) moves d/w OFF the r_b line UPWARD (+0.10 at

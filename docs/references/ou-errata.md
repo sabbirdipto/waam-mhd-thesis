@@ -29,6 +29,7 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 15 | 2018 | App. A, Eqs. A7-A10 | A10 is not its cited source's Eq. [1] (factor ~2 in h_c); A7 p = rho*g*h_c conflicts with A8's 1/2 | no effect here (x >> h_c either way); recorded |
 | 16 | 2018 (and 2021 Fig. 6) | Sec. 3, Figs. 6-8 | the section location is never stated, for the macrographs or the computed sections; Ou 2021 Fig. 6 cuts its simulated [15] deposit at the arc's own position after 2.3 s, at 4.3 mm/s, which is none of Ou 2018's speeds | fixed geometric midpoint x = +10 mm (setup doc sec. 23.16); the location is an unresolved comparison uncertainty |
 | 17 | 2018 | Sec. 3, Sec. 2.4 | the experiment's underside/support condition is never stated (only a 'workbench'); the boundary conditions cover the top surface and symmetry plane only | bracketed: 4 mm near-adiabatic (h 8.4) vs 25 mm plate (setup doc secs. 23.13-23.14) |
+| 18 | 2018 | Fig. 7b | the macrograph does not show the fusion line: the visible metal ends at a FLAT edge 2.81 mm down | 7b penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS (fill factor: true value <= 0.507) |
 
 ---
 
@@ -336,6 +337,45 @@ upper end), setup doc secs. 23.13-23.14.
 
 ---
 
+## 18. Fig. 7b's macrograph does not show the fusion line (Ou 2018 Fig. 7b)
+
+**Recorded 2026-12-13 01:13 (+06), user.** The evidence below is the user's measurement from a clean
+per-panel image of Fig. 7b, at 66.0 px/mm (3 mm scale bar, 198 px). It is recorded as the user's: no
+file in the repository holds the image or the measurement. The 7a and 7c depths it reproduces are
+Erratum 7's own values (`../analysis/ou-erratum7-computed-vs-experimental.md`: 7a 2.81, 7c 2.0).
+
+**Evidence.**
+- The visible metal ends at a **FLAT horizontal boundary 2.81 mm below the plate surface**. It is
+  constant to ±0.02 mm across the whole exposed width and is cut off only by the "3mm" inset.
+- The grey level below it is 58-68, the same as the dark field above the bead.
+- By contrast, 7a has a real fusion line at 2.81 mm with metal below it (grey 112), and 7c has one at
+  2.00 mm (a dip to 93, recovering to 102-146). Both reproduce Erratum 7's values exactly.
+- A fusion line is deepest at the centreline and curves up towards the toe. This boundary is flat:
+  it is the edge of the photograph's visible field (crop or mount), not the fusion line.
+
+**Consequence.**
+- **7b's experimental penetration, 2.80 mm, is a LOWER BOUND, not a measurement.**
+- Penetration 2.80, d/w 0.394 and fused area 10.08 mm² are therefore all LOWER BOUNDS.
+- So is the macrograph fill factor A/(w d) = 0.507, in the sense that the **true fill factor is
+  <= 0.507**. A deeper true fusion zone adds depth faster than area: the hidden part is the narrow
+  bottom of the bowl.
+- Ou's own +11.4 % penetration over-prediction at 7b (setup doc sec. 23.6) is likewise an UPPER
+  bound on Ou's error.
+- The model's targets stay as they are (user, 2026-12-13: `tools/section_shape.py` unchanged, so
+  tonight's report stays comparable). The bound is disclosed beside them.
+
+**Cross-references.**
+- **Erratum 7's TABLE** records 7b as "2.80 ±0.15", a measurement, and flags only 7c ("low") and 8a
+  ("lower bound").
+- **Erratum 7's own per-panel NOTE** did flag the ambiguity: the 7b fusion zone "ends on a dark band
+  at row 1164. That band could be unaffected substrate (the reading adopted here) or the mount.
+  Confidence: medium." Its verdict nonetheless lists 7b among the panels "where that line is clear".
+  The two disagree, and this erratum resolves the band as the field edge.
+- Setup doc sec. 17's 416-point macrograph trace "closes at d = 2.8 mm" at this same edge, so the
+  sec. 17 fused area (10.08) is closed by the field edge, not by a fusion line.
+
+---
+
 # Project errata (ours, not Ou's)
 
 Errors in this project's own tooling or decisions, recorded with the same care as Ou's.
@@ -384,3 +424,42 @@ grid is offset ... Use `adjustableRunTime`." That is only half right. Tested on 
 
 On the scratch case: stage 1 wrote 0.0018; stage 2 wrote 0.0021 and 0.0024.
 `tools/restart_aligned.sh` does both stages.
+
+## P3. Sec. 8.1 mis-measured Ou's computed 7b crown and penetration (2026-12-08; caught 2026-12-13)
+
+**What happened.** Setup doc sec. 8.1 (2026-12-08) re-measured Ou's computed 7b half against the plot
+axes (118.5 / 130.6 px/mm) and got:
+
+| | sec. 8.1 | true (Erratum 7, independently confirmed) | sec. 8.1 error |
+|---|---|---|---|
+| crown | 3.47 mm | 2.69 | **+29 %** |
+| penetration | 3.37 mm | 3.12 | **+8 %** |
+| width (surface) | 7.73 mm | 7.66 | +0.9 % |
+| deposit area | 15.40 mm² | 15.30 | +0.7 % |
+
+Erratum 7 (native 300 ppi extraction) already held the true values. An independent remeasurement from
+clean per-panel figure images (user, 2026-12-13) reproduced Erratum 7 within 1.1 % on all twelve Fig. 7
+computed quantities and the macrograph half within 2 %. Sec. 8.1 was the outlier.
+
+**Probable cause of the penetration error (INFERENCE).** 3.37 matches Erratum 7's 1300 K contour depth
+for 7b, 3.36 (the bracketed value in its penetration column: the bottom of Ou's GREEN region), not the
+1585 K solidus edge of the red region, 3.12. Sec. 8.1 most likely traced the wrong contour. The
+crown's 3.47 has no such match.
+
+**Where it propagated.**
+- **The pre-registered sec. 23.6 bars, for three metrics:** penetration 20.4 %, crown 25.7 % and d/w
+  15.5 % (the band 0.335-0.453).
+- Width and deposit area moved slightly (4.2 -> 3.2 %, 14.7 -> 13.9 %).
+- Sec. 8.6's hypothesis arithmetic (0.57 mm gap, G 2.8e5).
+- Sec. 17's "Ou's own d/w 0.436".
+- CLAUDE.md and STATUS.md's quoted bars.
+
+**Fix (2026-12-13 01:13 +06).** All of these are corrected in place, with the old values struck through
+(setup doc secs. 8.1, 8.6, 17, 23.6). Every bar tightened or stayed the same. No completed run's gate
+conclusion changes: both already failed "two or more miss".
+
+**Lesson (for the habits list).** A derived bar inherits every error in the measurement it came from.
+A bar should cite the SPECIFIC measurement it was derived from, and be re-derived whenever that
+measurement is revised. When two measurements of one quantity exist in the project, compare them
+before either feeds a pre-registered number. Here, sec. 8.1 itself noted "Erratum 7 gave 7.66 / 15.3
+for the same curve", but did not compare the crown or the penetration.

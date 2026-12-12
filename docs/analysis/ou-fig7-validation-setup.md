@@ -597,10 +597,19 @@ horizontal and 130.6 px/mm vertical, with the plate surface at depth
 
 | quantity | computed | macrograph | computed / macrograph − 1 |
 |---|---|---|---|
-| width at the plate surface | 7.73 mm | 7.42 | **+4.2%** |
-| penetration | 3.37 mm | 2.80 | **+20.4%** |
-| crown height | 3.47 mm | — | — |
-| deposit area | 15.40 mm² | 13.43 | **+14.7%** |
+| width at the plate surface | ~~7.73~~ **7.66** mm | 7.42 | ~~+4.2%~~ **+3.2%** |
+| penetration | ~~3.37~~ **3.12** mm | 2.80 | ~~+20.4%~~ **+11.4%** |
+| crown height | ~~3.47~~ **2.69** mm | 2.76 (sec. 17) | **−2.5%** |
+| deposit area | ~~15.40~~ **15.30** mm² | 13.43 | ~~+14.7%~~ **+13.9%** |
+
+> **CORRECTED 2026-12-13 01:13 (+06), user.** The computed column is replaced by Erratum 7's values
+> (`ou-erratum7-computed-vs-experimental.md`, 7b row: native 300 ppi pdfimages extraction). An
+> independent remeasurement from clean per-panel figure images (user, 2026-12-13) reproduced
+> Erratum 7 within 1.1 % on all twelve Fig. 7 computed quantities. This section's own 2026-12-08
+> values were a MIS-MEASUREMENT of the same curve: crown +29 %, penetration +8 % (Project erratum P3,
+> `ou-errata.md`). **Adopted source rule:** the computed half comes from Erratum 7; the macrograph half
+> comes from this section and sec. 17 (the 137.7 px/mm re-measurement). Each half uses its best source.
+> Penetration 2.80 is a LOWER BOUND (Erratum 18), so the +11.4 % is an upper bound on Ou's error.
 
 **THE FIT TARGETS ARE THE MACROGRAPH VALUES, NOT OU'S COMPUTED CURVE.** Ou
 over-predicts its own experiment by +4.2% in width, +20% in penetration and
@@ -768,8 +777,23 @@ touched.
 **Hypothesis (user).** Ou contours H13's 1585 K inside a 1040 plate that
 melts at 1745 K. The depth between the two isotherms is about 160 K / G,
 where G is the thermal gradient at the pool bottom. Ou over-predicts
-penetration by 3.37 − 2.80 = 0.57 mm, so the hypothesis requires
-G ≈ 160 / 0.57 mm = 2.8e5 K/m.
+penetration by ~~3.37 − 2.80 = 0.57 mm, so the hypothesis requires
+G ≈ 160 / 0.57 mm = 2.8e5 K/m~~ **3.12 − 2.80 = 0.32 mm, so the hypothesis
+requires G ≥ 160 / 0.32 mm = 5.0e5 K/m.**
+
+> **CORRECTED 2026-12-13 01:13 (+06):** Ou's computed penetration is 3.12, not 3.37 (sec. 8.1 note,
+> Project erratum P3).
+> - The required G is a **LOWER bound**. 2.80 is a lower bound on the experimental penetration
+>   (Erratum 18), so the true gap is AT MOST 0.32 mm.
+> - The required gradient is about 1.8× the old 2.8e5. That moves the explanation **towards** the
+>   model, not away from it: sec. 9.5 measured G = 8.1e5 K/m at the pool bottom, i.e. an isotherm
+>   offset of 0.20 mm.
+> - Against the old 0.57 mm gap that was about a third. Against a gap of at most 0.32 mm it is
+>   **at least ~63 %**.
+> - The single-material simplification is therefore a LARGER share of Ou's excess than sec. 9.5
+>   concluded. Sec. 9.5's caveats (sub-cell separation, 4 mm vs 17 mm plate) still apply.
+> - (The user's draft said "harder to sustain". The direction was corrected before writing, and
+>   the user approved the correction.)
 
 **Test.** On the final 7b states, measure the maximum depth below z = 0 at
 1745 K and at 1585 K, the difference, and G at the bottom. Then check
@@ -1477,7 +1501,8 @@ width roughly doubled (1.9 -> 3.8 mm @1745). Per plane at 0.6 s it is
 0.18-0.23 across every fused plane, at both isotherms. A ratio that holds
 constant through a doubling of size is not a transient: **the pool is about
 half as deep as it should be for its width.** (Ou's own computed contour:
-3.37 / 7.73 = 0.436.)
+~~3.37 / 7.73 = 0.436~~ **3.12 / 7.66 = 0.407**; corrected 2026-12-13 01:13 (+06) from Erratum 7, Project
+erratum P3.)
 
 **Dilution is low, and the deficit is the fused area, not the deposit.** At
 1745 K no plane at 0.6 s has more than 2.25 mm2 fused (22 % of target), while
@@ -2336,20 +2361,45 @@ curve re-measured 2026-12-08), sec. 17 and `ou-erratum7-computed-vs-experimental
 
 | metric | Ou computed | macrograph | Ou's error = the bar | source |
 |---|---|---|---|---|
-| width | 7.73 mm (surface) | 7.42 (sec. 8) / 7.40 (user, current) | **+4.2 % / +4.5 %** | sec. 8.1 |
-| penetration | 3.37 mm | 2.80 | **+20.4 %** | sec. 8.1 |
-| crown | 3.47 mm | 2.76 | **+25.7 %** | sec. 8.1 table; sec. 17 |
-| deposit area | 15.40 mm² | 13.43 | **+14.7 %** | sec. 8.1 |
-| fused area below plate | 12.60 mm² | 10.08 | **+25 %** | sec. 17 |
-| d/w (derived) | 0.436 (3.37/7.73) | 0.377 (2.80/7.42, same plane) | **+15.5 %** | derived |
+| width | ~~7.73~~ **7.66** mm (surface) | 7.42 (sec. 8) / 7.40 (user, current) | ~~+4.2 % / +4.5 %~~ **+3.2 %** | ~~sec. 8.1~~ Erratum 7 / sec. 8.1 |
+| penetration | ~~3.37~~ **3.12** mm | 2.80 (LOWER BOUND, Erratum 18) | ~~+20.4 %~~ **+11.4 %** | ~~sec. 8.1~~ Erratum 7 / sec. 8.1 |
+| crown | ~~3.47~~ **2.69** mm | 2.76 | ~~+25.7 %~~ **−2.5 %** (bar 2.5 %) | ~~sec. 8.1 table~~ Erratum 7 / sec. 17 |
+| deposit area | ~~15.40~~ **15.30** mm² | 13.43 | ~~+14.7 %~~ **+13.9 %** | ~~sec. 8.1~~ Erratum 7 / sec. 8.1 |
+| fused area below plate | 12.60 mm² | 10.08 (LOWER BOUND, Erratum 18) | **+25 %** (unchanged) | sec. 17 |
+| d/w (derived) | ~~0.436 (3.37/7.73)~~ **0.4073 (3.12/7.66)** | 0.3774 (2.80/7.42, same plane) | ~~+15.5 %~~ **+7.9 %** | derived |
+
+> **BARS RE-DERIVED 2026-12-13 01:13 (+06), user. This happened BEFORE the r_b 3.0 run's 2.0 s
+> checkpoint.**
+> - **Every bar is (Erratum 7 computed) / (sec. 8.1 or sec. 17 macrograph) − 1**: 7.66/7.42 = +3.2 %,
+>   3.12/2.80 = +11.4 %, 2.69/2.76 = −2.5 %, 15.30/13.43 = +13.9 %, 12.60/10.08 = +25 %,
+>   (3.12/7.66)/(2.80/7.42) = 0.4073/0.3774 = +7.9 %.
+> - **Cause:** sec. 8.1 mis-measured Ou's computed crown and penetration (Project erratum P3).
+> - **Adopted source rule:** the computed half comes from Erratum 7 (native 300 ppi extraction,
+>   independently confirmed within 1.1 %). The macrograph half comes from sec. 8.1 / sec. 17 (137.7 px/mm).
+> - **EVERY bar tightened or stayed the same (fused area); none loosened.** That direction makes a
+>   pass HARDER, which is the evidence that this is a measurement correction and not bar-fitting.
+> - **Width 3.2 % follows this section's own principle** of taking the strictest available reading:
+>   7.66 against 7.42, not 7.40 (+3.5 %) or Erratum 7's 7.30 (+4.9 %).
+> - **What had been read from `cases/ou-steel/ou7b-H13enh-rb3-prod` when this was written:**
+>   - the live watcher's rows at 0.1-0.9 s, read 2026-12-12 ~23:35; one value (A above 14.33 mm² at
+>     0.9 s) was copied into STATUS.md;
+>   - its watcher and stop-guard files exist (since launch).
+>   - At 0.9 s the arc was at x = 2.47 mm, short of the x = 10 measurement plane. These are live
+>     transients, not envelopes. No midpoint, checkpoint or end number exists, and none informed
+>     this correction.
+> - **No decision is reversed.** Both completed runs already failed sec. 23.11's "two or more miss"
+>   rule. Under these bars the misses only deepen: production 2 -> 3 at the midpoint; eta 0.67
+>   3 -> 4 at both its sec. 23.9 plane and the midpoint.
 
 **CORRECTIONS to the user's statement:**
 - **Width +4.5 %** is Ou's 7.73 against 7.40. Against sec. 8's 7.42 it is +4.2 %, and the original
-  Erratum 7 reading was +5 % (7.66/7.30). The bar is the smallest of these, **+4.2 %**: stricter,
-  and adopted.
+  Erratum 7 reading was +5 % (7.66/7.30). The bar is the smallest of these, ~~**+4.2 %**~~: stricter,
+  and adopted. **2026-12-13: now +3.2 % (Erratum 7's 7.66 against 7.42), by the same principle.**
 - **"Ou d/w 0.454"** divides Ou's depth by the macrograph's width (3.37/7.42). Ou's own d/w is
-  0.436 (3.37/7.73), +15.5 % against the macrograph at the same plane. The bar is +15 % either way.
-  So at the 0.25 mm plane (macrograph 0.394) the model needs **0.335 < d/w < 0.453**.
+  ~~0.436 (3.37/7.73), +15.5 %~~ **0.407 (3.12/7.66), +7.9 % (2026-12-13, Erratum 7)** against the
+  macrograph at the same plane. ~~The bar is +15 % either way.~~
+  So at the 0.25 mm plane (macrograph 0.394) the model needs ~~**0.335 < d/w < 0.453**~~
+  **0.363 < d/w < 0.425** (0.394 × (1 ± 0.0794); re-derived 2026-12-13 01:13 (+06), above).
 - Ou's widths are at the plate surface; the model's is at the 0.25 mm plane against 7.10. Each is
   compared like-for-like with the macrograph.
 
