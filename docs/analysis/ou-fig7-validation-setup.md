@@ -3200,3 +3200,41 @@ Read-only on the running case. At the latest write:
 widens with time. **Confound rule:** if the 25 mm case is LARGER, or the two diverge immediately at
 t = 0.1 s, then something other than thickness changed in the mesh and the comparison is confounded.
 That is reported as such, not interpreted.
+
+**RESULT at the 0.8 s write (read 2026-12-12 ~14:00; `results/ou7b-H13enh-plate25.vs-prod.t0p8.txt`).
+In the pre-registered direction; NOT confounded.**
+- **Confound check passes.** 0.1 and 0.2 s are identical to 3 decimals on every metric (crown 0.451 vs
+  0.452). 0.3 and 0.4 s are within 0.3 %. Nothing diverges at 0.1 s and nothing is larger.
+- **Separation starts at 0.5 s, in depth first.** These are headline section values: the max over
+  x-planes of each write, instantaneous (`section_shape.py --tmax=0.8`). 25 mm vs 4 mm:
+
+  | t (s) | w@1585 | d@1585 | A fus@1585 | crown | A above |
+  |---|---|---|---|---|---|
+  | 0.5 | -0.04 % | -0.77 % | -0.40 % | -0.06 % | -0.11 % |
+  | 0.6 | -0.23 % | -2.27 % | -1.44 % | -0.05 % | 0.00 % |
+  | 0.7 | -0.08 % | -2.91 % | -2.42 % | +0.14 % | +0.25 % |
+  | 0.8 | -0.18 % | -1.40 % | -2.48 % | +0.46 % | +0.15 % |
+
+  - The fused-area gap widens monotonically (-0.4 -> -2.5 %), but only slightly from 0.7 to 0.8.
+  - Depth is not monotonic: -2.9 % at 0.7, then -1.4 % at 0.8. These are single-write maxima
+    and their plane moves.
+  - Width is unaffected so far (< 0.25 %), and so is the deposit (crown, A above), as expected.
+- **T at z = -3.75 mm** (the 4 mm plate's bottom cell centre), y = 0, at 0.8 s:
+  - under the arc: 533 vs 669 K (-136);
+  - 3 mm behind: 724 vs 979;
+  - 6 mm behind: 706 vs 962 (-256);
+  - 9 mm behind: 515 vs 662 K (-147).
+  - **The 1577 K reference is the 4 mm run at 3.6 s (1502 K at 2.0 s) and is not comparable at
+    0.8 s.** At 0.8 s the track is only 6.6 mm long, so 9 mm behind (x = -7.36) lies 2.4 mm behind
+    the arc's start. 6 mm behind is the on-track point.
+  - In the 25 mm case, z = -4.0 reads 488 K at 9 mm behind and 491 K under the arc. In the 4 mm
+    case z = -4 is the adiabatic face itself.
+- **Vertical profile, 25 mm case** (under the arc / 9 mm behind):
+  - -2 mm: 1286 / 797;
+  - -4.25: 450 / 460;
+  - -6: 330 / 347;
+  - -7: 311 / 321;
+  - -8: 304 / 308;
+  - -10 and below: 300.
+  - The +10 K front is at ~-7.5 to -8 mm. The bottom layer (z = -22.74) is 300.0 K everywhere.
+  - In the 4 mm case the same heat is held in the plate: 669 / 662 K at its bottom cell.
