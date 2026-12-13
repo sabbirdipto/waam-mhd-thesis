@@ -132,7 +132,50 @@ Erratum 11).
 | gap | status |
 |---|---|
 | 25 mm substrate (Ou-like slab) | case parked at 1.0 s, resumable; ~36 h to 3.614 s |
-| μ/k closure: Ou 2021 ×10 / ×8 (μ 0.05707, k 248.2) against 2018's ×18.4 / ×9.8 | PENDING, after the droplet change. The earlier plan to run it on the current droplet treatment is superseded |
+| ~~μ/k closure: Ou 2021 ×10 / ×8 (μ 0.05707, k 248.2) against 2018's ×18.4 / ×9.8~~ | ~~PENDING, after the droplet change~~. **SUPERSEDED 2026-12-13 (user)** by the k-only test in the next row |
+| **μ/k closure, re-sourced: liquid k ×9.8 → Y&D-sourced value, μ UNCHANGED** (single variable) | PENDING, after the droplet change. See the note below the table |
 | droplet mass + enthalpy time-averaging, as Ou 2021 sec. 2.2 | NEXT. Proposal written (step 4); nothing implemented |
+| **droplet enthalpy PLACEMENT: at the surface (ours) vs Ou's sub-surface cylinder, ~49 % of power** (added 2026-12-13, user) | OPEN, a gap in its own right. See the note below the table |
 | vaporisation, with accommodation a = 0.05 (Ou 2021) | OFF. Needs Tvap decoupled from recoil in the solver (Ou has the loss, not the recoil) |
 | h = 80 W/m²K inside r_b (Ou 2021 sec. 2.1) | not representable: the solver takes one `h_conv_Wm2K` for the metal-gas surface (8) |
+
+**Droplet enthalpy placement (2026-12-13).**
+- Ou 2018 App. A, Eq. A1: S_V = H_d/(π h_e r_e²), "distributed uniformly in a cylindrical cavity inside
+  the work piece", in the ENERGY equation.
+  - r_e = a, the droplet DIAMETER (Eq. A3; K&B: "the radius of the volumetric heat source is equal to the
+    droplet diameter"; Y&D Table V: drop radius 0.4 mm, source radius 0.8 mm).
+  - h_e = a, by the Erratum 14 floor (the cavity refills between droplets).
+  - For our K&B droplet, r_e = h_e = 1.746 mm: V = 16.72 mm³ (~134 cells of 0.5 mm), S_V = 9.86e10 W/m³
+    (`cavity-source-design.md` sec. 2).
+- H_d = 1648.21 W is **48.6 %** of I U η = 3388.00 W.
+- Production delivers all of it at the free surface, as hot spheres. **This placement gap is now the
+  leading candidate for the fill-factor failure.**
+- Sizing it honestly:
+  - The heat that is relocated NET, beyond melting the new metal itself, is the superheat, **666.5 W**
+    (19.7 % of power), whichever way the mass enters (`cavity-source-design.md` sec. 6).
+  - The other 981.7 W must melt the new metal wherever that metal is created.
+- Partly tested already:
+  - option C put the 666.5 W in the cylinder, tracking the deposit surface (cloud 95327): no shape change;
+  - cavC-pinned anchored it at z = 0 (95338) and moved d/w at 0.6 s **+0.10 off the r_b line**, the only
+    input so far to do so (setup doc sec. 23.7).
+  - Neither run was converged.
+- Yang & DebRoy 1999, using this source at 405 A (streaming transfer), reproduce finger penetration.
+
+**Viscosity and conductivity enhancement: the sourcing (Yang & DebRoy 1999, Ou 2018's own ref. [29]).**
+- Y&D compute the turbulent enhancement with a K-ε model at 405 A / 31 V / 5.29 mm/s. Verbatim: "The
+  maximum dimensionless viscosity (μt/μ) and thermal conductivity (kt/k) values were found to be 18 and
+  4.5, respectively".
+  - These are MAXIMA, in the middle of the pool, falling towards a laminar sublayer at the fusion
+    boundary.
+  - They are TURBULENT-to-molecular ratios: Y&D define μ_eff = μ + μt and k_eff = k + kt, so the
+    effective maxima are ×19 and ×5.5.
+- Against Ou 2018's assumed constants: μ ×18.4 is close to Y&D's maximum μt/μ = 18. **k ×9.8 exceeds even
+  Y&D's maximum effective k (×5.5). So the conductivity is the unsupported one.**
+- **The better-sourced single-variable test (user, 2026-12-13):** liquid k ×9.8 → **×4.5** (k_liq 31.0 →
+  139.5 W/m·K), μ unchanged. It supersedes the Ou 2021 ×10 / ×8 pair.
+- **Flag, for the pre-registration: decide 4.5 vs 5.5 before the run.** ×4.5 is Y&D's kt/k as printed.
+  The effective maximum by Y&D's own definition is 1 + 4.5 = **×5.5** (k_liq 170.5). Both are maxima, so a
+  pool-average enhancement would be lower still.
+- Y&D's condition (405 A, streaming, 1.6 mm wire) is not 7b's (200 A, globular). The ratios are the best
+  SOURCED values available, not values for our condition.
+
