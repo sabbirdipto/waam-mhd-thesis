@@ -3656,3 +3656,22 @@ registered; reported for comparability with the 4 mm/25 mm bracket).
   final -> `.watch-final.txt`.
 - **Stop guard:** `LAG_MAX=2.5`, `results/ou7b-H13enh-rb3.stop-guard.txt`. Rules: A above > 20 at
   any write; at 2.0 s, residual outside -3.5..-2.5 % or centroid lag > 2.5 mm.
+
+**2.0 s CHECKPOINT (2026-12-13 08:40 +06): STOP RULE TRIPPED on the energy residual. The run is STOPPED and not restarted.**
+- **Residual −2.41 %, outside the pre-registered −3.5..−2.5 % band** (0.09 points on the LESS-negative side).
+  `stop_guard.sh` set `stopAt writeNow` at 08:40:23; the solver wrote **2.00662** (OFF the write grid) and
+  ended cleanly ("End"). Recomputed independently: `results/ou7b-H13enh-rb3.energy_audit.LATENT-alpha.t2p0.txt`.
+- **It is a systematic offset, not an event.** The residual was outside the band at EVERY write from 0.2 s
+  (−2.17 % at 0.2 s, drifting smoothly to −2.41 % at 2.0 s). Production at the same writes ran −2.54 → −2.93 %.
+  The band was centred on production (−2.93 %). At r_b 3.0 the residual is ~0.5 points smaller throughout,
+  with the same smooth drift and no jump. This is consistent with a cooler interface: max T in metal at 2.0 s
+  is 1849 K here against 1931 K in production (`deposit_area.py`). The residual's suspected source is the
+  hot moving interface (CLAUDE.md, energy). That link is an INFERENCE, not tested.
+- **The other two rules pass:**
+  - A above max 19.17 mm² (< 20), at x = −0.75, the start pile;
+  - deposit centroid lag **+1.81 mm** (< 2.5), against production's +1.82
+    (`results/ou7b-H13enh-rb3.deposit_area.t2p0.txt`).
+  - The guard stops at the first trip, so it never evaluated the lag; it was computed afterwards.
+- **Resuming is the user's decision** (instruction: "if a stop rule trips, report and stop"). The run
+  stopped at an off-grid time, so a resume must use `tools/restart_aligned.sh` (Project erratum P2), with
+  `stopAt` restored from `writeNow` to `endTime`.

@@ -1,0 +1,12 @@
+  case ou7b-H13enh-rb3-prod: arc x0 -5 mm, U_S 8.3 mm/s, liquidus 1725 K
+
+  t = 2 s   arc at x = 11.60 mm
+    pool (T >= 1725 K): x 4.25 .. 12.25 mm, length 8.50 mm (cell-inclusive), rear end 7.35 mm behind the arc; Ux (liquid mean) -0.0087 m/s vs U_S +0.0083
+    max T anywhere 1857 K at (10.25, 0.25, 0.75) mm, alpha 0.28; max T in metal 1849 K (iron boils at 3134 K; vaporisation is OFF)
+    deposit volume 217.0 mm3; centroid x 1.49 mm vs uniform-bead 3.30 mm (lag +1.81 mm)
+    x (mm)     -4.25   -2.25   -0.25    1.75    3.75    5.75    7.75    9.75
+    A (mm2)    11.57   17.29   19.07   17.17   15.11   11.59    7.56    3.94
+
+  Steady, healthy deposition: A/A_d ~ 1 behind the pool and ramping to 0 at the
+  arc; no hole; centroid lag ~ half the pool length and NOT growing; Ux about
+  zero. A growing lag, A/A_d >> 1 near the start, or a hole = backward drainage.

@@ -190,7 +190,7 @@ Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p
 
 | case | state | started | ETA / resume |
 |---|---|---|---|
-| `cases/ou-steel/ou7b-H13enh-rb3-prod` (**r_b 3.0, η 0.77**, the fit run, sec. 23.18) | **RUNNING**, 6 ranks, ~50.5 min per 0.1 s; 0.9 s written 23:15 | 2026-12-12 15:39:41 | **2.0 s checkpoint ≈ 08:30 Sun 13 Dec; end (3.614 s) ≈ 22:10 Sun 13 Dec** |
+| `cases/ou-steel/ou7b-H13enh-rb3-prod` (**r_b 3.0, η 0.77**, the fit run, sec. 23.18) | **STOPPED at 2.00662 s by the 2.0 s stop rule** (2026-12-13 08:40): residual −2.41 % outside −3.5..−2.5 % (a systematic offset from 0.2 s on, not an event; A above 19.17 and lag +1.81 pass; sec. 23.18) | 2026-12-12 15:39:41 | resume is the USER's call. The stop is off-grid, so use `tools/restart_aligned.sh` and restore `stopAt endTime`. About 14 h to 3.614 s |
 | `cases/ou-steel/ou7b-H13enh-rb2-plate25` (25 mm substrate, sec. 23.14) | **PARKED** at 1.0 s (clean stopAt nextWrite, reconstructed 0.1–1.0) | 2026-12-12 01:49 | resume only after validation. Restore `stopAt endTime` (copy in `system/controlDict.before-stop`) and restart from 1.0. 1.0 is on the write grid, so no alignment stage is needed (`tools/restart_aligned.sh` handles it if in doubt). About 36 h remaining at 13.8 h per simulated second |
 | `cases/ou-steel/ou7b-H13enh-rb2-prod` (r_b 2.0, η 0.77) | finished, 3.614 s | | reference |
 | `cases/ou-steel/ou7b-cloud-eta0p67` (η 0.67, cloud 95411) | finished, 3.6 s, downloaded | | reference |
