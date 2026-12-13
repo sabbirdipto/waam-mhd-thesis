@@ -193,6 +193,9 @@ def read_props():
     return d, walls
 
 
+TA_LAST = []      # last 'Droplet mass TA energy' line: t, carried, sink, gas (J)
+
+
 def droplet_energy_log(hdrop=None):
     """(t, cumulative J) at each injection, from the solver log.
 
@@ -210,6 +213,14 @@ def droplet_energy_log(hdrop=None):
         for ln in f:
             if ln.startswith("Time = "):
                 t = float(ln.split()[2])
+            elif ln.startswith("Droplet mass TA energy:"):
+                # droplet_mass timeAveraged (2026-12-13, sec. 23.22): cumulative,
+                # restart-persistent. Net input of the mass path = metal enthalpy
+                # carried - the equal sink - argon enthalpy destroyed (~ -gas).
+                f = ln.split()
+                car, snk, gas = float(f[5]), float(f[8]), float(f[11])
+                TA_LAST[:] = [t, car, snk, gas]
+                out.append((t, car - snk - gas))
             elif ln.startswith("Droplet energy:"):
                 j = float(ln.split()[2])
                 if j != 0.0:
@@ -290,6 +301,10 @@ def main():
                    and ((p/"T").exists() or (p/"T.gz").exists()))
     print(f"  metal rho {d['rho1']:g}, L {d['L1']:g}; gas rho {d['rho2']:g} cp {cp2:g}; "
           f"TRef {TR:g}; h_conv {d['hconv']:g}; walls {walls}")
+    if TA_LAST:
+        print(f"  droplet_mass timeAveraged: at t = {TA_LAST[0]:g} carried {TA_LAST[1]:.4f} J, "
+              f"sink {TA_LAST[2]:.4f} J, argon destroyed {TA_LAST[3]:.4f} J; the 'P drop' column "
+              f"is carried - sink - argon (net mass-path input)")
     print(f"  droplets injected (log): {len(drops)}, {drops[-1][1] if drops else 0:.2f} J total\n")
     hdr = (f"  {'t':>5} {'E stored':>9} {'arc':>8} {'P drop':>7} {'walls':>7} {'iface':>7} "
            f"{'in/out':>7} {'losses':>7} {'cum in':>9} {'cum out':>8} {'residual':>9} {'res/in':>7}")

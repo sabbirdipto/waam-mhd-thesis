@@ -646,6 +646,20 @@ const scalar dropT0_ = runTime.value();
 // updateDropletSource.H. 'pressure' -- Ou 2021 Eq. 9 in momentum-flux form,
 // time-averaged, updateDropletPressure.H. Exactly one is active.
 bool dropPressure_ = false;
+// droplet_mass (2026-12-13, user; setup doc sec. 23.22, Ou Erratum 19):
+// 'discrete' (default) -- the spheres above, unchanged. 'timeAveraged' -- the
+// wire volume is added continuously at the plate-connected free surface over
+// the disc r <= droplet_mass_radius_m (Ou 2018 Eq. 10's W_d), at the cell's
+// own T, with a matching sink -rho1*dV*h(T_cell)/dt in the same cells
+// (dropletMassSink): the new metal enters at T_a = TRef in effect, and the
+// cavity carries ALL of H_d (updateDropletMassTA.H).
+bool dropTA_ = false;
+scalar dropMassR_ = 0.0;
+// Cumulative, restart-persistent (dropletState): volume placed (m^3), metal
+// enthalpy carried by it and the equal sink (J), argon enthalpy destroyed (J),
+// volume placed into cells below the solidus / liquidus (m^3).
+scalar dropTAvol_ = 0.0, dropTAh_ = 0.0, dropTAsink_ = 0.0, dropTAgas_ = 0.0,
+       dropTAcrS_ = 0.0, dropTAcrL_ = 0.0;
 
 if (dropOn)
 {
@@ -685,6 +699,42 @@ if (dropOn)
     }
     dropPmdot_ = (dropVdot_/arcSym_)*rho1.value();
 
+    {
+        const word mm =
+            arcDict.lookupOrDefault<word>("droplet_mass", "discrete");
+        if (mm == "timeAveraged") { dropTA_ = true; }
+        else if (mm != "discrete")
+        {
+            FatalErrorInFunction
+                << "droplet_mass must be 'discrete' or 'timeAveraged', got '"
+                << mm << "'" << exit(FatalError);
+        }
+    }
+    if (dropTA_)
+    {
+        if (!dropPressure_)
+        {
+            FatalErrorInFunction
+                << "droplet_mass timeAveraged needs droplet_momentum pressure:"
+                << " the impulse force acts on discrete spheres, and there are"
+                << " none." << exit(FatalError);
+        }
+        if (arcDict.found("droplet_T_inject_K"))
+        {
+            FatalErrorInFunction
+                << "droplet_T_inject_K is refused with droplet_mass"
+                << " timeAveraged: there are no spheres to inject, and the"
+                << " cavity carries all of H_d (Ou Erratum 19)."
+                << exit(FatalError);
+        }
+        dropMassR_ = arcDict.get<scalar>("droplet_mass_radius_m");
+        if (dropMassR_ <= 0.0)
+        {
+            FatalErrorInFunction << "droplet_mass_radius_m must be > 0"
+                << exit(FatalError);
+        }
+    }
+
     // Impact duration: the time to pass one diameter at the impact speed.
     dropTau_ = (dropV_ > SMALL) ? 2.0*dropR_/dropV_ : 0.0;
 
@@ -711,6 +761,14 @@ if (dropOn)
         Info<< "     droplet_T_K " << dropT_ << " K DEFINES Hd and the arc power;"
             << " spheres are INJECTED at droplet_T_inject_K " << dropTinj_
             << " K" << endl;
+    }
+    if (dropTA_)
+    {
+        Info<< "     MASS: TIME-AVERAGED (droplet_mass timeAveraged), "
+            << dropVdot_*1e9 << " mm^3/s over the disc r <= "
+            << dropMassR_*1e3 << " mm at the plate-connected free surface,"
+            << " at the cell T with the matching sink -rho1*dV*h(T)/dt"
+            << " (enters at TRef in effect); NO spheres" << endl;
     }
     if (dropPressure_)
     {
@@ -776,6 +834,20 @@ if (dropOn)
     else if (owedPrev == 0.0)
     {
         Info<< "Droplet state: fresh start (no uniform/dropletState)" << endl;
+    }
+    if (dropTA_)
+    {
+        dropTAvol_  = dropletState.lookupOrDefault<scalar>("taVolume", 0.0);
+        dropTAh_    = dropletState.lookupOrDefault<scalar>("taCarried", 0.0);
+        dropTAsink_ = dropletState.lookupOrDefault<scalar>("taSink", 0.0);
+        dropTAgas_  = dropletState.lookupOrDefault<scalar>("taGas", 0.0);
+        dropTAcrS_  = dropletState.lookupOrDefault<scalar>("taCrustSol", 0.0);
+        dropTAcrL_  = dropletState.lookupOrDefault<scalar>("taCrustLiq", 0.0);
+        Info<< "Droplet mass TA state: placed " << dropTAvol_*1e9
+            << " mm^3, carried " << dropTAh_ << " J, sink " << dropTAsink_
+            << " J, owed " << dropOwed_*1e9 << " mm^3"
+            << (dropletState.found("taVolume") ? " (restored)" : " (fresh)")
+            << endl;
     }
 }
 
@@ -844,6 +916,45 @@ if (arcDict.found("cavity_anchor_z_m"))
     cavPin_ = true;
     cavPinZ_ = arcDict.get<scalar>("cavity_anchor_z_m");
 }
+// droplet_cavity_anchor pinned | tracking (2026-12-13, user, sec. 23.22).
+// pinned: z_s = cavity_anchor_z_m (default 0, the plate top) in every column;
+// tracking: the local plate-connected free surface (cavity_anchor_z_m refused).
+// Absent: cavity_anchor_z_m alone decides, as before.
+if (arcDict.found("droplet_cavity_anchor"))
+{
+    if (!cavOn)
+    {
+        FatalErrorInFunction << "droplet_cavity_anchor is set but"
+            << " cavity_source is not true" << exit(FatalError);
+    }
+    const word an = arcDict.get<word>("droplet_cavity_anchor");
+    if (an == "pinned")
+    {
+        cavPin_ = true;
+        cavPinZ_ = arcDict.lookupOrDefault<scalar>("cavity_anchor_z_m", 0.0);
+    }
+    else if (an == "tracking")
+    {
+        if (arcDict.found("cavity_anchor_z_m"))
+        {
+            FatalErrorInFunction << "droplet_cavity_anchor tracking with"
+                << " cavity_anchor_z_m set: contradictory" << exit(FatalError);
+        }
+        cavPin_ = false;
+    }
+    else
+    {
+        FatalErrorInFunction << "droplet_cavity_anchor must be 'pinned' or"
+            << " 'tracking', got '" << an << "'" << exit(FatalError);
+    }
+}
+if (dropTA_ && (!cavOn || !arcDict.found("droplet_cavity_anchor")))
+{
+    FatalErrorInFunction << "droplet_mass timeAveraged needs cavity_source true"
+        << " AND an explicit droplet_cavity_anchor (pinned | tracking): the"
+        << " cavity carries all of H_d, and its anchor is never defaulted."
+        << exit(FatalError);
+}
 const scalar cavT0_ = runTime.value();
 List<labelList> cavCols_;
 scalarField cavColX_, cavColY_, cavColDx_, cavColDy_;
@@ -895,8 +1006,16 @@ if (cavOn)
     }
     cavR_ = arcDict.lookupOrDefault<scalar>("cavity_radius_m", 2.0*dropR_);
     cavH_ = arcDict.lookupOrDefault<scalar>("cavity_height_m", 2.0*dropR_);
+    if (dropTA_)
+    {
+        // ALL of H_d: the new metal enters at TRef in effect (Ou Erratum 19).
+        cavP_ = arcHd_;                                      // full domain, W
+    }
+    else
+    {
     cavP_ = rho1.value()*(dropVdot_/arcSym_)
            *cpMetalIntegral(dropTinj_, dropT_);              // full domain, W
+    }
     if (cavR_ <= 0.0 || cavH_ <= 0.0)
     {
         FatalErrorInFunction << "cavity_radius_m and cavity_height_m must be"
@@ -985,9 +1104,10 @@ if (cavOn)
         << "     P_cav = rho*Vdot*int cp dT (" << dropTinj_ << " -> " << dropT_
         << " K) = " << cavP_ << " W  (S_V " << cavP_/Vcyl << " W/m^3)" << nl
         << "     budget: I*U*eta " << arcPower_ + arcHd_ << " = arc "
-        << arcPower_ << " + spheres "
-        << rho1.value()*(dropVdot_/arcSym_)
-          *(cpMetalIntegral(TRef.value(), dropTinj_) + LatentHeat1.value())
+        << arcPower_ << " + "
+        << (dropTA_ ? "time-averaged mass (net, enters at TRef) " : "spheres ")
+        << (dropTA_ ? 0.0 : rho1.value()*(dropVdot_/arcSym_)
+          *(cpMetalIntegral(TRef.value(), dropTinj_) + LatentHeat1.value()))
         << " + cavity " << cavP_ << " W" << nl
         << "     " << cavCols_.size() << " columns of " << nMax
         << " cells on this processor" << endl;
@@ -1013,6 +1133,24 @@ volScalarField cavitySource
         mesh,
         IOobject::NO_READ,
         cavOn ? IOobject::AUTO_WRITE : IOobject::NO_WRITE
+    ),
+    mesh,
+    dimensionedScalar("zero", dimPower/dimVolume, 0.0)
+);
+
+// Time-averaged droplet mass: the sink -rho1*dV*h(T_cell)/(V dt) that makes
+// the new metal enter at TRef in effect (updateDropletMassTA.H). Zero, and
+// never written, in discrete mode; adding an exact zero to TEqn's source sum
+// leaves it bit-identical.
+volScalarField dropletMassSink
+(
+    IOobject
+    (
+        "dropletMassSink",
+        runTime.timeName(),
+        mesh,
+        IOobject::NO_READ,
+        dropTA_ ? IOobject::AUTO_WRITE : IOobject::NO_WRITE
     ),
     mesh,
     dimensionedScalar("zero", dimPower/dimVolume, 0.0)

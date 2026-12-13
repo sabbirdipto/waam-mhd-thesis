@@ -208,6 +208,7 @@
             laser.deposition()
           + arcSource
           + cavitySource
+          + dropletMassSink
           + Joulesource
           + (Qrad_expl - Qv)*gradAlphaDamper
           + hConvSurf*TRef*gradAlphaDamper

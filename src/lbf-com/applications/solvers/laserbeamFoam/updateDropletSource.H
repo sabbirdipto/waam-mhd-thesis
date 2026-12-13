@@ -10,7 +10,9 @@
 // be overwritten. The two are matched: the impulse delivered over one impact
 // integrates to exactly m_drop * v_impact.
 {
-    if (dropOn)
+    // droplet_mass timeAveraged: this sphere path is OFF; updateDropletMassTA.H
+    // adds the mass instead (dropTA_ false: unchanged).
+    if (dropOn && !dropTA_)
     {
         dropletForce.primitiveFieldRef() = vector::zero;
 
