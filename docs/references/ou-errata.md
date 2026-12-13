@@ -30,6 +30,7 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 16 | 2018 (and 2021 Fig. 6) | Sec. 3, Figs. 6-8 | the section location is never stated, for the macrographs or the computed sections; Ou 2021 Fig. 6 cuts its simulated [15] deposit at the arc's own position after 2.3 s, at 4.3 mm/s, which is none of Ou 2018's speeds | fixed geometric midpoint x = +10 mm (setup doc sec. 23.16); the location is an unresolved comparison uncertainty |
 | 17 | 2018 | Sec. 3, Sec. 2.4 | the experiment's underside/support condition is never stated (only a 'workbench'); the boundary conditions cover the top surface and symmetry plane only | bracketed: 4 mm near-adiabatic (h 8.4) vs 25 mm plate (setup doc secs. 23.13-23.14) |
 | 18 | 2018 | Fig. 7b | the macrograph does not show the fusion line: the visible metal ends at a FLAT edge 2.81 mm down | 7b penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS (fill factor: true value <= 0.507) |
+| 19 | 2018, 2021 | 2018 secs. 2.2-2.3 and App. A; 2021 sec. 2.2 | the enthalpy of the added wire volume is never stated; S_V = H_d (A2 counts from T_a) conserves energy only if that volume enters at T_a | time-averaged mass enters at T_a (cell T + matching sink), cylinder carries all of H_d (setup doc sec. 23.22); the 29.0 % consequence for Ou's penetration is an INFERENCE, unverified |
 
 ---
 
@@ -373,6 +374,67 @@ Erratum 7's own values (`../analysis/ou-erratum7-computed-vs-experimental.md`: 7
   The two disagree, and this erratum resolves the band as the field edge.
 - Setup doc sec. 17's 416-point macrograph trace "closes at d = 2.8 mm" at this same edge, so the
   sec. 17 fused area (10.08) is closed by the field edge, not by a fusion line.
+
+## 19. The enthalpy of the added wire volume is never stated (Ou 2018 secs. 2.2-2.3, App. A; Ou 2021 sec. 2.2)
+
+Adopted 2026-12-13 (user).
+
+**Statement.** Neither paper says what heat the deposited wire volume carries when it joins the domain.
+Ou's droplet source S_V = H_d / (π h_e r_e²) (2018 Eq. A1) uses H_d = ρ π r_w² w_f [C_P (T_d − T_a) + ΔH]
+(Eq. A2), i.e. ALL the droplet's enthalpy above the ambient T_a. **That conserves energy only if the added
+volume itself enters at T_a.** If the volume entered at any higher temperature, its enthalpy above T_a
+would be counted twice: once in S_V, and once in the metal itself.
+
+**What each paper says (checked against the text, 2026-12-13).**
+- **Ou 2018: CONFIRMED by the text.**
+  - Sec. 2.2: "The surface of the deposit is assumed to be flat during the calculation of the temperature
+    and velocity fields. After the calculation, the free surface profile of the deposit is estimated by
+    minimizing the total surface energy ... Finally, the grids are adjusted to fit the surface profile, and
+    the temperature and velocity fields are then reassigned in the fitted grid system."
+  - Eq. 1 is ∂(ρu_i)/∂x_i = 0, with no mass source. Eq. 3 is steady in the arc frame (ρU_S ∂h/∂x), with
+    sources S_L and S_V only.
+  - The volume constraint (Eqs. 7 and 10) appears only in the surface-profile calculation of sec. 2.5.
+- **Ou 2018: my INFERENCE, not stated.** That no wire volume enters the thermal domain at all. Three
+  points leave it open:
+  - Fig. 1's caption says the domain consists of "molten pool, substrate and deposit".
+  - The text does not say whether the flat-topped domain holds a deposit layer.
+  - The text does not say whether the surface fit is iterated with the thermal solve, as in its ref. [31],
+    Zhang et al. "Finally" reads as one pass, but that is a reading.
+- **Ou 2021 (transient, height function): NOT STATED.** Sec. 2.2: "the volume addition rate from the wire is
+  averaged over time rather than considering individual droplets", and "Surface height change occurs only
+  on cells in the molten pool".
+  - Eq. 3 is ρ∇·u = 0. Eq. 5 carries S_V "described in detail in our previous paper [15]", i.e. 2018's H_d.
+  - The only rule given for scalars on cells that change is the adaptive-mesh one: "Linear interpolation is
+    used for generating the values of scalars on the new mesh". If newly metal cells took an interpolated
+    local T, about ṁ·h(T_local) ≈ 1.1 kW at 7b would be created on top of S_V. The paper neither says so
+    nor rules it out.
+
+**Consequence: an INFERENCE, to be verified; not a finding.** It assumes the reading above, that no volume
+enters Ou 2018's thermal solve.
+- Then no new metal absorbs the 981.71 W of H_d that, in a model with a real deposit, brings the wire from
+  T_a to the liquidus (solid sensible 654.24 + mushy 93.67 + latent 233.80 W;
+  `cavity-source-design.md` sec. 6).
+- That heat goes into the substrate instead: **981.71 / 3388.00 W = 29.0 % of I U η** at 7b.
+- **It is an UPPER BOUND on the extra substrate heating, not the extra itself.** In a model with a real
+  deposit, the deposit metal holds that enthalpy near the pool and returns part of it to the substrate by
+  conduction behind the arc. The extra heat under the arc is therefore less than 29.0 %.
+- This would push Ou's computed penetration deep. Erratum 7 finds it overpredicted in all six panels, by
+  0.26-0.69 mm. Two corrections to how that evidence reads:
+  - **It is not the only Erratum 7 metric with no sign change.** Computed height (crown) is BELOW the
+    photograph in all six as well: 7a 3.68/3.79, 7b 2.69/2.72, 7c 2.79/3.04, 8a 2.72/3.20,
+    8b 3.19/≥3.28, 8c 3.68/3.84. Width and deposit area do change sign (7c −2 %, 8b −4 %; 8b area −3 to
+    −20 %).
+  - **"All six" is weaker than it reads.** Erratum 18 makes 7b's photographed penetration (2.80) a LOWER
+    bound. 7c's 2.0 is marked "(low)", and 8a's 1.3 "(low, lower bound)". The sign is established in
+    7a, 8b and 8c; in 7b, 7c and 8a it is only consistent.
+- The crown pattern fits a surface obtained by a post-hoc 2D minimisation (Eqs. 6-10) that never takes part
+  in the heat flow. That is CONSISTENT with the reading; it does not demonstrate it.
+
+**What we do (setup doc sec. 23.22).** The time-averaged mass enters at T_a: it is created at the cell's own
+T, with a matching sink −ρ δV h(T_cell)/dt in the same cells. The cylinder carries all of H_d, 1648.21 W.
+This is the only reading under which Ou's S_V = H_d conserves energy, and it is exact by construction.
+Net heat beyond melting the new metal is still the superheat, 666.5 W. Ou 2018's flat surface (no deposit
+thermal mass) is NOT reproduced: our deposit is real.
 
 ---
 
