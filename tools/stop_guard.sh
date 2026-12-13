@@ -6,8 +6,13 @@
 #   A_MAX  (default 20)   any live row (tools/watch_wfuse.sh live) with 'A above',
 #                         the max over planes of the deposit section, above A_MAX mm2
 #   CHECK_T (default 2.0) when that write is in the live file, run energy_audit
-#                         (LATENT=alpha, MAXT=CHECK_T) and stop if res/in leaves
-#                         [R_LO, R_HI] % (defaults -3.5, -2.5)
+#                         (LATENT=alpha, MAXT=CHECK_T). ONE-SIDED (2026-12-13, Project erratum P4):
+#                         stop only if res/in at CHECK_T is WORSE (more negative) than R_LO %
+#                         (default -3.5), or if res/in JUMPS by more than JUMP_MAX percentage points
+#                         (default 0.3) between consecutive writes at t >= JUMP_TMIN (default 0.3 s;
+#                         the start-up moves up to ~0.5). A RUN-HEALTH diagnostic, NOT an acceptance
+#                         criterion. The old upper edge R_HI (-2.5) is gone: a residual closer to 0 means
+#                         BETTER conservation, and runs with other inputs sit at other levels.
 #   LAG_MAX (default off) at the same checkpoint write, stop if the deposit centroid lag
 #                         (tools/deposit_area.py: uniform-bead centroid minus actual) > LAG_MAX mm
 #                         (sec. 23.18: 2.5)
@@ -16,12 +21,22 @@
 set -uo pipefail
 CASE="$(cd "$1" && pwd)"; LIVE="$(realpath "$2")"
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-A_MAX=${A_MAX:-20}; CHECK_T=${CHECK_T:-2.0}; R_LO=${R_LO:--3.5}; R_HI=${R_HI:--2.5}; LAG_MAX=${LAG_MAX:-off}
+A_MAX=${A_MAX:-20}; CHECK_T=${CHECK_T:-2.0}; R_LO=${R_LO:--3.5}; LAG_MAX=${LAG_MAX:-off}
+JUMP_MAX=${JUMP_MAX:-0.3}; JUMP_TMIN=${JUMP_TMIN:-0.3}
+[ -n "${R_HI:-}" ] && echo "stop_guard: R_HI is no longer used (one-sided since 2026-12-13, Project erratum P4)"
 set +u; . /usr/lib/openfoam/openfoam2506/etc/bashrc > /dev/null 2>&1; set -u
 cd "$CASE" || exit 1
+# residual_jump TMIN JMAX < energy_audit output: largest |d res/in| between consecutive writes with the
+# earlier write at t >= TMIN; prints "d at t" or "BAD d at t" if d > JMAX.
+residual_jump() {
+    awk -v tmin="$1" -v jm="$2" '$1 ~ /^[0-9.]+$/ && NF >= 12 && $NF ~ /^-?[0-9.]+$/ {
+        if (n && pt >= tmin) { d = $NF - pr; if (d < 0) d = -d; if (d > m) { m = d; at = $1 } }
+        pt = $1; pr = $NF; n++ }
+        END { printf "%s%.3f at t = %s\n", (m > jm ? "BAD " : ""), m, (at == "" ? "-" : at) }'
+}
 stop() { foamDictionary -entry stopAt -set writeNow system/controlDict > /dev/null \
          && echo "*** STOP $(date): $* -> stopAt writeNow ***"; exit 0; }
-echo "stop_guard: $CASE; A above > $A_MAX mm2 at any write; residual outside [$R_LO, $R_HI] % and centroid lag > $LAG_MAX mm at t = $CHECK_T s"
+echo "stop_guard: $CASE; A above > $A_MAX mm2 at any write; at t = $CHECK_T s: residual worse than $R_LO %, a write-to-write residual jump > $JUMP_MAX points (t >= $JUMP_TMIN s), centroid lag > $LAG_MAX mm"
 checked=0
 while :; do
     [ -f log.reconstructPar ] && [ log.reconstructPar -nt "$LIVE" ] && { echo "run finished $(date)"; exit 0; }
@@ -30,12 +45,15 @@ while :; do
     [ -n "$bad" ] && stop "A above $bad (t, mm2) > $A_MAX"
     if [ $checked -eq 0 ] && awk -v c="$CHECK_T" '$2 ~ /^[0-9.]+$/ && ($2 - c)^2 < 1e-12 {f=1} END{exit !f}' "$LIVE" 2>/dev/null; then
         checked=1
-        out=$(LATENT=alpha MAXT=$CHECK_T nice python3 "$TOOLS/energy_audit.py" 2>&1 | awk -v c="$CHECK_T" '($1 - c)^2 < 1e-12 && NF >= 12 {print $NF}' | tail -1)
-        echo "checkpoint t = $CHECK_T s: energy residual res/in = ${out:-?} % $(date)"
-        if [ -z "$out" ] || awk -v r="$out" -v lo="$R_LO" -v hi="$R_HI" 'BEGIN{exit !(r < lo || r > hi)}'; then
-            stop "residual ${out:-unreadable} % outside [$R_LO, $R_HI] at t = $CHECK_T"
+        audit=$(LATENT=alpha MAXT=$CHECK_T nice python3 "$TOOLS/energy_audit.py" 2>&1)
+        out=$(printf '%s\n' "$audit" | awk -v c="$CHECK_T" '($1 - c)^2 < 1e-12 && NF >= 12 {print $NF}' | tail -1)
+        jump=$(printf '%s\n' "$audit" | residual_jump "$JUMP_TMIN" "$JUMP_MAX")
+        echo "checkpoint t = $CHECK_T s: energy residual res/in = ${out:-?} %; largest jump: ${jump#BAD } $(date)"
+        if [ -z "$out" ] || awk -v r="$out" -v lo="$R_LO" 'BEGIN{exit !(r < lo)}'; then
+            stop "residual ${out:-unreadable} % worse than $R_LO at t = $CHECK_T"
         fi
-        echo "checkpoint residual inside the band"
+        case "$jump" in BAD*) stop "residual jump ${jump#BAD } > $JUMP_MAX points" ;; esac
+        echo "checkpoint residual healthy (not worse than $R_LO %, no jump)"
         if [ "$LAG_MAX" != off ]; then
             lag=$(nice python3 "$TOOLS/deposit_area.py" --tmin=$(awk -v c="$CHECK_T" 'BEGIN{print c - 0.001}') "$CASE" 2>&1 \
                   | awk -v c="$CHECK_T" '/^  t = /{ok = (($3 - c)^2 < 1e-12)} ok && /\(lag /{gsub(/[()+]/, "", $0); for (i = 1; i < NF; i++) if ($i == "lag") {print $(i+1); exit}}')

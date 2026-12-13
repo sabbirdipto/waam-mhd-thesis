@@ -463,3 +463,45 @@ A bar should cite the SPECIFIC measurement it was derived from, and be re-derive
 measurement is revised. When two measurements of one quantity exist in the project, compare them
 before either feeds a pre-registered number. Here, sec. 8.1 itself noted "Erratum 7 gave 7.66 / 15.3
 for the same curve", but did not compare the crown or the penetration.
+
+## P4. The 2.0 s energy guard was two-sided, so it stopped a run for conserving energy BETTER (2026-12-13)
+
+**What happened.**
+- The 2.0 s stop rule (setup doc sec. 23.18; `tools/stop_guard.sh`) was specified as a TWO-SIDED band on
+  the energy residual: res/in between −3.5 and −2.5 %, centred on the r_b 2.0 run's −2.93 %.
+- The r_b 3.0 run read **−2.41 %** and was stopped at 2.00662 s (2026-12-13 08:40). That is 0.09 points
+  outside the band, **on the side of BETTER energy conservation**.
+- It had been outside the band from 0.2 s onward: −2.17 % at 0.2 s, drifting smoothly to −2.41 %, with
+  no write-to-write change above 0.04 points after 0.3 s. So for that run the band never worked as a drift
+  detector. It only measured the distance from another run's level.
+
+**What it actually detected was real physics, not a fault.** The flatter source runs cooler: max T in
+metal at 2.0 s was 1849 K against 1931 K at r_b 2.0. So the run loses less at the metal-gas interface,
+where the residual is suspected to arise (CLAUDE.md, energy). That link is an inference.
+
+**A guard whose violation indicates better conservation is not a guard.** Any future run with different
+transport properties or source shape will sit at a different residual level, which is why the two-sided
+form cannot stand.
+
+**Fix (2026-12-13), `tools/stop_guard.sh`.** The rule is now ONE-SIDED, evaluated at CHECK_T. It trips
+only if:
+- res/in is WORSE (more negative) than R_LO = −3.5 %; or
+- res/in JUMPS between consecutive writes by more than JUMP_MAX = 0.3 points at t >= JUMP_TMIN = 0.3 s.
+  The start-up legitimately moves up to ~0.5.
+
+R_HI is removed; if it is set, it is ignored with a message.
+
+**Calibration of the jump threshold**, from the full residual histories (`residual_jump`, as in the
+script):
+
+| run | largest jump at t >= 0.3 s | jump at start-up |
+|---|---|---|
+| production | 0.110 | 0.410 |
+| r_b 3.0 | 0.040 | 0.470 |
+| eta 0.67 | 0.120 | 4.45 |
+
+A synthetic 0.5-point step at 1.5 s trips the rule. Under the new rule, −2.41 % passes and −3.6 % trips.
+
+**Status.** This is a RUN-HEALTH diagnostic, NOT an acceptance criterion. No bar, target or isotherm is
+touched. It does not change sec. 23.21: the r_b 3.0 run is not resumed because r_b is falsified, not
+because of this stop.

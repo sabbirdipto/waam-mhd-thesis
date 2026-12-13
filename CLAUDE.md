@@ -180,6 +180,12 @@ value (null on it). Cloud account: 34.5 vCPU-h left.
 fill factor 0.664 (macrograph 0.507). PRINCIPAL RISK, tested on eta: 0.6 s ratios understate the 3.6 s depth/area
 response (log amplification 2.6 / 2.0); r_b transferred the same way gives d -36 %, d/w -35 % (two misses).
 The 25 mm run is STOPPED (sensitivity, after validation; resumable).
+**r_b FALSIFIED (2026-12-13, sec. 23.21): r_b 2.0 -> 3.0 at the same 2.0 s / plane moves width 7.738 -> 7.607 (-1.7 %)
+vs window 6.873-7.327: NO OVERLAP (measured). ou-feasibility-check.md step 5 FIRED; r_b line CLOSED, r_b 3.0 run NOT resumed
+(stopped 2.00662 s). Sec. 23.6 reinstated: a PHYSICS change is needed. The 0.6 s screen is RETIRED (overstated 5.5x).**
+Energy guard now ONE-SIDED (Project erratum P4). What "following Ou" means (replication impossible: r_b unpublished, height
+function vs VOF, 9 holes): `docs/analysis/ou-configured-baseline.md`. NEXT: time-averaged droplet mass/enthalpy (proposal),
+then a pre-registered 7b baseline, then the Ou 2021 mu/k pair.
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

@@ -3675,3 +3675,70 @@ registered; reported for comparability with the 4 mm/25 mm bracket).
 - **Resuming is the user's decision** (instruction: "if a stop rule trips, report and stop"). The run
   stopped at an off-grid time, so a resume must use `tools/restart_aligned.sh` (Project erratum P2), with
   `stopAt` restored from `writeNow` to `endTime`.
+
+### 23.21 r_b CANNOT fit 7b: the pre-registered falsification test has fired (user, 2026-12-13)
+
+*(Numbering follows the user's. Secs. 23.19-23.20 were never written into this file; the μ/k plan once
+numbered 23.20 is superseded by the droplet change, see `ou-configured-baseline.md`.)*
+
+**Measured: r_b 2.0 vs r_b 3.0 at the SAME time (2.0 s) and SAME plane (bead midpoint x = +3.25, planes
+2.75-3.75, envelopes at 1585 K).** `section_shape.py --protocol --tmax=2.0` on both cases.
+
+| | r_b 2.0 (`ou7b-H13enh-rb2-prod`) | r_b 3.0 (`ou7b-H13enh-rb3-prod`) | change | log elasticity d ln y / d ln r_b |
+|---|---|---|---|---|
+| width @1585 | 7.738 mm | 7.607 mm | −1.69 % | **−0.042** |
+| depth @1585 | 2.590 mm | 1.909 mm | −26.29 % | **−0.752** |
+
+Depth is 17.9× more sensitive to r_b than width. Both bead midpoints are at x = 3.25 (beads −7.25..13.75 and
+−6.75..13.25). The r_b 3.0 depth envelopes there were nearly final (0.9-2.9 % growth over 0.3 s).
+
+**THE RESULT (MEASURED, no extrapolation).**
+- Across the entire range swept to 2.0 s (r_b 2.0-3.0), the width spans **7.607-7.738 mm**.
+- The width acceptance window (7.10 ± 3.2 %) is **6.873-7.327 mm**.
+- **There is no overlap at any r_b in the swept range.**
+- The width falls monotonically with r_b, so no r_b between the two runs reaches the window.
+
+**Where depth sits on target (two readings, both fail).**
+- *Interpolation in r_b of END-STATE values: one measured, one PROJECTED* (user's number, verified).
+  - Inputs: the r_b 2.0 run's final x = 10 depth (3.237), and the r_b 3.0 end value projected as
+    3.237 × 0.737 = 2.386.
+  - Depth = 2.80 falls at r_b = 2.43 mm.
+  - There, width is 7.74 (+9.0 %, bar 3.2 %) and d/w is 0.362 (−8.2 %, bar 7.9 %). **Both fail.**
+- *On the measured 2.0 s data alone:* depth 2.80 is reached at no r_b in [2, 3], because both runs are
+  below it. Log extrapolation puts it at r_b ≈ 1.80 mm, where width is 7.77 (+9.5 %). **It fails.**
+- Penetration 2.80 is a lower bound (Erratum 18). A deeper true target moves the depth-matching r_b down
+  and the width further up, so both readings only get worse.
+
+**PROJECTION, with large uncertainty: closing the width gap by r_b alone.**
+- At the measured elasticity, width reaches the window edge 7.327 at r_b ≈ **8.9 mm** (from the end-state
+  x = 10 values; 7.3 mm from the 2.0 s / x = 3.25 values).
+- It reaches 7.10 at r_b ≈ 15-19 mm.
+- This is far outside the pre-registered [1, 3] mm band, and outside the 2-4 mm GMAW arc radius of
+  `ou-feasibility-check.md`.
+- It assumes the elasticity holds 3-6× beyond the sweep, which is untested.
+
+**CONCLUSION: r_b cannot fit 7b.** The PRE-REGISTERED falsification criterion, `ou-feasibility-check.md`,
+"The falsification test for the model", step 5, was written 2026-12-06, before any Ou case was run
+(commit 61b5397):
+
+> 5. Fit outside 2-4 mm, OR a different `r_b` needed per condition -> `r_b` is
+>    absorbing discretisation and model error rather than measuring an arc, and
+>    **Ou fails the same way Zhao did.** Write it up as a finding and stop.
+
+**It has fired**, on its first clause:
+- Within [2, 3] no r_b fits; this is measured.
+- The width-closing r_b lies outside 2-4 mm. This is projected, but the 3-4 mm part of the range is
+  covered by the same monotone trend: at elasticity −0.042, r_b 4.0 gives about 7.52 at x = 3.25, still
+  outside the window.
+
+(The 2026-12-06 text fitted on Fig. 8c against width. The plan moved the fit to 7b on 2026-12-07; the
+criterion is applied to the fit actually made.)
+
+- **This REINSTATES sec. 23.6's conclusion:** "the criterion requires a PHYSICS change that raises d/w,
+  not a parameter fit". Sec. 23.18 had overturned it ("No r_b passes" INVALID), on midpoint arithmetic
+  built from 0.6 s r_b ratios. Those ratios were the failure.
+- **The 0.6 s screen is RETIRED.** It gave width −9.28 % for r_b 2 → 3; at 2.0 s the true change is
+  −1.69 %. That overstated it 5.5×. No knob is screened at 0.6 s again.
+- **DECISION (user, 2026-12-13): the r_b line is CLOSED, and the r_b 3.0 run is NOT resumed.** It stays
+  stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
+  pre-registered first value, is the reference until a pre-registration says otherwise.

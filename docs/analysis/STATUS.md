@@ -143,6 +143,16 @@ Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p
 
 ### 3.2 Mechanistic results
 
+- **r_b CANNOT FIT 7b. The pre-registered falsification test has FIRED** (sec. 23.21, 2026-12-13).
+  - At the same 2.0 s and plane (x = 3.25), r_b 2.0 → 3.0 moves width only 7.738 → 7.607 (−1.7 %,
+    elasticity −0.042), and depth 2.590 → 1.909 (−26.3 %, −0.752).
+  - The swept widths, 7.607-7.738, do not overlap the window 6.873-7.327 at all. This is MEASURED.
+  - Closing the width gap by r_b alone would need about 9 mm (projected), outside both [1, 3] and 2-4 mm.
+  - `ou-feasibility-check.md` step 5 (2026-12-06) has fired. The r_b line is CLOSED and the r_b 3.0 run
+    is not resumed.
+  - Sec. 23.6's conclusion stands again: a PHYSICS change that raises d/w is needed, not a parameter fit.
+  - **The 0.6 s screen is RETIRED.** It overstated the width response 5.5×.
+
 - **Melting scales steeply with the melting budget.** η 0.77 → 0.67 cuts the budget (surface flux plus
   droplet superheat) from 2406.3 to 1966.3 W (×0.817). Fused area falls ×0.605 at x = 13.25, i.e.
   A ~ budget^n with **n = 2.5**: 2.3 on the x = 8.75 basis, **2.4 at the midpoint** (16.185 → 9.984).
@@ -256,9 +266,14 @@ measured (setup doc sec. 8.4).
 
 ## 6. Open decisions and blockers (live only)
 
-1. **What follows the r_b 3.0 result.**
-   - No rule is pre-registered for a pass with the fill factor still at ~0.66.
-   - No rule is pre-registered for a fail.
+1. ~~**What follows the r_b 3.0 result.**~~ **DECIDED 2026-12-13: the r_b line is closed** (sec. 23.21).
+   The r_b 3.0 run stays stopped. Next, in order (user):
+   - time-averaged droplet mass and enthalpy (proposal stage);
+   - a pre-registered 7b baseline on that formulation, to 2.0 s;
+   - the Ou 2021 μ/k pair against it.
+   - The μ/k cases with the CURRENT droplet treatment (an earlier plan, labelled sec. 23.20 but never
+     written into the setup doc) are SUPERSEDED.
+   - The energy guard is now one-sided (Project erratum P4).
    - ~~Whether the **shape** (fill factor against 0.507) becomes an acceptance metric is undecided.~~
      DECIDED 2026-12-13 01:41 (user): fused area and fill factor are NOT criteria, only disclosed.
      Consequence: a pass on the five metrics can still have the wrong shape (fill factor 0.64-0.73).
@@ -278,8 +293,9 @@ measured (setup doc sec. 8.4).
      15 mm.
    - 7c fails it under same-delay scaling (16.6 mm).
    - The midpoint rule may be invalid for 7c. Decide before those runs.
-6. **Droplet mass and enthalpy time-averaging** (code gap). Momentum is averaged; mass and enthalpy are
-   discrete. A design exists; it is not implemented.
+6. **Droplet mass and enthalpy time-averaging** (code gap). It is NOW FIRST IN LINE (user,
+   2026-12-13). Momentum is averaged; mass and enthalpy are discrete. A proposal is awaiting approval;
+   nothing is implemented. See `ou-configured-baseline.md` for what "following Ou" means here.
 7. **Vaporisation** is OFF. Ou has the loss without recoil, which the solver cannot set separately. Watch
    max T against ~3134 K.
 8. **Energy residual about −3 %**, cause unproven (the temperature-form TEqn with mixture cp at the
