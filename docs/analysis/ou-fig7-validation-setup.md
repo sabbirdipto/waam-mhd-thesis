@@ -3742,3 +3742,181 @@ criterion is applied to the fit actually made.)
 - **DECISION (user, 2026-12-13): the r_b line is CLOSED, and the r_b 3.0 run is NOT resumed.** It stays
   stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
   pre-registered first value, is the reference until a pre-registration says otherwise.
+
+### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- NOT LAUNCHED: the V2 crust check failed (23.22.2)
+
+**Decisions (user, 2026-12-13, recorded before any run).**
+- **W_d = 3.87 mm**, the radius of the disc the time-averaged wire volume goes onto. It is half the model's OWN
+  2.0 s width at the sec. 23.21 plane (7.738 / 2 = 3.869). **3.55 mm** (half the 7.10 mm validation target) is NOT
+  used: a validation target must not set a model input. It is recorded as a documented sensitivity, not run.
+- **Both cavity anchors are run** (pinned and tracking). The result decides; neither is chosen in advance.
+- **Ou Erratum 19 adopted** (`ou-errata.md`): the enthalpy of the added wire volume is never stated, and S_V = H_d
+  conserves only if that volume enters at T_a. Its 29.0 % consequence for Ou's penetration is an unverified
+  inference and an upper bound.
+- **k target: k_eff = 5.5 × 31.02 = 170.6 W/m·K.** Y&D 1999's 4.5 is the turbulent ratio k_t/k; their effective
+  maximum is 1 + 4.5 = 5.5. 31.02 = 304/9.8 is the molecular value behind Ou 2018's enhanced 304.
+- **Corrections accepted.** The relocatable lever is the superheat, **666.5 W = 19.7 % of I U η**, not H_d's
+  48.6 %. The Y&D finger-penetration analogy is weak for globular 7b.
+
+**Control.** `ou7b-H13enh-rb2-prod`: r_b 2.0 mm, η 0.77, discrete droplets, k_liq 304. Its own writes to 2.0 s are
+the 0.1 s grid plus the off-grid 1.50208 s stop write. The extra write is included, as in sec. 23.21.
+
+**The three runs.** Each changes ONE input from production. Each is built by COPYING production's inputs (Allrun,
+initial, system, constant except polyMesh; CLAUDE.md rule), with `endTime 2.0` and `writeInterval 0.1`. The
+solver binary is built from **ce5ab3c** (`SOLVER_COMMIT`).
+
+| run | case | the one change |
+|---|---|---|
+| **R1** | `ou7b-H13enh-ta-pinned` | `droplet_mass timeAveraged` + cavity (r_e = h_e = a = 1.746 mm, carries ALL of H_d = 1648.21 W), **`droplet_cavity_anchor pinned`** (slab −1.746..0 mm: the Ou 2018 geometry) |
+| **R2** | `ou7b-H13enh-ta-tracking` | the same, **`droplet_cavity_anchor tracking`** (slab under the local plate-connected free surface: the physical geometry) |
+| **R3** | `ou7b-H13enh-k170` | `poly_kappa_liquid` 304 → **170.6**. Droplets UNCHANGED (discrete). This isolates the closure |
+
+In R1 and R2, "one variable" is the droplet FORMULATION. Mass and enthalpy are time-averaged together, because Ou's
+S_V = H_d is defined only with the volume entering at T_a (Erratum 19). Three things change together and are not
+separable here:
+- the time-averaged mass (disc r ≤ W_d);
+- the mass entering at T_a, via the matching sink;
+- all of H_d in the cylinder.
+
+The budget is unchanged: I U η = 3388.00 W = arc 1739.79 + cylinder 1648.21 + mass path 0 (net).
+
+**Numerical difference, disclosed.** R1 and R2 use a **slab-aligned manual decomposition** (whole x-slabs
+19/19/19/19/18/18 on 6 ranks; `tools/slab_decomposition.py`). Production and R3 use `simple (6 1 1)`.
+- Why: the cavity and mass column scans need every (x, y) column on one processor, and createFields refuses split
+  columns.
+- `simple (6 1 1)` cuts 179,200 cells into equal counts of 29,866.7. That is 18.67 x-slabs of 1,600 cells, so the
+  cuts fall mid-slab and split columns. The cloud cavity runs used 8 ranks, exactly 14 slabs each.
+- Found at V2 start-up, where the first time-averaged restart stopped with "columns hold 1 to 32 cells"; nothing ran.
+- The difference is round-off level per step. Its size after chaotic amplification to 2.0 s is NOT measured. The
+  3 % decision floor below is the guard against it.
+
+**Verification before launch (sec. 23.22.1).** V1: the discrete path is bit-identical. V2: the time-averaged mass and
+cavity, on 0.05 s restarts from production's 2.0 s state. **Every numerical check passed, but the crust check did not
+(sec. 23.22.2), so NOTHING WAS LAUNCHED.**
+
+**Measurement (fixed now).** `tools/bead_trajectory.py` (new; definitions copied from `section_shape.py`, which is
+unchanged). At **2.0 s** it reads the sec. 23.21 window: planes 2.75 / 3.25 / 3.75, the bead midpoint at 2.0 s.
+- From the 1585 K ENVELOPE (cell-wise max metal T over all writes ≤ t), averaged over the three planes: width w,
+  depth d, fused area A.
+- crownE and AabE: per plane, the max over writes of the live crown and deposit area, averaged.
+- d/w = mean d / mean w. **Fill factor ff = mean A / (mean w × mean d).**
+- **Control at 2.0 s:** w 7.738, d 2.590, A 13.81, crownE 2.869, AabE 14.73, d/w 0.335, **ff 0.689**
+  (`results/ou7b-H13enh-prod.traj.t2p0.txt`; it reproduces sec. 23.21's 7.738 / 2.590).
+- **At every write:** the same tool, with the window centred on the moving bead midpoint x0 + U_S t / 2, so the
+  trajectories of all three runs and production are visible as they go. Files:
+  `results/ou7b-2322-R{1,2,3}-*.traj.txt`.
+
+**DECISION RULE (fixed now).** The fill factor is the metric under test.
+- |Δff| / ff_control ≥ **3 %** (relative), against production at the same time (2.0 s) and the same plane, means
+  the variable is LIVE. Below 3 % it is not.
+- 3 % is above the 0.9 % the 25 mm substrate moved ff. Recomputed from sec. 23.15's 0.8 s headline row:
+  (1 − 0.0248) / ((1 − 0.0018)(1 − 0.0140)) − 1 = −0.92 %.
+- It is also above the plane-to-plane scatter: production's three window planes at 2.0 s give ff 0.696 / 0.689 /
+  0.683, ±0.9 % about the mean.
+- It is applied ONCE, at 2.0 s. The per-write trajectory is reported, never used to decide.
+
+**Predictions (pre-registered).**
+- **R1 (pinned): d/w UP.** cavC-pinned moved it +0.10 at 0.6 s (sec. 23.7), unconverged.
+- **R2 (tracking): little change.** Option C already moved the 666.5 W into a tracking cylinder with no shape
+  change (cavity-source-design.md sec. 8.4).
+- **R3 (k 170.6):**
+  - At fixed velocity and length, Ma rises ×1.78 (∝ 1/α), Pe 3.78 → 6.73 (mean |U| 0.065 m/s, half-width 2.75 mm,
+    sec. 3.2 of STATUS) and Pr 0.285 → 0.507. So the pool is less conduction-dominated.
+  - **No confident prior on the direction of width or fill factor. None is invented.**
+- **All three:**
+  - A_d is unchanged at 13.18 mm² by mass conservation (same V̇ / U_S).
+  - The crown may move, and AabE at one plane can move by redistribution.
+- **Energy residual:** likely to shrink with no superheated spheres (cavC: −2.80 → −0.29 %).
+
+**Guards.**
+- The one-sided P4 guard (`tools/stop_guard.sh`) runs on every run, with A_MAX 20 mm², R_LO −3.5 % and jump 0.3
+  points from t ≥ 0.3 s.
+- **CHECK_T = 1.0 s, not the default 2.0.** These runs END at 2.0 s, and the live watcher never reconstructs the
+  final write while the solver runs, so a 2.0 s checkpoint would never fire. The old two-sided band would
+  false-trip R1 and R2.
+- **No bar, target or isotherm is adjusted by any of this.**
+
+**Order and hardware (step D).**
+- The machine is a Ryzen 5 7500F: `nproc` 12 = 6 physical cores × 2 SMT. RAM is 4.9 GB (WSL).
+- Peak resident memory of a 6-rank run is **1.03 GB summed over the ranks** (21 % of RAM). Production's logs do not
+  record memory; this was sampled every 20 s during V2.
+- **Rule applied: SEQUENTIAL, R1 → R2 → R3, 6 ranks each.** `nproc ≥ 12` would select the concurrent-pair branch,
+  but its premise ("concurrency helps ONLY if cores are otherwise idle") fails: one 6-rank case already fills the
+  6 physical cores.
+  - Measured 2026-12-10: two 6-rank cases at once each slowed 2.4–2.7×, a combined throughput of 0.79 (setup doc
+    sec. 19).
+  - So the branch taken is the one for which the cores are honestly counted (6 < 12).
+- `tools/queue_2322.sh`.
+
+#### 23.22.1 Verification (2026-12-13; solver ce5ab3c; `results/ou7b-2322-V2-*`, `tools/v2check_2322.py`)
+
+**V1: the discrete path is unchanged.** Old binary 4a019a1 against new ce5ab3c, restarts from production's
+decomposed 2.0 s state (`simple (6 1 1)`):
+- **20 steps:** 156 of 156 field files byte-identical (26 fields × 6 ranks), and dropletState identical. Logs are
+  identical apart from paths.
+- **20 steps do not reach a droplet** (the next is due ~913 steps on), so the run was **extended to 1000 steps**,
+  which covers droplet 78 at t = 2.00914 (22 cells, 2.75 mm³, 41.43 J). **174 of 174 files byte-identical,
+  including `uniform/`.**
+- 0.288 s/step on 6 ranks.
+
+**V2: time-averaged mass + cavity.** 0.05 s restarts from production's RECONSTRUCTED 2.0 s state, redecomposed into
+whole x-slabs. Writes every 0.01 s. The matched discrete restart uses the same binary and decomposition.
+- **The first attempt stopped at start-up** ("columns hold 1 to 32 cells"): see the decomposition note above.
+  Nothing ran; the slab decomposition was added.
+- The restart carried 1.788 mm³ of droplet volume owed from production's discrete state. The time-averaged path
+  placed it in step 1, so it is included in "placed" below.
+
+| check | R1 path (pinned) | R2 path (tracking) | result |
+|---|---|---|---|
+| cylinder energy = H_d (≤ 0.1 %) | ∫cavitySource dV = 1648.208783 W at all 5 writes, max rel. dev 2.7e-10; log closure −7.9e-12; undelivered 0 J | same, max 2.7e-10 | **PASS** |
+| sink = enthalpy carried, exactly | every logged step: field integral vs scalar differs by ≤ 9e-15 J; cumulative carried 55.631159 J = sink 55.631159 J | 56.559217 = 56.559217 J | **PASS** |
+| delivered volume = V̇ t (≤ 0.1 %) | Σα·V grew 7.2577 mm³ = placed 7.2577 = 1.788 owed + V̇ × 0.05 s (5.4697), to 4 decimals; logged placed + owed change = V̇ (t − t0) exactly | identical | **PASS** |
+| α in [0, 1] | min 0, max 1.000000000000 at every write | same | **PASS** |
+| no NaN | none in α, T, cavitySource, dropletMassSink or the log; no FATAL | same | **PASS** |
+| argon enthalpy destroyed | 0.0080 J (0.16 W) | 0.0081 J | logged, negligible |
+| placement, 2.01 / 2.03 / 2.05 s | slab 208 cells, centres −1.75..−0.25 mm (slab −1.746..0); centroid z −0.891 mm; x offset from the axis +0.0002 / −0.0010 / −0.0018 mm; metal 1.000. The free surface sits 0.16–0.72 mm above the slab top (the deposit under the arc) | 257–259 cells; x offset −0.030 / −0.012 / −0.007 mm; centroid z −0.45..−0.59 mm; slab top within one cell of the local free surface (the top heated cell straddles the interface; z_s − top face −0.25..−0.50 mm); metal-weighted 0.945–0.954 | **PASS** |
+| crust: placed volume into cells below the solidus / liquidus (cumulative) | **22.8 % / 52.8 %** | **22.4 % / 50.0 %** | **FAIL, see 23.22.2** |
+| audit residual, 2.00–2.05 s (LATENT alpha) | **−1.15 %** | **−1.19 %** | vs the matched discrete restart **−2.88 %** (production ~−2.9 %): smaller, as predicted |
+| wall / step, peak RSS | 1485 s, 0.297 s/step; 1.03 GB | 1501 s, 0.300 s/step; 1.03 GB | discrete 1562 s, 0.312 s/step |
+
+The audit's raw 2.00–2.05 s residual reads +6.29 J (pinned) / +6.23 J (tracking). That includes an 8.24 J artefact:
+production's 2.00 write has no cavitySource field, so the first trapezoid misses 1648.21 W × 0.005 s. The corrected
+values are −1.95 / −2.01 J of 169.39 J. The 2.01–2.05 s interval, which has no artefact, gives −0.76 / −0.92 %.
+
+#### 23.22.2 NOT LAUNCHED: the mass disc puts its leading half on unmelted plate
+
+**Finding.** Across the V2 window, **22–23 % of the wire volume was placed into cells below the SOLIDUS, and half
+below the liquidus.** Located at 2.05 s (pinned; tracking is the same, because the mass path does not depend on the
+anchor):
+- **ahead of the arc:** 65.7 % of the receiving cells are below 1585 K, as cold as 677 K;
+- **behind the arc:** 3.8 %;
+- **by radius:** r < 2 mm 0 %, 2–3 mm 21 %, 3–3.87 mm 56 %.
+
+A 3.87 mm disc CENTRED on the arc reaches past the pool's leading edge onto solid plate. That is not Ou's model:
+- Ou 2021 sec. 2.3: "Surface height change occurs only on cells in the molten pool".
+- Ou 2018 Eq. 10's W_d is a TRANSVERSE half-width of the pool, not a radius about the arc.
+The revised proposal flagged a rim crust as a risk; V2 shows it is the whole leading half.
+
+**Consequence if run as built.** About a quarter of the wire would be laid as cold solid metal ahead of the arc,
+which the arc must then remelt. That would change exactly what R1 and R2 test (deposit shape, crown, fill factor)
+for a reason that is neither Ou's model nor the physics. By the rule "if anything fails, stop and report", R1 and R2
+were not launched. R3 (discrete droplets, unaffected) was not launched either: the rule was applied to the set.
+
+**Proposed fix (NOT implemented; the user's call).**
+- Gate the mass footprint to the molten pool, Ou 2021's own rule. Within r ≤ W_d (3.87 mm, unchanged), only
+  columns whose receiving cell is at T ≥ T_liquidus (1725 K) take volume, renormalised over those columns.
+- With no qualifying column (start-up), the volume stays owed and carries over.
+- Cost: about 15 lines, a rebuild, then V1 and V2 again (~1.5 h).
+- The crust check becomes zero below the liquidus by construction. It is replaced by:
+  - the fraction of steps that place nothing;
+  - the maximum owed volume;
+  - the area of the effective footprint (at 2.05 s about half the disc: 33 % of the receiving cells ahead of the
+    arc are at ≥ 1725 K, and 68 % of those behind).
+- Alternatives: gate at the solidus (looser), or a half-disc behind the arc (not Ou's rule).
+
+**State.**
+- Solver ce5ab3c is built and pushed.
+- The three R cases are built and unlaunched: `cases/ou-steel/ou7b-H13enh-{ta-pinned,ta-tracking,k170}`.
+- `tools/queue_2322.sh` is ready.
+- The pre-registration above stands unchanged for whichever runs are launched after the fix, except that the
+  footprint rule must be added to it.

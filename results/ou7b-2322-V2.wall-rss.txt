@@ -1,0 +1,3 @@
+v2m-ta-pin rc=0 wall 1485 s peakRSS_sum 1029768 kB
+v2m-ta-trk rc=0 wall 1501 s peakRSS_sum 1025108 kB
+v2m-disc rc=0 wall 1562 s peakRSS_sum 1031428 kB

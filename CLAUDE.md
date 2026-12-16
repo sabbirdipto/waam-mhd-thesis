@@ -186,6 +186,12 @@ vs window 6.873-7.327: NO OVERLAP (measured). ou-feasibility-check.md step 5 FIR
 Energy guard now ONE-SIDED (Project erratum P4). What "following Ou" means (replication impossible: r_b unpublished, height
 function vs VOF, 9 holes): `docs/analysis/ou-configured-baseline.md`. NEXT: time-averaged droplet mass/enthalpy (proposal),
 then a pre-registered 7b baseline, then the Ou 2021 mu/k pair.
+**2026-12-13 (sec. 23.22): time-averaged droplet mass implemented (solver ce5ab3c; Ou Erratum 19: S_V = H_d
+conserves only if the wire volume enters at T_a). R1 TA-pinned / R2 TA-tracking / R3 k_liq 170.6 pre-registered
+(decision rule |d ff| >= 3 % vs production at 2.0 s, plane 2.75-3.75). NOT LAUNCHED: V2 crust check failed (the
+W_d = 3.87 mm disc lays ~23 % of the wire on unmelted plate ahead of the arc). Proposed fix: liquidus-gated
+footprint (Ou 2021: height change only in molten-pool cells). Cavity/TA runs need `tools/slab_decomposition.py`
+(simple (6 1 1) splits columns on MESH_V2). Machine: 6 physical cores, runs SEQUENTIAL.**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

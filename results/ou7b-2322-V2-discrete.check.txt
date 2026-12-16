@@ -1,0 +1,8 @@
+=== v2m-disc (discrete); writes [2.0, 2.01, 2.02, 2.03, 2.04, 2.05]
+t 2.000: alpha [8.585e-174, 1.000000000000]  NaN/inf in none  dSum(alpha V) 0.0000 mm3
+t 2.010: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 2.7500 mm3
+t 2.020: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 2.7500 mm3
+t 2.030: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 2.7500 mm3
+t 2.040: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 5.5000 mm3
+t 2.050: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 5.5000 mm3
+FATAL lines: 0  nan in log: 0

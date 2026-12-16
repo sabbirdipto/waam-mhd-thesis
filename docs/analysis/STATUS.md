@@ -203,6 +203,7 @@ Files: `results/ou7b-H13enh-prod.midpoint.t3p614.txt`, `results/ou7b-cloud-eta0p
 | `cases/ou-steel/ou7b-H13enh-rb3-prod` (**r_b 3.0, η 0.77**, the fit run, sec. 23.18) | **STOPPED at 2.00662 s by the 2.0 s stop rule** (2026-12-13 08:40): residual −2.41 % outside −3.5..−2.5 % (a systematic offset from 0.2 s on, not an event; A above 19.17 and lag +1.81 pass; sec. 23.18) | 2026-12-12 15:39:41 | resume is the USER's call. The stop is off-grid, so use `tools/restart_aligned.sh` and restore `stopAt endTime`. About 14 h to 3.614 s |
 | `cases/ou-steel/ou7b-H13enh-rb2-plate25` (25 mm substrate, sec. 23.14) | **PARKED** at 1.0 s (clean stopAt nextWrite, reconstructed 0.1–1.0) | 2026-12-12 01:49 | resume only after validation. Restore `stopAt endTime` (copy in `system/controlDict.before-stop`) and restart from 1.0. 1.0 is on the write grid, so no alignment stage is needed (`tools/restart_aligned.sh` handles it if in doubt). About 36 h remaining at 13.8 h per simulated second |
 | `cases/ou-steel/ou7b-H13enh-rb2-prod` (r_b 2.0, η 0.77) | finished, 3.614 s | | reference |
+| `cases/ou-steel/ou7b-H13enh-{ta-pinned,ta-tracking,k170}` (sec. 23.22 R1/R2/R3) | **BUILT, NOT LAUNCHED** (2026-12-13): V2's crust check failed -- the 3.87 mm mass disc puts ~23 % of the wire on unmelted plate ahead of the arc | | waits on the user's decision on the footprint fix (liquidus gate, sec. 23.22.2); then V1/V2 again (~1.5 h), then `tools/queue_2322.sh` (sequential, ~16.5 h each) |
 | `cases/ou-steel/ou7b-cloud-eta0p67` (η 0.67, cloud 95411) | finished, 3.6 s, downloaded | | reference |
 
 **r_b 3.0 run.**
@@ -293,7 +294,12 @@ measured (setup doc sec. 8.4).
      15 mm.
    - 7c fails it under same-delay scaling (16.6 mm).
    - The midpoint rule may be invalid for 7c. Decide before those runs.
-6. **Droplet mass and enthalpy time-averaging** (code gap). It is NOW FIRST IN LINE (user,
+6. **[2026-12-13] Time-averaged droplet mass IMPLEMENTED (solver ce5ab3c, `droplet_mass timeAveraged`, cavity carries
+   all of H_d, Ou Erratum 19); R1/R2/R3 pre-registered in setup doc sec. 23.22 but NOT launched.** V1 bit-identical;
+   V2 passes every numerical check; the crust check FAILED (sec. 23.22.2). Open: the footprint fix (gate to
+   T >= T_liquidus, Ou 2021's own rule) -- the user's call. R1/R2 also need a slab-aligned manual decomposition
+   (`tools/slab_decomposition.py`): simple (6 1 1) splits columns on this mesh.
+   Earlier text: **Droplet mass and enthalpy time-averaging** (code gap). It is NOW FIRST IN LINE (user,
    2026-12-13). Momentum is averaged; mass and enthalpy are discrete. A proposal is awaiting approval;
    nothing is implemented. See `ou-configured-baseline.md` for what "following Ou" means here.
 7. **Vaporisation** is OFF. Ou has the loss without recoil, which the solver cannot set separately. Watch

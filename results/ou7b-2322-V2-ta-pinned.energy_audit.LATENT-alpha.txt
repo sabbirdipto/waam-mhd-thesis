@@ -1,0 +1,16 @@
+  latent storage formulation: LATENT=alpha
+  metal rho 7800, L 274000; gas rho 1.6228 cp 520.3; TRef 300; h_conv 8; walls {'substrateBottom': (8.4, 300.0), 'farField': (8.4, 300.0), 'plateEnds': (8.4, 300.0)}
+  droplet_mass timeAveraged: at t = 2.05 carried 55.6312 J, sink 55.6312 J, argon destroyed 0.0080 J; the 'P drop' column is carried - sink - argon (net mass-path input)
+  droplets injected (log): 6, -0.01 J total
+
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   2.00      0.00  1739.79     0.0    2.13   22.36    0.90   25.39      0.00     0.00      0.00     nan
+   2.01     32.70  3388.00    -0.0    2.14   22.54    0.98   25.66     25.64     0.26      7.32   28.53
+   2.02     66.20  3388.00    -0.0    2.16   22.68    0.89   25.74     59.51     0.51      7.20   12.10
+   2.03     99.57  3388.00    -0.0    2.17   22.83    0.91   25.91     93.39     0.77      6.94    7.43
+   2.04    132.84  3388.00    -0.0    2.19   22.95    0.95   26.09    127.27     1.03      6.59    5.18
+   2.05    166.15  3388.00    -0.0    2.20   23.06    0.95   26.21    161.15     1.29      6.29    3.90
+
+  cavitySource present: the 'arc' column above = arcSource + cavitySource.
+  cavity alone (W): 2.01: 1648.21  2.02: 1648.21  2.03: 1648.21  2.04: 1648.21  2.05: 1648.21

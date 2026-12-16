@@ -1,0 +1,32 @@
+=== v2m-ta-pin (pinned); writes [2.0, 2.01, 2.02, 2.03, 2.04, 2.05]
+t 2.000: alpha [8.585e-174, 1.000000000000]  NaN/inf in none  dSum(alpha V) 0.0000 mm3
+t 2.010: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 2.8819 mm3  cavity field 1648.208783 W (+1.65e-08 % of H_d)
+     slab cells 208, z of cell centres -1.750 .. -0.250 mm, centroid x 11.6832 mm (axis 11.6830, offset +0.0002), z -0.8909 mm, metal fraction of the slab (q-weighted alpha) 1.000000
+     per slab column: free surface z_s minus top face of the highest heated cell: +0.211 .. +0.716 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.211 .. 0.716 mm
+     sink field at this write: -808.5667 W in 306 cells
+t 2.020: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 3.9759 mm3  cavity field 1648.208783 W (+1.64e-08 % of H_d)
+     slab cells 208, z of cell centres -1.750 .. -0.250 mm, centroid x 11.7618 mm (axis 11.7660, offset -0.0042), z -0.8909 mm, metal fraction of the slab (q-weighted alpha) 1.000000
+     per slab column: free surface z_s minus top face of the highest heated cell: +0.220 .. +0.596 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.220 .. 0.596 mm
+     sink field at this write: -817.0132 W in 276 cells
+t 2.030: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 5.0698 mm3  cavity field 1648.208783 W (+1.56e-08 % of H_d)
+     slab cells 208, z of cell centres -1.750 .. -0.250 mm, centroid x 11.8480 mm (axis 11.8490, offset -0.0010), z -0.8909 mm, metal fraction of the slab (q-weighted alpha) 1.000000
+     per slab column: free surface z_s minus top face of the highest heated cell: +0.193 .. +0.545 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.193 .. 0.545 mm
+     sink field at this write: -818.9167 W in 258 cells
+t 2.040: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 6.1637 mm3  cavity field 1648.208783 W (+1.67e-08 % of H_d)
+     slab cells 208, z of cell centres -1.750 .. -0.250 mm, centroid x 11.9299 mm (axis 11.9320, offset -0.0021), z -0.8909 mm, metal fraction of the slab (q-weighted alpha) 0.999999
+     per slab column: free surface z_s minus top face of the highest heated cell: +0.155 .. +0.554 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.155 .. 0.554 mm
+     sink field at this write: -818.1936 W in 266 cells
+t 2.050: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 7.2577 mm3  cavity field 1648.208783 W (+1.55e-08 % of H_d)
+     slab cells 208, z of cell centres -1.750 .. -0.250 mm, centroid x 12.0132 mm (axis 12.0150, offset -0.0018), z -0.8909 mm, metal fraction of the slab (q-weighted alpha) 1.000000
+     per slab column: free surface z_s minus top face of the highest heated cell: +0.177 .. +0.578 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.177 .. 0.578 mm
+     sink field at this write: -817.9815 W in 273 cells
+log: 6 cavity lines, max |delivered/H_d - 1| = 0.00e+00; closures ['-6.551093001e-12', '-7.908562694e-12', '-7.911338251e-12', '-7.914557898e-12', '-7.918665723e-12', '-7.920997191e-12']; undelivered 0 J
+log: step enthalpy vs sink field (J): 15.13109888 / 15.13109888 (diff -8.881784197e-15); 0.008085666823 / 0.008085666823 (diff -1.734723476e-18); 0.008170132234 / 0.008170132234 (diff 0); 0.008189167421 / 0.008189167421 (diff 0); 0.00818193602 / 0.00818193602 (diff 0); 0.008179814714 / 0.008179814714 (diff -3.469446952e-18)
+log t 2.00001: placed+owed change 0.00109394 vs Vdot*(t-t0) 0.00109394 mm3 (rel +0.00e+00); placed this run 1.789094059 mm3; crust below solidus 13.68 %, below liquidus 38.41 %
+log t 2.01000: placed+owed change 1.09394 vs Vdot*(t-t0) 1.09394 mm3 (rel +0.00e+00); placed this run 2.881940119 mm3; crust below solidus 17.62 %, below liquidus 51.11 %
+log t 2.02000: placed+owed change 2.18788 vs Vdot*(t-t0) 2.18788 mm3 (rel +0.00e+00); placed this run 3.975880119 mm3; crust below solidus 19.85 %, below liquidus 52.24 %
+log t 2.03000: placed+owed change 3.28182 vs Vdot*(t-t0) 3.28182 mm3 (rel +0.00e+00); placed this run 5.069820119 mm3; crust below solidus 21.25 %, below liquidus 52.58 %
+log t 2.04000: placed+owed change 4.37576 vs Vdot*(t-t0) 4.37576 mm3 (rel +0.00e+00); placed this run 6.163760119 mm3; crust below solidus 22.09 %, below liquidus 52.67 %
+log t 2.05000: placed+owed change 5.4697 vs Vdot*(t-t0) 5.4697 mm3 (rel +0.00e+00); placed this run 7.257700119 mm3; crust below solidus 22.76 %, below liquidus 52.82 %
+log: cumulative carried 55.631159 J, sink 55.631159 J (diff 0.00e+00), argon destroyed 0.008036 J
+FATAL lines: 0  nan in log: 0
