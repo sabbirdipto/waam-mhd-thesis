@@ -1,0 +1,47 @@
+scheme C (log): h(T_liq 1725 K) = 1150516.708 J/kg; mass at T_liq 981.705073 W; cylinder 666.503711 W; sum 1648.208783 vs H_d 1648.208783 W (rel +1.82e-10)
+=== c-v2-trk (tracking); writes [2.0, 2.01, 2.02, 2.03, 2.04, 2.05]
+t 2.000: alpha [8.585e-174, 1.000000000000]  NaN/inf in none  dSum(alpha V) 0.0000 mm3
+t 2.010: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 2.1879 mm3  cavity field 666.503711 W (+7.26e-10 % of the cylinder power 666.5037)
+     slab cells 260, z of cell centres -1.750 .. 0.750 mm, centroid x 11.6654 mm (axis 11.6830, offset -0.0176), z -0.5364 mm, metal fraction of the slab (q-weighted alpha) 0.948923
+     per slab column: free surface z_s minus top face of the highest heated cell: -0.500 .. -0.260 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.199 .. 0.652 mm
+     correction sink field at this write: -144.5995 W in 158 cells
+     receiving cells: ahead of the arc 30 %; T 1734.6 .. 1920.1 K; below T_liq 0 cells; x -3.93 .. +1.57 mm from the axis
+t 2.020: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 3.9759 mm3  cavity field 666.503711 W (-1.34e-10 % of the cylinder power 666.5037)
+     slab cells 260, z of cell centres -1.750 .. 0.750 mm, centroid x 11.7569 mm (axis 11.7660, offset -0.0091), z -0.5827 mm, metal fraction of the slab (q-weighted alpha) 0.962347
+     per slab column: free surface z_s minus top face of the highest heated cell: -0.500 .. -0.275 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.153 .. 0.621 mm
+     correction sink field at this write: -75.4303 W in 148 cells
+     receiving cells: ahead of the arc 16 %; T 1733.8 .. 1923.0 K; below T_liq 0 cells; x -4.02 .. +1.48 mm from the axis
+t 2.030: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 5.0698 mm3  cavity field 666.503711 W (+3.50e-09 % of the cylinder power 666.5037)
+     slab cells 260, z of cell centres -1.750 .. 0.750 mm, centroid x 11.8500 mm (axis 11.8490, offset +0.0010), z -0.6151 mm, metal fraction of the slab (q-weighted alpha) 0.960212
+     per slab column: free surface z_s minus top face of the highest heated cell: -0.500 .. -0.274 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.137 .. 0.578 mm
+     correction sink field at this write: -74.9417 W in 135 cells
+     receiving cells: ahead of the arc 16 %; T 1731.8 .. 1922.4 K; below T_liq 0 cells; x -3.60 .. +1.40 mm from the axis
+t 2.040: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 6.1637 mm3  cavity field 666.503711 W (-2.40e-10 % of the cylinder power 666.5037)
+     slab cells 260, z of cell centres -1.750 .. 0.750 mm, centroid x 11.9289 mm (axis 11.9320, offset -0.0031), z -0.6097 mm, metal fraction of the slab (q-weighted alpha) 0.961193
+     per slab column: free surface z_s minus top face of the highest heated cell: -0.500 .. -0.258 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.148 .. 0.605 mm
+     correction sink field at this write: -74.7993 W in 152 cells
+     receiving cells: ahead of the arc 30 %; T 1729.9 .. 1924.2 K; below T_liq 0 cells; x -3.68 .. +1.32 mm from the axis
+t 2.050: alpha [0.000e+00, 1.000000000000]  NaN/inf in none  dSum(alpha V) 7.2577 mm3  cavity field 666.503711 W (+1.24e-09 % of the cylinder power 666.5037)
+     slab cells 258, z of cell centres -1.750 .. 0.750 mm, centroid x 12.0105 mm (axis 12.0150, offset -0.0045), z -0.6123 mm, metal fraction of the slab (q-weighted alpha) 0.963243
+     per slab column: free surface z_s minus top face of the highest heated cell: -0.500 .. -0.252 mm (tracking: within one cell, |gap| < 0.5; pinned: top face 0 mm, gap = deposit height above the plate); z_s range 0.137 .. 0.646 mm
+     correction sink field at this write: -75.2285 W in 148 cells
+     receiving cells: ahead of the arc 25 %; T 1734.6 .. 1924.1 K; below T_liq 0 cells; x -3.77 .. +1.73 mm from the axis
+log: 6 cavity lines, max |delivered/P_cyl - 1| = 0.00e+00; closures ['-6.551093001e-12', '-7.919886968e-12', '-7.916445277e-12', '-7.92044208e-12', '-7.923550704e-12', '-7.933098622e-12']; undelivered 0 J
+log: step correction vs sink field (J): 0.001602253731 / 0.001602253731 (diff 4.33680869e-19; at T_cell 0.02123635518, at T_liq 0.01963410145); 0.001445995057 / 0.001445995057 (diff -4.33680869e-19; at T_cell 0.02108009651, at T_liq 0.01963410145); 0.0007543032169 / 0.0007543032169 (diff 1.084202172e-19; at T_cell 0.01057135394, at T_liq 0.009817050727); 0.0007494171854 / 0.0007494171854 (diff 2.168404345e-19; at T_cell 0.01056646791, at T_liq 0.009817050726); 0.0007479931928 / 0.0007479931928 (diff -2.168404345e-19; at T_cell 0.01056504392, at T_liq 0.009817050727); 0.0007522851368 / 0.0007522851368 (diff 0; at T_cell 0.01056933586, at T_liq 0.009817050726)
+log carry-over: steps 1, none 0, part 0, late 0.00109394 mm3 (50 % of placed), max owed 1.786906179 mm3; molten footprint 25.7265625 of 47.05131901 mm2
+log carry-over: steps 1000, none 0, part 0, late 1.09394 mm3 (50 % of placed), max owed 1.786906179 mm3; molten footprint 28.0234375 of 47.05131901 mm2
+log carry-over: steps 2000, none 0, part 0, late 1.788000119 mm3 (44.97117784 % of placed), max owed 1.786906179 mm3; molten footprint 26.78125 of 47.05131901 mm2
+log carry-over: steps 3000, none 0, part 0, late 1.788000119 mm3 (35.26752581 % of placed), max owed 1.786906179 mm3; molten footprint 26.984375 of 47.05131901 mm2
+log carry-over: steps 4000, none 0, part 0, late 1.788000119 mm3 (29.00826905 % of placed), max owed 1.786906179 mm3; molten footprint 27.046875 of 47.05131901 mm2
+log carry-over: steps 5000, none 0, part 0, late 1.788000119 mm3 (24.63590517 % of placed), max owed 1.786906179 mm3; molten footprint 27.0390625 of 47.05131901 mm2
+log t 2.00001: placed+owed change 0.00109394 vs Vdot*(t-t0) 0.00109394 mm3 (rel +0.00e+00); placed this run 0.00218788 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log t 2.01000: placed+owed change 1.09394 vs Vdot*(t-t0) 1.09394 mm3 (rel +0.00e+00); placed this run 2.18788 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log t 2.02000: placed+owed change 2.18788 vs Vdot*(t-t0) 2.18788 mm3 (rel +0.00e+00); placed this run 3.975880119 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log t 2.03000: placed+owed change 3.28182 vs Vdot*(t-t0) 3.28182 mm3 (rel +0.00e+00); placed this run 5.069820119 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log t 2.04000: placed+owed change 4.37576 vs Vdot*(t-t0) 4.37576 mm3 (rel +0.00e+00); placed this run 6.163760119 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log t 2.05000: placed+owed change 5.4697 vs Vdot*(t-t0) 5.4697 mm3 (rel +0.00e+00); placed this run 7.257700119 mm3; crust below solidus 0.00 %, below liquidus 0.00 %
+log: cumulative carried at T_cell 70.050993 J, correction sink 4.920172 J, net 65.130821 J, argon destroyed 0.009379 J
+     net vs rho1*h(T_liq)*placed = 65.130821 J (rel -4.73e-10): the new metal carries exactly h(T_liq)
+log closure (placed this run, includes the inherited owed volume): 1302.616418 + 666.5037106 = 1969.120129 vs H_d 1648.208783 (rel 0.1947030915); due rate 981.7050727 W + cylinder = 1648.208783 W
+     supplied this run (placed + owed change 5.4697 mm3 over 0.05000 s): 981.705073 W + cylinder 666.503711 = 1648.208784 W (rel +4.18e-10 vs H_d)
+FATAL lines: 0  nan in log: 0

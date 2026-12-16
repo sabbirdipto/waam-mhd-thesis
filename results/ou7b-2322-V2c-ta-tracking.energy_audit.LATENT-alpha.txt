@@ -1,0 +1,17 @@
+  metal cp TWO-BRANCH, blended over 1585-1725 K (cpMetal)
+  latent storage formulation: LATENT=alpha
+  metal rho 7800, L 274000; gas rho 1.6228 cp 520.3; TRef 300; h_conv 8; walls {'substrateBottom': (8.4, 300.0), 'farField': (8.4, 300.0), 'plateEnds': (8.4, 300.0)}
+  droplet_mass timeAveraged: at t = 2.05 carried 70.0510 J, sink 4.9202 J, argon destroyed 0.0094 J; the 'P drop' column is carried - sink - argon (net mass-path input)
+  droplets injected (log): 6, 65.12 J total
+
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   2.00      0.00  1739.79     0.0    2.13   22.36    0.90   25.39      0.00     0.00      0.00     nan
+   2.01     43.00  2406.29    19.6    2.15   22.50    0.86   25.51     40.36     0.25      2.89    7.16
+   2.02     82.48  2406.29    35.7    2.16   22.62    0.85   25.63     80.47     0.51      2.53    3.14
+   2.03    115.45  2406.29    45.5    2.18   22.74    0.85   25.77    114.35     0.77      1.88    1.64
+   2.04    148.64  2406.29    55.3    2.19   22.85    0.87   25.91    148.23     1.03      1.44    0.97
+   2.05    181.62  2406.29    65.1    2.21   22.95    0.88   26.04    182.10     1.29      0.80    0.44
+
+  cavitySource present: the 'arc' column above = arcSource + cavitySource.
+  cavity alone (W): 2.01: 666.50  2.02: 666.50  2.03: 666.50  2.04: 666.50  2.05: 666.50

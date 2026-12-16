@@ -3743,7 +3743,7 @@ criterion is applied to the fit actually made.)
   stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
   pre-registered first value, is the reference until a pre-registration says otherwise.
 
-### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- NOT LAUNCHED: the V2 crust check failed (23.22.2)
+### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 LAUNCHED 2026-12-17 01:48; R1/R2 re-verified under SCHEME C (23.22.3) and queued behind R3
 
 **Decisions (user, 2026-12-13, recorded before any run).**
 - **W_d = 3.87 mm**, the radius of the disc the time-averaged wire volume goes onto. It is half the model's OWN
@@ -3920,3 +3920,89 @@ were not launched. R3 (discrete droplets, unaffected) was not launched either: t
 - `tools/queue_2322.sh` is ready.
 - The pre-registration above stands unchanged for whichever runs are launched after the fix, except that the
   footprint rule must be added to it.
+
+#### 23.22.3 SCHEME C replaces mass-at-T_a; pool gate; re-verification (user 2026-12-17; solver 4a0f86f)
+
+**Decision (user, 2026-12-17), recorded before any R1/R2 result exists.** The crust was caused by the SCHEME, not
+only by the footprint:
+- the 2026-12-13 scheme created the mass cold (net T_a) over the 3.87 mm disc;
+- the 981.7 W that must melt it went into the 1.746 mm sub-surface cylinder;
+- the two do not overlap, so metal created at the disc rim had no local heat.
+
+**Why mass-at-T_a is dropped.** Copying Ou's S_V = H_d bookkeeping into a code that DOES add mass reproduces
+Erratum 19's own error: it forces the added volume in at T_a. Erratum 19 says S_V = H_d conserves energy only for a
+model that adds no hot volume. Ours adds the volume, so its enthalpy has to be stated, not defaulted to T_a.
+
+**Scheme C, as implemented** (`updateDropletMassTA.H`, `createFields.H`):
+- **Mass enters AT THE LIQUIDUS.** The argon fraction of a receiving cell becomes metal at the cell's own T,
+  as before. The full sink is DELETED. In its place a correction −ρ₁ δV [h(T_cell) − h(T_liq)]/dt in the same cell
+  leaves the new metal carrying exactly ρ₁ δV h(T_liq).
+  - **Why literal "no sink" was not used.** The new metal appears at the cell's T, which the gate makes ≥ T_liq.
+    With no correction it would carry h(T_cell), up to ~1.2 × h(T_liq) at the 1905-1925 K seen in V2. That
+    breaks the H_d sum.
+  - The correction is adiabatic mixing of liquidus-temperature metal into the cell. It is small: 67-75 W at the
+    V2 writes, against 981.7 W carried.
+- **Cylinder = H_d − ṁ h(T_liq), computed in code** from the case's own cp and L. The code prints:
+  - h(T_liq = 1725 K) = 1,150,516.708 J/kg (∫₃₀₀¹⁷²⁵ cp dT 876,516.708 + L 274,000);
+  - mass at the liquidus 981.7050727 W;
+  - **cylinder 666.5037106 W** (expected ~666.5);
+  - sum = H_d = 1648.208783 W (rel 1.8e-10).
+  - r_e = h_e = a = 1.746 mm (Erratum 14 floor), both anchors, unchanged.
+- **POOL GATE** (Ou 2021 sec. 2.3):
+  - Only columns inside the W_d = 3.87 mm disc whose receiving cell is at T ≥ T_liq (1725 K) take volume, with
+    the weights renormalised over those columns.
+  - Filling stops at the first cell below T_liq.
+  - Volume not placed stays owed. The log reports steps with no placement, steps with partial placement, the
+    volume placed late and the maximum owed volume.
+- **BACKLOG CAP (implementation choice, disclosed):** a step places at most 2 V̇ dt, so a backlog drains at no
+  more than the wire rate.
+  - Without it, the volume owed before the pool exists (start-up, from t = 0 in R1/R2) would be dumped in ONE step
+    into the first molten columns as a tower.
+  - It changes no steady-state quantity: in V2, no step after the inherited backlog was cleared placed less than
+    was due.
+  - **Untested from t = 0.** The start-up backlog is visible in R1/R2's logs (max owed, volume placed late).
+- **No pre-registration change.** 23.22's predictions, the decision rule (|Δff| ≥ 3 % against production's
+  ff 0.689 at planes 2.75-3.75, 2.0 s) and the guards stand as written. Only the enthalpy scheme changed, from
+  mass-at-T_a to scheme C, for the reason above.
+
+**V1, the discrete path (new binary 4a0f86f against 4a019a1):**
+- 20 steps: 174 of 174 files byte-identical, including uniform/.
+- 1000 steps, including droplet 78: 174 of 174 byte-identical.
+
+**V2, scheme C** (0.05 s restarts from production's 2.0 s state, slab decomposition, writes every 0.01 s;
+`results/ou7b-2322-V2c-*`, `tools/v2check_2322c.py`).
+
+| check | R1 path (pinned) | R2 path (tracking) | result |
+|---|---|---|---|
+| cylinder field = 666.5037 W | max rel dev 6.6e-11 over 5 writes; log closure −7.9e-12; undelivered 0 J | max 3.5e-11 | **PASS** |
+| mass-carried + cylinder = H_d (≤ 0.1 %) | net mass-path energy 65.130821 J = ρ₁ h(T_liq) × placed (rel −4.7e-10). Supplied this run (placed + owed change = V̇ t, exact): 981.705073 + 666.503711 = 1648.208784 W (rel +4.2e-10) | identical | **PASS** |
+| correction sink = log, every step | diff ≤ 4e-19 J | ≤ 4e-19 J | **PASS** |
+| volume = V̇ t | placed + owed change 5.4697 = V̇ × 0.05 s exactly; Σα·V 7.2577 = placed | same | **PASS** |
+| α in [0, 1], no NaN, no FATAL | yes | yes | **PASS** |
+| **crust: wire volume into cells below T_liq** | **0.00 %** (below solidus 0.00 %). Receiving cells at 1730-1905 K; 13-29 % ahead of the arc, at most 1.7 mm ahead (molten); 3.6-4.0 mm behind | **0.00 %**, cells 1730-1924 K | **PASS** |
+| carry-over | 5000 steps: placed NONE 0, placed PART 0. Late volume 1.788 mm³, which is EXACTLY the 1.788 mm³ inherited from production's discrete state (drained within ~16 ms by the cap), so 0 from the gate. Max owed 1.787 mm³ (the inheritance). Molten footprint 25.7-28.0 of the disc's 47.05 mm² (55-60 %) | identical | **PASS** |
+| placement | slab 208 cells, centroid within 0.004 mm of the axis | 258-260 cells, slab top within one cell of the free surface | **PASS** |
+| audit residual 2.00-2.05 s (LATENT alpha) | raw +0.83 J; corrected for the first-trapezoid artefact (production's 2.00 write has no cavitySource: 666.50 W × 0.005 s = 3.33 J) −2.50 J of 185.43 = **−1.35 %** | **−1.36 %** | vs discrete −2.88 % |
+| wall time (concurrent with R3) | 3518 s | 3470 s | — |
+
+**Decomposition confound** (`results/ou7b-2322-V2c.decomposition-confound.txt`). Production's DISCRETE inputs were
+restarted from 2.0 to 2.05 s on the slab decomposition (A, `verify-ta/v2m-disc`) and on production's own
+`simple (6 1 1)` (B, `verify-c/c-v2-dsimple`).
+- **The six metrics are IDENTICAL in every printed digit** (w, d, A fus, crownE, AabE, d/w, ff; |Δ| < 0.0005), at
+  every write 2.01-2.05 and at three planes:
+  - 3.25, the 23.21 window, a frozen region in this history-free envelope;
+  - 9.0 and 10.5, live pool, 3.0 and 1.5 mm behind the arc.
+- The energy audit is identical to 0.01 J. The same droplets landed at the same times.
+- **The fields are NOT bit-identical, and the difference GROWS.**
+  - T: max |ΔT| 0.04 K at 2.01, then 10.8, 8.4, 167 (2.04, droplet 79 just landed), 16.4 K at 2.05.
+  - The rms stays 0.06-0.5 K, and max |Δα| 1e-3 at 2.05.
+  - This is round-off seeded chaotic divergence, local and still sub-metric at 0.05 s.
+- **Verdict by the user's rule: round-off level in the six metrics, so the R1/R2 vs control comparison is treated
+  as clean.**
+- **Caveat:** 0.05 s cannot bound the amplification to 2.0 s. The 3 % ff floor, three times the ±0.9 % plane
+  scatter, remains the guard. R3 runs on production's own decomposition, so it has no such confound.
+
+**Scheduling.** V1 and V2 ran CONCURRENTLY with R3. The aim was to find a scheme C failure while it could still
+be fixed, and to let R1/R2 queue automatically.
+- Measured cost: R3 ran at 0.79-0.83 s/step for those ~3.2 h (alone 0.25-0.29), so it finishes ~2 h later.
+- Order: R3 (running) → R1 → R2, sequential, 6 ranks each.

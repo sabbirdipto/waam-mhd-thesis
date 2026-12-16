@@ -30,7 +30,7 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 16 | 2018 (and 2021 Fig. 6) | Sec. 3, Figs. 6-8 | the section location is never stated, for the macrographs or the computed sections; Ou 2021 Fig. 6 cuts its simulated [15] deposit at the arc's own position after 2.3 s, at 4.3 mm/s, which is none of Ou 2018's speeds | fixed geometric midpoint x = +10 mm (setup doc sec. 23.16); the location is an unresolved comparison uncertainty |
 | 17 | 2018 | Sec. 3, Sec. 2.4 | the experiment's underside/support condition is never stated (only a 'workbench'); the boundary conditions cover the top surface and symmetry plane only | bracketed: 4 mm near-adiabatic (h 8.4) vs 25 mm plate (setup doc secs. 23.13-23.14) |
 | 18 | 2018 | Fig. 7b | the macrograph does not show the fusion line: the visible metal ends at a FLAT edge 2.81 mm down | 7b penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS (fill factor: true value <= 0.507) |
-| 19 | 2018, 2021 | 2018 secs. 2.2-2.3 and App. A; 2021 sec. 2.2 | the enthalpy of the added wire volume is never stated; S_V = H_d (A2 counts from T_a) conserves energy only if that volume enters at T_a | time-averaged mass enters at T_a (cell T + matching sink), cylinder carries all of H_d (setup doc sec. 23.22); the 29.0 % consequence for Ou's penetration is an INFERENCE, unverified |
+| 19 | 2018, 2021 | 2018 secs. 2.2-2.3 and App. A; 2021 sec. 2.2 | the enthalpy of the added wire volume is never stated; S_V = H_d (A2 counts from T_a) conserves energy only if that volume enters at T_a | SCHEME C (2026-12-17): time-averaged mass enters at the LIQUIDUS into molten cells only, cylinder = H_d − ṁ h(T_liq) (setup doc sec. 23.22.3); the mass-at-T_a scheme of 2026-12-13 copied this erratum's error and was dropped. The 29.0 % consequence is an UNVERIFIED INFERENCE and an UPPER BOUND; penetration's sign is established in 7a/8b/8c only, and crown is sign-stable too |
 
 ---
 
@@ -418,23 +418,35 @@ enters Ou 2018's thermal solve.
 - **It is an UPPER BOUND on the extra substrate heating, not the extra itself.** In a model with a real
   deposit, the deposit metal holds that enthalpy near the pool and returns part of it to the substrate by
   conduction behind the arc. The extra heat under the arc is therefore less than 29.0 %.
-- This would push Ou's computed penetration deep. Erratum 7 finds it overpredicted in all six panels, by
-  0.26-0.69 mm. Two corrections to how that evidence reads:
-  - **It is not the only Erratum 7 metric with no sign change.** Computed height (crown) is BELOW the
+- If the reading holds, this extra heat would push Ou's computed penetration deeper. The evidence for it is
+  WEAK. Erratum 7's computed penetration exceeds the photographed fusion line in every panel (0.26-0.69 mm),
+  but two corrections (user-accepted 2026-12-17) limit what that shows:
+  - **Penetration is not unique: crown is sign-stable too.** Computed height (crown) is BELOW the
     photograph in all six as well: 7a 3.68/3.79, 7b 2.69/2.72, 7c 2.79/3.04, 8a 2.72/3.20,
     8b 3.19/≥3.28, 8c 3.68/3.84. Width and deposit area do change sign (7c −2 %, 8b −4 %; 8b area −3 to
     −20 %).
-  - **"All six" is weaker than it reads.** Erratum 18 makes 7b's photographed penetration (2.80) a LOWER
-    bound. 7c's 2.0 is marked "(low)", and 8a's 1.3 "(low, lower bound)". The sign is established in
-    7a, 8b and 8c; in 7b, 7c and 8a it is only consistent.
+    A sign-stable penetration error is therefore not a signature peculiar to this mechanism.
+  - **The penetration sign is ESTABLISHED in only three panels: 7a, 8b and 8c.** In 7b, 7c and 8a the
+    photographed value is a LOWER bound (Erratum 18 for 7b's 2.80; 7c's 2.0 is marked "(low)", 8a's 1.3
+    "(low, lower bound)"), so the computed value exceeding it is merely CONSISTENT with an overprediction,
+    not evidence of one. "All six panels" must not be quoted.
+- The 29.0 % stays an UNVERIFIED INFERENCE and an UPPER BOUND.
 - The crown pattern fits a surface obtained by a post-hoc 2D minimisation (Eqs. 6-10) that never takes part
   in the heat flow. That is CONSISTENT with the reading; it does not demonstrate it.
 
-**What we do (setup doc sec. 23.22).** The time-averaged mass enters at T_a: it is created at the cell's own
-T, with a matching sink −ρ δV h(T_cell)/dt in the same cells. The cylinder carries all of H_d, 1648.21 W.
-This is the only reading under which Ou's S_V = H_d conserves energy, and it is exact by construction.
-Net heat beyond melting the new metal is still the superheat, 666.5 W. Ou 2018's flat surface (no deposit
-thermal mass) is NOT reproduced: our deposit is real.
+**What we do (setup doc sec. 23.22.3, SCHEME C, user 2026-12-17).** We do NOT copy Ou's S_V = H_d
+bookkeeping. Our code DOES add the wire volume, so copying it would force that volume to enter at T_a. That is
+this erratum's own error turned into a model input: cold metal created on the pool. The first implementation
+(2026-12-13, mass at T_a via a sink −ρ δV h(T_cell)/dt, cylinder = all of H_d) did exactly that, and V2 found
+22-23 % of the wire placed below the solidus (setup doc sec. 23.22.2).
+- **The scheme now used:** the time-averaged mass enters AT THE LIQUIDUS, ṁ h(T_liq), only into molten-pool
+  cells (Ou 2021's own rule).
+- **The cylinder** carries the rest, H_d − ṁ h(T_liq). The code computes this from the case's own cp and L.
+- **The sum** is exactly H_d.
+- **Ou 2018's flat surface** (no deposit thermal mass) is NOT reproduced: our deposit is real.
+
+(2026-12-13 text, superseded: "The time-averaged mass enters at T_a ... The cylinder carries all of H_d,
+1648.21 W.")
 
 ---
 

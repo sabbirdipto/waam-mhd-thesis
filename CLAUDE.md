@@ -192,6 +192,10 @@ conserves only if the wire volume enters at T_a). R1 TA-pinned / R2 TA-tracking 
 W_d = 3.87 mm disc lays ~23 % of the wire on unmelted plate ahead of the arc). Proposed fix: liquidus-gated
 footprint (Ou 2021: height change only in molten-pool cells). Cavity/TA runs need `tools/slab_decomposition.py`
 (simple (6 1 1) splits columns on MESH_V2). Machine: 6 physical cores, runs SEQUENTIAL.**
+**2026-12-17 (sec. 23.22.3): SCHEME C (user) replaces mass-at-T_a: mass enters at the LIQUIDUS into molten cells only
+(pool gate, carry-over, 2*Vdot*dt backlog cap), cylinder = H_d - mdot*h(T_liq) = 666.5037 W computed in code (solver
+4a0f86f). V1 byte-identical, V2 all PASS (crust 0.00 %, closure 4e-10); slab vs simple decomposition: six metrics identical,
+fields diverge locally (round-off seeded). R3 RUNNING (launched 01:48 Dec 17), R1 then R2 queued behind it.**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
