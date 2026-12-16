@@ -649,10 +649,16 @@ bool dropPressure_ = false;
 // droplet_mass (2026-12-13, user; setup doc sec. 23.22, Ou Erratum 19):
 // 'discrete' (default) -- the spheres above, unchanged. 'timeAveraged' -- the
 // wire volume is added continuously at the plate-connected free surface over
-// the disc r <= droplet_mass_radius_m (Ou 2018 Eq. 10's W_d), at the cell's
-// own T, with a matching sink -rho1*dV*h(T_cell)/dt in the same cells
-// (dropletMassSink): the new metal enters at T_a = TRef in effect, and the
-// cavity carries ALL of H_d (updateDropletMassTA.H).
+// the disc r <= droplet_mass_radius_m (Ou 2018 Eq. 10's W_d), ONLY into cells
+// at or above the metal liquidus (Ou 2021 sec. 2.3: height change only in
+// molten-pool cells). SCHEME C (user 2026-12-17, setup doc sec. 23.22.3): the
+// new metal enters AT THE LIQUIDUS, carrying h(T_liq) = int_TRef^Tliq cp dT + L
+// per unit mass; the cavity carries the rest, P_cav = H_d - mdot*h(T_liq).
+// Because the new metal appears in a cell at that cell's T (>= T_liq after the
+// gate), dropletMassSink removes the DIFFERENCE rho1*dV*[h(T_cell) - h(T_liq)]
+// in the same cell (adiabatic mixing at T_liq; zero when T_cell = T_liq).
+// It replaces the 2026-12-13 mass-at-T_a scheme, whose full sink placed cold
+// metal (updateDropletMassTA.H).
 bool dropTA_ = false;
 scalar dropMassR_ = 0.0;
 // Cumulative, restart-persistent (dropletState): volume placed (m^3), metal
@@ -660,6 +666,14 @@ scalar dropMassR_ = 0.0;
 // volume placed into cells below the solidus / liquidus (m^3).
 scalar dropTAvol_ = 0.0, dropTAh_ = 0.0, dropTAsink_ = 0.0, dropTAgas_ = 0.0,
        dropTAcrS_ = 0.0, dropTAcrL_ = 0.0;
+// Scheme C (2026-12-17): h(T_liq) per kg (set below once cp is known), and the
+// carry-over statistics, all restart-persistent: steps taken, steps that owed
+// volume and placed NONE, steps that placed only part of what was due, the
+// volume delivered LATE (placed beyond the step's own Vdot*dt, i.e. carried
+// over from an earlier step), and the largest owed volume seen (m^3).
+scalar dropHliq_ = 0.0;
+scalar dropTAnStep_ = 0.0, dropTAnNone_ = 0.0, dropTAnPart_ = 0.0,
+       dropTAlate_ = 0.0, dropTAowedMax_ = 0.0;
 
 if (dropOn)
 {
@@ -767,8 +781,9 @@ if (dropOn)
         Info<< "     MASS: TIME-AVERAGED (droplet_mass timeAveraged), "
             << dropVdot_*1e9 << " mm^3/s over the disc r <= "
             << dropMassR_*1e3 << " mm at the plate-connected free surface,"
-            << " at the cell T with the matching sink -rho1*dV*h(T)/dt"
-            << " (enters at TRef in effect); NO spheres" << endl;
+            << " ONLY into cells at T >= T_liquidus (pool gate); SCHEME C:"
+            << " enters AT THE LIQUIDUS (sink = rho1*dV*[h(T_cell) -"
+            << " h(T_liq)]/dt); backlog drains at <= Vdot; NO spheres" << endl;
     }
     if (dropPressure_)
     {
@@ -843,6 +858,11 @@ if (dropOn)
         dropTAgas_  = dropletState.lookupOrDefault<scalar>("taGas", 0.0);
         dropTAcrS_  = dropletState.lookupOrDefault<scalar>("taCrustSol", 0.0);
         dropTAcrL_  = dropletState.lookupOrDefault<scalar>("taCrustLiq", 0.0);
+        dropTAnStep_   = dropletState.lookupOrDefault<scalar>("taSteps", 0.0);
+        dropTAnNone_   = dropletState.lookupOrDefault<scalar>("taStepsNone", 0.0);
+        dropTAnPart_   = dropletState.lookupOrDefault<scalar>("taStepsPart", 0.0);
+        dropTAlate_    = dropletState.lookupOrDefault<scalar>("taLate", 0.0);
+        dropTAowedMax_ = dropletState.lookupOrDefault<scalar>("taOwedMax", 0.0);
         Info<< "Droplet mass TA state: placed " << dropTAvol_*1e9
             << " mm^3, carried " << dropTAh_ << " J, sink " << dropTAsink_
             << " J, owed " << dropOwed_*1e9 << " mm^3"
@@ -1008,8 +1028,30 @@ if (cavOn)
     cavH_ = arcDict.lookupOrDefault<scalar>("cavity_height_m", 2.0*dropR_);
     if (dropTA_)
     {
-        // ALL of H_d: the new metal enters at TRef in effect (Ou Erratum 19).
-        cavP_ = arcHd_;                                      // full domain, W
+        // SCHEME C (user 2026-12-17, sec. 23.22.3): the new metal enters at
+        // the liquidus carrying mdot*h(T_liq); the cylinder carries the rest.
+        // h(T_liq) from the case's own cp and L (the same cpMetalIntegral as
+        // H_d), never a typed number. Replaces cavP_ = arcHd_ (mass at T_a),
+        // which copied Ou's S_V = H_d bookkeeping into a code that DOES add
+        // mass and so had to create that mass cold (Ou Erratum 19).
+        const scalar Tliq =
+            readScalar(transportPropertiesMetal.lookup("Tliquidus"));
+        dropHliq_ = cpMetalIntegral(TRef.value(), Tliq)
+                  + LatentHeat1.value();                     // J/kg
+        const scalar Pliq = rho1.value()*(dropVdot_/arcSym_)*dropHliq_;
+        cavP_ = arcHd_ - Pliq;                               // full domain, W
+        Info<< "Scheme C: h(T_liq = " << Tliq << " K) = " << dropHliq_
+            << " J/kg (int_" << TRef.value() << "^" << Tliq << " cp dT "
+            << cpMetalIntegral(TRef.value(), Tliq) << " + L "
+            << LatentHeat1.value() << "); mass at the liquidus "
+            << Pliq << " W; cylinder H_d - that = " << arcHd_ << " - "
+            << Pliq << " = " << cavP_ << " W" << endl;
+        if (cavP_ <= 0.0)
+        {
+            FatalErrorInFunction << "scheme C: cylinder power " << cavP_
+                << " W <= 0 (H_d " << arcHd_ << " W < mdot*h(T_liq) "
+                << Pliq << " W)" << exit(FatalError);
+        }
     }
     else
     {
@@ -1101,12 +1143,15 @@ if (cavOn)
     const scalar Vcyl = M_PI*cavR_*cavR_*cavH_;
     Info<< "Cavity: K&B/Ou S_V cylinder (option C), r " << cavR_*1e3
         << " mm, h " << cavH_*1e3 << " mm, V " << Vcyl*1e9 << " mm^3" << nl
-        << "     P_cav = rho*Vdot*int cp dT (" << dropTinj_ << " -> " << dropT_
-        << " K) = " << cavP_ << " W  (S_V " << cavP_/Vcyl << " W/m^3)" << nl
+        << "     P_cav = "
+        << (dropTA_ ? "H_d - mdot*h(T_liq) (scheme C)"
+            : "rho*Vdot*int cp dT (droplet_T_inject_K -> droplet_T_K)")
+        << " = " << cavP_ << " W  (S_V " << cavP_/Vcyl << " W/m^3)" << nl
         << "     budget: I*U*eta " << arcPower_ + arcHd_ << " = arc "
         << arcPower_ << " + "
-        << (dropTA_ ? "time-averaged mass (net, enters at TRef) " : "spheres ")
-        << (dropTA_ ? 0.0 : rho1.value()*(dropVdot_/arcSym_)
+        << (dropTA_ ? "time-averaged mass (enters at T_liq) " : "spheres ")
+        << (dropTA_ ? rho1.value()*(dropVdot_/arcSym_)*dropHliq_
+          : rho1.value()*(dropVdot_/arcSym_)
           *(cpMetalIntegral(TRef.value(), dropTinj_) + LatentHeat1.value()))
         << " + cavity " << cavP_ << " W" << nl
         << "     " << cavCols_.size() << " columns of " << nMax
@@ -1138,8 +1183,9 @@ volScalarField cavitySource
     dimensionedScalar("zero", dimPower/dimVolume, 0.0)
 );
 
-// Time-averaged droplet mass: the sink -rho1*dV*h(T_cell)/(V dt) that makes
-// the new metal enter at TRef in effect (updateDropletMassTA.H). Zero, and
+// Time-averaged droplet mass, scheme C: the sink -rho1*dV*[h(T_cell) -
+// h(T_liq)]/(V dt) that makes the new metal enter at the liquidus
+// (updateDropletMassTA.H). Zero, and
 // never written, in discrete mode; adding an exact zero to TEqn's source sum
 // leaves it bit-identical.
 volScalarField dropletMassSink

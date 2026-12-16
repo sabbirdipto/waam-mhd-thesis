@@ -21,7 +21,15 @@ run_case() {   # case-dir tag
     ( cd "$C" && set +u && . /usr/lib/openfoam/openfoam2506/etc/bashrc > /dev/null 2>&1; set -u; ./Allrun > allrun.out 2>&1 )
     echo "=== $1 Allrun exit $? $(date); last time $(grep '^Time = ' "$C/log.laserbeamFoam" 2>/dev/null | tail -1)"
 }
-run_case ou7b-H13enh-ta-pinned   ou7b-2322-R1-ta-pinned
-run_case ou7b-H13enh-ta-tracking ou7b-2322-R2-ta-tracking
-run_case ou7b-H13enh-k170        ou7b-2322-R3-k170
+# Usage: queue_2322.sh [R1|R2|R3 ...]   (default: R1 R2 R3). Order as given.
+# 2026-12-17 (user): R3 first and alone (unaffected by the crust fix), then R1, R2.
+[ $# -eq 0 ] && set -- R1 R2 R3
+for r in "$@"; do
+    case $r in
+        R1) run_case ou7b-H13enh-ta-pinned   ou7b-2322-R1-ta-pinned ;;
+        R2) run_case ou7b-H13enh-ta-tracking ou7b-2322-R2-ta-tracking ;;
+        R3) run_case ou7b-H13enh-k170        ou7b-2322-R3-k170 ;;
+        *)  echo "unknown run $r" ;;
+    esac
+done
 echo "=== queue done $(date)"
