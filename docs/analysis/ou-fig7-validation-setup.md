@@ -4061,3 +4061,38 @@ FURTHER below the 7b macrograph's 2.80 mm penetration, itself a lower bound (Err
   not better.
 - What that means for the baseline waits on R1 and R2: the cavity scheme moves heat in depth, which is where R3
   loses it. Nothing is decided from R3 alone.
+
+**Against the 7b targets (user request 2026-12-17). DIAGNOSTIC: this is NOT the acceptance criterion.**
+The criterion (23.6, 23.9, 23.16) needs a CONVERGED run, read at the x = +10 mm midpoint as an envelope. At 2.0 s
+the arc is at x = 11.6, so the midpoint is not final; and neither run is converged. This is the 23.21 like-for-like
+window (planes 2.75-3.75, 1585 K envelope, 2.0 s). The targets and bars are 23.6's (re-derived 2026-12-13):
+- width 7.10 at the 0.25 mm plane (window 6.873-7.327);
+- penetration 2.80, a LOWER bound (Erratum 18);
+- crown 2.76;
+- deposit area 13.43;
+- d/w 0.394 (0.363-0.425; also a lower bound through the penetration).
+crown = crownE and deposit area = AabE, as in 23.21.
+
+| metric | target | bar | production | R3 (k 170.6) |
+|---|---|---|---|---|
+| width | 7.10 | 3.2 % | 7.738, +9.0 % **FAIL** | 7.777, +9.5 % **FAIL** |
+| penetration | 2.80 (lower bound) | 11.4 % | 2.590, −7.5 % PASS | 2.034, −27.4 % **FAIL** |
+| crown | 2.76 | 2.5 % | 2.869, +3.9 % **FAIL** | 2.832, +2.6 % **FAIL** (by 0.1 point) |
+| deposit area | 13.43 | 13.9 % | 14.73, +9.7 % PASS | 15.17, +13.0 % PASS (0.9 point margin) |
+| d/w | 0.394 (lower bound) | 7.9 % | 0.335, −15.0 % **FAIL** | 0.262, −33.6 % **FAIL** |
+| *misses (of 5)* | | | *3* | *4* |
+| fused area (disclosed) | 10.08 (lower bound) | — | 13.81, +37.0 % | 11.35, +12.6 % |
+| fill factor (disclosed) | 0.507 (lower bound) | — | 0.689, +35.9 % | 0.718, +41.5 % |
+
+- **R3 is FURTHER from the macrograph than production on the shape: one more miss.**
+  - Penetration goes from a pass to −27 %. d/w roughly doubles its error.
+  - Width does not move toward 7.10.
+  - The fill factor moves AWAY from 0.507 (+36 → +42 %).
+- Crown improves slightly (+3.9 → +2.6 %), still just outside its bar.
+- The only metric R3 improves materially is fused area (+37 → +13 %). That is no longer a criterion, and its target
+  is a lower bound.
+- **Penetration and d/w targets are lower bounds, so every negative error above is a minimum.** R3's −27.4 %
+  depth miss can only be larger against the true fusion line.
+- Read together with 23.22.4: with molecular-plus-turbulent conductivity (Y&D's ×5.5) in place of Ou's ×9.8,
+  this model makes a shallower, flatter-bottomed pool. The macrograph's 0.507 needs the opposite: deeper and more
+  pointed.
