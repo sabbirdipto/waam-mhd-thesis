@@ -4096,3 +4096,196 @@ crown = crownE and deposit area = AabE, as in 23.21.
 - Read together with 23.22.4: with molecular-plus-turbulent conductivity (Y&D's ×5.5) in place of Ou's ×9.8,
   this model makes a shallower, flatter-bottomed pool. The macrograph's 0.507 needs the opposite: deeper and more
   pointed.
+
+### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists
+
+**What R4 is.** A fit of r_b inside Ou 2018's OWN formulation (as far as our solver can carry it), against two
+independent target sets. It is NOT a validation run. It separates "Ou's formulation is wrong" from "our departures
+from it are wrong", which are currently entangled, and buys three comparisons: R4 vs Ou's computed curve (our
+fidelity), R4 vs the macrograph (does Ou's formulation miss his own experiment the way he does), R4 vs production
+(what our accumulated departures cost).
+
+> **HARD RULE.** r_b is TUNED here, and openly declared a fit. A model fitted this way is NEVER called validated.
+> **The sec. 23.6 bars do not apply to R4 and are never reported as pass/fail for it.**
+
+**Material (user, settled; not a decision of this section).** Single material, H13enh exactly as production
+(ρ 7800; T_sol/T_liq 1585/1725 K; L 274 kJ/kg; σ 1.2 N/m; dγ/dT −0.43e-3 N/m·K). Measurement contour 1585 K. No
+two-material H13-on-1040 case is built or proposed. The single-phase simplification is a residual gap (below).
+
+#### 23.23.1 Configuration: every change from production, with its source
+
+| item | production | **R4** | source / reason |
+|---|---|---|---|
+| η | 0.77 | **0.67** | Ou 2018 Table 1 for H13 and AISI 1040. Erratum 8: below every Häelsig plate efficiency; kept because it is Ou's |
+| wire feed | 96.72 mm/s (A_d 13.18 mm², the macrograph) | **112.3 mm/s** (`wire_volume_rate_m3_s` 1.27008e-7) | **Ou prints no feed for 7b** (Table 2's Fig. 7 row is "68–143" for 5–11.7 mm/s; 68 is 7a's, Erratum 6). 112.3 is inverted from OU'S OWN plotted 7b computed deposit, 15.30 mm² (Erratum 7), by A_d = π r_w² w_f / U_S: 15.30 × 8.3 / 1.13097 = **112.28** (±1 % area: 111.2–113.4). The constant-A_d route from 7a's printed 68 mm/s gives 112.9. Basis: Erratum 20. **Caveat found 2026-12-18:** Ou 2021 Table 3 prints 203.7 mm/s for an H13 single track at 200 A / 22 V / 8.3 mm/s (its Fig. 6, citing Ou 2018). That gives 27.76 mm², +81 % over 7b's plotted 15.30 and equal to 7a's plotted 27.7, so it is not the feed of Ou 2018's 7b computed section and is not used (Erratum 20) R4's input is thereby self-consistent with the set-A target it fits |
+| droplet mass and enthalpy | discrete spheres (mass + h(T_d)) | **`droplet_mass none`**: NO volume enters the thermal domain; the cylinder carries ALL of H_d | Ou 2018 App. A (S_V = H_d) + Erratum 19. This is also how Ou gets his flat thermal-solve surface (2018 sec. 2.2). New third value of the existing key (solver change, 23.23.5) |
+| cylinder | none | r_e = a = **1.746 mm**; h_e = a = **1.746 mm**; anchored at z = 0 (pinned: slab −1.746..0 mm) | Eq. A3 (r_e = drop DIAMETER) and Eq. A4 with the Erratum 14 floor, checked at THIS feed below. With no added mass the surface stays the plate top, so pinned and tracking coincide (user-accepted) |
+| arc pressure | ON (σ_p = r_b) | **OFF** (`arc_pressure false`, new key) | **Deliberate, not an omission.** Ou 2018 sec. 2.3: the momentum sources S_j are buoyancy, heat-source motion, electromagnetic force and mushy-zone friction ONLY. P_a appears solely in Eq. 6, the post-hoc surface fit (sec. 2.5). Consistent with the flat surface: a surface pressure has nothing to act on |
+| droplet impact pressure | ON (ṁ v/(π r²)) | **OFF** (`droplet_momentum none`, new value) | Same: P_d appears solely in Eq. 6 |
+| r_b | 2.0 mm | **THE TUNED PARAMETER**: 1.5 / 2.5 / 3.5 mm | 23.23.2 |
+| σ_j (Lorentz current radius) | √2 r_b | √2 r_b (follows each r_b) | Lorentz force KEPT: "electromagnetic force" is one of Ou 2018's S_j |
+
+**Kept as production:** k_liq 304, μ 0.105 (Ou 2018 Table 1); dγ/dT −0.43e-3; Carman–Kozeny C 1.6e11; h 8 W/m²K on
+the metal–gas surface and 8.4 on the walls; T_d 2673 K; U_S 8.3 mm/s; 200 A / 22 V; droplet radius 0.873 mm (it
+sets a); β, emissivity, mesh (0.5 mm), plate (4 mm), domain, maxCo. Built by COPYING R1's inputs (production's
+inputs + endTime 2.0, writeInterval 0.1, slab decomposition) and changing only the rows above.
+
+**Budget at 112.3 mm/s, from the case's own cp and L** (h(T_d) = 1,931,630.787 J/kg and h(T_liq) = 1,150,516.708 J/kg,
+the values production's and R1's solver logs print from `transportProperties.H13enh`):
+
+| quantity | value |
+|---|---|
+| V̇ = π r_w² w_f | 1.270083e-7 m³/s |
+| ṁ | 9.90665e-4 kg/s (user ~9.9066e-4) |
+| I·U·η = 200 × 22 × 0.67 | **2948.00 W** |
+| H_d = ṁ h(T_d) | **1913.60 W** (user ~1913.6) |
+| of which melting to the liquidus, ṁ h(T_liq) | 1139.78 W (user ~1139.8) = **38.66 %** of I·U·η, the Erratum 19 surplus |
+| of which superheat 1725 → 2673 K | 773.82 W (user ~773.8) |
+| arc surface flux I·U·η − H_d | **1034.40 W** (user ~1034.4), 59.5 % of production's 1739.79 W |
+| cylinder | 1913.60 W = all of H_d; mass path 0 W |
+
+All agree with the user's figures to the printed digits. The solver's own startup print is checked against them in
+the verification (23.23.5); any disagreement is reported, not absorbed.
+
+**Erratum 14 floor at this feed.** Droplet frequency f = V̇ / (4/3 π R³) = 1.27008e-7 / 2.7869e-9 = **45.57 Hz**,
+interval t' = 21.94 ms. Ou's A10/A12 (γ 1.2): h_c = 0.271 mm, the cavity bottom travel s first reaches h_c after
+**0.91 ms** (s(t') = 27.6 mm); K&B's [1]-[2] form: h_c 0.530 mm, s = h_c at 1.76 ms. At γ 1.8: 0.50 / 0.98 ms. The
+cavity refills within the first 2-8 % of every interval, so literal A4 is negative (−25.6 mm Ou form, −34.5 mm K&B
+form) and **the floor applies: h_e = a = 1.746 mm.** (Check of the formula: at 39.25 Hz it reproduces Erratum 14's
+s = 15.8 mm.)
+
+**Residual gaps, NOT implemented (declared):**
+1. **Vaporisation** (Ou 2021: evaporative loss with accommodation 0.05). Off: `Tvap` is coupled to recoil in this
+   solver. Max metal T is reported against ~3134 K.
+2. **h = 80 W/m²K inside the arc radius** (Ou 2021 sec. 2.1). One `h_conv_Wm2K` key only; the missing loss is
+   ~(80 − 8) × π r_b² × (T − 300) ≈ 2-7 W over r_b 1.5-3.5 mm.
+3. **Ou's post-hoc 2D deposit-surface fit** (2018 Eqs. 6-10). Not reproduced; with no added mass there is no
+   deposit at all (crown and deposit area are therefore NOT comparable, 23.23.3).
+4. **Single material** instead of H13 wire on an AISI 1040 plate.
+5. **Our VOF free surface** instead of Ou's flat, fixed thermal-solve surface: with both pressures off and no mass,
+   the surface is free to move only under Marangoni, buoyancy, Lorentz and gravity. Disclosed, not a choice.
+6. **A transient window, not Ou's steady section.** Ou 2018 solves steady state in the arc frame; R4 is read at the
+   2.0 s window below, which is not converged (as in 23.21-23.22). Disclosed beside every number.
+
+#### 23.23.2 Stage 1: the r_b bracket
+
+**Runs** (all three to t = 2.0 s, SEQUENTIAL, QUEUED BEHIND R2, launched by nothing until R2 has finished):
+
+| run | case | r_b = σ_p (inactive) | σ_j = √2 r_b |
+|---|---|---|---|
+| R4a | `cases/ou-steel/ou7b-R4-rb1p5` | 1.5 mm | 2.12132 mm |
+| R4b | `cases/ou-steel/ou7b-R4-rb2p5` | 2.5 mm | 3.53553 mm |
+| R4c | `cases/ou-steel/ou7b-R4-rb3p5` | 3.5 mm | 4.94975 mm |
+
+- **Why 1.5/2.5/3.5 (user):** at 112.3 mm/s the surface flux falls to 1034 W (59 % of production's) with 1914 W
+  sub-surface, so the fit may land below 2.0 mm and must be BRACKETED, not extrapolated.
+- **If a fitted value falls outside [1.5, 3.5], the cell says so ("below 1.5" / "above 3.5") and carries NO
+  number. Nothing is extrapolated, and stage 1 stops there.**
+- Production's mesh (0.5 mm) and plate (4 mm). **Slab decomposition** (`tools/slab_decomposition.py`, whole x-slabs
+  19/19/19/19/18/18), required because the solver refuses split columns for any cylinder source; disclosed as for
+  R1/R2 (23.22, 23.22.3 decomposition confound).
+- **Guards:** the one-sided P4 guard (`tools/stop_guard.sh`, CHECK_T 1.0 s, R_LO −3.5 %, jump 0.3 points from
+  t ≥ 0.3 s; A_MAX is moot with no deposit). No bar, target or isotherm is adjusted.
+- **Solver:** a SEPARATE binary built from the commit that adds `droplet_mass none` (23.23.5), placed on the PATH by
+  R4's Allrun only. R2 stays on 4a0f86f.
+- **Order and time:** R4a → R4b → R4c after R2 (R2 expected ~05:00 2026-12-19); ~16-17 h each, so stage 1 ends
+  ~2026-12-21. Per-write trajectories via `tools/watch_traj.sh`.
+
+#### 23.23.3 Measurement and fitting (fixed now)
+
+**Window:** sec. 23.21's, for comparability: planes 2.75 / 3.25 / 3.75, 1585 K ENVELOPE, at 2.0 s
+(`tools/bead_trajectory.py`, definitions unchanged). Reported per run: width at the 0.25 mm plane w₀.₂₅, width at the
+plate surface w_s, penetration d, fused area below the plate A. Crown and deposit area are **NOT comparable: no
+deposit exists with `droplet_mass none`.** They are stated as such, never reported as zeros.
+
+**PLANE DISCIPLINE.** Ou's widths (7.66) and the macrograph's 7.42 are at the PLATE SURFACE; the model's w is at the
+top plate cell centres, z = −0.25 mm. With no deposit there is no metal above z = 0, so the surface width is
+**extrapolated linearly from the two top cell planes**, per x-plane:
+    w_s = w(−0.25) + [w(−0.25) − w(−0.75)] × (0.25/0.50) = 1.5 w(−0.25) − 0.5 w(−0.75),
+then averaged over the three planes (`bead_trajectory.py --surface`, an opt-in extension; default output unchanged).
+The offset w_s − w₀.₂₅ is reported beside it; the macrograph's own offset is +0.30 mm (sec. 8.4: 7.40 vs 7.10, same
+method). Pairing: 7.66 and 7.42 ↔ w_s; 7.10 ↔ w₀.₂₅. **Never mixed.** If the 1585 K envelope does not reach
+z = −0.75 at a window plane, w_s is "not clean" at that run and only the offset-free w₀.₂₅ is used.
+
+**Targets.**
+
+| set | metric | target | plane | status |
+|---|---|---|---|---|
+| **A** (Ou's computed 7b) | width | 7.66 ± 0.05 mm | surface | Erratum 7, 300 ppi. User's remeasurement 7.63 (recorded as the user's; no repo file holds it) |
+| A | penetration | 3.12 ± 0.05 mm | — | Erratum 7. User's remeasurement 3.12 (the user's) |
+| A | fused area below the plate | 12.60 ± 0.44 mm² | — | sec. 17. **Itself inferred from a ratio** (10.08 × 1.25; 9.53 × 1.32 = 12.58); ±0.44 = 1.25 × 0.35 |
+| **B** (macrograph) | width | 7.42 ± 0.10 mm | surface | sec. 8.1 |
+| B | width | 7.10 ± 0.12 mm | 0.25 mm | sec. 8.4, the Phase 2 fit target |
+| B | penetration | 2.80 ± 0.20 mm | — | **LOWER BOUND** (Erratum 18) |
+| B | fused area below the plate | 10.08 ± 0.35 mm² | — | **LOWER BOUND** (Erratum 18) |
+
+**Fitting rule.**
+- Each metric m(r_b) is interpolated **piecewise-linearly** between the two bracket runs that straddle the target
+  (primary). Sensitivity: the quadratic through all three runs; the difference between the two is the interpolation
+  uncertainty, reported with every cell.
+- The target's own ± is mapped to r_b through the local slope.
+- A metric not monotonic over the bracket: every crossing is reported.
+- Target outside the three runs' range: "outside [1.5, 3.5]", no number (23.23.2).
+- **BOUND DISCIPLINE.** Depth (and fused area) FALL with r_b (sec. 23.21: +50 % r_b, −26 % depth). The true
+  experimental penetration is ≥ 2.80, so the r_b fitted to 2.80 is an **UPPER BOUND on r_b**, not a value; likewise
+  the r_b fitted to 10.08 mm². Those two cells are labelled "≤". (If R4 shows depth or area RISING with r_b, the
+  direction of the bound flips, and is stated.)
+
+**WHAT IS REPORTED (stage 1 end).**
+1. The fitted-r_b table, three metric rows (width, penetration, fused area) × two sets; set B's width row carries
+   both planes. Every cell with its interpolation, its uncertainty and its plane. **Not collapsed to one number.**
+2. **Within set A:** the three fitted values AGREE if their intervals (target ± and interpolation uncertainty) overlap
+   pairwise. Agreement = Ou's inputs are mutually consistent and our implementation is close to his; scatter = they
+   cannot all be right together, reported as max − min in mm of r_b.
+3. **Within set B:** AGREE if the two width fits overlap AND both lie at or below the two upper bounds. A width-fitted
+   r_b ABOVE a bound is an inconsistency.
+4. **Between A and B, THE HEADLINE:** the gap r_b(A, 7.66 surface) − r_b(B, 7.42 surface), same plane, in mm of r_b.
+   Also the penetration pair r_b(A, 3.12) vs r_b(B, ≤ at 2.80). See the SET-B BIAS below.
+5. Whether any fitted r_b lies outside the 2-4 mm physical GMAW arc radius (`ou-feasibility-check.md`): outside means
+   r_b is absorbing model error rather than measuring an arc, the conclusion sec. 23.21 reached for production.
+
+**SET-B BIAS (pre-registered).** 112.3 mm/s makes R4 self-consistent with SET A, not with the experiment, which
+deposited ~96.7 mm/s (13.18 mm²). R4's H_d is therefore **+16.1 %** above what the macrograph implies (1913.6 vs
+1648.2 W), its surface flux −20.4 % (1034.4 vs 1299.8 W at η 0.67), its cylinder +265.4 W. **Because no mass is
+added, the total heat entering the plate is I·U·η = 2948 W in both cases: the bias is a PARTITION shift of 265.4 W
+(9.0 % of the budget) from the r_b Gaussian into the 1.746 mm cylinder, not a change of total heat.** The set-B
+fitted r_b inherits it, so the A-vs-B gap is not pure formulation error. **Stage 1 cannot measure the bias**: no run
+at 96.7 mm/s is in it. It is therefore reported in input terms with its expected sign, and the gap is quoted GROSS
+with that statement beside it. Netting it quantitatively needs one more run (96.7 mm/s at the set-B surface-width r_b,
+~16 h); whether to run it is the user's decision at the stage-1 report.
+
+#### 23.23.4 The Erratum 19 test (as defined 2026-12-17, accepted by the user 2026-12-18)
+
+- **Penetration is read AT THE WIDTH-FITTED r_b**, never at the penetration-fitted one (which matches by
+  construction). **Primary: the set-A surface-width fit (7.66)**, where R4 reproduces Ou's own width, so that the
+  question is "does Ou's formulation, at Ou's width, overshoot the experiment's depth as Ou does". Secondary: the two
+  set-B width fits (7.42 surface, 7.10 at 0.25 mm). The interpolated d at each, with its uncertainty.
+- Compared with the macrograph's **2.80 mm (LOWER BOUND)** and Ou's computed **3.12 mm**.
+- **Verdict words, fixed now:** **CONSISTENT WITH** Ou's over-prediction if d > 3.00 mm (2.80 + its 0.20 reading
+  uncertainty); **NOT CONSISTENT WITH** it if d < 2.80 mm (the model then under-reaches even the lower bound);
+  **INDETERMINATE** for 2.80 ≤ d ≤ 3.00. If the width target lies outside the bracket, the test is not read.
+- **The limit, stated plainly:** at 7b the macrograph depth is a lower bound (Erratum 18), so R4 can only be
+  CONSISTENT with an over-prediction, never establish one. **And R4 cannot establish the MECHANISM:** it has no
+  mass-added twin, so the ~1139.8 W melting surplus cannot be separated from our free-surface solver, mesh, plate and
+  single material. Erratum 19 is upgraded or weakened in WORDING only, within that limit.
+
+**Stage 2 is NOT started** (user): a confirmation at Ou's mesh (0.4 mm) and substrate (17 mm), ~70 h (estimated
+2026-12-17 from the cell count: ~625k cells, ~3.5× production, × 1.25 for the time step). Two candidate r_b values
+will exist (set A and set B); which one it confirms is the USER's decision. The stage-1 r_b will not transfer exactly
+to stage 2 (r_b is mesh-dependent, CLAUDE.md "Mesh"). Stage 1 STOPS and reports.
+
+#### 23.23.5 Implementation and verification plan (written before the code)
+
+- **Solver (one commit):** `droplet_mass none` (no spheres, no time-averaged mass; cylinder power = H_d; requires
+  `cavity_source true` and an explicit `droplet_cavity_anchor`; refuses `droplet_mass_radius_m` and
+  `droplet_T_inject_K`); `droplet_momentum none` (no droplet momentum; allowed ONLY with `droplet_mass none`);
+  `arc_pressure` Switch, default true (false: pArc ≡ 0). Every default unchanged.
+- **Separate binary** `$FOAM_USER_APPBIN/r4/laserbeamFoam`, built from that commit in an untracked sibling copy of the
+  solver directory; R4's Allrun prepends that directory to PATH. The installed `laserbeamFoam` (4a0f86f, R2's) is not
+  touched.
+- **Verification before launch** (short, low rank count, niced, alongside R1; cost reported):
+  - V1: the discrete and timeAveraged paths of the new binary byte-identical to 4a0f86f over 20 steps.
+  - V-R4: a 0.02 s run of the R4 configuration from t = 0: startup prints vs the budget table; cylinder field
+    integral = H_d at every write; Σα·V unchanged (no mass); pArc ≡ 0 and pDrop ≡ 0; no dropletMassSink written;
+    no FATAL; energy audit residual.
+- **Commit and push** the pre-registration, Erratum 20 and the solver before stage 1 launches (user).

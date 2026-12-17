@@ -31,6 +31,7 @@ in its own right (user, 2026-12-06), alongside the Zhao 2021 finding.
 | 17 | 2018 | Sec. 3, Sec. 2.4 | the experiment's underside/support condition is never stated (only a 'workbench'); the boundary conditions cover the top surface and symmetry plane only | bracketed: 4 mm near-adiabatic (h 8.4) vs 25 mm plate (setup doc secs. 23.13-23.14) |
 | 18 | 2018 | Fig. 7b | the macrograph does not show the fusion line: the visible metal ends at a FLAT edge 2.81 mm down | 7b penetration 2.80, d/w 0.394, fused area 10.08 and fill factor 0.507 are LOWER BOUNDS (fill factor: true value <= 0.507) |
 | 19 | 2018, 2021 | 2018 secs. 2.2-2.3 and App. A; 2021 sec. 2.2 | the enthalpy of the added wire volume is never stated; S_V = H_d (A2 counts from T_a) conserves energy only if that volume enters at T_a | SCHEME C (2026-12-17): time-averaged mass enters at the LIQUIDUS into molten cells only, cylinder = H_d − ṁ h(T_liq) (setup doc sec. 23.22.3); the mass-at-T_a scheme of 2026-12-13 copied this erratum's error and was dropped. The 29.0 % consequence is an UNVERIFIED INFERENCE and an UPPER BOUND; penetration's sign is established in 7a/8b/8c only, and crown is sign-stable too |
+| 20 | 2018 | Table 2 vs Figs. 7-8 | the printed wire feeds disagree with Ou's OWN plotted computed deposits, and not uniformly: 7c's 143 mm/s gives 13.82 vs 13.80 mm² (+0.2 %), 7a's 68 gives 15.38 vs 27.70 (−44.5 %); Ou 2018 prints no feed for 7b, whose plotted 15.30 mm² implies 112.3 mm/s (Ou 2021 Table 3's 203.7 mm/s at 7b's 200 A / 22 V / 8.3 mm/s gives 27.76 mm², = 7a's plotted 27.7) | basis of R4's 112.3 mm/s (setup doc sec. 23.23); cross-ref. 5, 6 |
 
 ---
 
@@ -447,6 +448,49 @@ this erratum's own error turned into a model input: cold metal created on the po
 
 (2026-12-13 text, superseded: "The time-averaged mass enters at T_a ... The cylinder carries all of H_d,
 1648.21 W.")
+
+
+## 20. The printed wire feeds disagree with Ou's own plotted computed deposits (Ou 2018 Table 2, Figs. 7-8)
+
+Recorded 2026-12-18 (user). Cross-references: Errata 5 (Fig. 8's single 63 mm/s), 6 (one experiment, three feeds),
+7 (the plotted computed areas used here).
+
+**Statement.** Ou 2018 Eq. 8 ties the deposit to the feed: A_d = π r_w² w_f / U_S (full section; r_w = 0.6 mm,
+π r_w² = 1.13097 mm²). Ou's computed sections are therefore fixed by the feed Ou says he used. Table 2 gives the
+Fig. 7 row as "68-143 mm/s" for 5-11.7 mm/s, with no value for 8.3 mm/s. Against the computed areas plotted in
+Figs. 7-8 (Erratum 7's table, 300 ppi):
+
+| panel | printed feed, speed | A_d from the feed | plotted computed A_d | feed / plot − 1 | feed the plot implies |
+|---|---|---|---|---|---|
+| **7a** | 68 mm/s at 5 mm/s | 15.38 mm² | 27.70 mm² | **−44.5 %** | 122.5 mm/s |
+| **7c** | 143 mm/s at 11.7 mm/s | 13.82 mm² | 13.80 mm² | **+0.2 %** | 142.8 mm/s |
+| **7b** | **none printed** | — | 15.30 mm² | — | **112.3 mm/s** |
+
+So the 143 end of Table 2's range is sound and the 68 end is not.
+
+**Ou 2021 DOES print a feed for 7b's condition (found 2026-12-18 while writing this entry; checked with pdftotext).**
+Ou 2021 Table 3, row "Fig. 6 (H13)": 200 A / 22 V / **8.3 mm/s / 203.7 mm/s**, single track, and the Fig. 6 caption
+calls it a "Validation of deposit shapes and sizes for H13 Steel single-track deposit [15]" (= Ou 2018). So "Ou prints
+no feed for 7b" holds for Ou 2018 only. That feed gives π r_w² × 203.7 / 8.3 = **27.76 mm²**, 1.81× 7b's plotted
+computed 15.30 and 2.07× its macrograph's 13.43, but EQUAL to 7a/8c's plotted computed 27.7 mm² (at 5 mm/s that area
+needs 122.5 mm/s; at 8.3 mm/s, 203.4). The same caption puts the section "at travel speed 4.3 mm/s" (Erratum 16),
+contradicting its own table's 8.3. INFERENCE, not checked against Ou 2021's Fig. 6 image: Ou 2021's "H13 validation"
+row reproduces the 7a computed deposit under 7b's travel speed. It cannot be the feed behind Ou 2018's 7b computed
+section, which it overshoots by 81 %, so it does not change the choice below.
+
+*Same check on Fig. 8's single 63 mm/s at 5 mm/s (14.25 mm²), added by Claude from Erratum 7's table:* 8a 14.2 (+0.4 %,
+sound), 8b 19.6 (−27.3 %), 8c 27.75 (−48.6 %). The 7a = 8c experiment's three printed feeds (83, 68, 63; Erratum 6)
+give 18.77 / 15.38 / 14.25 mm² against the 27.7 plotted: none of them is the feed of the plotted computation, which
+implies ~122.5 mm/s. The pattern is the same as Erratum 5's from the MACROGRAPHS (8b 89-108, 8c 94-100 mm/s): the
+printed low feeds belong to the low-current or high-speed conditions only.
+
+**Consequence.** For 7a/8c and 7b the feed behind Ou's own computed section is not the one printed. Any replication of
+Ou's computed sections must take the feed from the plotted deposit, not from Table 2.
+
+**What we do.** R4 (setup doc sec. 23.23), the replication fit of Ou's 7b model, uses **112.3 mm/s**, inverted from
+Ou's plotted 15.30 mm² (corroborated at 112.9 by carrying 7a's 68 mm/s to 8.3 mm/s at constant A_d). It is
+self-consistent with Ou's computed section (set A), and +16 % in H_d above what the 7b macrograph's ~96.7 mm/s
+implies, which is pre-registered as the set-B bias.
 
 ---
 
