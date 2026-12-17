@@ -1,0 +1,36 @@
+# sec. 23.23.5 verification of solver 5f9bbf3 (droplet_mass none), 2026-12-18T01:02:31+06:00
+# V1: 20 steps from production's 2.0 s state, new binary ($FOAM_USER_APPBIN/r4/laserbeamFoam) vs 4a0f86f, 6 ranks
+V1 started Fri Dec 18 00:23:53 +06 2026
+v1-disc-old rc=0 wall 17 s bin /home/sabbirdipto/OpenFOAM/sabbirdipto-v2506/platforms/linux64GccDPInt32Opt/bin/laserbeamFoam.4a0f86f
+v1-disc-new rc=0 wall 18 s bin /home/sabbirdipto/OpenFOAM/sabbirdipto-v2506/platforms/linux64GccDPInt32Opt/bin/r4/laserbeamFoam
+v1-ta-old rc=0 wall 18 s bin /home/sabbirdipto/OpenFOAM/sabbirdipto-v2506/platforms/linux64GccDPInt32Opt/bin/laserbeamFoam.4a0f86f
+v1-ta-new rc=0 wall 19 s bin /home/sabbirdipto/OpenFOAM/sabbirdipto-v2506/platforms/linux64GccDPInt32Opt/bin/r4/laserbeamFoam
+  disc: diff -r processor*/2.0002 (incl. uniform/dropletState): 0 differing files of 181
+  ta: diff -r processor*/2.0002 (incl. uniform/dropletState): 0 differing files of 193
+  logs: identical except the case path in two lines
+
+# V-R4: ou7b-R4-rb2p5 config, t = 0 -> 0.02 s, 2 ranks (slab 56/56), niced, alongside R1
+Arc pressure: OFF (arc_pressure false; Ou 2018 sec. 2.3 has no P_a in the momentum equation). arc_current_A still sets the arc power and the Lorentz force.
+     power I*U*eta - Hd = 1034.401368 W, domain full -> target 1034.401368 W
+     MASS: NONE (droplet_mass none): no wire volume enters the thermal domain; no spheres, no time-averaged mass. The cavity carries ALL of H_d (Ou 2018 App. A, Erratum 19)
+     momentum: NONE (droplet_momentum none; Ou 2018 has P_d only in its post-hoc surface fit, Eq. 6)
+droplet_mass none: cylinder = H_d = 1913.598632 W (no mass path)
+     budget: I*U*eta 2948 = arc 1034.401368 + mass (none added) 0 + cavity 1913.598632 W
+        energy 38.27197265 J, P_cav*(t - t0) 38.27197265 J, closure 1.443289932e-14, undelivered 0 J
+  droplet placements in log: 0  FATAL: 0
+t  0.000  sum(alpha V)    7200.0000 mm3 (change +0.0000)  alpha [0, 1]  maxT(metal)   300.0 K
+t  0.005  sum(alpha V)    7200.0000 mm3 (change +0.0000)  alpha [0, 1]  maxT(metal)   517.4 K  cavity 1913.598632 W (rel +2.44e-10)  max|pArc| 0
+t  0.010  sum(alpha V)    7200.0000 mm3 (change +0.0000)  alpha [0, 1]  maxT(metal)   710.2 K  cavity 1913.598632 W (rel +1.45e-10)  max|pArc| 0
+t  0.015  sum(alpha V)    7200.0000 mm3 (change +0.0000)  alpha [0, 1]  maxT(metal)   884.8 K  cavity 1913.598632 W (rel +1.21e-10)  max|pArc| 0
+t  0.020  sum(alpha V)    7200.0000 mm3 (change +0.0000)  alpha [0, 1]  maxT(metal)  1044.7 K  cavity 1913.598633 W (rel +4.64e-10)  max|pArc| 0
+ALL CHECKS PASS
+# energy audit (LATENT=alpha):
+      t  E stored      arc  P drop   walls   iface  in/out  losses    cum in  cum out  residual  res/in
+      s         J        W       J       W       W       W       W         J        J         J       %
+   0.00      0.00      nan     0.0    0.00    0.00    0.00    0.00      0.00     0.00      0.00     nan
+   0.01     14.74  2948.00     0.0    0.00    0.05    0.00    0.05     14.74     0.00      0.00    0.02
+   0.01     29.48  2948.00     0.0    0.00    0.12    0.00    0.12     29.48     0.00      0.00    0.01
+   0.01     44.22  2948.00     0.0    0.00    0.22    0.00    0.22     44.22     0.00      0.01    0.01
+   0.02     58.96  2948.00     0.0    0.00    0.34    0.00    0.34     58.96     0.00      0.01    0.01
+
+  cavitySource present: the 'arc' column above = arcSource + cavitySource.

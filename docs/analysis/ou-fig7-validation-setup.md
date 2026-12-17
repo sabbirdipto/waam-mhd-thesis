@@ -4289,3 +4289,47 @@ to stage 2 (r_b is mesh-dependent, CLAUDE.md "Mesh"). Stage 1 STOPS and reports.
     integral = H_d at every write; Σα·V unchanged (no mass); pArc ≡ 0 and pDrop ≡ 0; no dropletMassSink written;
     no FATAL; energy audit residual.
 - **Commit and push** the pre-registration, Erratum 20 and the solver before stage 1 launches (user).
+
+#### 23.23.6 Implementation and verification (2026-12-18; solver 5f9bbf3; `results/ou7b-2323-V.txt`)
+
+**Solver 5f9bbf3** (`createFields.H`, `updateArcPressure.H`, `updateDropletSource.H`): `droplet_mass none`,
+`droplet_momentum none` (only with it), `arc_pressure` (Switch, default true). Every default unchanged.
+- **Separate binary:** built (niced, 2 min 46 s) from `git archive 5f9bbf3` in an untracked sibling copy of the solver
+  directory, `EXE = $(FOAM_USER_APPBIN)/r4/laserbeamFoam`. The installed `laserbeamFoam` is untouched (md5
+  f2466d8c..., = the 4a0f86f copy now also kept as `laserbeamFoam.4a0f86f`): that is what R2 will run.
+- **R4 cases** `cases/ou-steel/ou7b-R4-rb{1p5,2p5,3p5}` built by copying R1's inputs; caseParameters as 23.23.1
+  (diff against R1: arc_power_W, arc_rb_m, arc_eta, arc_Hd_W, sigma_p_m, sigma_j_m, wire_volume_rate_m3_s,
+  droplet_momentum, droplet_mass, droplet_mass_radius_m removed, arc_pressure false). Their Allrun prepends
+  `$FOAM_USER_APPBIN/r4` to PATH and refuses to start if that binary is not first.
+
+**V1, the other paths unchanged** (20 steps from production's 2.0 s state, 6 ranks, new binary vs 4a0f86f):
+discrete 0 of 181 files differ, timeAveraged (R1/R2's path, slab decomposition) 0 of 193, including
+uniform/dropletState; logs identical except the case path. **PASS.**
+
+**V-R4, the R4 configuration** (ou7b-R4-rb2p5's inputs, t = 0 → 0.02 s, 2 ranks slab 56/56, niced, alongside R1;
+wall 34 min):
+
+| check | result |
+|---|---|
+| startup budget | arc 1034.401368 W + mass 0 + cylinder 1913.598632 W = 2948 W; **matches 23.23.1** (1034.40 / 1913.60) |
+| arc pressure | "OFF (arc_pressure false ...)"; max \|pArc\| = 0 at every write |
+| droplet momentum / mass | "momentum: NONE", "MASS: NONE"; 0 placements; pDrop and dropletMassSink not written |
+| cylinder | 1913.598632 W at every write (rel ≤ 4.6e-10); log closure 1.4e-14 J; 52 columns, 208 cells, slab −1.746..0 mm |
+| no mass added | Σα·V = 7200.0000 mm³ (the 60 × 30 × 4 mm plate) at every write |
+| α in [0, 1], no NaN, no FATAL | yes |
+| energy audit (LATENT alpha) | in 2948.00 W; residual +0.01 % at 0.02 s |
+
+**PASS.** Limit: 0.02 s from t = 0 reaches 1045 K, so no melting is exercised. The none path has no state-dependent
+gate (a fixed source), and the cylinder with a molten pool was exercised in 23.22.3's V2.
+
+**Measurement tools.**
+- `tools/bead_trajectory.py --surface` (automatic for `droplet_mass none`): adds w(−0.75), w_s and the offset. Default
+  output byte-identical to before (checked on production to 0.5 s), so R1/R2's running watchers are unaffected. On
+  production at 2.0 s (deposit present, for scale only): w₀.₂₅ 7.738, w(−0.75) 6.907, extrapolated w_s 8.154,
+  offset +0.416 mm (macrograph +0.30).
+- `tools/r4_fit.py`: the 23.23.3/23.23.4 rule in code (piecewise-linear primary, quadratic sensitivity, target ±
+  through the slope, bounds labelled, "OUTSIDE, no number" beyond the bracket, the Erratum 19 verdict). Tested on
+  synthetic rows only; no R4 number exists.
+- `tools/queue_2323.sh <queue_2322 PID>`: waits for the 23.22 queue to exit, then for no laserbeamFoam process, then
+  REQUIRES R2's log to have reached t = 2.0 with no FATAL (otherwise launches nothing and logs why), then
+  R4a → R4b → R4c with the same three watchers as R1/R2.

@@ -16,6 +16,14 @@ At every write t (all writes from t = 0 are read; envelopes need them all):
   d/w = mean d / mean w;  ff = mean A / (mean w * mean d)  (fill factor).
 Definitions copied from tools/section_shape.py (crown, depth, plane width), which is
 NOT modified. Read-only.
+
+--surface (sec. 23.23, R4; ON AUTOMATICALLY when caseParameters has `droplet_mass none`):
+  adds the width at the plate SURFACE, extrapolated linearly from the two top plate-cell
+  planes (z = -0.25 and -0.75 mm), per x-plane:  w_s = 1.5 w(-0.25) - 0.5 w(-0.75),
+  then averaged over the window; plus w(-0.75) and the offset w_s - w(-0.25). A plane
+  whose envelope does not reach z = -0.75 at the isotherm makes w_s 'nan' (not clean).
+  Ou's 7.66 and the macrograph's 7.42 are surface widths; 7.10 is the -0.25 plane.
+  Without the flag (and without droplet_mass none) the output is unchanged.
 """
 import re
 import sys
@@ -32,6 +40,8 @@ case = Path(args[0]).resolve() if args else Path.cwd()
 tmax = float(flags.get("tmax", "inf"))
 ISO = float(flags.get("iso", "1585"))
 XFIX = float(flags["x"]) if "x" in flags else None
+SURF = "--surface" in _argv or bool(re.search(
+    r"^\s*droplet_mass\s+none\s*;", (case/"constant"/"caseParameters").read_text(), re.M))
 
 
 def cp_value(key):
@@ -95,6 +105,12 @@ def env_metrics(x, T, A):
             sum(d*dy[y] for d, y in zip(dd, ys))*1e6)
 
 
+def width2(x, T, A):
+    """Width at the SECOND plate-cell plane (z = -0.75 mm), for the surface extrapolation."""
+    top = [T[down[(x, y)][1]] if A[down[(x, y)][1]] > 0.5 else pw.VOID for y in ys]
+    return pw.width([y*1e-6 for y in ys], top, ISO)
+
+
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?", d.name)
                and float(d.name) <= tmax + 1e-9 and (d/"T").exists())
@@ -102,7 +118,7 @@ print(f"# case {case.name}; isotherm {ISO:g} K; window = 3 planes at the "
       + (f"fixed x = {XFIX:g} mm" if XFIX is not None else "moving bead midpoint x0 + U t/2")
       + "; envelopes over all writes <= t")
 print(f"# {'t':>6} {'arc x':>6} {'window':>17} {'w':>6} {'d':>6} {'A fus':>6} {'crownE':>6} "
-      f"{'AabE':>6} {'d/w':>6} {'ff':>6}")
+      f"{'AabE':>6} {'d/w':>6} {'ff':>6}" + (f" {'w0.75':>6} {'w_surf':>6} {'offset':>6}" if SURF else ""))
 Tenv = None
 cenv, aenv = {}, {}
 for t, d in times:
@@ -130,5 +146,12 @@ for t, d in times:
     ae = sum(aenv[x] for x in win)/3
     dw = dd/w if w > 0 else float("nan")
     ff = af/(w*dd) if w > 0 and dd > 0 else float("nan")
+    extra = ""
+    if SURF:
+        w2s = [width2(x, Tenv, Aenv) for x in win]
+        w2 = sum(w2s)/3
+        ws = (sum(1.5*m[0] - 0.5*v for m, v in zip(ms, w2s))/3
+              if all(v > 0 for v in w2s) else float("nan"))
+        extra = f" {w2:6.3f} {ws:6.3f} {ws - w:6.3f}"
     print(f"  {t:6.3f} {(x0 + us*t)*1e3:6.2f} {win[0]*1e-3:5.2f}..{win[-1]*1e-3:5.2f} mm {w:6.3f} {dd:6.3f} "
-          f"{af:6.2f} {ce:6.3f} {ae:6.2f} {dw:6.3f} {ff:6.3f}", flush=True)
+          f"{af:6.2f} {ce:6.3f} {ae:6.2f} {dw:6.3f} {ff:6.3f}" + extra, flush=True)
