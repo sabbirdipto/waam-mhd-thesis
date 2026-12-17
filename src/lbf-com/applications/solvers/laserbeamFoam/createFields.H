@@ -432,6 +432,13 @@ scalar arcPower_ = 0.0, arc_af_ = 1.0, arc_ar_ = 1.0, arc_b_ = 1.0,
        arcI_ = 0.0, arcSigP_ = 0.002, arcPzMax_ = 0.003,
        // Ou surface Gaussian (arcOu only)
        arc_rb_ = 1.0, arc_eta_ = 0.77, arcU_ = 0.0, arcHd_ = 0.0;
+// arc_pressure (Switch, default true; 2026-12-18, user, setup doc sec. 23.23):
+// false keeps pArc identically zero while arc_current_A still sets the Ou arc
+// power and the Lorentz force. R4 (the Ou 2018 replication fit) needs it: Ou
+// 2018 sec. 2.3's momentum sources are buoyancy, heat-source motion,
+// electromagnetic force and mushy friction only; P_a enters only the post-hoc
+// surface fit (Eq. 6). Absent: unchanged.
+bool arcPOn_ = true;
 
 if (arcOn)
 {
@@ -453,8 +460,15 @@ if (arcOn)
     arcI_     = arcDict.lookupOrDefault<scalar>("arc_current_A", 0.0);
     arcSigP_  = arcDict.lookupOrDefault<scalar>("sigma_p_m", 0.002);
     arcPzMax_ = arcDict.lookupOrDefault<scalar>("arc_p_zmax_m", 0.003);
+    arcPOn_   = arcDict.lookupOrDefault<Switch>("arc_pressure", true);
 
-    if (arcI_ > SMALL)
+    if (arcI_ > SMALL && !arcPOn_)
+    {
+        Info<< "Arc pressure: OFF (arc_pressure false; Ou 2018 sec. 2.3 has"
+            << " no P_a in the momentum equation). arc_current_A still sets"
+            << " the arc power and the Lorentz force." << endl;
+    }
+    else if (arcI_ > SMALL)
     {
         const scalar mu0_ = 4.0*M_PI*1.0e-7;
         Info<< "Arc pressure: Zhao Eq. 25, I=" << arcI_ << " A, sigma_p="
@@ -661,6 +675,15 @@ bool dropPressure_ = false;
 // metal (updateDropletMassTA.H).
 bool dropTA_ = false;
 scalar dropMassR_ = 0.0;
+// droplet_mass none (2026-12-18, user, setup doc sec. 23.23, R4): NO wire
+// volume enters the thermal domain at all -- no spheres, no time-averaged
+// mass. The cavity cylinder carries ALL of H_d (Ou 2018 App. A, S_V = H_d,
+// and Ou Erratum 19: that bookkeeping conserves energy only when no hot
+// volume is added, which is exactly this mode). Ou 2018's flat thermal-solve
+// surface (sec. 2.2). droplet_momentum none: no droplet momentum either
+// (Ou 2018: P_d enters only the post-hoc surface fit, Eq. 6); allowed ONLY
+// with droplet_mass none.
+bool dropNone_ = false, dropMomNone_ = false;
 // Cumulative, restart-persistent (dropletState): volume placed (m^3), metal
 // enthalpy carried by it and the equal sink (J), argon enthalpy destroyed (J),
 // volume placed into cells below the solidus / liquidus (m^3).
@@ -704,11 +727,12 @@ if (dropOn)
         const word mode =
             arcDict.lookupOrDefault<word>("droplet_momentum", "impulse");
         if (mode == "pressure")      { dropPressure_ = true; }
+        else if (mode == "none")     { dropMomNone_ = true; }
         else if (mode != "impulse")
         {
             FatalErrorInFunction
-                << "droplet_momentum must be 'impulse' or 'pressure', got '"
-                << mode << "'" << exit(FatalError);
+                << "droplet_momentum must be 'impulse', 'pressure' or 'none',"
+                << " got '" << mode << "'" << exit(FatalError);
         }
     }
     dropPmdot_ = (dropVdot_/arcSym_)*rho1.value();
@@ -717,11 +741,40 @@ if (dropOn)
         const word mm =
             arcDict.lookupOrDefault<word>("droplet_mass", "discrete");
         if (mm == "timeAveraged") { dropTA_ = true; }
+        else if (mm == "none")    { dropNone_ = true; }
         else if (mm != "discrete")
         {
             FatalErrorInFunction
-                << "droplet_mass must be 'discrete' or 'timeAveraged', got '"
-                << mm << "'" << exit(FatalError);
+                << "droplet_mass must be 'discrete', 'timeAveraged' or 'none',"
+                << " got '" << mm << "'" << exit(FatalError);
+        }
+    }
+    if (dropMomNone_ && !dropNone_)
+    {
+        FatalErrorInFunction
+            << "droplet_momentum none is allowed only with droplet_mass none:"
+            << " metal that is added must also bring its momentum."
+            << exit(FatalError);
+    }
+    if (dropNone_)
+    {
+        if (!dropPressure_ && !dropMomNone_)
+        {
+            FatalErrorInFunction
+                << "droplet_mass none needs droplet_momentum pressure or none:"
+                << " the impulse force acts on discrete spheres, and there are"
+                << " none." << exit(FatalError);
+        }
+        if
+        (
+            arcDict.found("droplet_T_inject_K")
+         || arcDict.found("droplet_mass_radius_m")
+        )
+        {
+            FatalErrorInFunction
+                << "droplet_T_inject_K / droplet_mass_radius_m are refused with"
+                << " droplet_mass none: no metal is added, and the cavity"
+                << " carries all of H_d." << exit(FatalError);
         }
     }
     if (dropTA_)
@@ -776,6 +829,12 @@ if (dropOn)
             << " spheres are INJECTED at droplet_T_inject_K " << dropTinj_
             << " K" << endl;
     }
+    if (dropNone_)
+    {
+        Info<< "     MASS: NONE (droplet_mass none): no wire volume enters the"
+            << " thermal domain; no spheres, no time-averaged mass. The cavity"
+            << " carries ALL of H_d (Ou 2018 App. A, Erratum 19)" << endl;
+    }
     if (dropTA_)
     {
         Info<< "     MASS: TIME-AVERAGED (droplet_mass timeAveraged), "
@@ -791,6 +850,11 @@ if (dropOn)
             << " m_dot*v/(pi r^2) = "
             << dropPmdot_*dropV_/(M_PI*dropR_*dropR_) << " Pa over the disc"
             << " (printed form lacks the droplet volume); impulse OFF" << endl;
+    }
+    else if (dropMomNone_)
+    {
+        Info<< "     momentum: NONE (droplet_momentum none; Ou 2018 has P_d"
+            << " only in its post-hoc surface fit, Eq. 6)" << endl;
     }
     else
     {
@@ -968,9 +1032,13 @@ if (arcDict.found("droplet_cavity_anchor"))
             << " 'tracking', got '" << an << "'" << exit(FatalError);
     }
 }
-if (dropTA_ && (!cavOn || !arcDict.found("droplet_cavity_anchor")))
+if
+(
+    (dropTA_ || dropNone_)
+ && (!cavOn || !arcDict.found("droplet_cavity_anchor"))
+)
 {
-    FatalErrorInFunction << "droplet_mass timeAveraged needs cavity_source true"
+    FatalErrorInFunction << "droplet_mass timeAveraged/none needs cavity_source true"
         << " AND an explicit droplet_cavity_anchor (pinned | tracking): the"
         << " cavity carries all of H_d, and its anchor is never defaulted."
         << exit(FatalError);
@@ -1052,6 +1120,14 @@ if (cavOn)
                 << " W <= 0 (H_d " << arcHd_ << " W < mdot*h(T_liq) "
                 << Pliq << " W)" << exit(FatalError);
         }
+    }
+    else if (dropNone_)
+    {
+        // droplet_mass none (sec. 23.23): Ou's own S_V = H_d. No metal is
+        // added, so nothing else carries any of it.
+        cavP_ = arcHd_;                                      // full domain, W
+        Info<< "droplet_mass none: cylinder = H_d = " << cavP_
+            << " W (no mass path)" << endl;
     }
     else
     {
@@ -1145,12 +1221,15 @@ if (cavOn)
         << " mm, h " << cavH_*1e3 << " mm, V " << Vcyl*1e9 << " mm^3" << nl
         << "     P_cav = "
         << (dropTA_ ? "H_d - mdot*h(T_liq) (scheme C)"
+            : dropNone_ ? "H_d (droplet_mass none: all of it, no mass)"
             : "rho*Vdot*int cp dT (droplet_T_inject_K -> droplet_T_K)")
         << " = " << cavP_ << " W  (S_V " << cavP_/Vcyl << " W/m^3)" << nl
         << "     budget: I*U*eta " << arcPower_ + arcHd_ << " = arc "
         << arcPower_ << " + "
-        << (dropTA_ ? "time-averaged mass (enters at T_liq) " : "spheres ")
-        << (dropTA_ ? rho1.value()*(dropVdot_/arcSym_)*dropHliq_
+        << (dropTA_ ? "time-averaged mass (enters at T_liq) "
+            : dropNone_ ? "mass (none added) " : "spheres ")
+        << (dropNone_ ? 0.0
+          : dropTA_ ? rho1.value()*(dropVdot_/arcSym_)*dropHliq_
           : rho1.value()*(dropVdot_/arcSym_)
           *(cpMetalIntegral(TRef.value(), dropTinj_) + LatentHeat1.value()))
         << " + cavity " << cavP_ << " W" << nl

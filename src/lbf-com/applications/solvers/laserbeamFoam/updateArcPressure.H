@@ -24,7 +24,7 @@
 // arc_z0 + arc_p_zmax_m (default 3 mm: covers a ~2.4 mm bead, excludes
 // droplets spawning near 3.5-4 mm).
 {
-    if (arcOn && arcI_ > SMALL)
+    if (arcOn && arcI_ > SMALL && arcPOn_)
     {
         const scalar tNow = runTime.value();
         const scalar xc   = arc_x0_ + arcV_*tNow;

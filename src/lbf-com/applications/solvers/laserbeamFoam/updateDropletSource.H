@@ -12,7 +12,7 @@
 {
     // droplet_mass timeAveraged: this sphere path is OFF; updateDropletMassTA.H
     // adds the mass instead (dropTA_ false: unchanged).
-    if (dropOn && !dropTA_)
+    if (dropOn && !dropTA_ && !dropNone_)
     {
         dropletForce.primitiveFieldRef() = vector::zero;
 
