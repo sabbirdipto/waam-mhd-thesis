@@ -1,0 +1,5 @@
+stop_guard: /home/sabbirdipto/thesis/cases/ou-steel/ou7b-H13enh-k170; A above > 20 mm2 at any write; at t = 1.0 s: residual worse than -3.5 %, a write-to-write residual jump > 0.3 points (t >= 0.3 s), centroid lag > off mm
+checkpoint t = 1.0 s: energy residual res/in = -3.22 %; largest jump: 0.080 at t = 0.90 Thu Dec 17 12:09:42 +06 2026
+checkpoint residual healthy (not worse than -3.5 %, no jump)
+checkpoint passed: run continues
+run finished Thu Dec 17 20:35:43 +06 2026

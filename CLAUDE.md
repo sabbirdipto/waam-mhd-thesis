@@ -195,7 +195,11 @@ footprint (Ou 2021: height change only in molten-pool cells). Cavity/TA runs nee
 **2026-12-17 (sec. 23.22.3): SCHEME C (user) replaces mass-at-T_a: mass enters at the LIQUIDUS into molten cells only
 (pool gate, carry-over, 2*Vdot*dt backlog cap), cylinder = H_d - mdot*h(T_liq) = 666.5037 W computed in code (solver
 4a0f86f). V1 byte-identical, V2 all PASS (crust 0.00 %, closure 4e-10); slab vs simple decomposition: six metrics identical,
-fields diverge locally (round-off seeded). R3 RUNNING (launched 01:48 Dec 17), R1 then R2 queued behind it.**
+fields diverge locally (round-off seeded). R1 RUNNING (since 20:36 Dec 17), R2 queued behind it.**
+**R3 RESULT (sec. 23.22.4, 2026-12-17): k_liq 304 -> 170.6 is LIVE by the 3 % rule: ff 0.689 -> 0.717 (+4.1 %) at 2.0 s,
+planes 2.75-3.75; depth 2.590 -> 2.034 (-21.5 %), width +0.5 %, d/w 0.335 -> 0.262. ff crossed 3 % only from ~1.5 s and is
+still drifting (not converged); the depth drop is robust (-11 to -21 % from 0.6 s). Residual -3.31 % (prod -2.93 %): the
+'residual shrinks' prediction NOT met for R3. Diagnostic: lower k_liq moves penetration further below the macrograph.**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

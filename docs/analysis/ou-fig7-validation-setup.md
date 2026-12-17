@@ -3743,7 +3743,7 @@ criterion is applied to the fit actually made.)
   stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
   pre-registered first value, is the reference until a pre-registration says otherwise.
 
-### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 LAUNCHED 2026-12-17 01:48; R1/R2 re-verified under SCHEME C (23.22.3) and queued behind R3
+### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 DONE 2026-12-17 (23.22.4: k_liq is LIVE, ff +4.1 %); R1 running, R2 queued (scheme C, 23.22.3)
 
 **Decisions (user, 2026-12-13, recorded before any run).**
 - **W_d = 3.87 mm**, the radius of the disc the time-averaged wire volume goes onto. It is half the model's OWN
@@ -4006,3 +4006,58 @@ restarted from 2.0 to 2.05 s on the slab decomposition (A, `verify-ta/v2m-disc`)
 be fixed, and to let R1/R2 queue automatically.
 - Measured cost: R3 ran at 0.79-0.83 s/step for those ~3.2 h (alone 0.25-0.29), so it finishes ~2 h later.
 - Order: R3 (running) → R1 → R2, sequential, 6 ranks each.
+
+#### 23.22.4 R3 RESULT: k_liq 170.6 at 2.0 s -- the variable is LIVE (fill factor +4.1 %); depth −21.5 %
+
+`cases/ou-steel/ou7b-H13enh-k170`, solver ce5ab3c (the discrete path is byte-identical to 4a0f86f, V1).
+- Launched 2026-12-17 01:48 and finished cleanly at t = 2.0 s at 20:35, on production's own `simple (6 1 1)`
+  decomposition, so the decomposition confound does not apply.
+- The first ~3.4 h ran alongside the V1/V2 verification runs (23.22.3).
+- P4 guard: the 1.0 s checkpoint residual was −3.22 %, healthy (largest jump 0.08 points).
+- Max metal T over writes ≤ 2.0 s: 2712.5 K at 1.6 s (production 2709.2 K). Below the 3134 K vaporisation watch.
+- Files: `results/ou7b-2322-R3-k170.{traj,vs-prod.t2p0,energy_audit.LATENT-alpha.t2p0,stop-guard,watch-live}.txt`.
+
+**Decision metric** (23.22 rule, applied ONCE, at 2.0 s, window planes 2.75 / 3.25 / 3.75, 1585 K envelope):
+
+| | production | R3 | change |
+|---|---|---|---|
+| **fill factor** | 0.6891 | **0.7175** | **+4.1 %** |
+| width w (mm) | 7.738 | 7.777 | +0.5 % |
+| depth d (mm) | 2.590 | 2.034 | **−21.5 %** |
+| fused area (mm²) | 13.81 | 11.35 | −17.8 % |
+| d/w | 0.335 | 0.262 | −21.8 % |
+| crownE (mm) | 2.869 | 2.832 | −1.3 % |
+| AabE (mm²) | 14.73 | 15.17 | +3.0 % |
+
+**|Δff| = 4.1 % ≥ 3 %: by the pre-registered rule, liquid conductivity (304 → 170.6 W/m·K) is LIVE.**
+
+- **Per plane the sign is the same everywhere.** At 2.75 / 3.25 / 3.75, R3 has ff 0.7196 / 0.7174 / 0.7155 against
+  production's 0.6957 / 0.6893 / 0.6825, i.e. +3.4 / +4.1 / +4.8 % plane for plane.
+  - The cross-plane worst case (R3's lowest against production's highest) is +2.8 %.
+  - R3's own plane scatter is ±0.3 %, production's ±0.9 %.
+- **How robust the verdict is: the fill factor is borderline; the depth is not.**
+  - The per-write trajectory (`...vs-prod.t2p0.txt`; window at the moving bead midpoint) shows Δff of −6 to +14 %
+    during start-up (t ≤ 0.6 s). From 1.4 s it is +2.7 to +3.6 %, rising to +4.1 % at 2.0 s. So ff crosses 3 %
+    only near the end, and is still drifting: production's ff falls 0.708 → 0.689 over 1.5-2.0 s, R3's 0.730 → 0.717.
+  - The rule was fixed as a single 2.0 s reading and is applied as such. The +4.1 % is NOT a converged value.
+  - The depth effect is large and steady: −11 to −21 % at every write from 0.6 s, growing with time.
+    Width is unchanged to within 0.5 % from 0.9 s. **The ff change is almost entirely depth falling at fixed
+    width, with fused area falling a little less (−17.8 %) than depth.**
+
+**Against the predictions (23.22).**
+- **Direction of width / ff:** no prior was registered, so there is nothing to score. Ma ×1.78, Pe 3.78 → 6.73 and
+  Pr 0.285 → 0.507 were derived inputs, not predicted outcomes.
+- **"A_d unchanged":** the deposit mass is unchanged by construction (same discrete droplets, 77 injected, same
+  3269.5 J). At this window, AabE moved +3.0 % and crownE −1.3 %. Both are within "crown may move, AabE can move by
+  redistribution".
+- **"Residual likely to shrink": NOT MET for R3.** It is −3.31 % at 2.0 s against production's −2.93 %, i.e.
+  0.38 points worse, and it drifts from −3.22 % at 1.0 s. That prediction was written mainly for the droplet
+  reformulation (R1, R2); R3 changes no droplet term.
+
+**Diagnostic only (not a criterion; not the protocol plane or time).** At this window the lower k_liq moves depth
+FURTHER below the 7b macrograph's 2.80 mm penetration, itself a lower bound (Erratum 18): production 2.590 → R3
+2.034. d/w moves 0.335 → 0.262, away from the 0.394 photographed value.
+- Taken alone, the Y&D-supported conductivity (k_eff = 5.5 × molecular) makes the penetration shortfall worse,
+  not better.
+- What that means for the baseline waits on R1 and R2: the cavity scheme moves heat in depth, which is where R3
+  loses it. Nothing is decided from R3 alone.
