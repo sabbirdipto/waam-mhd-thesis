@@ -3743,7 +3743,7 @@ criterion is applied to the fit actually made.)
   stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
   pre-registered first value, is the reference until a pre-registration says otherwise.
 
-### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 DONE 2026-12-17 (23.22.4: k_liq is LIVE, ff +4.1 %); R1 running, R2 queued (scheme C, 23.22.3)
+### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 DONE 2026-12-17 (23.22.4: k_liq is LIVE, ff +4.1 %); R1 DONE (LIVE, ff -6.2 %), R2 DONE (NOT LIVE, ff -2.85 %); R2 CHOSEN and extended to 3.614 s (23.22.6)
 
 **Decisions (user, 2026-12-13, recorded before any run).**
 - **W_d = 3.87 mm**, the radius of the disc the time-averaged wire volume goes onto. It is half the model's OWN
@@ -4156,6 +4156,64 @@ the full 30 mm 7b bead, sec. 6), with `tools/restart_aligned.sh <case> 6` (stage
   7.9 %), on a converged run if the time rule holds. Both readings of the Erratum 18 bounds are shown.
 - Also reported: production's 3.614 s midpoint result (sec. 23.16) beside it, the energy audit at 3.614 s, max T.
 - **No bar, target, isotherm or plane is changed by any of this.**
+
+#### 23.22.6 R1 and R2 RESULTS at 2.0 s, and the 23.22.5 CHOICE: R2 (tracking) is chosen; its extension to 3.614 s LAUNCHED 2026-12-19 03:45
+
+**R2 finished cleanly.** `cases/ou-steel/ou7b-H13enh-ta-tracking`, installed binary 4a0f86f (md5 f2466d8c...),
+slab decomposition. It ran 12:11 Dec 18 → 03:40 Dec 19 (15.5 h), Allrun exit 0, last time 2, no FATAL.
+- P4 checkpoint at 1.0 s: residual −0.58 %, largest jump 0.160 points (at 0.40 s), passed.
+- Energy residual (LATENT alpha) at 2.0 s: **−1.06 %** (production −2.93 %); the cylinder delivers 666.50 W at
+  every write.
+- Max metal T over writes ≤ 2.0 s: 1966.3 K at 0.3 s.
+- Files: `results/ou7b-2322-R2-ta-tracking.{traj,energy_audit.LATENT-alpha.t2p0,section_shape.t2p0,stop-guard,watch-live}.txt`.
+- R1's equivalents (finished 12:11 Dec 18): residual −0.74 %, max T 1912 K, checkpoint −0.15 %; files `results/ou7b-2322-R1-ta-pinned.*`.
+
+**The 23.22 liveness rule** (|Δff| ≥ 3 % vs production at 2.0 s, window planes 2.75 / 3.25 / 3.75):
+
+| | production | R1 pinned | R2 tracking |
+|---|---|---|---|
+| width w (mm) | 7.738 | 7.636 (−1.3 %) | 7.749 (+0.1 %) |
+| depth d (mm) | 2.590 | 3.186 (+23.0 %) | 2.874 (+11.0 %) |
+| fused area (mm²) | 13.81 | 15.72 (+13.8 %) | 14.91 (+8.0 %) |
+| crownE (mm) | 2.869 | 3.040 (+6.0 %) | 3.031 (+5.6 %) |
+| AabE (mm²) | 14.73 | 14.78 (+0.3 %) | 14.97 (+1.6 %) |
+| d/w | 0.335 | 0.417 | 0.371 |
+| **fill factor** | 0.6891 | **0.646 (−6.2 %) LIVE** | **0.6695 (−2.85 %) NOT LIVE** |
+
+- R1 per plane −5.7 / −6.3 / −6.7 %, cross-plane worst −3.8 %: LIVE on every reading.
+- R2 per plane −3.06 / −2.93 / −2.56 %, cross-plane −1.2 to −4.4 %. The window mean (the registered reading) is
+  below 3 %, so **the tracking anchor is NOT LIVE by the rule**, although one plane crosses 3 %. Recorded as
+  borderline; not re-read.
+- Against 23.22's predictions: **R1 "d/w UP": MET** (0.335 → 0.417). **R2 "little change": MET for the fill factor,
+  but depth rose +11 %** at fixed width (fill factor falls only because fused area rises less than w × d).
+  **"Residual likely to shrink": MET for both** (−2.93 → −0.74 / −1.06 %).
+
+**The 23.22.5 choice** (`results/ou7b-2322-R1R2.choice.t2p0.txt`). Both runs are eligible.
+
+| metric | target | bar | R1 pinned | R2 tracking |
+|---|---|---|---|---|
+| width | 7.10 | 3.2 % | +7.55 % **miss** | +9.14 % **miss** |
+| penetration | 2.80 (LB) | 11.4 % | +13.79 % (overshoot of a lower bound: literal miss, not definite) | +2.64 % |
+| crown | 2.76 | 2.5 % | +10.14 % **miss** | +9.82 % **miss** |
+| deposit area | 13.43 | 13.9 % | +10.05 % | +11.47 % |
+| d/w | 0.394 (LB) | 7.9 % | +5.90 % | −5.87 % |
+| definite misses | | | 2 | 2 |
+| literal misses | | | 3 | 2 |
+| Σ \|e\|/bar | | | 9.096 | **8.583** |
+
+- Rule 1: 2 = 2, a tie. Rule 2: R2's Σ is smaller by 0.513 (> 0.1). **R2 (tracking) is CHOSEN** by the rule
+  itself, not by the rule-3 preference.
+- Disclosed: the margin is set mostly by penetration (R1 +13.8 % against a lower bound, R2 +2.6 %). Width (R2
+  worse by 1.6 points) and crown (both ~+10 %) are misses for both. Neither choice changes the miss count.
+- Production at the same reading has 3 definite misses (Σ 7.647: smaller Σ, but the d/w miss decides rule 1).
+
+**Extension LAUNCHED 2026-12-19 03:45** (as registered): `system/controlDict` backed up to `controlDict.to2p0`,
+then replaced by `controlDict.prod` (diff: endTime 2.0 → 3.614, writeInterval 0.1 → 0.02, nothing else);
+`setsid nohup bash tools/restart_aligned.sh cases/ou-steel/ou7b-H13enh-ta-tracking 6`, detached, no other
+laserbeamFoam running. Latest processor time 2 is on the 0.02 grid (no stage A); stage B → 3.6, stage C → 3.614.
+The restart restored the droplet-mass state (placed 218.788 mm³, carried 2126.73 J, sink 163.32 J) and reports
+P_cav 666.5037 W, tracking slab. Same binary (md5 checked), same decomposition. ETA ~17:00 Dec 19 (R2's 7.8 h per
+simulated second at the 2.0 s pace). Analysis as registered in 23.22.5 (23.16 midpoint protocol).
 
 ### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists -- DROPPED 2026-12-19 before any R4 run started (23.23.7)
 

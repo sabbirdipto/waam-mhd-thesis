@@ -1,0 +1,30 @@
+# sec. 23.22.5 choice rule applied (2026-12-19 03:43): R1 ta-pinned vs R2 ta-tracking at t = 2.0 s,
+# sec. 23.21 window (planes 2.75/3.25/3.75), 1585 K envelope, tools/bead_trajectory.py (0.1 s writes);
+# targets 7b macrograph, bars sec. 23.6; penetration and d/w are LOWER BOUNDS (Erratum 18):
+# a definite miss is undershoot beyond the bar; overshoot is a literal miss only.
+#
+# eligibility                 R1                      R2
+#   reached 2.0, no FATAL     yes                     yes (0 FATAL; Allrun exit 0 03:40:13)
+#   P4 checkpoint 1.0 s       passed (-0.15 %)        passed (-0.58 %, largest jump 0.160 at 0.40)
+#   residual 2.0 s (alpha)    -0.74 %                 -1.06 %         (limit: not worse than -3.5 %)
+#   max metal T <= 2.0 s      1912 K (1.5 s)          1966.3 K (0.3 s) (limit: < 3134 K)
+#
+# metric        target  bar     R1 value  err      R2 value  err      (prod, for reference)
+  width         7.10    3.2 %   7.636     +7.55 *  7.749     +9.14 *   7.738  +8.99 *
+  penetration   2.80LB  11.4 %  3.186    +13.79 o  2.874     +2.64     2.590  -7.50
+  crownE        2.76    2.5 %   3.040    +10.14 *  3.031     +9.82 *   2.869  +3.95 *
+  AabE          13.43   13.9 %  14.78    +10.05    14.97    +11.47    14.73   +9.68
+  d/w           0.394LB 7.9 %   0.417     +5.90    0.371     -5.87     0.335 -15.05 *
+  definite misses               2                  2                   3
+  literal misses                3                  2                   3
+  sum |e|/bar                   9.096              8.583               7.647
+#   * definite miss; o overshoot of a lower bound beyond the bar (literal miss, not counted as definite)
+#
+# rule 1: definite misses 2 = 2 -> tie
+# rule 2: sum |e|/bar R2 8.583 < R1 9.096, difference 0.513 > 0.1 -> R2 (ta-tracking) CHOSEN
+#
+# sec. 23.22 liveness rule for R2 (|dff| >= 3 % vs production at 2.0 s, window):
+#   ff R2 0.6695 vs production 0.6891: -2.85 % -> NOT LIVE (below 3 %)
+#   per plane 2.75/3.25/3.75: R2 0.6744/0.6691/0.6650 vs prod 0.6957/0.6893/0.6825 -> -3.06/-2.93/-2.56 %
+#   cross-plane extremes: -1.19 % .. -4.41 %
+# R2 vs production at the window: w +0.1 %, d +11.0 %, A fus +8.0 % (14.91 vs 13.81), crownE +5.6 %, AabE +1.6 %, d/w 0.371 vs 0.335

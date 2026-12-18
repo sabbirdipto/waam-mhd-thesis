@@ -203,6 +203,9 @@ still drifting (not converged); the depth drop is robust (-11 to -21 % from 0.6 
 
 **R4 PRE-REGISTERED (user, 2026-12-18, setup doc sec. 23.23): a REPLICATION FIT of Ou's own 7b model, NOT a validation (r_b TUNED; sec. 23.6 bars never applied). eta 0.67, wire feed 112.3 mm/s (inverted from Ou's plotted 7b computed 15.30 mm2; Erratum 20: Ou 2018 prints no 7b feed, its 68 is 7a's and fails 7a's plot by -44.5 %), `droplet_mass none` (cylinder = all of H_d 1913.6 W, no mass), arc pressure AND droplet impact pressure OFF (Ou 2018 uses P_a, P_d only in its post-hoc surface fit). r_b 1.5/2.5/3.5, to 2.0 s, slab decomposition, queued BEHIND R2; separate binary on R4's PATH only. Fitted against set A (Ou's computed 7.66/3.12/12.60) and set B (macrograph 7.42 surface, 7.10 @0.25, 2.80 LB, 10.08 LB), reported 3x2, never collapsed. Stage 2 (0.4 mm / 17 mm, ~70 h) is the user's call.**
 **R4 DROPPED (user, 2026-12-19 01:29), before any R4 run started (sec. 23.23.7): not on the path to closing Phase 2, no deposit for Phase 3, ~48 h. The Erratum 19 test stays untested. NEXT (pre-registered sec. 23.22.5): choose R1 or R2 at 2.0 s (bound-aware misses vs the 23.6 bars), extend the chosen case to 3.614 s, measure by the 23.16 midpoint protocol against the macrograph and Ou's computed section.**
+**R1/R2 CHOICE (sec. 23.22.6, 2026-12-19 03:43): R2 TRACKING chosen** (tie at 2 definite misses, width and crown; sum |e|/bar
+8.583 vs R1 9.096). R2's ff -2.85 % vs production: NOT LIVE by the 3 % rule (borderline), depth +11 %; R1 LIVE (-6.2 %). R2
+residual -1.06 %, max T 1966 K. **R2 EXTENDED in place to 3.614 s, RUNNING since 03:45 Dec 19 (ETA ~17:00).**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
