@@ -1,0 +1,2 @@
+=== queue_2323 start Fri Dec 18 01:03:03 +06 2026; waiting for queue_2322 PID 10784
+=== queue_2323 STOPPED Sat Dec 19 01:29:01 +06 2026 by kill of PID 37308 (waiter) and its sleep 304197: R4 DROPPED (user 2026-12-19, before R2 finished and before any R4 run started; setup doc sec. 23.23.7)

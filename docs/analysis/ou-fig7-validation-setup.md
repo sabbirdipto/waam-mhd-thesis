@@ -4097,7 +4097,67 @@ crown = crownE and deposit area = AabE, as in 23.21.
   this model makes a shallower, flatter-bottomed pool. The macrograph's 0.507 needs the opposite: deeper and more
   pointed.
 
-### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists
+#### 23.22.5 PRE-REGISTERED: choosing between R1 and R2, and the full run of the chosen one (user, 2026-12-19 ~01:30, written BEFORE R2 reaches 2.0 s)
+
+**User instruction (2026-12-19):** "drop R4 and record that it was dropped. compare R1 and R2 and decide which one is
+best. then continue with the best one for a full run and analyze against the Ou exp and simulation."
+
+**What had been seen when this was written (disclosed).** R1 complete to 2.0 s (12:11 Dec 18; window values
+w 7.636, d 3.186, crownE 3.040, AabE 14.78, d/w 0.417, ff 0.646; residual −0.74 %; max metal T 1912 K). R2's live
+trajectory to 1.7 s (`results/ou7b-2322-R2-ta-tracking.traj.txt`: at 1.7 s w 7.706, d 2.644, ff 0.686; R1 at 1.7 s
+w 7.603, d 2.889, ff 0.670). R2's 2.0 s values did not exist. A ranking of the finished runs against the
+macrograph at the 23.21 window (2.0 s) had been reported to the user: R1 first (2 definite misses), production second.
+
+**This is a CHOICE between two configurations, not the 23.22 liveness rule** (that rule, |Δff| ≥ 3 % vs production,
+is still applied to R2 and reported in 23.22.6 as pre-registered).
+
+**Eligibility** (both must hold for a run to be chosen):
+- reached t = 2.0 s with no FATAL; the P4 checkpoint at 1.0 s passed;
+- energy residual (LATENT alpha) at 2.0 s not worse than −3.5 % (the P4 R_LO);
+- max metal T over writes ≤ 2.0 s below the 3134 K vaporisation watch.
+
+If only one is eligible it is chosen. If neither, nothing is launched and it is reported.
+
+**Choice rule** (2.0 s, the 23.21 window, planes 2.75 / 3.25 / 3.75, 1585 K envelope, `tools/bead_trajectory.py`,
+writes on the 0.1 s grid), against the 7b macrograph with the sec. 23.6 bars, as in the reported ranking:
+
+| metric | target | bar | bound handling (Erratum 18) |
+|---|---|---|---|
+| width (0.25 mm plane) | 7.10 | 3.2 % | two-sided |
+| penetration | 2.80 | 11.4 % | LOWER BOUND: below −11.4 % is a definite miss; above +11.4 % is NOT counted as a miss |
+| crown (crownE) | 2.76 | 2.5 % | two-sided |
+| deposit area (AabE) | 13.43 | 13.9 % | two-sided |
+| d/w | 0.394 | 7.9 % | LOWER BOUND: as penetration |
+
+1. Fewer DEFINITE misses wins.
+2. Tie: smaller Σ |error| / bar over the five metrics (bounds read literally).
+3. Still tied (Σ within 0.1): **tracking (R2)**, the physical geometry (the cavity under the local free surface),
+   because the chosen configuration is the Phase 3 baseline candidate and its deposit is real.
+
+**The full run.** The chosen case is EXTENDED IN PLACE from its 2.0 s state to **3.614 s** (arc at x = +25 mm,
+the full 30 mm 7b bead, sec. 6), with `tools/restart_aligned.sh <case> 6` (stage B to 3.6, stage C 3.6 → 3.614).
+- Same solver binary (installed laserbeamFoam, 4a0f86f), same slab decomposition, same inputs; only `endTime 3.614`
+  and `writeInterval 0.02` change (production's `controlDict.prod`, so the envelope is sampled as densely as the
+  production run it is compared with). The 0.1 s writes ≤ 2.0 s stay as they are.
+- Sequential: launched only after the 23.22 queue (R2) has exited and no laserbeamFoam runs.
+- Estimated ~13 h (R1's 7.8 h per simulated second).
+
+**Analysis of the full run (fixed now).**
+- **Measurement: the sec. 23.16 midpoint protocol** (`section_shape.py --midpoint`, x = +10 mm, envelopes averaged
+  over 9.25 / 9.75 / 10.25 / 10.75, time rule as a null condition, along-bead range disclosed). If the time rule
+  fails at a window plane, the measurement is INVALID by 23.16 and is reported as such; nothing is substituted.
+- **Against the experiment** (macrograph): width 7.10 at the 0.25 mm plane and 7.42 at the surface; penetration
+  2.80 (LB); crown 2.76; deposit area 13.43; d/w 0.394 (LB); fused area 10.08 (LB) and fill factor 0.507 (UB)
+  disclosed.
+- **Against Ou's computed 7b section** (Erratum 7): surface width 7.66, penetration 3.12, crown 2.69, deposit area
+  15.30 (at Ou's own feed, Erratum 20: comparable only as a number, not a like-for-like section), fused area 12.60
+  (inferred).
+- **The sec. 23.6 acceptance criterion is applied as registered** (five metrics, bars 3.2 / 11.4 / 2.5 / 13.9 /
+  7.9 %), on a converged run if the time rule holds. Both readings of the Erratum 18 bounds are shown.
+- Also reported: production's 3.614 s midpoint result (sec. 23.16) beside it, the energy audit at 3.614 s, max T.
+- **No bar, target, isotherm or plane is changed by any of this.**
+
+### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists -- DROPPED 2026-12-19 before any R4 run started (23.23.7)
 
 **What R4 is.** A fit of r_b inside Ou 2018's OWN formulation (as far as our solver can carry it), against two
 independent target sets. It is NOT a validation run. It separates "Ou's formulation is wrong" from "our departures
@@ -4333,3 +4393,26 @@ gate (a fixed source), and the cylinder with a molten pool was exercised in 23.2
 - `tools/queue_2323.sh <queue_2322 PID>`: waits for the 23.22 queue to exit, then for no laserbeamFoam process, then
   REQUIRES R2's log to have reached t = 2.0 with no FATAL (otherwise launches nothing and logs why), then
   R4a → R4b → R4c with the same three watchers as R1/R2.
+
+#### 23.23.7 R4 DROPPED (user, 2026-12-19 ~01:29), before any R4 run started
+
+**User instruction:** "drop R4 and record that it was dropped."
+
+- **What was stopped.** The R4 waiter `tools/queue_2323.sh 10784` (PID 37308) and its `sleep` child, killed by PID at
+  2026-12-19 01:29:01 (logged in `results/ou7b-2323.queue-R4.txt`). It was still waiting for the 23.22 queue; R2 was at
+  t = 1.714 s. **No R4 case ever ran:** `cases/ou-steel/ou7b-R4-rb{1p5,2p5,3p5}` hold inputs only (no logs, no time
+  directories). R1/R2's queue, watchers and solver were not touched (checked after: queue_2322 PID 10784 and the
+  6 ranks alive; installed laserbeamFoam md5 f2466d8c050ab129ecbe26dbba203e52, unchanged).
+- **No R4 number exists**, so the drop cannot have been influenced by an R4 result.
+- **The user's reasoning** (as discussed 2026-12-19): R4 is a replication fit, not on the path to closing Phase 2; its
+  r_b would not transfer to the baseline (eta 0.67, no added mass, no pressures); it has no deposit, so it cannot serve
+  Phase 3; it would have cost ~48 h of the only machine. (A first stated reason, "R4 has no melt pool", was corrected
+  before the decision: R4 has a melt pool but no deposit.)
+- **What is lost, recorded:** the code-to-code check of our solver against Ou's own computed 7b section; the
+  pre-registered Erratum 19 test (23.23.4), which therefore stays an UNVERIFIED INFERENCE; an r_b anchor from Ou's own
+  model.
+- **What stays:** Erratum 20 (feeds vs plotted deposits), the solver's `droplet_mass none` / `droplet_momentum none` /
+  `arc_pressure` switches (5f9bbf3; every default unchanged), the separate r4 binary, the R4 case inputs and
+  `tools/r4_fit.py`, `tools/queue_2323.sh` (all unused). Nothing is deleted.
+- Next: 23.22.5 (choose R1 or R2, run it to 3.614 s).
+
