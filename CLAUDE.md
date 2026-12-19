@@ -221,6 +221,9 @@ Midpoint liquidus depth: production 1.347 (-51.9 %), R2 1.546 (-44.8 %), eta 0.6
 the gate** (production 2 misses: width + penetration; R2 3; eta 0.67 4). At the liquidus the pool is about HALF the macrograph's depth.
 **ALL-H13 STAYS (user, 2026-12-19): NO two-material (1040 plate + H13 deposit) model.** "they simulated using only H13 and i wanna
 do the same." The 1040-vs-H13 melting-range offset stays a disclosed limitation (sec. 23.1 single-material offset), not a model change.
+**PENETRATION BACK AT 1585 K (user, 2026-12-19, sec. 23.26): sec. 23.25 REVERSED; all five metrics at the solidus, like Ou's
+computed section.** The Erratum 18 bound reading decides production again: 2 literal misses (do not proceed) / 1 bound-aware (proceed,
+width documented). R2 and eta 0.67 fail either way. Bound reading OPEN.
 **R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**

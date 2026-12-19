@@ -4651,6 +4651,8 @@ conditioned on the underside condition (sec. 23.13, Erratum 17).
 
 ### 23.25 PENETRATION IS COUNTED AT THE LIQUIDUS, 1725 K (user, 2026-12-19 ~16:50): every run to date now has ≥ 2 misses
 
+> **REVERSED 2026-12-19 (user, sec. 23.26): penetration is read at 1585 K again. This section is kept as history; its liquidus numbers are diagnostics only.**
+
 **User instruction (2026-12-19):** "count penetration at liquidus isotherm". Context: the user had argued earlier the
 same day that, by definition, the fusion zone is the region above the liquidus, not the solidus.
 
@@ -4698,3 +4700,25 @@ depth problem flips from over-penetration (solidus) to under-penetration (liquid
 The candidates already on record that move liquidus depth: enhanced k/μ (R3 k_liq showed depth −21.5 % at 1585 K),
 the Marangoni coefficient, the cavity placement (R1 pinned depth +23 % at 2.0 s), and Ou's depressed-surface
 arc/droplet pressure, which our runs do not reproduce (2026-12-19, to the user).
+
+### 23.26 PENETRATION BACK AT THE SOLIDUS, 1585 K (user, 2026-12-19 ~17:30): sec. 23.25 REVERSED
+
+**User instruction (2026-12-19):** "read penetration at solidus isotherm". It came after Claude pointed out that Ou's
+computed 7b section, which sets every sec. 23.6 bar, is drawn at the H13 solidus. The user had also decided the same
+day that the model stays all-H13, as Ou simulated it.
+
+**Rule now in force:** all five metrics are read at **1585 K**, as in sec. 23.1 (2026-12-11). Penetration is again
+like-for-like with Ou's computed 3.12 mm and the 11.4 % bar. The sec. 23.25 liquidus readings remain in
+`results/*.midpoint.liq1725.*` as diagnostics only. The sec. 23.24 gate (0 / 1 / ≥ 2 misses) is unchanged.
+
+**Disclosed:** sec. 23.25 and this reversal were both made on 2026-12-19, after every result was seen.
+
+**Consequence: the Erratum 18 bound reading decides the verdict again.**
+
+| run (sec. 23.16 midpoint) | literal misses | bound-aware definite misses | gate, literal | gate, bound-aware |
+|---|---|---|---|---|
+| production, 3.614 s | 2 (width +9.9 %, penetration +15.6 % over a LOWER bound) | 1 (width) | do not proceed | proceed, width miss documented |
+| R2 ta-tracking, 3.614 s | 4 | 2 (width, crown) | do not proceed | do not proceed |
+| η 0.67, 3.6 s | ≥ 3 | ≥ 3 | do not proceed | do not proceed |
+
+That reading is OPEN (sec. 23.24) and needs the user's ruling.
