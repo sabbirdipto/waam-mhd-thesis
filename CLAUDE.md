@@ -206,6 +206,9 @@ still drifting (not converged); the depth drop is robust (-11 to -21 % from 0.6 
 **R1/R2 CHOICE (sec. 23.22.6, 2026-12-19 03:43): R2 TRACKING chosen** (tie at 2 definite misses, width and crown; sum |e|/bar
 8.583 vs R1 9.096). R2's ff -2.85 % vs production: NOT LIVE by the 3 % rule (borderline), depth +11 %; R1 LIVE (-6.2 %). R2
 residual -1.06 %, max T 1966 K. **R2 EXTENDED in place to 3.614 s, RUNNING since 03:45 Dec 19 (ETA ~17:00).**
+**R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
+never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
+P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 

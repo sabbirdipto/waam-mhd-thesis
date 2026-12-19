@@ -4215,7 +4215,7 @@ The restart restored the droplet-mass state (placed 218.788 mm³, carried 2126.7
 P_cav 666.5037 W, tracking slab. Same binary (md5 checked), same decomposition. ETA ~17:00 Dec 19 (R2's 7.8 h per
 simulated second at the 2.0 s pace). Analysis as registered in 23.22.5 (23.16 midpoint protocol).
 
-### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists -- DROPPED 2026-12-19 before any R4 run started (23.23.7)
+### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists -- DROPPED 2026-12-19 before any R4 run started (23.23.7); REINSTATED as ONE run at r_b 2.0 mm, no fit (23.23.8, user 2026-12-19)
 
 **What R4 is.** A fit of r_b inside Ou 2018's OWN formulation (as far as our solver can carry it), against two
 independent target sets. It is NOT a validation run. It separates "Ou's formulation is wrong" from "our departures
@@ -4474,3 +4474,51 @@ gate (a fixed source), and the cylinder with a molten pool was exercised in 23.2
   `tools/r4_fit.py`, `tools/queue_2323.sh` (all unused). Nothing is deleted.
 - Next: 23.22.5 (choose R1 or R2, run it to 3.614 s).
 
+#### 23.23.8 R4 REINSTATED as ONE run at r_b = 2.0 mm (user, 2026-12-19 ~12:40), PRE-REGISTERED before it starts
+
+**User instruction (2026-12-19):** "i want r4 to run only using one value of rb". Asked which value, the user chose
+**2.0 mm** (offered 2.0, 2.5, 1.5, 3.5; 2.0 recommended because it is production's, R1's and R2's r_b).
+- Context, disclosed: written while R2's extension runs (sec. 23.22.6). Seen so far: R1/R2 at 2.0 s (23.22.6),
+  and the argument given to the user that day that Ou's pointed fused zone comes mainly from putting ALL of H_d in the
+  1.746 mm column (Ou ~50-65 % of the power in the column, R2 ~20 %), supported by the order production → R2 → R1.
+- **No R4 run has ever started.** The 23.23.7 drop is reversed for this ONE run only; the three-run stage 1, the bias run
+  and stage 2 stay dropped.
+
+**What changes from 23.23.**
+- **Nothing is fitted.** With one r_b, the 23.23.3 fitting rule, the fitted-r_b table and the A/B r_b gap cannot be
+  computed, and are not. r_b is FIXED at 2.0 mm, untuned. It is still a replication run of Ou's formulation, NOT a
+  validation: the sec. 23.6 bars are never applied to it as pass/fail.
+- **Case** `cases/ou-steel/ou7b-R4-rb2p0`: a copy of `ou7b-R4-rb2p5` (23.23.1 configuration) with ONLY arc_rb_m =
+  sigma_p_m 0.0025 → 0.0020 and sigma_j_m → 0.0028284271 (= √2 r_b; production writes 0.00282843, a 3e-10 m
+  difference). η 0.67, feed 112.3 mm/s, `droplet_mass none` (cylinder 1913.60 W), droplet momentum none, arc pressure
+  off, slab decomposition, endTime 2.0, writeInterval 0.1. Solver 5f9bbf3, separate binary `$FOAM_USER_APPBIN/r4`
+  (md5 b9547c2b...).
+- **Queue:** `tools/queue_2323b.sh` (new; `queue_2323.sh` kept unchanged as the record). It waits for R2's
+  `restart_aligned.sh` (PID 308132) to exit and for no laserbeamFoam to run, and launches ONLY if R2's latest
+  processor time is 3.614; otherwise nothing launches and the user decides. Same three watchers (P4 guard, CHECK_T 1.0).
+  ~16-17 h; start ~16:10 Dec 19, end ~09:00 Dec 20.
+
+**Measurement (unchanged from 23.23.3):** sec. 23.21 window, planes 2.75 / 3.25 / 3.75, 1585 K envelope, 2.0 s,
+`bead_trajectory.py` (surface columns automatic). Reported: w₀.₂₅, w_s (linear surface extrapolation, offset beside it;
+"not clean" rule kept), penetration d, fused area A, d/w, ff. **Crown and deposit area: NOT COMPARABLE** (no deposit),
+never reported as zeros. Plane pairing kept: 7.66 and 7.42 ↔ w_s; 7.10 ↔ w₀.₂₅; never mixed.
+
+**Reported (differences only, no pass/fail):**
+1. Against **set A**, Ou's computed 7b: w_s vs 7.66, d vs 3.12, A vs 12.60 (inferred). The code-to-code difference at
+   r_b 2.0. Since Ou's r_b is unpublished, a difference is NOT attributed to implementation error alone.
+2. Against **set B**, the macrograph: w_s vs 7.42, w₀.₂₅ vs 7.10, d vs 2.80 (LB), A vs 10.08 (LB), as 23.23.3.
+3. Beside R1, R2 and production at the same window (23.22.6).
+
+**Erratum 19 test (23.23.4) at a fixed r_b.** It is read with 23.23.4's verdict words (CONSISTENT WITH if d > 3.00;
+NOT CONSISTENT WITH if d < 2.80; INDETERMINATE between) **only if R4's surface width lies within 7.66 ± 0.25 mm**
+(±3.3 %, about Ou's own width error against the macrograph), i.e. if R4 at r_b 2.0 reproduces Ou's width. Otherwise d
+and w_s are reported and the test is "NOT READ (R4 not at Ou's width)". 23.23.4's limit stands: it cannot establish
+the mechanism.
+
+**Predictions (pre-registered now; R4 against R1 at the same window, 2.0 s).** They test the formulation as a package
+(η, feed, no mass, all of H_d in the column, no pressures change together), not the column alone:
+- **P1:** the fused zone is more pointed: **ff < 0.646** (R1).
+- **P2:** **d/w > 0.417** (R1), from w₀.₂₅ and d.
+- **P3 (direction only):** w₀.₂₅ < 7.636 (R1), because the surface Gaussian carries 1034 W vs R1's 1740 W.
+Each is scored MET / NOT MET once, at 2.0 s. A NOT MET P1 weakens the column-heat explanation given to the user on
+2026-12-19 and is reported as such.
