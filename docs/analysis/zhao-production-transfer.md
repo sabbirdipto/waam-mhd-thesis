@@ -93,7 +93,14 @@ Caveats carried from the Fig. 18a reading:
   behind the arc. Zhao has X = 20 fully solid 0.72 s after the arc passes (sec. 4.2). If any
   cell in the band is still above 815 K, that is reported, and the reading is labelled not final.
 - **Length:** deposit extent along x of the same equivalent height, max over y, with
-  h > 0.2 mm (the adopted threshold, CLAUDE.md), at t = 2.0 s. **Disclosed limitation:** Zhao extinguished the arc at 2.0 s and
+  h > 0.2 mm (the adopted threshold, CLAUDE.md), at t = 2.0 s.
+  **Clarified before the run (2026-12-19 ~22:30):** only PLATE-CONNECTED metal counts (no
+  airborne droplets, no spatter). The tool test on Case A shows why this matters: its
+  column-sum length ran to x = +32.7 mm with the arc at +14 mm.
+  - `section_shape.py` reports the plate-connected volume. The length must come from a
+    plate-connected mask; if the tool's length line uses all metal, the mask is applied in
+    post-processing and the change is disclosed.
+  - Gate flags for an aluminium case: `--midpoint --protocol=815 --levels=815`. **Disclosed limitation:** Zhao extinguished the arc at 2.0 s and
   measured the cooled bead with calipers. Our arc has no off-switch, so the arc-end crater
   and the end collapse Zhao describes are not modelled. 0.1 and 0.5 mm thresholds are
   reported alongside.
