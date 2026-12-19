@@ -3743,7 +3743,7 @@ criterion is applied to the fit actually made.)
   stopped at 2.00662 s. Which r_b later runs use is NOT decided here. Production's 2.0 mm, the
   pre-registered first value, is the reference until a pre-registration says otherwise.
 
-### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 DONE 2026-12-17 (23.22.4: k_liq is LIVE, ff +4.1 %); R1 DONE (LIVE, ff -6.2 %), R2 DONE (NOT LIVE, ff -2.85 %); R2 CHOSEN and extended to 3.614 s (23.22.6)
+### 23.22 PRE-REGISTERED: three single-variable runs against the production control (user, 2026-12-13), written BEFORE any of them exists -- R3 DONE 2026-12-17 (23.22.4: k_liq is LIVE, ff +4.1 %); R1 DONE (LIVE, ff -6.2 %), R2 DONE (NOT LIVE, ff -2.85 %); R2 CHOSEN and extended to 3.614 s (23.22.6); R2 FULL RUN 3.614 s: NOT VALIDATED, worse than production at the midpoint, 1585 K envelope through the 4 mm plate (23.22.7)
 
 **Decisions (user, 2026-12-13, recorded before any run).**
 - **W_d = 3.87 mm**, the radius of the disc the time-averaged wire volume goes onto. It is half the model's OWN
@@ -4214,6 +4214,83 @@ laserbeamFoam running. Latest processor time 2 is on the 0.02 grid (no stage A);
 The restart restored the droplet-mass state (placed 218.788 mm³, carried 2126.73 J, sink 163.32 J) and reports
 P_cav 666.5037 W, tracking slab. Same binary (md5 checked), same decomposition. ETA ~17:00 Dec 19 (R2's 7.8 h per
 simulated second at the 2.0 s pace). Analysis as registered in 23.22.5 (23.16 midpoint protocol).
+
+#### 23.22.7 R2 FULL RUN RESULT at 3.614 s (23.22.5 analysis, 2026-12-19 16:30): NOT VALIDATED; WORSE than production at the midpoint; the 1585 K envelope reaches the 4 mm plate's BOTTOM
+
+**Run.** `restart_aligned` stages B (→ 3.6) and C (→ 3.614) exit 0 (16:00:48), reconstructPar exit 0 (16:03:21),
+FATAL 0 in every log. Energy residual (LATENT alpha) at 3.614 s **−1.46 %** (smallest of any run to date; production
+−2.95 % at 3.0 s); cavity 666.50 W at every write. Max metal T 1966.3 K (at 0.3 s; < 3134 K watch). Files:
+`results/ou7b-2322-R2-ta-tracking.midpoint.t3p614.txt` (section_shape `--midpoint`, unchanged tool),
+`results/ou7b-2322-R2-ta-tracking.energy_audit.LATENT-alpha.t3p614.txt`,
+`results/ou7b-2322-R2-ta-tracking.verdict.t3p614.txt` (the scoring below, the 1725 K and w_surf readings, the
+bottom-face envelope). The section_shape printout still carries the OLD bars (4.2/20.4/25.7/14.7/15.5); the
+verdict below uses the 23.6 bars as registered.
+
+**Time rule:** all four window planes FINAL → the measurement is valid. Plane rule (23.9, reported only): interval
+x 11.25-16.25, plane 13.75.
+
+**PENETRATION IS DOMAIN-CLIPPED (found in the analysis, disclosed, NOTHING substituted).** The window reads 3.750 mm
+in every plane, and the along-bead maximum is 3.750 from x = 6.75 on. That is the bottom plate cell's centre:
+`depth()` returns −cz[bottom] when the whole column envelope is above the isotherm. The 1585 K envelope at the
+plate's bottom-face cells (z −3.75) is ≥ 1585 K over **x 6.75-19.25** (peak 1603 K at x 15-17). At x = 10 the bottom
+cell reaches 1598.5 K at t = 3.02 s (10 mm behind the arc) and cools afterwards. Centreline envelope at x ≈ 10:
+1621 K at z −2.75, 1606 K at −3.25, 1598 K at −3.75. So the solidus envelope goes **through the 4 mm adiabatic
+plate**. The true protocol value is **≥ 3.75 mm**, and fused area and d/w are lower bounds too. Production's
+bottom-face envelope peaks at **1578 K** (x 14.75-15.75) and never crosses. The wake heat accumulation of
+sec. 23.13 sits ~7 K under the solidus in production, and R2's extra downward heat (+11 % depth at 2.0 s) pushes it
+over. Consequence: at this plate thickness and underside condition (Erratum 17), the 1585 K penetration at the
+midpoint is set by bulk plate heating, not by the pool. It is hypersensitive: a ~25 K bottom-face difference turns
+3.24 mm into through-thickness. **R2's liquidus (1725 K) depth is 1.55 mm (production 1.35)**: no liquid is anywhere
+near the bottom.
+
+**Against the macrograph, sec. 23.6 bars (window mean x 9.25-10.75, 1585 K envelope)**, production's 3.614 s
+midpoint (23.16) beside it:
+
+| metric | target | bar | R2 | R2 error | production | prod error |
+|---|---|---|---|---|---|---|
+| width (0.25 mm plane) | 7.10 | 3.2 % | 7.786 | **+9.66 % MISS** | 7.801 | **+9.87 % MISS** |
+| penetration | 2.80 (LB) | 11.4 % | ≥ 3.750 (clipped) | +33.9 % (literal MISS; LB: not counted) | 3.237 | +15.6 % (literal MISS; LB: not counted) |
+| crown (E) | 2.76 | 2.5 % | 2.958 | **+7.17 % MISS** | 2.810 | +1.81 % pass |
+| deposit area (E) | 13.43 | 13.9 % | 13.555 | +0.93 % pass | 13.368 | −0.46 % pass |
+| d/w | 0.394 (LB) | 7.9 % | ≥ 0.482 | +22.3 % (literal MISS; LB: not counted) | 0.415 | +5.3 % pass |
+| **misses, literal / bound-aware** | | | | **4 / 2** | | **2 / 1** |
+| Σ \|e\|/bar | | | | 11.759 | | 5.887 |
+| disclosed: surface width | 7.42 | - | 8.076 | +8.85 % | 8.145 | +9.77 % |
+| disclosed: fused area | 10.08 (LB) | - | ≥ 18.73 | +85.8 % | 16.19 | +60.6 % |
+| disclosed: fill factor (bead_trajectory window) | ≤ 0.507 | - | 0.64 | | 0.64 | |
+
+**Verdict (sec. 23.6, as registered): R2 is NOT VALIDATED** under both readings of Erratum 18 (every metric must
+pass; width and crown miss definitely). By sec. 23.17's rule ("two or more miss: do not proceed to Phase 3") R2
+fails under both readings. Production at the same protocol has 1 definite miss (width). **R2 is WORSE than
+production at the midpoint** on crown (+7.2 vs +1.8 %), penetration (clipped vs 3.24) and fused area. It is better
+only on surface width (−0.07 mm) and the energy residual. The 2.0 s choice (23.22.6, early-bead window 2.75-3.75,
+R2 Σ 8.583 vs production 7.647 with production at 3 definite misses there) does not carry to the midpoint. The
+window, the protocol and the time all differ, and that is disclosed, not reconciled.
+
+**Against Ou's computed 7b section** (deposit at Ou's feed, Erratum 20: a number only; fused area inferred):
+
+| | surface width 7.66 | penetration 3.12 | crown 2.69 | deposit 15.30 | fused 12.60 | d/w (surface) 0.4073 |
+|---|---|---|---|---|---|---|
+| R2 | 8.076 (+5.4 %) | ≥ 3.750 (≥ +20.2 %) | 2.958 (+10.0 %) | 13.555 (−11.4 %) | ≥ 18.73 (+48.6 %) | ≥ 0.464 (+14.0 %) |
+| production | 8.145 (+6.3 %) | 3.237 (+3.8 %) | 2.810 (+4.5 %) | 13.368 (−12.6 %) | 16.19 (+28.5 %) | 0.397 (−2.4 %) |
+
+Production is also closer to Ou's own computed section on every metric except surface width.
+
+**1725 K (liquidus) diagnostic** (bead_trajectory `--iso=1725`, mean of the two 3-plane windows at x 9.75/10.25):
+R2 w 5.55 / d 1.55 / A 6.34 / d/w 0.279; production 5.47 / 1.35 / 5.22 / 0.248. Never fitted.
+
+**What this says (interpretation, not a decision).**
+1. The time-averaged droplet scheme with a tracking cavity conserves energy best of all runs (−1.46 %) and gets
+   the deposit area right (+0.9 %). Its geometry error is in the direction already seen: too wide, too high a crown,
+   and too much fused area at 1585 K.
+2. The midpoint's 1585 K depth and fused area on the 4 mm adiabatic plate are now dominated by the
+   underside/heat-sink condition (sec. 23.13, Erratum 17). Any configuration that adds heat at depth will hit the
+   plate bottom. The 25 mm substrate run (sec. 23.14, stopped, resumable) is the bracket's other end, and the only
+   existing way to tell the pool's own depth from plate saturation.
+3. The sec. 23.6 / 23.17 inconsistency is unchanged ("every metric must pass" vs "two or more miss: do not
+   proceed"; 1 miss is undefined by 23.17). It needs the user's ruling and is not resolved here.
+
+No bar, target, isotherm or plane was changed.
 
 ### 23.23 PRE-REGISTERED: R4, a REPLICATION FIT of Ou's own 7b model (user, 2026-12-18), written BEFORE any code, case or run exists -- DROPPED 2026-12-19 before any R4 run started (23.23.7); REINSTATED as ONE run at r_b 2.0 mm, no fit (23.23.8, user 2026-12-19)
 

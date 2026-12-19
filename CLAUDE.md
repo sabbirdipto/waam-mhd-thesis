@@ -205,7 +205,12 @@ still drifting (not converged); the depth drop is robust (-11 to -21 % from 0.6 
 **R4 DROPPED (user, 2026-12-19 01:29), before any R4 run started (sec. 23.23.7): not on the path to closing Phase 2, no deposit for Phase 3, ~48 h. The Erratum 19 test stays untested. NEXT (pre-registered sec. 23.22.5): choose R1 or R2 at 2.0 s (bound-aware misses vs the 23.6 bars), extend the chosen case to 3.614 s, measure by the 23.16 midpoint protocol against the macrograph and Ou's computed section.**
 **R1/R2 CHOICE (sec. 23.22.6, 2026-12-19 03:43): R2 TRACKING chosen** (tie at 2 definite misses, width and crown; sum |e|/bar
 8.583 vs R1 9.096). R2's ff -2.85 % vs production: NOT LIVE by the 3 % rule (borderline), depth +11 %; R1 LIVE (-6.2 %). R2
-residual -1.06 %, max T 1966 K. **R2 EXTENDED in place to 3.614 s, RUNNING since 03:45 Dec 19 (ETA ~17:00).**
+residual -1.06 %, max T 1966 K. **R2 EXTENDED in place to 3.614 s (done 16:03 Dec 19).**
+**R2 FULL-RUN RESULT (sec. 23.22.7, 2026-12-19): NOT VALIDATED, WORSE THAN PRODUCTION at the 23.16 midpoint.** Misses literal 4 /
+bound-aware 2 (width 7.786 +9.7 %, crown 2.958 +7.2 %; deposit 13.56 +0.9 % pass); production 2 / 1. **R2's 1585 K penetration is
+CLIPPED at the plate bottom (3.750 = bottom cell centre; true >= 3.75)**: the solidus envelope reaches z -3.75 over x 6.75-19.25
+(production's bottom peaks 1578 K, 7 K short). On the 4 mm adiabatic plate the midpoint depth is set by plate saturation, not the pool.
+Liquidus depth 1.55 (prod 1.35). Residual -1.46 % (best to date). The 2.0 s R1/R2 choice did not carry to the midpoint.
 **R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**

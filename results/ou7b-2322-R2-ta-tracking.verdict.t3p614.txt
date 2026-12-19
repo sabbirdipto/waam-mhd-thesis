@@ -1,0 +1,35 @@
+sec. 23.22.7: R2 (ou7b-H13enh-ta-tracking) at 3.614 s, sec. 23.16 midpoint (x 9.25-10.75), 1585 K envelope
+sources: results/ou7b-2322-R2-ta-tracking.midpoint.t3p614.txt, results/ou7b-H13enh-prod.midpoint.t3p614.txt,
+         bead_trajectory.py --tmax=3.614 --x=9.75/10.25 --surface (w_surf), --iso=1725 (diagnostic)
+NOTE: R2 penetration 3.750 = the plate's bottom cell centre (depth() returns -cz[bottom] when the whole column
+      envelope exceeds 1585 K). The true value is >= 3.75 mm (through the 4 mm plate at the solidus). Not substituted.
+
+A. vs macrograph, sec. 23.6 bars (error %, |e|/bar); two readings of Erratum 18 (penetration, d/w lower bounds)
+  R2 ta-tracking
+    w        7.786 vs  7.100    +9.66 %  bar  3.2  |e|/bar 3.019  literal MISS  bound-aware MISS
+    d        3.750 vs  2.800   +33.93 %  bar 11.4  |e|/bar 2.976  literal MISS  bound-aware not counted (LB)
+    crown    2.958 vs  2.760    +7.17 %  bar  2.5  |e|/bar 2.870  literal MISS  bound-aware MISS
+    dep     13.555 vs 13.430    +0.93 %  bar 13.9  |e|/bar 0.067  literal pass  bound-aware pass
+    dw       0.482 vs  0.394   +22.34 %  bar  7.9  |e|/bar 2.827  literal MISS  bound-aware not counted (LB)
+    misses: literal 4, bound-aware (definite) 2; sum |e|/bar 11.759
+    disclosed: surface width 8.076 vs 7.42 (+8.85 %); fused area 18.729 vs 10.08 LB (+85.8 %)
+  production    
+    w        7.801 vs  7.100    +9.87 %  bar  3.2  |e|/bar 3.085  literal MISS  bound-aware MISS
+    d        3.237 vs  2.800   +15.61 %  bar 11.4  |e|/bar 1.369  literal MISS  bound-aware not counted (LB)
+    crown    2.810 vs  2.760    +1.81 %  bar  2.5  |e|/bar 0.725  literal pass  bound-aware pass
+    dep     13.368 vs 13.430    -0.46 %  bar 13.9  |e|/bar 0.033  literal pass  bound-aware pass
+    dw       0.415 vs  0.394    +5.33 %  bar  7.9  |e|/bar 0.675  literal pass  bound-aware pass
+    misses: literal 2, bound-aware (definite) 1; sum |e|/bar 5.887
+    disclosed: surface width 8.145 vs 7.42 (+9.77 %); fused area 16.185 vs 10.08 LB (+60.6 %)
+
+B. vs Ou's computed 7b section (deposit at Ou's feed, Erratum 20: number only; fused area inferred)
+  R2 ta-tracking  w_surf 8.076 (+5.4 %)  pen 3.750 (+20.2 %)  crown 2.958 (+10.0 %)  deposit 13.555 (-11.4 %)  fused 18.73 (+48.6 %)  d/w_surf 0.4643 (+14.0 %)
+  production      w_surf 8.145 (+6.3 %)  pen 3.237 (+3.8 %)  crown 2.810 (+4.5 %)  deposit 13.368 (-12.6 %)  fused 16.18 (+28.5 %)  d/w_surf 0.3974 (-2.4 %)
+
+C. 1725 K (liquidus) diagnostic, mean of the two 3-plane windows (never fitted)
+  R2          w 5.547  d 1.548  A 6.34  d/w 0.279
+  production  w 5.466  d 1.354  A 5.22  d/w 0.248
+
+D. plate bottom face (z -3.75 cell), envelope max over y and writes: R2 >= 1585 K over x 6.75-19.25 (peak 1603 K at x 15-17;
+   x 10: 1598.5 K reached at t 3.02 s, then cooling); production peak 1578 K (x 14.75-15.75), never >= 1585 K.
+E. energy residual (LATENT alpha) at 3.614 s: R2 -1.46 % (production -2.95 % at 3.0 s); max metal T 1966.3 K at 0.3 s (< 3134 K).

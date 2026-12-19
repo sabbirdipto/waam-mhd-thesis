@@ -1,1 +1,4 @@
 === queue_2323b start Sat Dec 19 12:53:54 +06 2026; waiting for restart_aligned PID 308132 (R2 extension)
+=== restart_aligned (PID 308132) gone Sat Dec 19 16:03:54 +06 2026
+=== R2 extension reached 3.614; launching R4 r_b 2.0 Sat Dec 19 16:03:54 +06 2026
+=== ou7b-R4-rb2p0 start Sat Dec 19 16:03:54 +06 2026
