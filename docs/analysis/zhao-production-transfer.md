@@ -84,6 +84,41 @@ Caveats carried from the Fig. 18a reading:
 
 "Validated" for this transfer test = all four in band. It is still not a Phase 3 gate.
 
+### AMENDMENT 2 (user, 2026-12-19 ~23:00, BEFORE run 1 started): r_b CALIBRATION on penetration
+
+"i want to calibrate rb to fit zhao data". The user chose: fit metric = **penetration**, and
+**sequential local runs**. This turns the study from a pure transfer test into a
+**one-parameter calibration**. Run 1 (r_b 2.0) is still reported as the transfer result.
+
+- **Why penetration.** On steel at 2.0 s (sec. 23.21), r_b 2.0 -> 3.0 changed width by -1.7 %
+  (log elasticity -0.04) and depth by -26 % (elasticity -0.75). r_b is a depth lever. Width
+  and crown are effectively not r_b-controlled, so they stay as real tests.
+- **Fit target:** penetration at 815 K (AMENDMENT 1 definition) = 1.0 mm; a run with
+  0.85 <= d <= 1.15 is a FIT.
+- **Interval:** r_b in [1.0, 3.0] mm (as the steel pre-registration; measured GMAW arc radii
+  at 100-200 A are about 1.5-3 mm). The generator refuses anything outside it. sigma_p = r_b
+  and sigma_j = sqrt(2)·r_b move with r_b (production's one column radius).
+- **Runs:** at most 3, sequential, local.
+  - Run 1: r_b 2.0 mm (`cases/zhao-al/zhao-spsl-prod`).
+  - Run 2 (if run 1 is not a fit): r_b2 = 2.0 x (d1 / 1.0)^(1/0.75), the steel elasticity as
+    the prior slope, clipped to [1.0, 3.0].
+  - Run 3 (if run 2 is not a fit): log-secant through runs 1-2 (Al's own measured elasticity)
+    to d = 1.0, clipped to [1.0, 3.0].
+  - Each built by `make_waam_case.py --zhao --rb <metres>`, otherwise identical to run 1.
+- **Falsification:** the fit FAILS if the rule asks for r_b outside [1.0, 3.0], if the measured
+  elasticity has the wrong sign or |e| < 0.1 (r_b cannot move penetration), or if run 3 is
+  not a fit. Then: report "r_b cannot fit Zhao SPSL penetration" and stop.
+- **Verdict at the fitted r_b.** Width (7.23), height (1.80) and length (43.28) are PREDICTIONS,
+  each judged in its 15 % band.
+  - All three in band: "r_b calibrated on Zhao SPSL penetration; width, height and length
+    predicted within 15 %".
+  - Any miss is reported as a miss.
+  - The fitted metric itself is never called validated.
+- **Disclosed:**
+  - The steel elasticity may not transfer: aluminium's thermal diffusivity is several times
+    steel's.
+  - Run 1's transfer-test verdict (all four metrics at r_b 2.0) is reported first, unchanged.
+
 ### Measurement
 
 - **Height:** deposit crown = the EQUIVALENT METAL HEIGHT h(x, y) = sum(alpha·V)/(dx·dy)

@@ -283,7 +283,13 @@ if ZHAO_PROD:
     if _argval("--ou") is not None:
         sys.exit("ERROR: --zhao and --ou are exclusive")
     ARC_MODEL     = "ou"
-    ARC_RB        = 2.0e-3      # production's r_b, NOT refitted
+    # r_b: production's 2.0 mm for run 1 (the transfer test). --rb METRES for the
+    # pre-registered r_b CALIBRATION on Zhao penetration (user 2026-12-19, AMENDMENT 2,
+    # docs/analysis/zhao-production-transfer.md): interval 1.0-3.0 mm, at most 3 runs.
+    ARC_RB        = _argval("--rb", float) or 2.0e-3
+    if not 1.0e-3 - 1e-12 <= ARC_RB <= 3.0e-3 + 1e-12:
+        sys.exit(f"ERROR: --zhao --rb {ARC_RB:g} m is outside the pre-registered 1.0-3.0 mm "
+                 f"(metres, e.g. 0.0015)")
     ARC_ETA_OU    = 0.77        # production's eta (user 2026-12-19)
     DROP_MOMENTUM = "pressure"
     DARCY_A       = "CK"        # 180*mu/d^2, Al-5Mg mu, d = 15 um -> 1.0e9
@@ -494,7 +500,8 @@ if MESH_V2 and ZHAO_PROD:
     END_TIME = _argval("--end", float) or 2.0
     # 0.016 s puts Zhao's Fig. 11 time (0.832 s = 52 x 0.016) and 2.0 s on grid.
     WRITE_EVERY = 0.016
-    CASE = HOME / "thesis/cases/zhao-al/zhao-spsl-prod"
+    CASE = HOME / "thesis/cases/zhao-al" / ("zhao-spsl-prod" if abs(ARC_RB - 2.0e-3) < 1e-12
+                                            else f"zhao-spsl-rb{ARC_RB*1e3:g}".replace(".", "p"))
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -1533,7 +1540,12 @@ darcy_A           {DARCY_A:.6g};
             "VALIDATION TARGET (Zhao 2021 Table 5, SPSL EXPERIMENT; bar 15 %, user 2026-12-19): "
             "deposit height 1.80 mm at Zhao X = 25 mm = our x = +10 mm (1.53-2.07); "
             "deposit length 43.28 mm (36.79-49.77). Pre-registration: "
-            "docs/analysis/zhao-production-transfer.md\n")
+            "docs/analysis/zhao-production-transfer.md\n"
+            "AMENDMENT 1 (user 2026-12-19 ~22:20, before the run): + bead width at the plate surface 7.23 mm (6.15-8.31, bead_toe.py) "
+            "and penetration 1.0 mm at 815 K (0.85-1.15, envelope, section_shape.py --midpoint --levels=815), both from Zhao Fig. 18a "
+            "(docs/analysis/zhao-fig18a-measured.md). Four metrics, all must pass.\n"
+            f"AMENDMENT 2 (user 2026-12-19): r_b CALIBRATED on penetration (1.0 mm, fit band 0.85-1.15), interval 1.0-3.0 mm, "
+            f"at most 3 runs; width/height/length are the predictions. This case: r_b {ARC_RB*1e3:g} mm.\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still
