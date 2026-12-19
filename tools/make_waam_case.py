@@ -500,8 +500,8 @@ if MESH_V2 and ZHAO_PROD:
     END_TIME = _argval("--end", float) or 2.0
     # 0.016 s puts Zhao's Fig. 11 time (0.832 s = 52 x 0.016) and 2.0 s on grid.
     WRITE_EVERY = 0.016
-    CASE = HOME / "thesis/cases/zhao-al" / ("zhao-spsl-prod" if abs(ARC_RB - 2.0e-3) < 1e-12
-                                            else f"zhao-spsl-rb{ARC_RB*1e3:g}".replace(".", "p"))
+    # AMENDMENT 3 (gas jet): new directory names; the no-gas stub zhao-spsl-prod is kept.
+    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-gas-rb{ARC_RB*1e3:g}".replace(".", "p")
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -984,7 +984,21 @@ sigma_j_m         {_SJ:.6g};        // = sqrt(2)*arc_rb_m: same sigma as the hea
 substrate_L_m     {LORENTZ_L:g};          // Ou's 4 mm coupon: the current slab (sec. 23.14: NOT the plate thickness when --plate is set)
 // No gas_* keys: no shielding-gas jet (Ou has no gas phase).
 """
+    if ZHAO_PROD:
+        _mech_new = _mech_new.replace(
+            "// No gas_* keys: no shielding-gas jet (Ou has no gas phase).\n",
+            "// Shielding gas: Zhao Eq. 28 jet, gas_* keys at the end of this file\n"
+            "// (AMENDMENT 3, user 2026-12-19; production itself has no gas jet).\n")
     CASE_PARAMS = CASE_PARAMS.replace(_mech_old, _mech_new)
+    if ZHAO_PROD:
+        # Zhao Eq. 28 shielding gas (user 2026-12-19, AMENDMENT 3): the SAME boundary
+        # condition text as tools/patch_shieldgas.py (used by G1, C1, case A), applied
+        # here because that script accepts only Goldak cases with a 0.orig/ directory.
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import patch_shieldgas as _psg
+        CASE_PARAMS = CASE_PARAMS.rstrip() + "\n" + _psg.PARAMS_BLOCK.replace(
+            "0.orig/U", "initial/U").format(q=_psg.Q_DEFAULT, qlpm=_psg.Q_DEFAULT*6e4,
+                                           rn=_psg.RN_DEFAULT, rw=_psg.RW_DEFAULT)
 
 G_DICT = HEAD.format(cls="uniformDimensionedVectorField", loc="constant",
                      obj="g") + """// WRITTEN, NOT COPIED, and that distinction is the point of this file.
@@ -1386,6 +1400,18 @@ def main():
     (CASE / "constant").mkdir()
     (CASE / "system").mkdir()
 
+    if ZHAO_PROD:
+        # AMENDMENT 3: inlet U -> Zhao Eq. 28 codedFixedValue jet, inlet p_rgh ->
+        # fixedFluxPressure (patch_shieldgas.py's own entries, unchanged).
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import patch_shieldgas as _psg
+        for _f, _entry, _was in (("U", _psg.U_ENTRY.format(tag=_psg.TAG), "pressureInletOutletVelocity"),
+                                 ("p_rgh", _psg.PRGH_ENTRY, "totalPressure")):
+            _t = FIELDS[_f]
+            _a, _b = _psg.patch_block(_t, "inlet")
+            if _was not in _t[_a:_b]:
+                sys.exit(f"ERROR: initial/{_f} inlet is not {_was}; refusing to add the gas jet")
+            FIELDS[_f] = _t[:_a] + _entry + _t[_b + 1:].lstrip("\n")
     for name, text in FIELDS.items():
         (CASE / "initial" / name).write_text(text)
 
@@ -1509,12 +1535,31 @@ darcy_A           {DARCY_A:.6g};
         ctrl = pat.sub('libs            ("libthermoTools.so");\n\n'
                        + pat.findall(ctrl)[0], ctrl, count=1)
 
+    if ZHAO_PROD:   # gasFlux function object: inlet flow at every write (= -Q while the nozzle is inside)
+        if re.search(r"^functions", ctrl, re.M):
+            sys.exit("ERROR: donor controlDict already has a functions block; add gasFlux by hand")
+        m = re.search(r"\n//\s\*+\s//\s*$", ctrl)
+        blk = "\nfunctions\n{\n" + _psg.FUNC_ENTRY + "}\n"
+        ctrl = (ctrl[:m.start()] + "\n" + blk + ctrl[m.start():]) if m else (ctrl.rstrip() + "\n" + blk)
     (CASE / "system" / "controlDict").write_text(ctrl)
     (CASE / "system" / "setFieldsDict").write_text(SETFIELDS)
     (CASE / "system" / "decomposeParDict").write_text(
         DECOMPOSE_T.format(NPROC=DECOMP[0]*DECOMP[1]*DECOMP[2],
                            DX=DECOMP[0], DY=DECOMP[1], DZ=DECOMP[2]))
-    run = CASE / "Allrun"; run.write_text(ALLRUN); run.chmod(0o755)
+    _allrun = ALLRUN
+    if ZHAO_PROD:   # production's solver build on THIS case's PATH only (zhao-production-transfer.md)
+        _pin = (
+            '# ZHAO (docs/analysis/zhao-production-transfer.md): PRODUCTION\'s solver build, commit 4a019a1,\n'
+            '# as a SEPARATE binary on THIS case\'s PATH only (copy of laserbeamFoam.4a019a1).\n'
+            'export PATH="$FOAM_USER_APPBIN/prod4a019a1:$PATH"\n'
+            '[ "$(command -v laserbeamFoam)" = "$FOAM_USER_APPBIN/prod4a019a1/laserbeamFoam" ] '
+            '|| { echo "ERROR: 4a019a1 binary not first on PATH"; exit 1; }\n\n')
+        _anchor = 'echo "Copying \'initial\' to 0"'
+        if _allrun.count(_anchor) != 1:
+            sys.exit("ERROR: cannot place the 4a019a1 PATH pin in Allrun")
+        _allrun = _allrun.replace(_anchor, _pin + _anchor)
+        (CASE / "SOLVER_COMMIT").write_text("4a019a1\n")
+    run = CASE / "Allrun"; run.write_text(_allrun); run.chmod(0o755)
 
     # The validation target, in the case's own record, where pool_width.py
     # reads it (it used to compare every case with Zhao's 8.2 mm Al bead).
@@ -1545,7 +1590,9 @@ darcy_A           {DARCY_A:.6g};
             "and penetration 1.0 mm at 815 K (0.85-1.15, envelope, section_shape.py --midpoint --levels=815), both from Zhao Fig. 18a "
             "(docs/analysis/zhao-fig18a-measured.md). Four metrics, all must pass.\n"
             f"AMENDMENT 2 (user 2026-12-19): r_b CALIBRATED on penetration (1.0 mm, fit band 0.85-1.15), interval 1.0-3.0 mm, "
-            f"at most 3 runs; width/height/length are the predictions. This case: r_b {ARC_RB*1e3:g} mm.\n")
+            f"at most 3 runs; width/height/length are the predictions. This case: r_b {ARC_RB*1e3:g} mm.\n"
+            "AMENDMENT 3 (user 2026-12-19 ~23:00, before any result): Zhao Eq. 28 shielding-gas jet ADDED "
+            "(20 L/min argon, annulus Rw 0.6 / Rn 10 mm, patch_shieldgas.py BC text); production has no gas.\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still

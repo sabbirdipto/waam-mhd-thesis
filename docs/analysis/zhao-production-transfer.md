@@ -49,7 +49,7 @@ inputs wherever Zhao gives a usable value.
 | writes | every 0.016 s (0.832 s and 2.0 s both on the grid) | 0.832 s is Zhao's Fig. 11 time |
 | decomposition | simple (6 1 1) | production |
 
-Build: `python3 tools/make_waam_case.py --zhao` -> `cases/zhao-al/zhao-spsl-prod`.
+Build: `python3 tools/make_waam_case.py --zhao` -> `cases/zhao-al/zhao-spsl-prod` (no gas; superseded by AMENDMENT 3 -> `zhao-spsl-gas-rb2`).
 
 ## 3. Criterion (pre-registered)
 
@@ -118,6 +118,36 @@ Caveats carried from the Fig. 18a reading:
   - The steel elasticity may not transfer: aluminium's thermal diffusivity is several times
     steel's.
   - Run 1's transfer-test verdict (all four metrics at r_b 2.0) is reported first, unchanged.
+
+### AMENDMENT 3 (user, 2026-12-19 ~23:00, BEFORE any result): Zhao's shielding-gas jet ADDED
+
+"i think we should also add shielding gas pressure of zhao". The model is now **production +
+Zhao's Eq. 28 shielding gas**. This is a departure from production, which has no gas jet
+because Ou has no gas phase.
+
+- **The jet:** 20 L/min argon as laminar annular Poiseuille flow between the wire
+  (Rw 0.6 mm) and the nozzle (Rn 10 mm), centred on the moving torch.
+  - Peak 1.693 m/s at r = 4.21 mm, mean 1.065 m/s (`shielding-gas-eq28.md`).
+  - Stagnation pressure ½ρu² ≈ 2.3 Pa, about 1 % of the 228 Pa arc pressure.
+- **Implementation:**
+  - Inlet U is a codedFixedValue and inlet p_rgh is fixedFluxPressure; both are
+    `tools/patch_shieldgas.py`'s own text, byte-identical to Case A's.
+  - Three `gas_*` keys and a `gasFlux` monitor were added.
+  - The generator writes these for `--zhao`; nothing else changes (checked by file
+    comparison).
+- **Smoke test** (50 steps, production binary 4a019a1): the jet reports 19.999998 L/min.
+  - The inlet flux was -2.8421e-4 m³/s against an independent prediction of -2.8411e-4 for
+    the clipped nozzle.
+  - That is 85 % of Q at t = 0, because the nozzle overhangs the x = -15 plate end. It is
+    fully inside for t 0.25-1.75 s, the same as in Case A and C1.
+- **Kept (disclosed):**
+  - Argon properties at 300 K. Zhao publishes none (our sec. 5.2 erratum).
+  - Two x-face gas outlets with no-slip y walls. Zhao has three outlets (sec. 5.3).
+- **Run 1 restarted with the jet:** `cases/zhao-al/zhao-spsl-gas-rb2`. The no-gas stub
+  `zhao-spsl-prod` was stopped at t = 0.029 s (stopAt writeNow) and holds no result.
+- **Calibration:** runs 2-3 (AMENDMENT 2) carry the jet too, so they differ from run 1 in
+  r_b only.
+- **Run 1 is now the transfer result of "production + Zhao gas"**, not of production alone.
 
 ### Measurement
 
