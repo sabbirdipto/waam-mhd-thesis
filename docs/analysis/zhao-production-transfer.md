@@ -61,7 +61,28 @@ Zhao Table 5, SPSL, EXPERIMENT:
 | deposit length | 43.28 mm | 42.47 | **36.79 - 49.77** |
 
 **Both in band = the production model reproduces Zhao's SPSL experiment within Zhao's
-own 15 %. Either out = it does not.** No other number decides it.
+own 15 %. Either out = it does not.** ~~No other number decides it.~~ **Superseded by AMENDMENT 1 below (four metrics).**
+
+### AMENDMENT 1 (user, 2026-12-19 ~22:20, BEFORE the run started): bead width and penetration added
+
+"add bead width and penetration to validation criteria". Both are now measured from Zhao's own
+experimental section, Fig. 18a (`docs/analysis/zhao-fig18a-measured.md`, `tools/zhao_fig18a.py`).
+The criterion becomes **four metrics, all must be in band (15 %)**:
+
+| metric | experiment | pass band (15 %) | measured how |
+|---|---|---|---|
+| deposit height at our x = +10 | 1.80 mm (Table 5) | 1.53 - 2.07 | as below (unchanged) |
+| deposit length | 43.28 mm (Table 5) | 36.79 - 49.77 | as below (unchanged) |
+| **bead width at the plate surface** | **7.23 mm** (Fig. 18a, 2 x half) | **6.15 - 8.31** | `tools/bead_toe.py` (sec. 23.27 rule: alpha 0.5 deposit edge at z +0.25/+0.75 extrapolated to z = 0), mean of the planes x 9.25-10.75, t = 2.0 s |
+| **penetration** | **1.0 mm** (Fig. 18a fusion line, 0.97-1.01) | **0.85 - 1.15** | depth of the **815 K (Al-5Mg solidus)** isotherm below z = 0 in the ENVELOPE (cell-wise max T over all writes), column maximum, mean of the planes x 9.25-10.75 (`tools/section_shape.py --midpoint --levels=815`; sec. 23.16/23.26 protocol) |
+
+Caveats carried from the Fig. 18a reading:
+- the full width assumes a symmetric bead;
+- the photo's scale comes from the plot axes, checked to 3-4 % by the crown (1.74 vs Table 5's 1.80);
+- the penetration band (+-0.15 mm) is under a third of a 0.5 mm cell, but the isotherm depth is
+  interpolated, not quantised.
+
+"Validated" for this transfer test = all four in band. It is still not a Phase 3 gate.
 
 ### Measurement
 
@@ -104,3 +125,4 @@ max T; blocked droplet spawns.
 - Runs AFTER R4 (sequential rule). R4 was at t = 0.73 s of 2.0 at 5.7 h; its expected end
   is about 07:00-09:00 on 2026-12-20.
 - Queued only with the user's approval.
+- 2026-12-19 22:21 (user): R4 STOPPED cleanly at t = 0.80745 s (stopAt writeNow) to free the machine for this run.

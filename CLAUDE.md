@@ -232,7 +232,7 @@ The 0.25 mm-plane fused width (7.10) is diagnostic only. Midpoint: production 8.
 the Erratum 18 lower bounds no longer exempt overshoots. **NO completed run passes: production 2 misses (width +11.3 %, penetration
 +15.6 %), R2 4, eta 0.67 3.** Production's penetration was inside the bar at 2.0 s (2.590); the midpoint overshoot is along-track heat
 accumulation in the small adiabatic plate. R1 extension NOT worth running (its penetration overshoot is near-certain).
-**R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
+**R4 STOPPED (user, 2026-12-19 22:21) at t = 0.80745 s (stopAt writeNow, clean, reconstructed) to run the Zhao transfer case; resumable with `tools/restart_aligned.sh` (restore `system/controlDict.before-stop`).** **R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**
 
@@ -240,7 +240,7 @@ P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width w
 untuned, on Zhao 2021's SPSL condition** (reopens "Do not frame new results against Zhao" for THIS run only; the Zhao replication
 stays closed; not a Phase 3 gate). User: eta 0.77, Zhao's plain Al-5Mg liquid k/mu (no Ou enhancement), darcy_A Carman-Kozeny 1e9
 (mu 1.25e-3, d 15 um; 5-20 um range stated), bars Zhao's 15 %. Pass = Zhao Table 5 SPSL EXPERIMENT: height 1.80 mm at Zhao X = 25
-(our x = +10; 1.53-2.07) AND length 43.28 (36.79-49.77). `make_waam_case.py --zhao` -> `cases/zhao-al/zhao-spsl-prod` (107,800
+(our x = +10; 1.53-2.07) AND length 43.28 (36.79-49.77). **AMENDED before the run (user, 22:20): + bead width at the plate surface 7.23 (6.15-8.31) and penetration 1.0 mm at 815 K (0.85-1.15), from Zhao Fig. 18a, which DOES show the experimental section with its fusion line (`zhao-fig18a-measured.md`); four metrics, all must pass.** `make_waam_case.py --zhao` -> `cases/zhao-al/zhao-spsl-prod` (107,800
 cells, binary 4a019a1 on its own PATH); runs after R4 with the user's approval (`tools/queue_zhao.sh`).
 
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
