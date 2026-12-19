@@ -274,6 +274,10 @@ measured (setup doc sec. 8.4).
 
 ## 6. Open decisions and blockers (live only)
 
+0. **DECIDED 2026-12-19 (user): the model stays ALL-H13, as Ou simulated it; no two-material (1040 plate + H13 deposit)
+   model.** Proposed by Claude the same day to address the macrograph's fusion line lying in 1040 (melting from ~1745 K)
+   while the model plate melts from 1585 K; rejected. That offset stays a disclosed limitation (setup doc sec. 23.1).
+
 1. ~~**What follows the r_b 3.0 result.**~~ **DECIDED 2026-12-13: the r_b line is closed** (sec. 23.21).
    The r_b 3.0 run stays stopped. Next, in order (user):
    - time-averaged droplet mass and enthalpy (proposal stage);
