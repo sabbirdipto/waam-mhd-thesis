@@ -1,0 +1,33 @@
+# bead (deposit) width at the plate surface, tools/bead_toe.py, 2026-12-19. Macrograph toe width 7.42 (half 3.71, setup doc sec. 8.4); Ou computed surface width 7.66
+== ou7b-H13enh-rb2-prod t=3.614
+  x   9.25  toe(alpha 0.5, z+0.25)  7.612  h>0.1  8.316  h>0.2  7.850  crown 2.909
+  x   9.75  toe(alpha 0.5, z+0.25)  7.563  h>0.1  8.294  h>0.2  7.808  crown 2.624
+  x  10.25  toe(alpha 0.5, z+0.25)  7.559  h>0.1  8.292  h>0.2  7.806  crown 2.898
+  x  10.75  toe(alpha 0.5, z+0.25)  7.558  h>0.1  8.290  h>0.2  7.804  crown 2.619
+  MEAN       toe(alpha 0.5, z+0.25)  7.573  h>0.1  8.298  h>0.2  7.817  crown 2.762
+== ou7b-H13enh-ta-tracking t=3.614
+  x   9.25  toe(alpha 0.5, z+0.25)  7.173  h>0.1  7.857  h>0.2  7.371  crown 2.920
+  x   9.75  toe(alpha 0.5, z+0.25)  7.170  h>0.1  7.853  h>0.2  7.369  crown 2.917
+  x  10.25  toe(alpha 0.5, z+0.25)  7.168  h>0.1  7.850  h>0.2  7.367  crown 2.913
+  x  10.75  toe(alpha 0.5, z+0.25)  7.165  h>0.1  7.846  h>0.2  7.365  crown 2.909
+  MEAN       toe(alpha 0.5, z+0.25)  7.169  h>0.1  7.851  h>0.2  7.368  crown 2.915
+== ou7b-H13enh-rb2-prod t=2
+  x   2.75  toe(alpha 0.5, z+0.25)  7.783  h>0.1  8.374  h>0.2  8.040  crown 2.905
+  x   3.25  toe(alpha 0.5, z+0.25)  7.763  h>0.1  8.365  h>0.2  8.020  crown 2.866
+  x   3.75  toe(alpha 0.5, z+0.25)  7.723  h>0.1  8.349  h>0.2  7.986  crown 2.832
+  MEAN       toe(alpha 0.5, z+0.25)  7.756  h>0.1  8.363  h>0.2  8.015  crown 2.868
+== ou7b-H13enh-ta-pinned t=2
+  x   2.75  toe(alpha 0.5, z+0.25)  7.362  h>0.1  8.087  h>0.2  7.595  crown 3.041
+  x   3.25  toe(alpha 0.5, z+0.25)  7.298  h>0.1  8.022  h>0.2  7.491  crown 3.065
+  x   3.75  toe(alpha 0.5, z+0.25)  7.220  h>0.1  7.881  h>0.2  7.420  crown 3.014
+  MEAN       toe(alpha 0.5, z+0.25)  7.293  h>0.1  7.997  h>0.2  7.502  crown 3.040
+== ou7b-H13enh-ta-tracking t=2
+  x   2.75  toe(alpha 0.5, z+0.25)  7.639  h>0.1  8.305  h>0.2  7.913  crown 3.063
+  x   3.25  toe(alpha 0.5, z+0.25)  7.638  h>0.1  8.303  h>0.2  7.901  crown 3.007
+  x   3.75  toe(alpha 0.5, z+0.25)  7.506  h>0.1  8.243  h>0.2  7.786  crown 3.007
+  MEAN       toe(alpha 0.5, z+0.25)  7.594  h>0.1  8.284  h>0.2  7.866  crown 3.026
+== ou7b-H13enh-k170 t=2
+  x   2.75  toe(alpha 0.5, z+0.25)  8.175  h>0.1  8.866  h>0.2  8.368  crown 3.039
+  x   3.25  toe(alpha 0.5, z+0.25)  8.078  h>0.1  8.647  h>0.2  8.277  crown 2.823
+  x   3.75  toe(alpha 0.5, z+0.25)  8.037  h>0.1  8.583  h>0.2  8.240  crown 2.633
+  MEAN       toe(alpha 0.5, z+0.25)  8.097  h>0.1  8.699  h>0.2  8.295  crown 2.832
