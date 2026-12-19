@@ -4722,3 +4722,44 @@ like-for-like with Ou's computed 3.12 mm and the 11.4 % bar. The sec. 23.25 liqu
 | η 0.67, 3.6 s | ≥ 3 | ≥ 3 | do not proceed | do not proceed |
 
 That reading is OPEN (sec. 23.24) and needs the user's ruling.
+
+### 23.27 WIDTH = BEAD WIDTH AT THE PLATE SURFACE, for every run (user, 2026-12-19 ~18:00)
+
+**User instruction (2026-12-19):** "always measure bead width at the plate surface", clarified as "just take width of
+bead at the surface".
+
+**Definition (tools/bead_toe.py, `results/ou7b-bead-toe-width.txt`).** Width of the DEPOSITED BEAD where it meets the
+plate (z = 0):
+- in each x-plane, the bead's metal edge (alpha = 0.5, interpolated in y) is taken in the two lowest cell rows above
+  the plate (centres z +0.25 and +0.75 mm);
+- it is extrapolated linearly to z = 0: w₀ = w(+0.25) − (w(+0.75) − w(+0.25))·0.25/0.5;
+- the value is the mean over the sec. 23.16 midpoint planes 9.25-10.75 (or the 23.21 window at 2.0 s);
+- it uses the live field at the final write (the deposit there is solid).
+
+**Target 7.42 mm** (the macrograph's bead toe, half-width 3.71, sec. 8.4). **Bar 3.2 %** (Ou's computed surface width
+7.66 / 7.42). The bar was always a surface-width bar, so the comparison is now like-for-like.
+
+This REPLACES the 1585 K fused width at the 0.25 mm plane (target 7.10) as the width metric. The old width is still
+printed by section_shape.py and stays a diagnostic.
+
+**d/w follows the width (an inference by Claude, disclosed; the user named width only).** The 7.9 % d/w bar was derived
+from surface widths: (3.12/7.66)/(2.80/7.42). So d/w is now penetration (1585 K) / bead surface width, with target
+**0.3774** (2.80/7.42; still a LOWER bound, Erratum 18). The old d/w (0.25 mm plane, target 0.394) is diagnostic.
+
+**Disclosed:** made after every result was seen, the same day as 23.24-23.26.
+
+**Results** (penetration at 1585 K per 23.26; crown and deposit unchanged):
+
+| run | bead width @ z = 0 | vs 7.42 | d/w (surface) | vs 0.3774 | definite misses | literal misses |
+|---|---|---|---|---|---|---|
+| production, 3.614 s midpoint | 8.255 | **+11.3 % ✗** | 0.392 | +3.9 % ✓ | **1** (width) | 2 (+ penetration +15.6 %) |
+| R2, 3.614 s midpoint | 7.700 | **+3.8 % ✗** | ≥ 0.487 | +29 % (over a LB) | 2 (width, crown) | 4 |
+| η 0.67, 3.6 s midpoint | 7.194 | −3.0 % ✓ | 0.280 | −25.7 % ✗ | 3 (penetration, crown, d/w) | 3 |
+| production, 2.0 s window | 8.248 | +11.2 % ✗ | - | - | - | - |
+| R1 pinned, 2.0 s window | 7.626 | +2.8 % ✓ | 0.418 | +10.7 % (over a LB) | - | - |
+| R2 tracking, 2.0 s window | 8.061 | +8.6 % ✗ | 0.357 | −5.4 % ✓ | - | - |
+| R3 k_liq, 2.0 s window | 8.676 | +16.9 % ✗ | 0.234 | −37.9 % ✗ | - | - |
+
+The gate verdicts are unchanged: production is 1 definite / 2 literal, and the Erratum 18 bound reading (open) decides
+it. R2 and η 0.67 fail either way. Production's bead is 0.84 mm too wide at the surface, so its width miss grows from
++9.9 % (0.25 mm fused plane) to +11.3 %.

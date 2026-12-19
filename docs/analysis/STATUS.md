@@ -237,7 +237,8 @@ The phase numbering below follows CLAUDE.md's current plan. Older documents (Pha
 2. **Validation against Ou 2018 Fig. 7**, IN PROGRESS. Fit r_b on **7b**, then **predict 7a (5 mm/s) and
    7c (11.7 mm/s)** with r_b fixed.
    - Target: the 7b macrograph.
-     - width 7.10 ± 0.12 mm at the 0.25 mm plane (the 1585 K fit isotherm);
+     - ~~width 7.10 ± 0.12 mm at the 0.25 mm plane (the 1585 K fit isotherm)~~ **BEAD WIDTH AT THE PLATE SURFACE, 7.42 mm, bar 3.2 %
+       (user 2026-12-19, sec. 23.27; `tools/bead_toe.py`); d/w target 0.3774 (surface width)**;
      - penetration 2.80 ± 0.20 (a LOWER BOUND, Erratum 18);
      - crown 2.76 ± 0.05;
      - deposit area 13.43 mm²;
