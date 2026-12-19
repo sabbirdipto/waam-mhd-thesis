@@ -4763,3 +4763,28 @@ from surface widths: (3.12/7.66)/(2.80/7.42). So d/w is now penetration (1585 K)
 The gate verdicts are unchanged: production is 1 definite / 2 literal, and the Erratum 18 bound reading (open) decides
 it. R2 and η 0.67 fail either way. Production's bead is 0.84 mm too wide at the surface, so its width miss grows from
 +9.9 % (0.25 mm fused plane) to +11.3 %.
+
+### 23.28 ERRATUM 18 BOUNDS: AN OVERSHOOT BEYOND THE BAR IS A MISS (user, 2026-12-19 ~19:00): the LITERAL reading
+
+**User ruling (2026-12-19):** "i dont accept overshoot is not a miss. an overshoot cant go on indefinitely".
+
+**Rule now in force** for penetration (target 2.80) and d/w (target 0.3774, sec. 23.27): both are TWO-SIDED, like every
+other metric. |error| ≥ bar is a miss, whatever its sign. The lower-bound nature of the targets (Erratum 18) is still
+disclosed, but it no longer exempts an overshoot. This closes the open question of sec. 23.24.
+
+**Disclosed:** decided after every result was seen, the same day as 23.24-23.27.
+
+**Gate (sec. 23.24) under all rules now in force** (width = bead width at the surface, 23.27; penetration at 1585 K,
+23.26; two-sided, 23.28):
+
+| run (sec. 23.16 midpoint) | width | penetration | crown | deposit | d/w | misses | gate |
+|---|---|---|---|---|---|---|---|
+| production, 3.614 s | 8.255 +11.3 % ✗ | 3.237 +15.6 % ✗ | 2.810 +1.8 % | 13.368 −0.5 % | 0.392 +3.9 % | **2** | **do not proceed** |
+| R2, 3.614 s | 7.700 +3.8 % ✗ | ≥ 3.750 +33.9 % ✗ | 2.958 +7.2 % ✗ | 13.555 +0.9 % | ≥ 0.487 +29 % ✗ | **4** | do not proceed |
+| η 0.67, 3.6 s | 7.194 −3.0 % | 2.017 −28.0 % ✗ | 2.983 +8.1 % ✗ | 13.378 −0.4 % | 0.280 −25.7 % ✗ | **3** | do not proceed |
+
+**No completed run may proceed to Phase 3.** Production misses on width (+11.3 %) and penetration (+15.6 %). Its
+penetration at the 2.0 s window (2.590, −7.5 %) was inside the bar: the midpoint overshoot is the along-track growth
+(2.1 → 3.4 mm) attributed to heat accumulation in the 4 mm, nearly adiabatic, 60 × 30 mm plate (sec. 23.13).
+**The R1 extension is no longer worth running as a validation attempt**: R1 puts the heat deeper than R2, and R2
+already reaches the plate bottom by the midpoint, so R1's penetration overshoot is near-certain.

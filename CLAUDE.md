@@ -228,6 +228,10 @@ width documented). R2 and eta 0.67 fail either way. Bound reading OPEN.
 the two lowest rows above the plate (z +0.25/+0.75), extrapolated to z = 0; target 7.42 (macrograph toe), bar 3.2 % (Ou 7.66/7.42,
 like-for-like). d/w = penetration(1585 K)/bead surface width, target 0.3774 (Claude's inference from how the bar was derived; disclosed).
 The 0.25 mm-plane fused width (7.10) is diagnostic only. Midpoint: production 8.255 (+11.3 %), R2 7.700 (+3.8 %), eta 0.67 7.194 (-3.0 %).
+**OVERSHOOT IS A MISS (user, 2026-12-19, sec. 23.28): penetration and d/w are TWO-SIDED** ("an overshoot cant go on indefinitely");
+the Erratum 18 lower bounds no longer exempt overshoots. **NO completed run passes: production 2 misses (width +11.3 %, penetration
++15.6 %), R2 4, eta 0.67 3.** Production's penetration was inside the bar at 2.0 s (2.590); the midpoint overshoot is along-track heat
+accumulation in the small adiabatic plate. R1 extension NOT worth running (its penetration overshoot is near-certain).
 **R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**
