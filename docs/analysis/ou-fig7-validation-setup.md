@@ -2352,6 +2352,8 @@ Otherwise continue to 3.0 s.
 
 ### 23.6 PRE-REGISTERED ACCEPTANCE CRITERION (user, 2026-12-11), written before the cavC-pinned / cavC-klam results
 
+> **2026-12-19 (user): the Phase 3 gate is FINALISED as "two or more misses → do not proceed"; 0 misses = validated, 1 miss = proceed with the miss documented (never "validated"). Sec. 23.24. Made after results were seen; the Erratum 18 bound reading stays open.**
+
 **The model is validated when its error against the Ou 2018 Fig. 7b macrograph is SMALLER than
 Ou's own computed section's error, on EVERY metric.** It is measured at 1585 K (sec. 23.1), on a
 CONVERGED run.
@@ -2869,6 +2871,7 @@ Range on fused area: +20 % to +39 %, central +29 %. It straddles the bar.
   fill factor 0.647 vs 0.507". **Not a pass.** The user then decides whether Phase 3 proceeds
   with the bias documented.
 - **Two or more miss** -> do not proceed to Phase 3.
+- *(2026-12-19, sec. 23.24: FINALISED as the gate; a single miss on any metric now means proceed with the miss documented, which replaces the "user decides" step above.)*
 - The numbers are measured by sec. 23.9 exactly as written: envelopes, the time rule on the
   1585 K depth envelope, the plane rule on the fused-area envelope, and the null clause.
 - The rule presupposes an interval. Under sec. 23.9 a null result means the criterion cannot be
@@ -4599,3 +4602,45 @@ the mechanism.
 - **P3 (direction only):** w₀.₂₅ < 7.636 (R1), because the surface Gaussian carries 1034 W vs R1's 1740 W.
 Each is scored MET / NOT MET once, at 2.0 s. A NOT MET P1 weakens the column-heat explanation given to the user on
 2026-12-19 and is reported as such.
+
+### 23.24 DECISION RULE FINALISED: "two or more misses" is the Phase 3 gate (user, 2026-12-19 ~16:40)
+
+**User instruction (2026-12-19):** "finalize two or more misses".
+
+**What it resolves.** Two rules were in force and overlapped. Sec. 23.6 said "validated ... on EVERY metric". Sec. 23.11's
+decision rule (quoted under sec. 23.17) said "all pass → validated; only fused area misses → user decides; two or
+more miss → do not proceed". Since fused area was dropped as a criterion (2026-12-13 01:41), a single miss on any of
+the five metrics was undefined.
+
+**The rule from now on (five metrics, sec. 23.6 bars 3.2 / 11.4 / 2.5 / 13.9 / 7.9 %, sec. 23.16 midpoint protocol):**
+
+| misses | verdict | Phase 3 |
+|---|---|---|
+| 0 | **VALIDATED** (sec. 23.6 wording kept: smaller error than Ou's computed section on every metric) | proceed |
+| 1 | **NOT validated on that metric.** The miss is named and its size reported wherever the run is cited. | **proceed**, with the miss documented as a known bias of the baseline |
+| ≥ 2 | not validated | **do not proceed** |
+
+- "Validated" is claimed only at 0 misses. A 1-miss run is a "Phase 3 baseline with a documented bias", never
+  "validated".
+- This replaces sec. 23.11's "only fused area misses → user decides" step. A 1-miss outcome no longer needs a
+  separate ruling.
+- Bars, targets, isotherm (1585 K), plane rule and metrics are unchanged.
+
+**Disclosed: this ruling was made AFTER results were seen.** At the moment of the ruling, the 3.614 s midpoint results
+of production (sec. 23.16) and R2 (sec. 23.22.7) and the eta 0.67 result (sec. 23.17) were all known to the user:
+
+| run | literal misses | bound-aware (Erratum 18) definite misses | under this rule |
+|---|---|---|---|
+| production (r_b 2.0, eta 0.77) | 2 (width +9.9 %, penetration +15.6 %) | 1 (width) | literal: do not proceed; bound-aware: **proceed, 1 documented miss (width +9.9 %)** |
+| R2 ta-tracking | 4 | 2 (width, crown) | do not proceed (both readings) |
+| eta 0.67 | 3+ | ≥ 2 (width −4.5 %, penetration −27 %) | do not proceed (both readings) |
+
+**The reading of the Erratum 18 lower bounds (penetration 2.80 and d/w 0.394) is NOT decided by this ruling.** Under
+the literal reading, an error above +11.4 % on penetration (or above +7.9 % on d/w) is a miss. Under the bound-aware
+reading (used for the sec. 23.22.5 choice), only an error below −bar is a definite miss, because the true value can lie
+above the target. Production's outcome is decided by that choice alone. It is OPEN and needs the user's ruling; nothing
+here selects it.
+
+Caveat (carried from 23.22.7): on the 4 mm adiabatic plate the midpoint's 1585 K penetration is close to plate
+saturation (production's bottom face peaks 1578 K, 7 K under the solidus). Any penetration verdict on this plate is
+conditioned on the underside condition (sec. 23.13, Erratum 17).

@@ -211,6 +211,10 @@ bound-aware 2 (width 7.786 +9.7 %, crown 2.958 +7.2 %; deposit 13.56 +0.9 % pass
 CLIPPED at the plate bottom (3.750 = bottom cell centre; true >= 3.75)**: the solidus envelope reaches z -3.75 over x 6.75-19.25
 (production's bottom peaks 1578 K, 7 K short). On the 4 mm adiabatic plate the midpoint depth is set by plate saturation, not the pool.
 Liquidus depth 1.55 (prod 1.35). Residual -1.46 % (best to date). The 2.0 s R1/R2 choice did not carry to the midpoint.
+**PHASE 3 GATE FINALISED (user, 2026-12-19, setup doc sec. 23.24): 0 misses = VALIDATED; 1 miss = proceed to Phase 3 with the miss
+documented (never called "validated"); 2 or more = DO NOT PROCEED.** Five metrics, 23.6 bars, 23.16 midpoint. Decided after
+results were seen (disclosed). OPEN: the Erratum 18 bound reading. Production is 2 literal (width, penetration +15.6 % over a
+lower bound) / 1 bound-aware (width); R2 and eta 0.67 fail under both readings.
 **R4 REINSTATED as ONE run (user, 2026-12-19 ~12:40; sec. 23.23.8): `ou7b-R4-rb2p0`, r_b 2.0 FIXED (production's), NO fit,
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**
