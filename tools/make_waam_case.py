@@ -267,6 +267,28 @@ def _argval(flag, cast=str):
 MESH_V2  = False
 ARC_X0   = -0.010
 CASE_CLI = _argval("--case", Path)
+# --zhao (user, 2026-12-19; docs/analysis/zhao-production-transfer.md): the 7b
+# PRODUCTION MODEL, unchanged, on Zhao 2021's SPSL condition as a TRANSFER test
+# (nothing tuned). Production's model: Ou surface Gaussian r_b 2.0 mm, eta 0.77,
+# droplet_momentum pressure, arc pressure + Lorentz with one column radius
+# (sigma_p = r_b, sigma_j = sqrt(2) r_b, ungated), no gas jet, no free-surface
+# h_conv, MESH_V2 topology (plateEnds wall), 0.5 mm. Zhao's inputs: Al-5Mg (plain
+# k/mu, Table 4), 135 A / 16 V / 20 mm/s / 150 mm/s, droplets 1.105 mm (Eq. 30)
+# at 1506 K, the 50 x 30 x 4 mm coupon, h 80 on its walls (Eq. 29), 7 mm air,
+# 40 mm track. darcy_A Carman-Kozeny with Al-5Mg's mu at 15 um (user). Droplet
+# velocity 0.711 m/s = the K&B chain at 135 A (production's method;
+# droplet-model-derivation.md sec. 5); Zhao's 0.9 is internal circulation.
+ZHAO_PROD = "--zhao" in sys.argv
+if ZHAO_PROD:
+    if _argval("--ou") is not None:
+        sys.exit("ERROR: --zhao and --ou are exclusive")
+    ARC_MODEL     = "ou"
+    ARC_RB        = 2.0e-3      # production's r_b, NOT refitted
+    ARC_ETA_OU    = 0.77        # production's eta (user 2026-12-19)
+    DROP_MOMENTUM = "pressure"
+    DARCY_A       = "CK"        # 180*mu/d^2, Al-5Mg mu, d = 15 um -> 1.0e9
+    DROP_V        = 0.711
+    MESH_V2       = True
 if _argval("--ou") is not None:
     ARC_MODEL     = "ou"
     OU_CONDITION  = _argval("--ou")
@@ -456,7 +478,24 @@ END_TIME, WRITE_EVERY, DT = 0.5, 0.02, 1e-5
 #    The y and x faces are TRUNCATIONS of Ou's 250 x 150 mm plate, not its
 #    edges, so they carry Ou 2021's domain-boundary h = 8.4 W/m2K.
 H_WALL = 80.0                  # Zhao Table 3 Eq. 29 (Al-5Mg cases)
-if MESH_V2:
+if MESH_V2 and ZHAO_PROD:
+    # Zhao's coupon on the MESH_V2 topology: x[-15,35] y[-15,15] z[-4,+7] mm.
+    # These faces are the coupon's REAL edges (Zhao Eq. 29, h 80), not Ou's
+    # truncations, and the plate ends are walls (no outlet leak). Air 7 mm is
+    # Zhao's (sec. 3). Arc -10 -> +30 mm over 2.0 s = Zhao X 5 -> 45 (arc-on
+    # X 5.00, zhao-fig11-measured.md), 5 mm run-out as in the experiment, so
+    # the 10 mm end guard of the Ou path does not apply.
+    X0, X1   = -0.015, 0.035
+    FX0, FX1 = -0.012, 0.032
+    Z0, Z1   = -0.004, 0.007
+    ZFINE    = 0.004
+    LORENTZ_L = 0.004
+    ARC_X0   = -0.010
+    END_TIME = _argval("--end", float) or 2.0
+    # 0.016 s puts Zhao's Fig. 11 time (0.832 s = 52 x 0.016) and 2.0 s on grid.
+    WRITE_EVERY = 0.016
+    CASE = HOME / "thesis/cases/zhao-al/zhao-spsl-prod"
+elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
     Z0, Z1   = -0.004, 0.012
@@ -817,7 +856,11 @@ else:
           f"(eta {_ETA_OU}) - Hd {P_DROP:.0f} W = {ARC_POWER:.0f} W, "
           f"rb {ARC_RB*1e3:g} mm")
 
-_DC = (("Zhao Eq. 30 from the wire feed", "measured after separation, not fed",
+_DC = (("Zhao Eq. 30 from the wire feed",
+        "K&B chain at 135 A (droplet-model-derivation.md sec. 5); Zhao's 0.9 is internal circulation",
+        "Zhao Table 3 velocity-inlet", "pi*(d/2)^2*Vw, halved by 'sym'")
+       if ZHAO_PROD else
+       ("Zhao Eq. 30 from the wire feed", "measured after separation, not fed",
         "Zhao Table 3 velocity-inlet", "pi*(d/2)^2*Vw, halved by 'sym'")
        if not OU_STEEL else
        ("K&B PIT radius at this current (droplet-model-derivation.md sec. 5)",
@@ -1484,6 +1527,13 @@ darcy_A           {DARCY_A:.6g};
             f"{_iso} "
             f"(Ou 2018 Fig. {OU_CONDITION}, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, "
             f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
+
+    if ZHAO_PROD:
+        (CASE / "PROVENANCE.txt").write_text(
+            "VALIDATION TARGET (Zhao 2021 Table 5, SPSL EXPERIMENT; bar 15 %, user 2026-12-19): "
+            "deposit height 1.80 mm at Zhao X = 25 mm = our x = +10 mm (1.53-2.07); "
+            "deposit length 43.28 mm (36.79-49.77). Pre-registration: "
+            "docs/analysis/zhao-production-transfer.md\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still

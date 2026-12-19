@@ -236,6 +236,13 @@ accumulation in the small adiabatic plate. R1 extension NOT worth running (its p
 never 'validated'. Queued behind R2's extension (`tools/queue_2323b.sh`), ~16 h. Pre-registered: P1 ff < 0.646, P2 d/w > 0.417,
 P3 w < 7.636 (vs R1, 2.0 s window); Erratum 19 test read only if surface width within 7.66 +- 0.25.**
 
+**ZHAO TRANSFER RUN (user, 2026-12-19; `docs/analysis/zhao-production-transfer.md`): the 7b PRODUCTION model, unchanged and
+untuned, on Zhao 2021's SPSL condition** (reopens "Do not frame new results against Zhao" for THIS run only; the Zhao replication
+stays closed; not a Phase 3 gate). User: eta 0.77, Zhao's plain Al-5Mg liquid k/mu (no Ou enhancement), darcy_A Carman-Kozeny 1e9
+(mu 1.25e-3, d 15 um; 5-20 um range stated), bars Zhao's 15 %. Pass = Zhao Table 5 SPSL EXPERIMENT: height 1.80 mm at Zhao X = 25
+(our x = +10; 1.53-2.07) AND length 43.28 (36.79-49.77). `make_waam_case.py --zhao` -> `cases/zhao-al/zhao-spsl-prod` (107,800
+cells, binary 4a019a1 on its own PATH); runs after R4 with the user's approval (`tools/queue_zhao.sh`).
+
 ### Ti-6Al-4V + IN625 plan (rev 2026-12-06) — SUPERSEDED 2026-12-07
 
 1. **Validate on Ti-6Al-4V** against Ayed et al. 2020 via Ou 2021 Fig. 7
