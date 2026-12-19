@@ -2151,6 +2151,8 @@ the user's reading was wrong, the correction is stated in place, marked **CORREC
 
 ### 23.1 DECIDED (user, 2026-12-11): the fit isotherm is 1585 K
 
+> *2026-12-19 (user, sec. 23.25): for the PENETRATION metric only, superseded by 1725 K (liquidus).*
+
 This closes the OPEN item in CLAUDE.md ("w fuse is the case's Tsolidus contour (1745 K for 1040);
 at 1585 K it reads ~0.87 mm wider, which flips the r_b correction's sign. OPEN, decide before the
 plateau"). It SUPERSEDES the 2026-12-08 decision of 1745 K (sec. 8.3).
@@ -2353,6 +2355,8 @@ Otherwise continue to 3.0 s.
 ### 23.6 PRE-REGISTERED ACCEPTANCE CRITERION (user, 2026-12-11), written before the cavC-pinned / cavC-klam results
 
 > **2026-12-19 (user): the Phase 3 gate is FINALISED as "two or more misses → do not proceed"; 0 misses = validated, 1 miss = proceed with the miss documented (never "validated"). Sec. 23.24. Made after results were seen; the Erratum 18 bound reading stays open.**
+
+> **2026-12-19 (user, sec. 23.25): PENETRATION is counted at the LIQUIDUS, 1725 K** (width, d/w stay at 1585 K). Bar and target unchanged, so it is not like-for-like with Ou's solidus contour (disclosed). Every completed run now has ≥ 2 definite misses.
 
 **The model is validated when its error against the Ou 2018 Fig. 7b macrograph is SMALLER than
 Ou's own computed section's error, on EVERY metric.** It is measured at 1585 K (sec. 23.1), on a
@@ -4644,3 +4648,53 @@ here selects it.
 Caveat (carried from 23.22.7): on the 4 mm adiabatic plate the midpoint's 1585 K penetration is close to plate
 saturation (production's bottom face peaks 1578 K, 7 K under the solidus). Any penetration verdict on this plate is
 conditioned on the underside condition (sec. 23.13, Erratum 17).
+
+### 23.25 PENETRATION IS COUNTED AT THE LIQUIDUS, 1725 K (user, 2026-12-19 ~16:50): every run to date now has ≥ 2 misses
+
+**User instruction (2026-12-19):** "count penetration at liquidus isotherm". Context: the user had argued earlier the
+same day that, by definition, the fusion zone is the region above the liquidus, not the solidus.
+
+**What changes.** For the sec. 23.24 gate, the **penetration** metric is read from the **1725 K (H13 liquidus)**
+envelope. Everything else stays as registered:
+- width at 1585 K, 0.25 mm plane, target 7.10;
+- crown and deposit area are isotherm-free;
+- **d/w stays at 1585 K** (both of its factors from the same isotherm, as the 7.9 % bar was derived). This is the
+  least change. The user named penetration only, and this choice is recorded as an inference, not an instruction.
+  With d/w at 1725 K, or from mixed isotherms, d/w also misses for every run below, so no verdict depends on it;
+- target 2.80, bar 11.4 %, the sec. 23.16 midpoint (x 9.25-10.75) and the 1585 K time rule (the null condition) are
+  unchanged.
+
+Measured with the unchanged tool: `section_shape.py --midpoint --levels=1725,1585` (results
+`results/<case>.midpoint.liq1725.t3p614.txt`, eta 0.67 at `t3p6`). Time rule: all four window planes FINAL in all
+three runs.
+
+**Disclosed:**
+1. **Made AFTER every result was seen**, the same day as sec. 23.24. It supersedes sec. 23.1 (2026-12-11, 1585 K as
+   the single fit isotherm) for penetration only.
+2. **The bar is no longer like-for-like.** The 11.4 % bar is Ou's computed penetration 3.12 mm, read from Ou's
+   **1585 K solidus** contour (Erratum 11), over the macrograph's 2.80. Our penetration is now read at the liquidus
+   against the same bar and target. Ou's own liquidus depth is not published, so a liquidus bar cannot be derived.
+3. **The Erratum 18 bound question becomes moot for penetration.** Every run's liquidus depth sits more than 40 %
+   below the 2.80 lower bound, so the result is a definite miss under both readings.
+4. Width is still read at 1585 K. The fusion-zone argument would put width at 1725 K too: production 5.463 (−23.1 %),
+   R2 5.546 (−21.9 %). That would be another miss for every run and changes no verdict. It is not applied, because
+   the user named penetration only.
+
+**Result: sec. 23.24 gate, penetration at 1725 K** (width, crown, deposit, d/w as registered):
+
+| run | width (1585) | penetration (1725) | crown | deposit | d/w (1585) | definite misses | gate |
+|---|---|---|---|---|---|---|---|
+| production (r_b 2.0, η 0.77), 3.614 s | 7.801 **+9.9 %** | 1.347 **−51.9 %** | 2.810 +1.8 % | 13.368 −0.5 % | 0.415 +5.3 % | **2** | **do not proceed** |
+| R2 ta-tracking, 3.614 s | 7.786 **+9.7 %** | 1.546 **−44.8 %** | 2.958 **+7.2 %** | 13.555 +0.9 % | 0.482 +22.3 % (LB: literal miss only) | **3** (4 literal) | **do not proceed** |
+| η 0.67 (cloud 95411), 3.6 s | 6.772 **−4.6 %** | 1.200 **−57.1 %** | 2.983 **+8.1 %** | 13.378 −0.4 % | 0.298 **−24.5 %** | **4** | **do not proceed** |
+
+(1585 K penetration, for reference: production 3.237, R2 ≥ 3.750 clipped, η 0.67 2.017. 1725 K fused area:
+production 5.20, R2 6.34, η 0.67 3.75 mm² vs 10.08 LB.)
+
+**Consequence: under secs. 23.24-23.25 no completed run may proceed to Phase 3.** At the liquidus the model's pool
+is about half the macrograph's depth (1.35-1.55 vs 2.80 mm). The 1.3-1.6 mm mushy band (sec. 23.22.6 diagnostic)
+puts the solidus depth near or above the target while the liquidus depth sits far below it. Under this reading, the
+depth problem flips from over-penetration (solidus) to under-penetration (liquidus). No mechanism is decided here.
+The candidates already on record that move liquidus depth: enhanced k/μ (R3 k_liq showed depth −21.5 % at 1585 K),
+the Marangoni coefficient, the cavity placement (R1 pinned depth +23 % at 2.0 s), and Ou's depressed-surface
+arc/droplet pressure, which our runs do not reproduce (2026-12-19, to the user).
