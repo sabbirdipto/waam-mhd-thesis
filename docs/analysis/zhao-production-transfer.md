@@ -246,6 +246,8 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
 - **Status:** stopped at 0.24 s by stopAt nextWrite (`system/controlDict.before-stop`
   kept). Resume with `tools/restart_zhao.sh` after restoring stopAt endTime.
 
+**RESUMED (user, 2026-12-20 16:31)** from 0.24 s to 2.0 s, unchanged (`tools/restart_zhao.sh`, binary 4a019a1); the one-cell C1 failure is accepted as recorded above.
+
 ### Hovering metal: CHECKED (2026-12-20)
 
 **The code** (solver 4a019a1, `UEqn.H` lines 13-18, the non-powder path) applies the
