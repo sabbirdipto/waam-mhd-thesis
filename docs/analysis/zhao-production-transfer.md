@@ -149,6 +149,69 @@ because Ou has no gas phase.
   r_b only.
 - **Run 1 is now the transfer result of "production + Zhao gas"**, not of production alone.
 
+### RUN 1 WITH THE CLOSED CEILING CRASHED (2026-12-20 08:19, t = 1.0435 s)
+
+`cases/zhao-al/zhao-spsl-gas-rb2` stopped with a floating-point exception (negative T
+in the evaporation term) on the processor ahead of the arc. An unchanged restart from
+1.04 s crashed again one step later.
+
+- **Cause:** detached metal. Droplet 3 (0.0996 s) splashed molten metal onto the ceiling
+  by 0.112 s, and 0.5-1.1 mm³ of detached metal stayed in the domain after that.
+- **Side effects:**
+  - A 9 m/s gas column formed at a ceiling fragment (x -12.2 mm). That halved the
+    timestep (5.4e-6 s from 0.3 s on).
+  - A hot fragment 7 mm ahead of the arc crashed the run.
+- **The gas jet is the discriminant.** We checked every run for metal not connected to
+  the plate:
+  - G1 (gas): 0.46-1.4 mm³;
+  - M2 (identical but no gas): 0, one 0.014 mm³ cell at most;
+  - steel production (no gas): 0 at every time checked.
+- **Reading (inferred, not proven):** under the "faithful" boundary condition
+  (`shielding-gas-eq28.md` sec. 2), the whole ceiling outside the nozzle is a fixed
+  Vz = 0 lid.
+  - Displaced gas can leave only through the two x-faces, producing 2-9 m/s pockets.
+  - Metal that reaches the ceiling sticks to the lid.
+- **Status:** no result is taken from this run. Its writes to 1.04 s are kept.
+
+### AMENDMENT 4 (user, 2026-12-20 ~13:00, before any open-ceiling result): OPEN ceiling outside the nozzle
+
+The user chose an open ceiling over two alternatives: dropping the gas, and getting past
+the crash with a smaller timestep.
+
+- **Ceiling:** `tools/shieldgas_open.py` decides each face of the top patch at every
+  timestep.
+- **Nozzle (r < Rn):** the Eq. 28 jet, with the formula, keys and constants unchanged.
+  p_rgh has zero gradient there; it was fixedFluxPressure, and the difference is the
+  gravity term on argon, about 1e-4 Pa per cell.
+- **Outside the nozzle:** the no-gas open top. Velocity is zero-gradient on outflow and
+  normal-from-flux on inflow; p_rgh is totalPressure with p0 0.
+- **Ceiling exit:** metal can leave through the ceiling. The boundary condition prints
+  the nozzle inflow, the ceiling out/in flows and the cumulative metal out at every write.
+- **Smoke test** (200 steps, binary 4a019a1):
+  - nozzle 17.06 L/min, against 17.05-17.07 predicted for the clipped nozzle;
+  - ceiling out 8.4-8.8 L/min, ceiling in at most 0.2 L/min;
+  - Courant max 0.05; no errors.
+- **Case:** `cases/zhao-al/zhao-spsl-gasopen-rb2`. Everything else is byte-identical to
+  `zhao-spsl-gas-rb2`, apart from the dropped `gasFlux` monitor.
+- **Calibration:** AMENDMENT 2 runs 2-3 carry the same boundary condition.
+
+**PRE-REGISTERED CHECK of the open ceiling** (written before the run starts). Read at the
+writes 0.112-0.208 s, which cover droplets 3-7; the closed-ceiling run had ceiling spatter
+from 0.112 s.
+
+- **C1:** no metal (alpha > 0.1) above z = 4.0 mm at any of those writes. The closed
+  ceiling had metal at z 6.25-6.75 mm at every one of them.
+- **C2:** detached metal below 0.1 mm³ at every write that is at least 10 ms after a
+  droplet spawn. In-flight droplets are excluded by that rule.
+- **Reported alongside:**
+  - the mean timestep over 0.15-0.2 s;
+  - the fastest gas speed;
+  - the cumulative metal leaving through the ceiling.
+- **Decision:**
+  - Both pass: the run continues to 2.0 s as run 1.
+  - Either fails: the run is stopped at the next write and the user decides.
+  - The ceiling is not iterated further without the user.
+
 ### Measurement
 
 - **Height:** deposit crown = the EQUIVALENT METAL HEIGHT h(x, y) = sum(alpha·V)/(dx·dy)

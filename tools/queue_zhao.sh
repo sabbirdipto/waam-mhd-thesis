@@ -6,12 +6,12 @@
 # Launches nothing if the case already has logs. The case's Allrun puts production's
 # 4a019a1 binary first on its own PATH.
 # Usage: setsid nohup bash tools/queue_zhao.sh <PID to wait for, or 0> [CASE] > results/<case>.queue.txt 2>&1 < /dev/null &
-# CASE defaults to cases/zhao-al/zhao-spsl-gas-rb2 (AMENDMENT 3: with the Zhao Eq. 28 gas jet).
+# CASE defaults to cases/zhao-al/zhao-spsl-gasopen-rb2 (AMENDMENT 4: open-ceiling gas jet).
 set -uo pipefail
 T=/home/sabbirdipto/thesis
 cd "$T" || exit 1
 QPID=${1:?usage: queue_zhao.sh QUEUE_PID}
-C=$T/${2:-cases/zhao-al/zhao-spsl-gas-rb2}
+C=$T/${2:-cases/zhao-al/zhao-spsl-gasopen-rb2}
 tag=$(basename "$C")
 
 echo "=== queue_zhao start $(date); case $C; waiting for PID $QPID"

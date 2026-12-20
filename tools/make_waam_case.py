@@ -500,8 +500,9 @@ if MESH_V2 and ZHAO_PROD:
     END_TIME = _argval("--end", float) or 2.0
     # 0.016 s puts Zhao's Fig. 11 time (0.832 s = 52 x 0.016) and 2.0 s on grid.
     WRITE_EVERY = 0.016
-    # AMENDMENT 3 (gas jet): new directory names; the no-gas stub zhao-spsl-prod is kept.
-    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-gas-rb{ARC_RB*1e3:g}".replace(".", "p")
+    # AMENDMENT 3 (gas jet) / AMENDMENT 4 (open ceiling): new directory names; the no-gas stub
+    # zhao-spsl-prod and the closed-ceiling zhao-spsl-gas-rb2 (crashed 1.0435 s) are kept.
+    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-gasopen-rb{ARC_RB*1e3:g}".replace(".", "p")
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -1405,8 +1406,9 @@ def main():
         # fixedFluxPressure (patch_shieldgas.py's own entries, unchanged).
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import patch_shieldgas as _psg
-        for _f, _entry, _was in (("U", _psg.U_ENTRY.format(tag=_psg.TAG), "pressureInletOutletVelocity"),
-                                 ("p_rgh", _psg.PRGH_ENTRY, "totalPressure")):
+        import shieldgas_open as _sgo   # AMENDMENT 4 (user 2026-12-20): open ceiling outside the nozzle
+        for _f, _entry, _was in (("U", _sgo.U_ENTRY, "pressureInletOutletVelocity"),
+                                 ("p_rgh", _sgo.PRGH_ENTRY, "totalPressure")):
             _t = FIELDS[_f]
             _a, _b = _psg.patch_block(_t, "inlet")
             if _was not in _t[_a:_b]:
@@ -1535,7 +1537,7 @@ darcy_A           {DARCY_A:.6g};
         ctrl = pat.sub('libs            ("libthermoTools.so");\n\n'
                        + pat.findall(ctrl)[0], ctrl, count=1)
 
-    if ZHAO_PROD:   # gasFlux function object: inlet flow at every write (= -Q while the nozzle is inside)
+    if False:   # AMENDMENT 4: gasFlux (= -Q only under a closed ceiling) dropped; the open-ceiling BC prints its own split
         if re.search(r"^functions", ctrl, re.M):
             sys.exit("ERROR: donor controlDict already has a functions block; add gasFlux by hand")
         m = re.search(r"\n//\s\*+\s//\s*$", ctrl)
@@ -1592,7 +1594,11 @@ darcy_A           {DARCY_A:.6g};
             f"AMENDMENT 2 (user 2026-12-19): r_b CALIBRATED on penetration (1.0 mm, fit band 0.85-1.15), interval 1.0-3.0 mm, "
             f"at most 3 runs; width/height/length are the predictions. This case: r_b {ARC_RB*1e3:g} mm.\n"
             "AMENDMENT 3 (user 2026-12-19 ~23:00, before any result): Zhao Eq. 28 shielding-gas jet ADDED "
-            "(20 L/min argon, annulus Rw 0.6 / Rn 10 mm, patch_shieldgas.py BC text); production has no gas.\n")
+            "(20 L/min argon, annulus Rw 0.6 / Rn 10 mm, patch_shieldgas.py BC text); production has no gas.\n"
+            "AMENDMENT 4 (user 2026-12-20, before any result of an open-ceiling run): the ceiling OUTSIDE the nozzle is OPEN "
+            "(tools/shieldgas_open.py: as the no-gas top, pressureInletOutletVelocity / totalPressure p0 0, face by face); the jet "
+            "inside r < Rn is unchanged. Reason: the closed-ceiling run zhao-spsl-gas-rb2 grew ceiling spatter from droplet 3 "
+            "(0.0996 s) and crashed at 1.0435 s; matched no-gas runs (M2, steel prod) have no detached metal.\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still
