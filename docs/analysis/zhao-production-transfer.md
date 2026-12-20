@@ -248,6 +248,22 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
 
 **RESUMED (user, 2026-12-20 16:31)** from 0.24 s to 2.0 s, unchanged (`tools/restart_zhao.sh`, binary 4a019a1); the one-cell C1 failure is accepted as recorded above.
 
+### OPEN-CEILING RUN CRASHED at 0.9104 s (2026-12-20 20:26); NOT deterministic
+
+- Solver exit 136 at t = 0.9104308184 (rank 2, x 1.7-10 mm, the arc's slice; arc at x 8.21 mm): sigFpe in
+  `Foam::pow` after the first T solve / epsilon1 correction, the same signature as the closed-ceiling crash
+  (Qv = .../pow(2 pi Mm R T, 0.5) with T < 0 in some cell). Last write 0.896 (reconstructed). Droplet 27 landed
+  at 0.899 s.
+- NOT ceiling spatter: at 0.896 detached metal is 0.12 mm3 (5 cells, 310-650 K, U = 0, Darcy-pinned); two flakes
+  at z 6.25 mm over x 6.75-7.25 receive 0.000 W of arc source (the arc flux lands on the pool, 3-7 W per column).
+- REPRODUCTION FAILED (diagnostic, scratch copy of processor*/0.896, same binary, writes every 0.5 ms): the run
+  passes 0.9104 and reaches 0.9106 cleanly; min T = 300.0 K at all 30 writes on every rank. The negative T is a
+  single-step, round-off-seeded event (restart from written data changes the trajectory), not a state the fields
+  carry. epsilon1 corrections with max residual >= 0.9 occur 300-1300 times per 0.1 s in this run and did not
+  crash, so they are not by themselves the signature.
+- Status: run STOPPED, nothing restarted; the user decides (resume unchanged from 0.896 / auto-resume on
+  sigFpe / a T floor in Qv, which would be a solver change and break "production model unchanged").
+
 ### Hovering metal: CHECKED (2026-12-20)
 
 **The code** (solver 4a019a1, `UEqn.H` lines 13-18, the non-powder path) applies the
