@@ -264,6 +264,18 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
 - Status: run STOPPED, nothing restarted; the user decides (resume unchanged from 0.896 / auto-resume on
   sigFpe / a T floor in Qv, which would be a solver change and break "production model unchanged").
 
+### ROOT CAUSE OF BOTH CRASHES FOUND AND FIXED IN TEST (2026-12-20): `crash-root-cause-latent-scheme.md`
+
+Central-differenced latent-heat advection (`div(rhoPhi,epsilon1) Gauss linear`, upstream default):
+solid trace-metal cells stripped by the gas lose latent heat they never had, with eps clamped at 0
+and argon's heat capacity, until T < 0 and the (inactive) Qv square root traps. Fix: `Gauss upwind`
+for that term (fvSchemes only). Closed-ceiling deterministic crash passes with min T 300.0 K; open
+ceiling 0.896-0.96 min T 300.0 K (linear twin 127 K); bulk pool effect within +-3 %.
+**Parameter audit (subagent, verified):** the Zhao case has NO free-surface `h_conv_Wm2K` (solver
+default 0), while production has 8 and Zhao Eq. 29 / Table 4 has 80; this doc's input table (line
+~44) and make_waam_case.py's comment wrongly say production has none. Other Zhao values present;
+darcy epsilon 1e-12 vs Zhao 0.001 (shared with production, disclosed). Nothing restarted.
+
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 
 Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
