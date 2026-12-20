@@ -1581,53 +1581,67 @@ if (lorentzOn)
     lorentzBext_ = arcDict.lookupOrDefault<vector>("B_applied_T", vector::zero);
 }
 
-// --- Phase 3 welding-current extensions (user 2026-12-21) ------------------
-// All three default OFF, so every existing case is bit-identical.
+// --- Phase 3 welding current (user 2026-12-21) -----------------------------
+// All default OFF, so every existing case is bit-identical.
 //
-// arc_current_deposit  true;  The arc current also flows down through the DEPOSIT: metal
-//                             above arc_z0 that is joined to the plate by contiguous metal
-//                             (alpha >= 0.5, walking up each x-y column from the plate top).
-//                             Axial Gaussian column jz = -(I/(pi sj^2)) exp(-r^2/sj^2), the
-//                             same profile the slab carries at its top face (fz = 1), so the
-//                             current is continuous at z0; self-field from the full enclosed
-//                             current. The first cell with alpha < 0.5 carries its alpha share
-//                             and ends the column: airborne droplets and spatter carry none.
-//                             REQUIRES whole x-y columns on each processor (x/y-only
-//                             decomposition); refused otherwise.
-// arc_joule            true;  Joule heating |Jarc|^2 / sigma_e(metal) in TEqn.
-// arc_lorentz_bodyforce true; arcLorentz enters UEqn as a BODY force. Without it the force is
-//                             multiplied by damper = 2 rho/(rho1 + rho2) (the CSF interface
-//                             weight), which is ~2.0 in metal: the force was DOUBLED.
-const bool lorentzDeposit =
-    lorentzOn && arcDict.lookupOrDefault<Switch>("arc_current_deposit", false);
+// arc_current_solve  true;   The welding current is SOLVED, not prescribed:
+//        div(sigma grad phiE) = -S,   J = -sigma grad phiE   (face flux, reconstructed)
+//   sigma = sigma_gas + (sigma_metal - sigma_gas)*alpha (Elec_conductivity of each phase),
+//   faces HARMONIC (linear in resistivity), so current does not leak into argon.
+//   S: the arc current I, Gaussian exp(-r^2/sj^2) over x-y columns (sj = sigma_j_m), each
+//   column's share injected into its topmost cell that is joined to the plate by
+//   contiguous metal (alpha >= 0.5 walking up from below the plate top): airborne droplets
+//   and spatter receive none, and J in them is the (tiny) conduction through argon.
+//   Normalised so the injected total is exactly I. Ground: fixedValue 0 on
+//   arc_ground_patch (default substrateBottom); every other patch zero flux.
+//   Self-field: analytic azimuthal B = -(mu0 I/2 pi r)(1-E) g(z), g = 1 above the plate
+//   top, 1 - d/L in the plate (Zhao's slab), 0 below. APPROXIMATE (the enclosed-current
+//   form); the APPLIED field B_applied_T is exact and is what Phase 3 varies.
+//   Needs a tensor mesh (x-levels x y-levels x z-levels) above z0 - arc_scan_depth_m.
+// arc_joule  true;  Joule heating |J|^2/sigma in TEqn (sigma of the cell when solved,
+//   of the metal when analytic).
+// arc_lorentz_bodyforce true;  arcLorentz enters UEqn as a BODY force. Without it the
+//   force is multiplied by damper = 2 rho/(rho1 + rho2), the CSF interface weight, which
+//   is ~2.0 in metal: the force was DOUBLED in every earlier run.
+const bool arcCurrentSolve =
+    lorentzOn && arcDict.lookupOrDefault<Switch>("arc_current_solve", false);
+if (lorentzOn && arcDict.found("arc_current_deposit"))
+{
+    FatalErrorInFunction
+        << "arc_current_deposit was withdrawn (prescribed axial deposit current: an axial "
+        << "field gives zero force on it). Use arc_current_solve true."
+        << exit(FatalError);
+}
 const bool arcJouleOn =
     lorentzOn && arcDict.lookupOrDefault<Switch>("arc_joule", false);
 const bool lorentzBodyForce =
     arcDict.lookupOrDefault<Switch>("arc_lorentz_bodyforce", false);
-scalar arcSigmaE_ = 1.0;
-if (arcJouleOn)
+const word arcGroundPatch =
+    arcDict.lookupOrDefault<word>("arc_ground_patch", "substrateBottom");
+const scalar arcScanDepth =
+    arcDict.lookupOrDefault<scalar>("arc_scan_depth_m", 2.0e-3);
+scalar arcSigmaM_ = 1.0, arcSigmaG_ = 1.0;
+if (arcJouleOn || arcCurrentSolve)
 {
-    arcSigmaE_ = readScalar(transportPropertiesMetal.lookup("Elec_conductivity"));
+    arcSigmaM_ = readScalar(transportPropertiesMetal.lookup("Elec_conductivity"));
+    arcSigmaG_ = readScalar(transportPropertiesGas.lookup("Elec_conductivity"));
 }
 
-// Deposit columns, DECOMPOSITION-INDEPENDENT (any method, columns may straddle processors).
-// The mesh above arc_z0 must be a tensor grid (blockMesh: x-levels x y-levels x z-levels);
-// refused otherwise. Each local cell above z0 gets a global slot g = (ix*ny + iy)*nz + iz;
-// every step one global sum of the alpha slots (ncol*nz scalars) gives each processor the
-// whole column, so the contiguity walk needs no column to be local.
-labelList depCell;            // local cells above z0
-labelList depSlot;            // their global slot
-labelList depLevel;           // their z-level (0 = on the plate)
-scalarList depArea;           // their x-y area (m2)
-label depNcol = 0, depNz = 0;
-if (lorentzDeposit)
+// Column slots for the injection walk: cells with centre above z0 - arcScanDepth form a
+// tensor grid; slot g = (ix*ny + iy)*nz + iz. One global sum of alpha per step gives every
+// processor every column (decomposition-independent).
+labelList injCell, injSlot, injLevel;
+label injNcol = 0, injNz = 0, injLevelZ0 = 0;   // first level above z0
+scalarList injColArea;                            // per local cell: its column's x-y area
+if (arcCurrentSolve)
 {
     const vectorField& Cc = mesh.C().primitiveField();
     const scalarField& Vc = mesh.V().field();
+    const scalar zLow = arc_z0_ - arcScanDepth;
     DynamicList<label> lx, ly, lz, lc;
     forAll(Cc, celli)
     {
-        if (Cc[celli].z() <= arc_z0_) continue;
+        if (Cc[celli].z() <= zLow) continue;
         lc.append(celli);
         lx.append(label(std::lround(Cc[celli].x()*1e7)));
         ly.append(label(std::lround(Cc[celli].y()*1e7)));
@@ -1643,41 +1657,84 @@ if (lorentzDeposit)
         return u;
     };
     const labelList gx(levels(lx)), gy(levels(ly)), gz(levels(lz));
-    depNcol = gx.size()*gy.size();
-    depNz = gz.size();
+    injNcol = gx.size()*gy.size();
+    injNz = gz.size();
     label nGlob = lc.size();
     reduce(nGlob, sumOp<label>());
-    if (nGlob != depNcol*depNz)
+    if (nGlob != injNcol*injNz)
     {
         FatalErrorInFunction
-            << "arc_current_deposit: the mesh above arc_z0 is not a tensor grid ("
+            << "arc_current_solve: the mesh above z0 - arc_scan_depth_m is not a tensor grid ("
             << nGlob << " cells, " << gx.size() << " x " << gy.size() << " x "
             << gz.size() << " levels)." << exit(FatalError);
     }
-    // z-level heights from the centres: the lowest face sits on arc_z0
-    scalarList dzl(depNz);
-    {
-        scalar face = arc_z0_;
-        forAll(gz, k) { dzl[k] = 2.0*(gz[k]*1e-7 - face); face += dzl[k]; }
-    }
-    depCell = lc; depSlot.setSize(lc.size()); depLevel.setSize(lc.size());
-    depArea.setSize(lc.size());
+    injLevelZ0 = injNz;
+    forAll(gz, k) { if (gz[k]*1e-7 > arc_z0_) { injLevelZ0 = k; break; } }
+    injCell = lc;
+    injSlot.setSize(lc.size());
+    injLevel.setSize(lc.size());
+    injColArea.setSize(lc.size());
     forAll(lc, n)
     {
         const label ix = findSortedIndex(gx, lx[n]);
         const label iy = findSortedIndex(gy, ly[n]);
         const label iz = findSortedIndex(gz, lz[n]);
-        depSlot[n] = (ix*gy.size() + iy)*depNz + iz;
-        depLevel[n] = iz;
-        depArea[n] = Vc[lc[n]]/dzl[iz];
+        injSlot[n] = (ix*gy.size() + iy)*injNz + iz;
+        injLevel[n] = iz;
+        // column area from the cell's x-y extent (cell bounding box)
+        const boundBox bb(mesh.points(), mesh.cellPoints()[lc[n]], false);
+        injColArea[n] = bb.span().x()*bb.span().y();
+        (void)Vc;
     }
-    Info<< "Phase 3: arc current in the DEPOSIT on (" << depNcol << " columns x "
-        << depNz << " levels above z0; decomposition-independent)" << endl;
+    if (mesh.boundaryMesh().findPatchID(arcGroundPatch) < 0)
+    {
+        FatalErrorInFunction
+            << "arc_ground_patch " << arcGroundPatch << " is not a patch of this mesh."
+            << exit(FatalError);
+    }
+    Info<< "Phase 3: arc current SOLVED (potential), ground '" << arcGroundPatch
+        << "', sigma metal " << arcSigmaM_ << " gas " << arcSigmaG_ << " S/m; injection walk "
+        << injNcol << " columns x " << injNz << " levels (" << injLevelZ0
+        << " below z0)" << endl;
 }
 Info<< "Phase 3: arc_joule " << (arcJouleOn ? "on" : "off")
-    << ", sigma_e(metal) " << arcSigmaE_ << " S/m (used only if on)"
     << "; arc_lorentz_bodyforce " << (lorentzBodyForce ? "on (no damper)" : "off (x damper, legacy)")
     << "; B_applied_T " << lorentzBext_ << endl;
+
+// electric potential: ground fixedValue 0, constraint patches keep their type, others zero flux
+wordList phiETypes(mesh.boundary().size(), zeroGradientFvPatchScalarField::typeName);
+forAll(mesh.boundary(), pi)
+{
+    const word& pt = mesh.boundaryMesh()[pi].type();
+    if (polyPatch::constraintType(pt)) { phiETypes[pi] = pt; }
+    else if (mesh.boundaryMesh()[pi].name() == arcGroundPatch)
+    {
+        phiETypes[pi] = fixedValueFvPatchScalarField::typeName;
+    }
+}
+volScalarField phiE
+(
+    IOobject("phiE", runTime.timeName(), mesh, IOobject::NO_READ,
+             arcCurrentSolve ? IOobject::AUTO_WRITE : IOobject::NO_WRITE),
+    mesh,
+    dimensionedScalar("zero", dimensionSet(1, 2, -3, 0, 0, -1, 0), Zero),
+    phiETypes
+);
+volScalarField sigmaE
+(
+    IOobject("sigmaE", runTime.timeName(), mesh, IOobject::NO_READ, IOobject::NO_WRITE),
+    mesh,
+    dimensionedScalar("sigmaE", dimensionSet(-1, -3, 3, 0, 0, 2, 0), arcSigmaG_),
+    zeroGradientFvPatchScalarField::typeName
+);
+volScalarField arcCurrentSrc
+(
+    IOobject("arcCurrentSrc", runTime.timeName(), mesh, IOobject::NO_READ,
+             arcCurrentSolve ? IOobject::AUTO_WRITE : IOobject::NO_WRITE),
+    mesh,
+    dimensionedScalar("zero", dimensionSet(0, -3, 0, 0, 0, 1, 0), Zero),
+    zeroGradientFvPatchScalarField::typeName
+);
 
 volScalarField arcJoule
 (

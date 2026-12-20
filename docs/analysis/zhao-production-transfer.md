@@ -430,3 +430,15 @@ max T; blocked droplet spawns.
   is about 07:00-09:00 on 2026-12-20.
 - Queued only with the user's approval.
 - 2026-12-19 22:21 (user): R4 STOPPED cleanly at t = 0.80745 s (stopAt writeNow) to free the machine for this run.
+
+## AMENDMENT 7 (user 2026-12-21, before any metric of run 1 was read): the Phase 3 current model
+
+User: "i want current to flow in deposit as well since that is the place we will do exaca runs ...
+we will start with constant magnetic field and changed direction first"; "keep the current run on
+this machine. build the changes and we will run it on cloudhpc with my new token"; "yes use the
+potential solve". The calibration runs move to the Phase 3 current model so the calibrated
+field-off case IS the Phase 3 baseline: welding current SOLVED through plate and deposit,
+Joule heating, the arc Lorentz force as a body force (the CSF damper doubled it in every earlier
+run, this one included). `make_waam_case.py --zhao --phase3`; docs/analysis/phase3-current-model.md.
+Run 1 on the old model (`zhao-spsl-a6-rb2`) keeps running locally and is reported as the
+old-model comparison; AMENDMENTS 1-6 and 2b apply unchanged to the Phase 3 runs.

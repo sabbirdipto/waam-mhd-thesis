@@ -296,6 +296,29 @@ if ZHAO_PROD:
     DARCY_A       = "CK"        # 180*mu/d^2, Al-5Mg mu, d = 15 um -> 1.0e9
     DROP_V        = 0.711
     MESH_V2       = True
+# --phase3 (user 2026-12-21; docs/analysis/phase3-current-model.md): the welding current
+# SOLVED as a potential problem through plate AND deposit (arc_current_solve), its Joule
+# heating (arc_joule), the arc Lorentz force as a BODY force (arc_lorentz_bodyforce; it was
+# doubled by the CSF damper). --bfield Bx,By,Bz (tesla) sets the constant applied field
+# (default 0). Solver: the last commit touching the solver source, as binary
+# $FOAM_USER_APPBIN/p3<hash> (refused if the source is not committed or the binary is missing).
+PHASE3 = "--phase3" in sys.argv
+BFIELD = (0.0, 0.0, 0.0)
+P3_COMMIT = None
+if PHASE3:
+    if not ZHAO_PROD:
+        sys.exit("ERROR: --phase3 is implemented for --zhao only")
+    if _argval("--bfield") is not None:
+        BFIELD = tuple(float(v) for v in _argval("--bfield").split(","))
+        if len(BFIELD) != 3 or max(abs(b) for b in BFIELD) > 1.0:
+            sys.exit("ERROR: --bfield Bx,By,Bz in TESLA, each |B| <= 1 (e.g. 0,0,0.05)")
+    import subprocess as _sp
+    _srcdirs = ["src/lbf-com/applications/solvers/laserbeamFoam", "src/lbf-com/src"]
+    _root = Path(__file__).resolve().parent.parent
+    if _sp.run(["git", "diff", "--quiet", "HEAD", "--"] + _srcdirs, cwd=_root).returncode:
+        sys.exit("ERROR: --phase3: the solver source has uncommitted changes; commit first")
+    P3_COMMIT = _sp.run(["git", "log", "-1", "--format=%h", "--"] + _srcdirs, cwd=_root,
+                        capture_output=True, text=True, check=True).stdout.strip()
 if _argval("--ou") is not None:
     ARC_MODEL     = "ou"
     OU_CONDITION  = _argval("--ou")
@@ -507,6 +530,11 @@ if MESH_V2 and ZHAO_PROD:
     # zhao-spsl-gasopen-rb2 (linear scheme, h 0, crashed 0.9104 s) is kept.
     # AMENDMENT 6 (user 2026-12-21): marangoni_mushy ON; zhao-spsl-a5-rb2 (off) stopped at 0.30 s, kept.
     CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-a6-rb{ARC_RB*1e3:g}".replace(".", "p")
+    if PHASE3:   # AMENDMENT 7 (user 2026-12-21): the Phase 3 current model
+        _bt = "".join(f"-B{c}{abs(b)*1e3:g}mT{'n' if b < 0 else ''}"
+                      for c, b in zip("xyz", BFIELD) if b != 0.0)
+        CASE = HOME / "thesis/cases/zhao-al" / (
+            f"zhao-spsl-p3-rb{ARC_RB*1e3:g}".replace(".", "p") + _bt)
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -994,6 +1022,21 @@ substrate_L_m     {LORENTZ_L:g};          // Ou's 4 mm coupon: the current slab 
             "// No gas_* keys: no shielding-gas jet (Ou has no gas phase).\n",
             "// Shielding gas: Zhao Eq. 28 jet, gas_* keys at the end of this file\n"
             "// (AMENDMENT 3, user 2026-12-19; production itself has no gas jet).\n")
+    if PHASE3:
+        _anc = "// No gas_* keys"
+        if _mech_new.count(_anc) != 1 and _mech_new.count("// Shielding gas: Zhao Eq. 28") != 1:
+            sys.exit("ERROR: cannot place the Phase 3 keys in caseParameters")
+        _p3 = (
+            "// PHASE 3 current model (user 2026-12-21, AMENDMENT 7; docs/analysis/phase3-current-model.md).\n"
+            "// The current is SOLVED (div(sigma grad phiE) = -S) through plate AND deposit; the slab text\n"
+            "// above describes only the self-field's g(z) now (substrate_L_m is its slab depth).\n"
+            "arc_current_solve     true;\n"
+            "arc_ground_patch      substrateBottom;   // Zhao's analytic current also exits the plate bottom\n"
+            "arc_joule             true;              // |J|^2/sigma in TEqn\n"
+            "arc_lorentz_bodyforce true;              // no CSF damper on a body force (it doubled it)\n"
+            f"B_applied_T           ({BFIELD[0]:g} {BFIELD[1]:g} {BFIELD[2]:g});   // constant applied field, tesla\n")
+        _key = _anc if _mech_new.count(_anc) == 1 else "// Shielding gas: Zhao Eq. 28"
+        _mech_new = _mech_new.replace(_key, _p3 + _key)
     CASE_PARAMS = CASE_PARAMS.replace(_mech_old, _mech_new)
     if ZHAO_PROD:
         # Zhao Eq. 28 shielding gas (user 2026-12-19, AMENDMENT 3): the SAME boundary
@@ -1599,8 +1642,21 @@ h_conv_Wm2K         80;
         _anchor = 'echo "Copying \'initial\' to 0"'
         if _allrun.count(_anchor) != 1:
             sys.exit("ERROR: cannot place the 4a019a1 PATH pin in Allrun")
+        if PHASE3:
+            _bin = f"p3{P3_COMMIT}"
+            if not (Path(os.environ.get("FOAM_USER_APPBIN", "/nonexistent")) / _bin / "laserbeamFoam").exists():
+                sys.exit(f"ERROR: --phase3: binary $FOAM_USER_APPBIN/{_bin}/laserbeamFoam not built "
+                         f"(build commit {P3_COMMIT} into it first)")
+            _pin = (
+                f'# PHASE 3 (AMENDMENT 7, docs/analysis/phase3-current-model.md): solver commit {P3_COMMIT}\n'
+                f'# (Phase 3 current model + print-only twatch), as a SEPARATE binary on THIS case\'s PATH only.\n'
+                f'export PATH="$FOAM_USER_APPBIN/{_bin}:$PATH"\n'
+                f'[ "$(command -v laserbeamFoam)" = "$FOAM_USER_APPBIN/{_bin}/laserbeamFoam" ] '
+                f'|| {{ echo "ERROR: {_bin} binary not first on PATH"; exit 1; }}\n\n')
         _allrun = _allrun.replace(_anchor, _pin + _anchor)
-        (CASE / "SOLVER_COMMIT").write_text("4a019a1 + tools/diag/twatch.H (print only)\n")
+        (CASE / "SOLVER_COMMIT").write_text(
+            f"{P3_COMMIT} (Phase 3 current model + print-only twatch)\n" if PHASE3
+            else "4a019a1 + tools/diag/twatch.H (print only)\n")
     run = CASE / "Allrun"; run.write_text(_allrun); run.chmod(0o755)
 
     # The validation target, in the case's own record, where pool_width.py
@@ -1644,7 +1700,13 @@ h_conv_Wm2K         80;
             "(Zhao Eq. 29 / Table 4; earlier Zhao cases had none = 0, production has 8); (c) solver 4a019a1 + tools/diag/twatch.H "
             "(print-only min-T watchdog). Restart from t = 0; zhao-spsl-gasopen-rb2 (crashed 0.9104 s) is superseded.\n"
             "AMENDMENT 6 (user 2026-12-21, before any metric of run 1): marangoni_mushy true (project rule: every run). "
-            "Run 1 restarted from t = 0; zhao-spsl-a5-rb2 (off) stopped at ~0.30 s, superseded. Calibration runs 2-3 carry it too.\n")
+            "Run 1 restarted from t = 0; zhao-spsl-a5-rb2 (off) stopped at ~0.30 s, superseded. Calibration runs 2-3 carry it too.\n"
+            + (f"AMENDMENT 7 (user 2026-12-21, before any metric of run 1 was read): the PHASE 3 current model, so the calibrated "
+               f"baseline IS the Phase 3 field-off case: welding current SOLVED through plate and deposit (arc_current_solve, "
+               f"ground substrateBottom), Joule heating (arc_joule), arc Lorentz as a body force (arc_lorentz_bodyforce: the CSF "
+               f"damper had doubled it in every earlier run). Solver {P3_COMMIT}. B_applied_T ({BFIELD[0]:g} {BFIELD[1]:g} "
+               f"{BFIELD[2]:g}) T. zhao-spsl-a6-rb2 (old current model) keeps running locally as the comparison. "
+               f"docs/analysis/phase3-current-model.md\n" if PHASE3 else ""))
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still

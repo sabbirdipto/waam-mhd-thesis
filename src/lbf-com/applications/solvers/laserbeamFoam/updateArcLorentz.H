@@ -60,42 +60,134 @@
             Bf[celli] = aM*vector(-Bt*ey, Bt*ex, 0.0);    // th_hat = (-y,x,0)/r
         }
 
-        // Phase 3: the same current continues down through the DEPOSIT (metal above z0
-        // joined to the plate by contiguous metal). Axial Gaussian column (fz = 1, the
-        // slab's top-face profile, so jz is continuous at z0); full enclosed current for
-        // the self-field. createFields.H: arc_current_deposit.
-        if (lorentzDeposit)
+        // Phase 3: the welding current SOLVED as a potential problem (createFields.H,
+        // arc_current_solve). Replaces the prescribed slab current above entirely.
+        if (arcCurrentSolve)
         {
-            // global alpha of every slot above z0, then the lowest level of each column
-            // whose alpha < 0.5 (the column's end; nz if the column is full)
-            scalarField slotA(depNcol*depNz, 0.0);
-            forAll(depCell, n) { slotA[depSlot[n]] = a1[depCell[n]]; }
+            const scalarField& Vc = mesh.V().field();
+
+            // 1. conductivity, alpha-weighted
+            sigmaE.primitiveFieldRef() =
+                arcSigmaG_ + (arcSigmaM_ - arcSigmaG_)*max(min(a1, scalar(1)), scalar(0));
+            sigmaE.correctBoundaryConditions();
+
+            // 2. injection cells: per column, the topmost cell joined to the plate by
+            //    contiguous metal (alpha >= 0.5 from the bottom of the scan window)
+            scalarField slotA(injNcol*injNz, 0.0);
+            forAll(injCell, n) { slotA[injSlot[n]] = a1[injCell[n]]; }
             reduce(slotA, sumOp<scalarField>());
-            labelList kStop(depNcol, depNz);
-            for (label ci = 0; ci < depNcol; ++ci)
+            labelList kInj(injNcol, injNz - 1);
+            for (label ci = 0; ci < injNcol; ++ci)
             {
-                for (label k = 0; k < depNz; ++k)
+                for (label k = 0; k < injNz; ++k)
                 {
-                    if (slotA[ci*depNz + k] < 0.5) { kStop[ci] = k; break; }
+                    if (slotA[ci*injNz + k] < 0.5) { kInj[ci] = max(k - 1, 0); break; }
                 }
             }
-            forAll(depCell, n)
+            scalarField& Sc = arcCurrentSrc.primitiveFieldRef();
+            Sc = 0.0;
+            scalar Itot = 0.0, Iabove = 0.0;
+            forAll(injCell, n)
             {
-                const label c = depCell[n];
-                if (depLevel[n] > kStop[depSlot[n]/depNz]) continue;   // above a gap
-                const scalar aM = max(min(a1[c], 1.0), 0.0);
-                if (aM < SMALL) continue;
+                const label ci = injSlot[n]/injNz;
+                if (injLevel[n] != kInj[ci]) continue;
+                const label c = injCell[n];
+                const scalar dx = Cc[c].x() - xc;
+                const scalar dy = Cc[c].y() - arc_y0_;
+                const scalar Icol =
+                    (I/(M_PI*sj2))*Foam::exp(-(dx*dx + dy*dy)/sj2)*injColArea[n];
+                Sc[c] = Icol/Vc[c];
+                Itot += Icol;
+                if (injLevel[n] >= injLevelZ0) Iabove += Icol;
+            }
+            reduce(Itot, sumOp<scalar>());
+            reduce(Iabove, sumOp<scalar>());
+            if (Itot > SMALL) { Sc *= I/Itot; Iabove *= I/Itot; }
+
+            // 3. solve div(sigma grad phiE) + S = 0, harmonic face conductivity
+            const surfaceScalarField sigmaEf
+            (
+                "sigmaEf", 1.0/fvc::interpolate(1.0/sigmaE)
+            );
+            fvScalarMatrix phiEEqn
+            (
+                fvm::laplacian(sigmaEf, phiE) + arcCurrentSrc
+            );
+            SolverPerformance<scalar> phiESP;
+            if (mesh.solution().solversDict().found("phiE"))
+            {
+                phiESP = phiEEqn.solve();
+            }
+            else
+            {
+                dictionary sd;
+                sd.add("solver", "GAMG");
+                sd.add("smoother", "GaussSeidel");
+                sd.add("tolerance", 1e-9);
+                sd.add("relTol", 0.0);
+                sd.add("maxIter", 1000);
+                phiESP = phiEEqn.solve(sd);
+            }
+
+            // 4. J from the face currents (conservative), B_self analytic everywhere
+            const surfaceScalarField Iflux
+            (
+                "Iflux", -sigmaEf*fvc::snGrad(phiE)*mesh.magSf()
+            );
+            Jf = fvc::reconstruct(Iflux)().primitiveField();
+            forAll(Bf, c)
+            {
+                const scalar d = arc_z0_ - Cc[c].z();
+                const scalar g = (d <= 0.0) ? 1.0 : ((d < L) ? 1.0 - d/L : 0.0);
                 const scalar dx = Cc[c].x() - xc;
                 const scalar dy = Cc[c].y() - arc_y0_;
                 const scalar r2 = dx*dx + dy*dy;
                 const scalar r  = Foam::sqrt(r2);
-                const scalar E  = Foam::exp(-r2/sj2);
-                const scalar jz = -(I/(M_PI*sj2))*E;
-                const scalar Bt = (r > SMALL) ? -(mu0*I/(2.0*M_PI*r))*(1.0 - E) : 0.0;
-                const scalar ex = (r > SMALL) ? dx/r : 0.0;
-                const scalar ey = (r > SMALL) ? dy/r : 0.0;
-                Jf[c] = aM*vector(0.0, 0.0, jz);
-                Bf[c] = aM*vector(-Bt*ey, Bt*ex, 0.0);
+                if (r < SMALL || g <= 0.0) { Bf[c] = vector::zero; continue; }
+                const scalar Bt = -(mu0*I/(2.0*M_PI*r))*(1.0 - Foam::exp(-r2/sj2))*g;
+                Bf[c] = vector(-Bt*dy/r, Bt*dx/r, 0.0);
+            }
+
+            // 5. checks, first step and every write
+            static bool p3First = true;
+            if (p3First || runTime.writeTime())
+            {
+                p3First = false;
+                const label gp = mesh.boundaryMesh().findPatchID(arcGroundPatch);
+                const scalar Iground = -gSum(Iflux.boundaryField()[gp]);
+                // current down through the plane z = z0 (internal faces)
+                scalar Iz0 = 0.0;
+                const vectorField& Cf = mesh.Cf().primitiveField();
+                const vectorField& Sf = mesh.Sf().primitiveField();
+                forAll(Cf, f)
+                {
+                    if (mag(Cf[f].z() - arc_z0_) < 1e-9 && mag(Sf[f].z()) > 0.99*mag(Sf[f]))
+                    {
+                        Iz0 -= Iflux[f]*sign(Sf[f].z());
+                    }
+                }
+                reduce(Iz0, sumOp<scalar>());
+                // largest |J| in metal NOT joined to the plate (airborne)
+                scalar Jdet = 0.0, Jmax = 0.0;
+                forAll(injCell, n)
+                {
+                    const label c = injCell[n];
+                    if (a1[c] >= 0.5 && injLevel[n] > kInj[injSlot[n]/injNz] + 1)
+                    {
+                        Jdet = max(Jdet, mag(Jf[c]));
+                    }
+                }
+                forAll(Jf, c) { Jmax = max(Jmax, mag(Jf[c])); }
+                reduce(Jdet, maxOp<scalar>());
+                reduce(Jmax, maxOp<scalar>());
+                Info<< "Phase3 t " << runTime.value()
+                    << ": phiE " << phiESP.nIterations() << " it, res "
+                    << phiESP.finalResidual()
+                    << " | injected " << gSum(Sc*Vc) << " A (" << Iabove
+                    << " above z0) | down through z0 " << Iz0
+                    << " | out of " << arcGroundPatch << " " << Iground
+                    << " A | max |J| " << Jmax << ", in airborne metal " << Jdet
+                    << " A/m2 | max phiE " << gMax(phiE.primitiveField()) << " V" << endl;
             }
         }
 
@@ -105,40 +197,36 @@
 
         if (arcJouleOn)
         {
-            arcJoule.primitiveFieldRef() = magSqr(Jarc.primitiveField())/arcSigmaE_;
+            if (arcCurrentSolve)
+            {
+                arcJoule.primitiveFieldRef() =
+                    magSqr(Jarc.primitiveField())/sigmaE.primitiveField();
+            }
+            else
+            {
+                arcJoule.primitiveFieldRef() = magSqr(Jarc.primitiveField())/arcSigmaM_;
+            }
             arcJoule.correctBoundaryConditions();
         }
 
-        if (lorentzDeposit || arcJouleOn || mag(lorentzBext_) > 0)
+        if (arcCurrentSolve || arcJouleOn || mag(lorentzBext_) > 0)
         {
-            static bool p3First = true;
-            if (p3First || runTime.writeTime())
+            static bool p3fFirst = true;
+            if (p3fFirst || runTime.writeTime())
             {
-                p3First = false;
-                // current through the plate's top cell layer and the deposit's first layer
-                scalar Islab = 0, Idep = 0, Fmax = 0, Fdep = 0;
-                const scalarField& Vc = mesh.V().field();
+                p3fFirst = false;
+                scalar Fmax = 0, Fdep = 0;
                 forAll(Cc, celli)
                 {
-                    const scalar d = arc_z0_ - Cc[celli].z();
-                    if (d > 0 && d < 0.3e-3) { Islab += Jf[celli].z()*Vc[celli]/(2.0*d); }
                     Fmax = max(Fmax, mag(Ff[celli]));
-                    if (d < 0) { Fdep = max(Fdep, mag(Ff[celli])); }
+                    if (Cc[celli].z() > arc_z0_) Fdep = max(Fdep, mag(Ff[celli]));
                 }
-                forAll(depCell, n)
-                {
-                    if (depLevel[n] == 0) { Idep += Jf[depCell[n]].z()*depArea[n]; }
-                }
-                reduce(Islab, sumOp<scalar>());
-                reduce(Idep, sumOp<scalar>());
                 reduce(Fmax, maxOp<scalar>());
                 reduce(Fdep, maxOp<scalar>());
-                const scalar Pj = arcJouleOn ? gSum(arcJoule.primitiveField()*Vc) : 0.0;
+                const scalar Pj =
+                    arcJouleOn ? gSum(arcJoule.primitiveField()*mesh.V().field()) : 0.0;
                 Info<< "Phase3 t " << runTime.value()
-                    << ": current through plate top layer " << -Islab << " A"
-                    << " (slab profile: " << I*(1.0 - 0.25e-3/L) << " A at z0-0.25 mm)"
-                    << ", into the deposit's first layer " << -Idep << " A of " << I
-                    << " | max |F| " << Fmax << " N/m3 (deposit " << Fdep << ")"
+                    << ": max |F| " << Fmax << " N/m3 (above z0 " << Fdep << ")"
                     << " | Joule " << Pj << " W" << endl;
             }
         }
