@@ -83,3 +83,11 @@ this comparison says the bulk effect is small, but they were not re-run.
 - Ceiling spatter at the open-ceiling crash: none near; flakes at z 6.25 take 0 W of arc.
 - Ou leftovers in the numerics: fvSolution and fvSchemes are identical to Ou steel production
   apart from comments; `div(rhoPhi,epsilon1) Gauss linear` is upstream's, not Ou's.
+
+## 6. Applied (user 2026-12-20, AMENDMENT 5 of the Zhao transfer run)
+
+`tools/make_waam_case.py` rewrites the copied fvSchemes line to `Gauss upwind` for every case it
+builds (it refuses if the donor has not exactly one such line). Zhao run 1 restarted from t = 0 as
+`cases/zhao-al/zhao-spsl-a5-rb2` with the watchdog binary `prod4a019a1tw`, so the whole run reports
+its minimum temperature over every corrector pass. Cases built before this (all Ou steel runs)
+keep the linear scheme.

@@ -41,7 +41,7 @@ inputs wherever Zhao gives a usable value.
 | process | 135 A, 16 V, 20 mm/s, 150 mm/s of 1.2 mm wire (1.696e-7 m³/s) | Zhao Table 2 |
 | coupon | 50 x 30 x 4 mm, x[-15,35] y[-15,15], air to z +7 mm | Zhao sec. 2-3 (7 mm air is Zhao's) |
 | walls | h 80 W/m²K on substrateBottom, farField and plateEnds (real coupon edges) | Zhao Table 3 Eq. 29. Production's 8.4 was for TRUNCATED faces of Ou's large plate |
-| free-surface h_conv | none | production (it writes no h_conv_Wm2K) |
+| free-surface h_conv | ~~none~~ **80 W/m²K from AMENDMENT 5** (runs before it: none = solver default 0) | Zhao Eq. 29 / Table 4. CORRECTED 2026-12-20: production DOES write h_conv_Wm2K 8; "production writes none" was wrong |
 | emissivity | emS 0.3 / emL 0.15 | the Al file; Zhao gives only a symbol |
 | vaporisation | off (Tvap 1e6) | production and the Al file |
 | mesh | MESH_V2 topology, 0.5 mm, 98 x 50 x 22 = 107,800 cells, plate ends on a WALL patch | production; removes the outlet leak of the old Al mesh |
@@ -275,6 +275,19 @@ ceiling 0.896-0.96 min T 300.0 K (linear twin 127 K); bulk pool effect within +-
 default 0), while production has 8 and Zhao Eq. 29 / Table 4 has 80; this doc's input table (line
 ~44) and make_waam_case.py's comment wrongly say production has none. Other Zhao values present;
 darcy epsilon 1e-12 vs Zhao 0.001 (shared with production, disclosed). Nothing restarted.
+
+### AMENDMENT 5 (user 2026-12-20 ~23:05, before any metric was read): fix + h 80, restart from 0
+
+User: "restart from 0s apply the fix use 80 same as zhao".
+(a) `div(rhoPhi,epsilon1) Gauss upwind` (crash root cause, `crash-root-cause-latent-scheme.md`); the
+generator now writes it for EVERY case it builds. (b) free-surface `h_conv_Wm2K 80` (Zhao Eq. 29 /
+Table 4; production 8; the earlier Zhao cases had none = 0). (c) binary `prod4a019a1tw` = 4a019a1 +
+`tools/diag/twatch.H`, print-only min-T watchdog (prints the running min T over every corrector pass
+at each write, and a full term breakdown if any cell drops below 290 K); byte-identical T, U, alpha,
+eps, p_rgh to prod4a019a1 after 150 steps from the 0.896 s state (ranks 0, 2, 4).
+Run 1 = `cases/zhao-al/zhao-spsl-a5-rb2`, launched 23:12 Dec 20 (`tools/queue_zhao.sh 0`), from t = 0.
+`zhao-spsl-gasopen-rb2` (linear, h 0, crashed 0.9104 s) is SUPERSEDED: no metric was read from it.
+Everything else is unchanged (caseParameters, fvSolution, mesh, initial fields identical).
 
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 

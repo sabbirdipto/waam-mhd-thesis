@@ -271,8 +271,9 @@ CASE_CLI = _argval("--case", Path)
 # PRODUCTION MODEL, unchanged, on Zhao 2021's SPSL condition as a TRANSFER test
 # (nothing tuned). Production's model: Ou surface Gaussian r_b 2.0 mm, eta 0.77,
 # droplet_momentum pressure, arc pressure + Lorentz with one column radius
-# (sigma_p = r_b, sigma_j = sqrt(2) r_b, ungated), no gas jet, no free-surface
-# h_conv, MESH_V2 topology (plateEnds wall), 0.5 mm. Zhao's inputs: Al-5Mg (plain
+# (sigma_p = r_b, sigma_j = sqrt(2) r_b, ungated), no gas jet, free-surface
+# h_conv 8 (CORRECTED 2026-12-20: production DOES write h_conv_Wm2K 8; the Zhao case
+# now writes Zhao's 80, AMENDMENT 5), MESH_V2 topology (plateEnds wall), 0.5 mm. Zhao's inputs: Al-5Mg (plain
 # k/mu, Table 4), 135 A / 16 V / 20 mm/s / 150 mm/s, droplets 1.105 mm (Eq. 30)
 # at 1506 K, the 50 x 30 x 4 mm coupon, h 80 on its walls (Eq. 29), 7 mm air,
 # 40 mm track. darcy_A Carman-Kozeny with Al-5Mg's mu at 15 um (user). Droplet
@@ -502,7 +503,9 @@ if MESH_V2 and ZHAO_PROD:
     WRITE_EVERY = 0.016
     # AMENDMENT 3 (gas jet) / AMENDMENT 4 (open ceiling): new directory names; the no-gas stub
     # zhao-spsl-prod and the closed-ceiling zhao-spsl-gas-rb2 (crashed 1.0435 s) are kept.
-    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-gasopen-rb{ARC_RB*1e3:g}".replace(".", "p")
+    # AMENDMENT 5 (user 2026-12-20): upwind latent advection + free-surface h 80, restart from 0;
+    # zhao-spsl-gasopen-rb2 (linear scheme, h 0, crashed 0.9104 s) is kept.
+    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-a5-rb{ARC_RB*1e3:g}".replace(".", "p")
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -1473,6 +1476,18 @@ def main():
 darcy_A           {DARCY_A:.6g};
 """
         print(f"    darcy_A    {DARCY_A:.3g} explicit (d = {_d*1e6:.1f} um, mu {_mu:.4g})")
+    if ZHAO_PROD:
+        # AMENDMENT 5 (user 2026-12-20): free-surface convection = Zhao's 80 (Eq. 29: "not only on the
+        # wall boundaries but also on the free surface of molten pool and droplets"; Table 4: h 80).
+        # Before this the Zhao cases wrote NO key, so the solver default 0 applied (production: 8).
+        if re.search(r"^\s*h_conv_Wm2K\s", props, re.M):
+            sys.exit("ERROR: the materials file already sets h_conv_Wm2K")
+        props = props.rstrip() + """
+
+// Free-surface convection (TEqn: h*(T - TRef) on the metal-gas interface), Zhao 2021 Eq. 29 /
+// Table 4: h 80 W/m2K. AMENDMENT 5, user 2026-12-20 (production uses 8; earlier Zhao cases had 0).
+h_conv_Wm2K         80;
+"""
     (CASE / "constant" / "transportProperties").write_text(props)
 
     (CASE / "constant" / "caseParameters").write_text(CASE_PARAMS)
@@ -1496,6 +1511,16 @@ darcy_A           {DARCY_A:.6g};
         if not src.exists():
             sys.exit(f"ERROR: {src} missing -- cannot proceed without it")
         shutil.copy2(src, CASE / rel); copied.append(rel)
+    # LATENT-HEAT ADVECTION UPWIND (user 2026-12-20, every case built from now on;
+    # docs/analysis/crash-root-cause-latent-scheme.md). The donor's (upstream's)
+    # 'Gauss linear' lets a solid trace-metal cell export latent heat it never had
+    # (eps clamped at 0, argon heat capacity) until T < 0 and sigFpe: both Zhao crashes.
+    _fvs = (CASE / "system/fvSchemes").read_text()
+    _pat = re.compile(r"^(\s*div\(rhoPhi,epsilon1\)\s+)Gauss\s+\w+;.*$", re.M)
+    if len(_pat.findall(_fvs)) != 1:
+        sys.exit("ERROR: expected exactly one div(rhoPhi,epsilon1) line in the donor fvSchemes")
+    _fvs = _pat.sub(r"\1Gauss upwind;   // was Gauss linear (upstream): crash-root-cause-latent-scheme.md", _fvs)
+    (CASE / "system/fvSchemes").write_text(_fvs)
 
     bm, ncells, dims = blockmesh()
     (CASE / "system" / "blockMeshDict").write_text(bm)
@@ -1551,16 +1576,17 @@ darcy_A           {DARCY_A:.6g};
     _allrun = ALLRUN
     if ZHAO_PROD:   # production's solver build on THIS case's PATH only (zhao-production-transfer.md)
         _pin = (
-            '# ZHAO (docs/analysis/zhao-production-transfer.md): PRODUCTION\'s solver build, commit 4a019a1,\n'
-            '# as a SEPARATE binary on THIS case\'s PATH only (copy of laserbeamFoam.4a019a1).\n'
-            'export PATH="$FOAM_USER_APPBIN/prod4a019a1:$PATH"\n'
-            '[ "$(command -v laserbeamFoam)" = "$FOAM_USER_APPBIN/prod4a019a1/laserbeamFoam" ] '
-            '|| { echo "ERROR: 4a019a1 binary not first on PATH"; exit 1; }\n\n')
+            '# ZHAO (docs/analysis/zhao-production-transfer.md): PRODUCTION\'s solver, commit 4a019a1, plus the\n'
+            '# diagnostic tools/diag/twatch.H (min-T watchdog, PRINT ONLY, physics identical; AMENDMENT 5),\n'
+            '# as a SEPARATE binary on THIS case\'s PATH only.\n'
+            'export PATH="$FOAM_USER_APPBIN/prod4a019a1tw:$PATH"\n'
+            '[ "$(command -v laserbeamFoam)" = "$FOAM_USER_APPBIN/prod4a019a1tw/laserbeamFoam" ] '
+            '|| { echo "ERROR: 4a019a1+twatch binary not first on PATH"; exit 1; }\n\n')
         _anchor = 'echo "Copying \'initial\' to 0"'
         if _allrun.count(_anchor) != 1:
             sys.exit("ERROR: cannot place the 4a019a1 PATH pin in Allrun")
         _allrun = _allrun.replace(_anchor, _pin + _anchor)
-        (CASE / "SOLVER_COMMIT").write_text("4a019a1\n")
+        (CASE / "SOLVER_COMMIT").write_text("4a019a1 + tools/diag/twatch.H (print only)\n")
     run = CASE / "Allrun"; run.write_text(_allrun); run.chmod(0o755)
 
     # The validation target, in the case's own record, where pool_width.py
@@ -1598,7 +1624,11 @@ darcy_A           {DARCY_A:.6g};
             "AMENDMENT 4 (user 2026-12-20, before any result of an open-ceiling run): the ceiling OUTSIDE the nozzle is OPEN "
             "(tools/shieldgas_open.py: as the no-gas top, pressureInletOutletVelocity / totalPressure p0 0, face by face); the jet "
             "inside r < Rn is unchanged. Reason: the closed-ceiling run zhao-spsl-gas-rb2 grew ceiling spatter from droplet 3 "
-            "(0.0996 s) and crashed at 1.0435 s; matched no-gas runs (M2, steel prod) have no detached metal.\n")
+            "(0.0996 s) and crashed at 1.0435 s; matched no-gas runs (M2, steel prod) have no detached metal.\n"
+            "AMENDMENT 5 (user 2026-12-20, before any metric was read): (a) div(rhoPhi,epsilon1) Gauss UPWIND (was upstream's "
+            "linear; root cause of both crashes, docs/analysis/crash-root-cause-latent-scheme.md); (b) free-surface h_conv_Wm2K 80 "
+            "(Zhao Eq. 29 / Table 4; earlier Zhao cases had none = 0, production has 8); (c) solver 4a019a1 + tools/diag/twatch.H "
+            "(print-only min-T watchdog). Restart from t = 0; zhao-spsl-gasopen-rb2 (crashed 0.9104 s) is superseded.\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still
