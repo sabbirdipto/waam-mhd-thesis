@@ -505,7 +505,8 @@ if MESH_V2 and ZHAO_PROD:
     # zhao-spsl-prod and the closed-ceiling zhao-spsl-gas-rb2 (crashed 1.0435 s) are kept.
     # AMENDMENT 5 (user 2026-12-20): upwind latent advection + free-surface h 80, restart from 0;
     # zhao-spsl-gasopen-rb2 (linear scheme, h 0, crashed 0.9104 s) is kept.
-    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-a5-rb{ARC_RB*1e3:g}".replace(".", "p")
+    # AMENDMENT 6 (user 2026-12-21): marangoni_mushy ON; zhao-spsl-a5-rb2 (off) stopped at 0.30 s, kept.
+    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-a6-rb{ARC_RB*1e3:g}".replace(".", "p")
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -1476,6 +1477,19 @@ def main():
 darcy_A           {DARCY_A:.6g};
 """
         print(f"    darcy_A    {DARCY_A:.3g} explicit (d = {_d*1e6:.1f} um, mu {_mu:.4g})")
+    # MARANGONI IN THE MUSHY ZONE: ON FOR EVERY CASE (user 2026-12-21: "always set marangoni
+    # mushy on for every run"). Removes upstream's hard zero below the liquidus; the force keeps
+    # its liquid-fraction (epsilon1) ramp. Zhao 2021 sec. 4.2: in Al-5Mg's 815-906 K range "the
+    # velocity field still exists". TOP LEVEL of transportProperties (a key inside metal { } is
+    # silently ignored, createFields.H).
+    if re.search(r"^\s*marangoni_mushy\s", props, re.M):
+        sys.exit("ERROR: the materials file already sets marangoni_mushy")
+    props = props.rstrip() + """
+
+// Marangoni force kept in the mushy zone, ramped by the liquid fraction (no hard zero below the
+// liquidus). Project rule, user 2026-12-21: ON in every case (make_waam_case.py).
+marangoni_mushy     true;
+"""
     if ZHAO_PROD:
         # AMENDMENT 5 (user 2026-12-20): free-surface convection = Zhao's 80 (Eq. 29: "not only on the
         # wall boundaries but also on the free surface of molten pool and droplets"; Table 4: h 80).
@@ -1628,7 +1642,9 @@ h_conv_Wm2K         80;
             "AMENDMENT 5 (user 2026-12-20, before any metric was read): (a) div(rhoPhi,epsilon1) Gauss UPWIND (was upstream's "
             "linear; root cause of both crashes, docs/analysis/crash-root-cause-latent-scheme.md); (b) free-surface h_conv_Wm2K 80 "
             "(Zhao Eq. 29 / Table 4; earlier Zhao cases had none = 0, production has 8); (c) solver 4a019a1 + tools/diag/twatch.H "
-            "(print-only min-T watchdog). Restart from t = 0; zhao-spsl-gasopen-rb2 (crashed 0.9104 s) is superseded.\n")
+            "(print-only min-T watchdog). Restart from t = 0; zhao-spsl-gasopen-rb2 (crashed 0.9104 s) is superseded.\n"
+            "AMENDMENT 6 (user 2026-12-21, before any metric of run 1): marangoni_mushy true (project rule: every run). "
+            "Run 1 restarted from t = 0; zhao-spsl-a5-rb2 (off) stopped at ~0.30 s, superseded. Calibration runs 2-3 carry it too.\n")
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still

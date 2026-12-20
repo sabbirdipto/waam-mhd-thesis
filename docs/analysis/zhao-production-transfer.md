@@ -297,6 +297,18 @@ default 0), while production has 8 and Zhao Eq. 29 / Table 4 has 80; this doc's 
 ~44) and make_waam_case.py's comment wrongly say production has none. Other Zhao values present;
 darcy epsilon 1e-12 vs Zhao 0.001 (shared with production, disclosed). Nothing restarted.
 
+### AMENDMENT 6 (user 2026-12-21 ~01:00, before any metric of run 1): Marangoni ON in the mushy zone, every run
+
+User: "always set marangoni mushy on for every run" (a project rule; the generator now writes
+`marangoni_mushy true` for EVERY case). Why it was off: upstream laserbeamFoam hard-zeroes the
+Marangoni force below the liquidus; the switch added in dd395e2 (2026-09-19) defaulted to false
+only to keep old cases bit-identical, and production never set it. With it on, the force keeps its
+liquid-fraction ramp (Zhao sec. 4.2: "the velocity field still exists" in 815-906 K).
+Run 1 = `cases/zhao-al/zhao-spsl-a6-rb2`, launched 01:02 Dec 21 from t = 0; it differs from
+`zhao-spsl-a5-rb2` ONLY by that line. a5 (off) was stopped cleanly at 0.3003 s (stopAt writeNow; its
+controlDict restored) and is SUPERSEDED: runs 1-3 of the calibration must differ only in r_b, so
+run 1 cannot be the off-variant. No metric of a5 was read.
+
 ### AMENDMENT 5 (user 2026-12-20 ~23:05, before any metric was read): fix + h 80, restart from 0
 
 User: "restart from 0s apply the fix use 80 same as zhao".
