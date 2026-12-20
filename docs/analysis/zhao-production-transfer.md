@@ -95,8 +95,12 @@ Caveats carried from the Fig. 18a reading:
   and crown are effectively not r_b-controlled, so they stay as real tests.
 - **Fit target:** penetration at 815 K (AMENDMENT 1 definition) = 1.0 mm; a run with
   0.85 <= d <= 1.15 is a FIT.
-- **Interval:** r_b in [1.0, 3.0] mm (as the steel pre-registration; measured GMAW arc radii
-  at 100-200 A are about 1.5-3 mm). The generator refuses anything outside it. sigma_p = r_b
+- **Interval:** r_b in [1.0, 3.0] mm (as the steel pre-registration, user 2026-12-07).
+  ~~measured GMAW arc radii at 100-200 A are about 1.5-3 mm~~ CORRECTED 2026-12-21: that claim
+  was WITHDRAWN as unsourced in ou-fig7-validation-setup.md sec. 4 and must not be cited. The
+  actual reasons: upper 3 mm = a surface Gaussian should put at least half its power inside the
+  bead it melts (50 % inside the 7.23 mm Zhao bead's half-width at sigma 3.07 mm); lower 1 mm =
+  MESH LIMIT at 0.5 mm cells (2 cells per sigma; below it the Gaussian peak is not resolved). The generator refuses anything outside it. sigma_p = r_b
   and sigma_j = sqrt(2)·r_b move with r_b (production's one column radius).
 - **Runs:** at most 3, sequential, local.
   - Run 1: r_b 2.0 mm (`cases/zhao-al/zhao-spsl-prod`).
@@ -118,6 +122,23 @@ Caveats carried from the Fig. 18a reading:
   - The steel elasticity may not transfer: aluminium's thermal diffusivity is several times
     steel's.
   - Run 1's transfer-test verdict (all four metrics at r_b 2.0) is reported first, unchanged.
+
+### AMENDMENT 2b (user, 2026-12-21 ~01:30, BEFORE run 1's result): r_b IS FITTED to Zhao (supervisor's advice)
+
+User: "i want to fit rb to match zhao since rb is not calculable and supervisor advised me to do so
+given that all the other values and models are prepared correctly." Recorded consequences:
+- The calibration CONTINUES at the interval edge: when the rule asks for r_b < 1.0 (or > 3.0),
+  the run is made AT the boundary (the "clipped" clause governs). The fit is declared FAILED only
+  if a run AT the boundary still misses the 0.85-1.15 band in the needed direction, or the
+  measured elasticity is wrong-signed / |e| < 0.1, or run 3 misses. At most 3 runs, as before.
+- The 1.0 mm floor stays because of the mesh (0.5 mm cells), not as a plausibility judgement. If
+  the fit needs r_b < 1.0 mm, the honest report is "fitting Zhao's penetration needs an arc narrower
+  than this mesh resolves"; the remedy is a 0.25 mm mesh (HPC), not a sub-resolution r_b.
+- Disclosed: a fitted r_b absorbs EVERY upstream difference, above all the heat budget (ours
+  1663 W total = eta 0.77 UI with H_d inside it; Zhao's literal reading ~2274 W, 0.70 UI to the
+  pool plus droplets). The fitted r_b is therefore an effective parameter, not a measured arc radius.
+- Expected run 2 (inference, not a result): if run 1 repeats the crashed run's ~0.57 mm, the rule
+  asks 0.95 -> run 2 at r_b 1.0; steel slope predicts ~0.96 mm.
 
 ### AMENDMENT 3 (user, 2026-12-19 ~23:00, BEFORE any result): Zhao's shielding-gas jet ADDED
 
