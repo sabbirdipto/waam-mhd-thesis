@@ -119,3 +119,9 @@ writes every 0.016 s, simple (8 1 1). `tools/verify_cloud_bundle.sh` in a clean 
 built from the bundle (0 unresolved libraries), decomposePar, 30 steps on 8 ranks, reconstructPar,
 all exit 0; Phase 3 log line at the first step: 135 A injected, 135 A out of substrateBottom.
 Estimate: 200,000 steps x ~0.20 s/step at 8 vCPU = ~11.2 h, ~90 vCPU-h.
+
+**SUBMITTED 2026-12-21 (user: "i have 300 vcpu-hr on this token submit the run in cloud"): cloudHPC
+simulation id 96220**, folder `zhao-cloud-p3-rb2`, 8 vCPU highcore, regular, openFoam-v2506;
+estimate 89.7 vCPU-h (~11.2 h). New account (the old token's account had 34.5 vCPU-h left).
+Download: `tools/cloudhpc.py download zhao-cloud-p3-rb2 --into=cases/zhao-al/zhao-cloud-p3-rb2
+--bundle=cases/zhao-al/cloud/zhao-cloud-p3-rb2 --job=96220`.
