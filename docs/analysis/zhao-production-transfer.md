@@ -212,6 +212,40 @@ from 0.112 s.
   - Either fails: the run is stopped at the next write and the user decides.
   - The ceiling is not iterated further without the user.
 
+### Open-ceiling CHECK RESULT (2026-12-20 14:35): C2 PASS, C1 FAIL (one cell). Run STOPPED at 0.24 s, user decides
+
+Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at least
+10 ms after a spawn; 0.208 is only 9.6 ms after one.
+
+| write (s) | detached metal, open / closed ceiling (mm³) | cells with alpha > 0.1 above z 4 mm, open / closed | max gas speed, open / closed (m/s) |
+|---|---|---|---|
+| 0.112 | 0.028 / 0.257 | 0 / 7 | 2.33 / 3.27 |
+| 0.128 | 0.055 / 0.167 | 0 / 5 | 2.38 / 2.53 |
+| 0.144 | 0.029 / 0.183 | 0 / 5 | 2.43 / 6.98 |
+| 0.160 | 0.061 / 0.165 | 0 / 4 | 2.39 / 2.53 |
+| 0.176 | 0.080 / 4.807 (droplet in flight) | **1** / 44 | 3.68 / 4.94 |
+| 0.192 | 0.072 / 0.197 | 0 / 5 | 3.13 / 2.51 |
+| 0.208 | 0.088 / 0.374 | 0 / 9 | 4.49 / 4.94 |
+
+- **C2 PASSES.** Detached metal stayed below 0.1 mm³ at every qualifying write
+  (0.028-0.080 mm³, against 0.17-0.26 mm³ with the closed ceiling).
+- **C1 FAILS** on one cell at 0.176 s: x -8.25, z 5.75 mm, alpha 0.149, 0.019 mm³, 1266 K,
+  rising at 0.3 m/s. It came from the splash of droplet 5 (0.163 s), and it was gone by
+  0.192 s.
+- **Timestep:** mean 9.94e-6 s over 0.15-0.20 s (closed ceiling 9.58e-6).
+- **Metal leaving through the ceiling:** 3e-5 mm³ by 0.224 s, which is negligible.
+- **Seen after the check:** at 0.192 s a mushy metal wisp (alpha below 0.06, about 850 K,
+  between solidus and liquidus) hangs at z 4.25-4.75 mm, x -11.5 mm, with |U| of about
+  0.02 m/s. It does not fall.
+  - The closed-ceiling run's detached metal at 1.04 s also had U = 0.00 in every cell.
+  - **Inferred mechanism:** the Darcy brake (darcy_A 1e9) acts on any cell whose metal
+    is below the liquidus, including metal floating in gas. A splash fragment that
+    freezes in mid-air is therefore held in place, not dropped.
+  - This is an enthalpy-porosity artefact, independent of the ceiling. Not yet verified
+    in the code.
+- **Status:** stopped at 0.24 s by stopAt nextWrite (`system/controlDict.before-stop`
+  kept). Resume with `tools/restart_zhao.sh` after restoring stopAt endTime.
+
 ### Measurement
 
 - **Height:** deposit crown = the EQUIVALENT METAL HEIGHT h(x, y) = sum(alpha·V)/(dx·dy)
