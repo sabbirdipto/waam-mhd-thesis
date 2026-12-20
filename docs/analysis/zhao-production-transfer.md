@@ -235,8 +235,8 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
 - **Timestep:** mean 9.94e-6 s over 0.15-0.20 s (closed ceiling 9.58e-6).
 - **Metal leaving through the ceiling:** 3e-5 mm³ by 0.224 s, which is negligible.
 - **Seen after the check:** at 0.192 s a mushy metal wisp (alpha below 0.06, about 850 K,
-  between solidus and liquidus) hangs at z 4.25-4.75 mm, x -11.5 mm, with |U| of about
-  0.02 m/s. It does not fall.
+  between solidus and liquidus) sits at z 4.25-4.75 mm, x -11.5 mm. (CORRECTED in "Hovering
+  metal: CHECKED": it moves with the gas and is not pinned.)
   - The closed-ceiling run's detached metal at 1.04 s also had U = 0.00 in every cell.
   - **Inferred mechanism:** the Darcy brake (darcy_A 1e9) acts on any cell whose metal
     is below the liquidus, including metal floating in gas. A splash fragment that
@@ -245,6 +245,38 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
     in the code.
 - **Status:** stopped at 0.24 s by stopAt nextWrite (`system/controlDict.before-stop`
   kept). Resume with `tools/restart_zhao.sh` after restoring stopAt endTime.
+
+### Hovering metal: CHECKED (2026-12-20)
+
+**The code** (solver 4a019a1, `UEqn.H` lines 13-18, the non-powder path) applies the
+Darcy drag `DC = darcy_A (1 - epsM)^2 / (epsM^3 + darcy_q)` with
+`epsM = 1 - alpha (1 - eps)` in EVERY cell. Nothing restricts it to metal connected to
+the plate, so a solid or mushy fragment floating in gas gets the same brake as the
+substrate. Gravity is not masked off this path (`updateProps.H` 148-155; `gh` is masked
+only when `powderSim` is on).
+
+**Terminal fall speed** = alpha·rho_m·g / DC, with darcy_A 1e9 and darcy_q 1e-12:
+
+| run (time) | cells | alpha | eps | DC (kg/m³s) | predicted fall speed | observed Uz |
+|---|---|---|---|---|---|---|
+| closed-ceiling detached metal (1.04 s) | 45 cells at z ≥ 2.75 mm | 0.10-0.43 | 0 (solid) | 1.4e7-1.0e9 | 1e-5 to 2e-4 m/s | ≤ 5e-4 m/s |
+| open-ceiling wisps (0.192 s) | 5 cells at z 4.25-4.75 mm | 0.015-0.057 | 0.27-0.56 | 9e4-7e5 | 2-5e-3 m/s | -0.08 to +0.02 m/s |
+
+**Closed-ceiling fragments: CONFIRMED.** Solidified spatter is held in place by the Darcy
+brake. Falling one 0.5 mm cell would take 2.5-50 s, longer than the whole run.
+- This is the enthalpy-porosity assumption that solid is stationary. It is correct for the
+  substrate and wrong for free spatter, which is a rigid body that should fall.
+- It does not depend on darcy_A. A fully solid, fully metal cell has
+  DC = darcy_A / darcy_q (1e21 here, 1e18 at 1e6), so it is pinned whatever darcy_A is.
+
+**Open-ceiling wisps (0.192 s): NOT hovering.** The earlier "does not fall" was wrong.
+- They are VOF haze (alpha < 0.06) moving with the gas at 0.02-0.08 m/s in both directions.
+- The drag on them is weak (DC 1e5), so they are carried by the gas, not pinned.
+
+**Consequence:** any splash fragment that freezes before it lands stays where it froze for
+the rest of the run, in every case built on this solver. In the closed-ceiling run such
+fragments sat in the arc's path until the arc reached one. The open ceiling cuts the amount
+of detached metal 3-9×, but a fragment that freezes in mid-air will still hang there.
 
 ### Measurement
 
