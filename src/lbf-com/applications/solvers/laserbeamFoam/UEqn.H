@@ -80,6 +80,11 @@ const volVectorField& JcrossB =
   ? mthd->JcrossB()
   : zeroJcrossB;
 
+// arc_lorentz_bodyforce (Phase 3, 2026-12-21): arcLorentz is a BODY force already weighted
+// by metal fraction; the damper (2 rho/(rho1+rho2), the CSF interface weight) doubled it.
+const tmp<volVectorField> tArcLorentzF =
+    lorentzBodyForce ? tmp<volVectorField>(arcLorentz) : (arcLorentz*damper);
+
 fvVectorMatrix UEqn
 (
     fvm::ddt(rho, U) + fvm::div(rhoPhi, U)
@@ -91,7 +96,7 @@ fvVectorMatrix UEqn
     // Arc self-field, Zhao Eqs. 22-24 derived. Zero unless
     // arc_lorentz is set; never double-counts with JcrossB,
     // which is the numerical potential-solve path.
-  - arcLorentz*damper
+  - tArcLorentzF()
   - dropletForce*damper
  ==
     fvOptions(rho, U)

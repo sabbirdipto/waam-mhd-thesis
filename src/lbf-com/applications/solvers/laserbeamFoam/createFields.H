@@ -1581,6 +1581,113 @@ if (lorentzOn)
     lorentzBext_ = arcDict.lookupOrDefault<vector>("B_applied_T", vector::zero);
 }
 
+// --- Phase 3 welding-current extensions (user 2026-12-21) ------------------
+// All three default OFF, so every existing case is bit-identical.
+//
+// arc_current_deposit  true;  The arc current also flows down through the DEPOSIT: metal
+//                             above arc_z0 that is joined to the plate by contiguous metal
+//                             (alpha >= 0.5, walking up each x-y column from the plate top).
+//                             Axial Gaussian column jz = -(I/(pi sj^2)) exp(-r^2/sj^2), the
+//                             same profile the slab carries at its top face (fz = 1), so the
+//                             current is continuous at z0; self-field from the full enclosed
+//                             current. The first cell with alpha < 0.5 carries its alpha share
+//                             and ends the column: airborne droplets and spatter carry none.
+//                             REQUIRES whole x-y columns on each processor (x/y-only
+//                             decomposition); refused otherwise.
+// arc_joule            true;  Joule heating |Jarc|^2 / sigma_e(metal) in TEqn.
+// arc_lorentz_bodyforce true; arcLorentz enters UEqn as a BODY force. Without it the force is
+//                             multiplied by damper = 2 rho/(rho1 + rho2) (the CSF interface
+//                             weight), which is ~2.0 in metal: the force was DOUBLED.
+const bool lorentzDeposit =
+    lorentzOn && arcDict.lookupOrDefault<Switch>("arc_current_deposit", false);
+const bool arcJouleOn =
+    lorentzOn && arcDict.lookupOrDefault<Switch>("arc_joule", false);
+const bool lorentzBodyForce =
+    arcDict.lookupOrDefault<Switch>("arc_lorentz_bodyforce", false);
+scalar arcSigmaE_ = 1.0;
+if (arcJouleOn)
+{
+    arcSigmaE_ = readScalar(transportPropertiesMetal.lookup("Elec_conductivity"));
+}
+
+// Deposit columns, DECOMPOSITION-INDEPENDENT (any method, columns may straddle processors).
+// The mesh above arc_z0 must be a tensor grid (blockMesh: x-levels x y-levels x z-levels);
+// refused otherwise. Each local cell above z0 gets a global slot g = (ix*ny + iy)*nz + iz;
+// every step one global sum of the alpha slots (ncol*nz scalars) gives each processor the
+// whole column, so the contiguity walk needs no column to be local.
+labelList depCell;            // local cells above z0
+labelList depSlot;            // their global slot
+labelList depLevel;           // their z-level (0 = on the plate)
+scalarList depArea;           // their x-y area (m2)
+label depNcol = 0, depNz = 0;
+if (lorentzDeposit)
+{
+    const vectorField& Cc = mesh.C().primitiveField();
+    const scalarField& Vc = mesh.V().field();
+    DynamicList<label> lx, ly, lz, lc;
+    forAll(Cc, celli)
+    {
+        if (Cc[celli].z() <= arc_z0_) continue;
+        lc.append(celli);
+        lx.append(label(std::lround(Cc[celli].x()*1e7)));
+        ly.append(label(std::lround(Cc[celli].y()*1e7)));
+        lz.append(label(std::lround(Cc[celli].z()*1e7)));
+    }
+    auto levels = [](const DynamicList<label>& v)
+    {
+        labelList u(v);
+        Foam::sort(u);
+        u = labelList(SubList<label>(u, std::unique(u.begin(), u.end()) - u.begin()));
+        Pstream::combineReduce(u, ListOps::uniqueEqOp<label>());
+        Foam::sort(u);
+        return u;
+    };
+    const labelList gx(levels(lx)), gy(levels(ly)), gz(levels(lz));
+    depNcol = gx.size()*gy.size();
+    depNz = gz.size();
+    label nGlob = lc.size();
+    reduce(nGlob, sumOp<label>());
+    if (nGlob != depNcol*depNz)
+    {
+        FatalErrorInFunction
+            << "arc_current_deposit: the mesh above arc_z0 is not a tensor grid ("
+            << nGlob << " cells, " << gx.size() << " x " << gy.size() << " x "
+            << gz.size() << " levels)." << exit(FatalError);
+    }
+    // z-level heights from the centres: the lowest face sits on arc_z0
+    scalarList dzl(depNz);
+    {
+        scalar face = arc_z0_;
+        forAll(gz, k) { dzl[k] = 2.0*(gz[k]*1e-7 - face); face += dzl[k]; }
+    }
+    depCell = lc; depSlot.setSize(lc.size()); depLevel.setSize(lc.size());
+    depArea.setSize(lc.size());
+    forAll(lc, n)
+    {
+        const label ix = findSortedIndex(gx, lx[n]);
+        const label iy = findSortedIndex(gy, ly[n]);
+        const label iz = findSortedIndex(gz, lz[n]);
+        depSlot[n] = (ix*gy.size() + iy)*depNz + iz;
+        depLevel[n] = iz;
+        depArea[n] = Vc[lc[n]]/dzl[iz];
+    }
+    Info<< "Phase 3: arc current in the DEPOSIT on (" << depNcol << " columns x "
+        << depNz << " levels above z0; decomposition-independent)" << endl;
+}
+Info<< "Phase 3: arc_joule " << (arcJouleOn ? "on" : "off")
+    << ", sigma_e(metal) " << arcSigmaE_ << " S/m (used only if on)"
+    << "; arc_lorentz_bodyforce " << (lorentzBodyForce ? "on (no damper)" : "off (x damper, legacy)")
+    << "; B_applied_T " << lorentzBext_ << endl;
+
+volScalarField arcJoule
+(
+    IOobject("arcJoule", runTime.timeName(), mesh,
+             IOobject::NO_READ, IOobject::AUTO_WRITE),
+    mesh,
+    dimensionedScalar("zero", dimensionSet(1, -1, -3, 0, 0, 0, 0), Zero),
+    zeroGradientFvPatchScalarField::typeName
+);
+
 volVectorField Jarc
 (
     IOobject("Jarc", runTime.timeName(), mesh,

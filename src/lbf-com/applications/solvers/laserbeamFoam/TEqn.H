@@ -210,6 +210,7 @@
           + cavitySource
           + dropletMassSink
           + Joulesource
+          + arcJoule        // Phase 3: Joule heating of the welding current (arc_joule)
           + (Qrad_expl - Qv)*gradAlphaDamper
           + hConvSurf*TRef*gradAlphaDamper
           - TRHS
@@ -220,6 +221,8 @@
         TEqn.solve();
 
         T.correctBoundaryConditions();
+
+        #include "twatch.H"   // print-only min-T watchdog (crash-root-cause-latent-scheme.md)
 
         // T.relax();
 
