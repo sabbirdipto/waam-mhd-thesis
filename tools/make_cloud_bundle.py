@@ -109,6 +109,16 @@ CASES = {
         label="eta SENSITIVITY PAIR of production (pre-registered 2026-12-06), like-for-like with Ou's model; "
               "0.67 is NOT our physical value (Erratum 8: below every calorimetric eta in its own citation, "
               "Haelsig); eta 0.77 remains ours. Prediction and decision rule: setup doc sec. 23.11"),
+    # Zhao Phase 3 calibration run 1 (user 2026-12-21, AMENDMENT 7, zhao-production-transfer.md):
+    # the generated case EXACTLY (make_waam_case.py --zhao --phase3), no input changed.
+    # Build with --commit=f2935e2 --out=cases/zhao-al/cloud --nproc=8 --only=zhao-cloud-p3-rb2.
+    "zhao-cloud-p3-rb2": dict(T_sub=None, rb=None, endTime=2.0, writeInterval=0.016,
+        src="cases/zhao-al/zhao-spsl-p3-rb2",
+        solver_note="the Phase 3 current model (solved welding current, Joule heating, body-force "
+                    "Lorentz; docs/analysis/phase3-current-model.md) + print-only twatch",
+        prereg_doc="docs/analysis/zhao-production-transfer.md (AMENDMENTS 1-7, 2b)",
+        what="none: the generated case as built (B_applied_T 0, r_b 2.0 mm)",
+        label="Zhao SPSL calibration run 1 on the Phase 3 current model (field off = the Phase 3 baseline)"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
@@ -319,7 +329,7 @@ def build(name, spec):
     sub1(dp, r"^(\s*n\s+)\(\s*\d+\s+1\s+1\s*\);", rf"\g<1>({NPROC} 1 1);")
     if NPROC != 6:
         diffs.append(f"system/decomposeParDict: numberOfSubdomains {NPROC}, simple n ({NPROC} 1 1) "
-                     f"(smoke5: 6, (6 1 1)); x-only slabs, y-mirror kept; cloudHPC offers no 6-vCPU size")
+                     f"({SRC.name}: 6, (6 1 1)); x-only slabs, y-mirror kept; cloudHPC offers no 6-vCPU size")
     for log in dest.glob("log.*"):
         log.rename(dest / ("bundle-" + log.name))       # keep, but not as solver logs
     # --- provenance -----------------------------------------------------------
@@ -330,7 +340,7 @@ def build(name, spec):
 === CLOUD CASE {name} (bundle built {__import__('datetime').date.today().isoformat()}) ===
 {spec['label']}.
 Built by tools/make_cloud_bundle.py from {SRC.name} (inputs byte-identical
-except the lines below). Solver: git {COMMIT} ({'smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source, cavity_anchor_z_m); identical to it when those keys are absent'}),
+except the lines below). Solver: git {COMMIT} ({spec.get('solver_note') or ('smoke5' + chr(39) + 's solver; the phase-change package, setup doc sec. 15' if COMMIT == '99589cc' else '99589cc physics plus option C (droplet_T_inject_K, cavity_source, cavity_anchor_z_m); identical to it when those keys are absent')}),
 source sha256 {sha}.
 INPUT DIFFERING FROM {SRC.name} (physics): {spec['what']}
 """ + "".join(f"  - {d}\n" for d in diffs) + f"""PACKAGING DIFFERENCES (no physics):
@@ -346,7 +356,7 @@ INPUT DIFFERING FROM {SRC.name} (physics): {spec['what']}
 Run with {NPROC} MPI ranks = {NPROC} vCPU, machine type highcore (no hyper-threading),
 REGULAR (not spot). decomposeParDict: simple, n ({NPROC} 1 1).
 Analysis is local: download the reconstructed time directories.
-Pre-registered interpretation: docs/analysis/ou-fig7-validation-setup.md sec. {spec.get("prereg", "20")}.
+Pre-registered interpretation: {spec.get("prereg_doc") or ("docs/analysis/ou-fig7-validation-setup.md sec. " + spec.get("prereg", "20"))}.
 """
     (dest / "PROVENANCE.txt").write_text(pv)
     (dest / "SOLVER_COMMIT").write_text(COMMIT + "\n")

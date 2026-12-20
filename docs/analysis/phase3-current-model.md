@@ -109,3 +109,13 @@ metal joined sideways, which rightly carries current.
 binary `$FOAM_USER_APPBIN/p3<solver commit>`. AMENDMENT 7 (zhao-production-transfer.md): the Zhao
 calibration runs on this model so its field-off case IS the Phase 3 baseline; it runs on cloudHPC
 (user 2026-12-21), the old-model run 1 (`zhao-spsl-a6-rb2`) keeps running locally.
+
+## 7. Cloud bundle (2026-12-21)
+
+`python3 tools/make_cloud_bundle.py --commit=f2935e2 --out=cases/zhao-al/cloud --nproc=8 --only=zhao-cloud-p3-rb2`
+-> `cases/zhao-al/cloud/zhao-cloud-p3-rb2.tar.gz` (3.29 MB): the generated case `zhao-spsl-p3-rb2`
+exactly (differs from run 1 `zhao-spsl-a6-rb2` only by the six Phase 3 caseParameters lines), 2.0 s,
+writes every 0.016 s, simple (8 1 1). `tools/verify_cloud_bundle.sh` in a clean environment: Allwmake
+built from the bundle (0 unresolved libraries), decomposePar, 30 steps on 8 ranks, reconstructPar,
+all exit 0; Phase 3 log line at the first step: 135 A injected, 135 A out of substrateBottom.
+Estimate: 200,000 steps x ~0.20 s/step at 8 vCPU = ~11.2 h, ~90 vCPU-h.
