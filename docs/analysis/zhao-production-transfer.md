@@ -264,6 +264,23 @@ Droplets spawned at 0.0996, 0.132, 0.163 and 0.198 s. Writes 0.112-0.192 are at 
 - Status: run STOPPED, nothing restarted; the user decides (resume unchanged from 0.896 / auto-resume on
   sigFpe / a T floor in Qv, which would be a solver change and break "production model unchanged").
 
+### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
+
+Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
+outflow faces of gas cells): the argon carries out **3.4-11.9 W** (top 0.7-3.8 W, x-outlets 3.7-8.1 W;
+mean outflow T 305-355 K) at 0.304-0.896 s, i.e. **0.2-0.7 %** of the 1663 W input (900.7 arc + 762.5
+droplets). A no-gas buoyant plume also carries some, so the net thermal difference is smaller still.
+Force ledger (inputs, not measured): jet stagnation 0.5*1.6228*1.693^2 = 2.3 Pa at r = 4.2 mm, vs arc
+pressure peak mu0 I^2/(4 pi)/(2 pi sigma_p^2) = 72.5 Pa, droplet pressure 83.3 Pa, bead hydrostatic
+2650*9.81*1.8e-3 = 47 Pa; jet shear ~0.1 Pa. Expected effect on penetration and width: below ~2 %
+(inference, from the eta 0.67 pair's depth elasticity ~2 on power); on height ~ a few % at most
+(the 2.3 Pa peak sits at the bead toe); on length: none beyond the detached metal (0.03-0.15 mm3
+of ~340 mm3 deposited). Old evidence that points the other way: G1 (gas, closed ceiling) vs M2 (no gas),
+Goldak and darcy_A 1e6: w toe +22 %, crown -33 %, A -25 % (never explained; different model, soft mush).
+The gas jet is the only term that produced detached/ceiling metal in any run (G1, both Zhao gas runs;
+M2 and Ou steel production: none); whether it causes the one-step negative-T crashes is NOT shown
+(the 0.9104 s crash was under the arc, with no spatter nearby).
+
 ### Hovering metal: CHECKED (2026-12-20)
 
 **The code** (solver 4a019a1, `UEqn.H` lines 13-18, the non-powder path) applies the
