@@ -289,6 +289,16 @@ Run 1 = `cases/zhao-al/zhao-spsl-a5-rb2`, launched 23:12 Dec 20 (`tools/queue_zh
 `zhao-spsl-gasopen-rb2` (linear, h 0, crashed 0.9104 s) is SUPERSEDED: no metric was read from it.
 Everything else is unchanged (caseParameters, fvSolution, mesh, initial fields identical).
 
+### EARLY LOOK (user request 2026-12-21 ~00:45): bead of the SUPERSEDED crashed run, NOT a scored result
+
+User asked for the geometry of `zhao-spsl-gasopen-rb2` (linear eps scheme, h 0) at its last write 0.896 s
+(arc at x 7.92; the pre-registered plane x = +10 was never reached). Measured over the formed bead,
+21 planes x -6.25..+3.75 (`bead_toe.py`, `section_shape.py --levels=815`, 815 K envelope over all
+writes): crown mean 2.33 (1.77-3.00) vs 1.80 (+30 %); bead width at the plate surface mean 5.24
+(4.13-6.20) vs 7.23 (-28 %); penetration mean 0.57 (0.44-0.71) vs 1.0 (-43 %); length not measurable.
+Disclosed because it was seen BEFORE run 1 (`zhao-spsl-a5-rb2`) finished. No decision was taken on
+it: AMENDMENT 2 sets run 2's r_b from run 1's measured penetration by formula.
+
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 
 Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
