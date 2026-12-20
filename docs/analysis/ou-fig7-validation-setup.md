@@ -4788,3 +4788,15 @@ penetration at the 2.0 s window (2.590, −7.5 %) was inside the bar: the midpoi
 (2.1 → 3.4 mm) attributed to heat accumulation in the 4 mm, nearly adiabatic, 60 × 30 mm plate (sec. 23.13).
 **The R1 extension is no longer worth running as a validation attempt**: R1 puts the heat deeper than R2, and R2
 already reaches the plate bottom by the midpoint, so R1's penetration overshoot is near-certain.
+
+## 24. DISCLOSED LIMITATION (2026-12-21): every completed Ou run had Marangoni ZEROED below the liquidus
+
+All 39 steel cases (local and cloud, production, R1-R4, eta 0.67, r_b sweep, plate25) carry no
+`marangoni_mushy` key, so upstream's hard zero of the Marangoni force below the liquidus (1725 K)
+applied: the 1585-1725 K mushy band, i.e. the edge of the fused zone where every width was read
+(1585 K), had no surface-tension-gradient flow. Ou's own model shows no such gate (inference: not
+mentioned in Ou 2018/2021). From 2026-12-21 the user's rule puts `marangoni_mushy true` in every
+case (make_waam_case.py). Expected direction for steel (inference, untested): dsigma/dT < 0 ->
+outward flow at the edge -> wider/shallower; production's misses were width +11.3 % and
+penetration +15.6 %, which this would move in opposite directions. No Ou case has been re-run.
+

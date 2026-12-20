@@ -332,3 +332,8 @@ measured (setup doc sec. 8.4).
     superseded on 2026-12-07; no ExaCA coefficients exist for the steel.
 11. **Cloud budget**: 34.5 vCPU-h, not enough for another full run.
 12. Housekeeping: confirm the Erratum 6 numbering (`ou-errata.md:69`).
+
+**2026-12-21: ALL completed Ou steel runs (39 cases) had `marangoni_mushy` OFF** (upstream's zero below
+the liquidus; the edge band where width is read). Disclosed limitation, ou-fig7-validation-setup.md sec. 24.
+Every case built from now on has it ON (user rule). No Ou re-run queued.
+
