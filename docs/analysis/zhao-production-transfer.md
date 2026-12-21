@@ -352,6 +352,23 @@ tall and too narrow (free-surface shape / spreading, not delivery). 815 K fused 
 penetration 0.48-0.73, crown 2.5-3.6. (section_shape's "macrograph/bar" columns are Ou 7b steel targets and
 do not apply to this case.) No decision taken on it; AMENDMENT 2 sets run 2's r_b from the 2.0 s penetration.
 
+**Why tall and narrow (diagnosis at 1.648 s, user question; measured, mechanism partly inference).**
+- Height and width are ONE error: the area is fixed by delivery (8.85 vs 8.48 mm2) and a cap obeys
+  A ~ (2/3) w h: ours (2/3)(4.21)(3.02) = 8.48; Zhao's (2/3)(7.23)(1.80) = 8.68. Narrow forces tall.
+- The pool is heat-starved (live section, scratchpad `sec.py`): max metal T 1047 K (liquidus 906);
+  liquid only 2.5 mm wide at z +0.25 and ~4 mm long; the plate's top cell (z -0.25) never exceeds
+  906 K, fused (815 K) width there 3.0 mm at the arc. Zhao's own simulation (Fig. 11): w liq 3.42,
+  pool length 10.07, w fuse 5.68, d fuse 1.60. Bead toe 4.2 mm is WIDER than the fused zone 3.0 mm:
+  the bead edges sit on plate that never melted, so the contact line freezes where it lands.
+- Not an energy leak: `energy_audit.py` to 1.648 s stores 2499 of 2728 J in; losses ~80 W
+  (walls 23, interface 22, gas in/out 34); residual -5.3 %. The heat is in the plate, spread by
+  aluminium's conduction. Input 1663 W (eta 0.77) vs Zhao's literal ~2274 W (sec. 3) is -27 %.
+- Not tested (candidates): darcy_A 1e9 arrests mushy metal at once; backward drainage (crown 0.5-1.0
+  under the arc, 2.5-3.0 behind it); deposit already ahead of the arc at +2.3 mm on 853 K plate.
+- Inference: AMENDMENT 2's lever (r_b, fitted to penetration) would SHRINK r_b (~1.2 mm by the
+  first-step formula from 0.687), concentrating the same 900 W. That can deepen the pool; it does not
+  obviously widen it. Width/height are predictions under AMENDMENT 2, so they are not tuned.
+
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 
 Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
