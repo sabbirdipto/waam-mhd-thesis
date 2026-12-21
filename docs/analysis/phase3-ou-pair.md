@@ -47,5 +47,13 @@ single metric is not distinguishable without a repeat. Disclosed with every numb
 
 Gate: production failed the sec. 23.24 gate (2 misses); proceeding to Phase 3 on steel is the user's decision
 against that gate (disclose). Cost estimate ~95-105 vCPU-h per run on 8 vCPU (production 17.4 h to 2.0 s on 6 local
-cores, Phase 3 ~1.15x, cloud ~1.75x faster); the cloud account has ~120 vCPU-h after job 96242: ONE run fits.
-NOT SUBMITTED.
+cores, Phase 3 ~1.15x, cloud ~1.75x faster); the cloud account had ~192 vCPU-h after 96242 was stopped.
+
+**LAUNCHED (user 2026-12-21 ~16:10: "push magnetic field on run to cloud and magnetic field off run to this machine.
+stop any current run on this machine").** FIELD ON = cloudHPC job 96253 (8 vCPU, estimate 94.1 vCPU-h, ~11.8 h).
+FIELD OFF = local `cases/ou-steel/ou7b-H13enh-eta0p77-rb2-p3`, 6 ranks, started 16:10, ~20-23 h. **The pair now
+differs in platform, compiler build and decomposition (8 vs 6 ranks) as well as B** (Claude advised against the split;
+user's choice). Round-off-level differences grow into local field differences; their size is unknown, so a small
+field effect cannot be separated from them without a repeat (e.g. a cloud field-off run). Disclose with every number.
+Stopped to free the machine: `zhao-spsl-p3-rb2-eta0p86` at t = 0.1389 s (stopAt writeNow, reconstructed; resumable,
+restore `system/controlDict.before-stop`, restart via tools/restart_aligned.sh: off the 0.016 s grid).
