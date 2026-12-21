@@ -332,6 +332,26 @@ writes): crown mean 2.33 (1.77-3.00) vs 1.80 (+30 %); bead width at the plate su
 Disclosed because it was seen BEFORE run 1 (`zhao-spsl-a5-rb2`) finished. No decision was taken on
 it: AMENDMENT 2 sets run 2's r_b from run 1's measured penetration by formula.
 
+### INTERIM LOOK at 1.648 s (user request 2026-12-21 ~12:45): run 1 `zhao-spsl-a6-rb2`, NOT a scored result
+
+Read BEFORE the pre-registered 2.0 s write (the machine restarted at 11:48 with the run at 1.6468 s; resumed
+from 1.632 s with `tools/restart_zhao.sh`, ZHAO_BIN=prod4a019a1tw, a58b8cf). Writes 0..1.648 reconstructed
+(`log.reconstructPar.partial`) plus 0/C, 0/V. Arc at x = 22.96, so the x 9.25-10.75 band is 12.96 mm behind
+it, solidified (bead_profile window) and FINAL by the 23.16 time rule.
+
+| metric (band x 9.25-10.75) | 1.648 s | Zhao target (band) | error |
+|---|---|---|---|
+| height, equivalent h max over y (`bead_profile.py`) | 3.015 (3.000-3.033) | 1.80 (1.53-2.07) | +67.5 % |
+| bead width at plate surface (`bead_toe.py`) | 4.213 (4.155-4.305) | 7.23 (6.15-8.31) | -41.7 % |
+| penetration, 815 K envelope (`section_shape.py --midpoint --levels=815`) | 0.687 (0.624-0.728) | 1.0 (0.85-1.15) | -31.3 % |
+| length, h > 0.2, plate-connected | not measurable before 2.0 s (arc still moving; 42.34 mm so far) | 43.28 (36.79-49.77) | - |
+
+Also: deposit area 8.85 mm2 in the band vs wire-feed/travel 8.48 (+4 %): the metal is THERE; the bead is too
+tall and too narrow (free-surface shape / spreading, not delivery). 815 K fused width 3.04, d/w 0.226
+(diagnostic). Plate-connected volume 263.79 of 267.20 mm3. Along-bead (final planes x 0.25-15.75):
+penetration 0.48-0.73, crown 2.5-3.6. (section_shape's "macrograph/bar" columns are Ou 7b steel targets and
+do not apply to this case.) No decision taken on it; AMENDMENT 2 sets run 2's r_b from the 2.0 s penetration.
+
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 
 Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
