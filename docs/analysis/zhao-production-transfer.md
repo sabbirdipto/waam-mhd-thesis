@@ -379,6 +379,45 @@ length 10.07. **The melting deficit is present against Zhao's own MODEL, not onl
 depth -69 %, plate-surface fused width -61 %, liquid depth 0 vs 1.22. This points at the heat input/
 distribution (Zhao's literal budget ~2274 W vs our 1663 W, sec. 3), ahead of flow or wetting.
 
+### Heat budget reconciliation: ours 1663 W vs Zhao's ~2274 W (desk work, user 2026-12-21; no run)
+
+Sources: Zhao 2021 sec. 3.5 (text under Eq. 27) and Table 4; our solver (`createFields.H:511`); M4
+(`M4-1512W-literal-eta-and-the-calibrated-heat-source.md`); errata 3/5 (`zhao-2021-vs-our-model-differences.md`).
+
+| W | Zhao, as written | ours (a6, eta 0.77) | difference |
+|---|---|---|---|
+| U*I | 135 x 16 = 2160 | 2160 | - |
+| arc heat to the plate | eta*U*I = 0.70 x 2160 = **1512** ("arc efficiency for heating molten pool, EXCLUDING heating droplets") | I*U*eta - H_d = **900.7** (pool-only share 0.417) | **-611 (-40 %)** |
+| droplet enthalpy | liquid metal enters at 1506 K (Table 3); our integral from 300 K = 762.5 (Zhao prints none) | 762.5 (solver integral, same 1506 K) | 0 |
+| total | **2274.5 = 105.3 % of U*I** | **1663.2 = 77.0 %** | -611 |
+
+1. **The whole gap is the arc term; the droplets are identical.** It comes from ONE reading: Zhao's text applies
+   0.70 to the pool alone, with droplet heat on top (105 % of the electrical input: impossible as written,
+   errata 5); Table 4 cites 0.70 to a welding textbook as a TOTAL efficiency. Read as a total, Zhao's model would
+   have 1512 W in all (749.5 W arc), LESS than ours. Either Zhao ran the over-budget reading, or his Fig. 11 pool
+   came from an unstated number.
+2. **Distribution differs as much as magnitude.** Zhao's Goldak double ellipsoid (af 3, ar 6, b 4, c 4 mm) puts
+   the heat INTO the plate volume, Gaussian sigma_z = c/sqrt(6) = 1.63 mm deep in a 4 mm plate; ours is a surface
+   flux. Laterally ours is WIDER (sigma 2.0 mm vs b/sqrt(6) = 1.63). Peak column flux: Zhao 3 f_r Q/(pi a_r b)
+   = 8.0e7 W/m2 (f_r = 1.333 from continuity f_f/a_f = f_r/a_r; Zhao prints no f values) vs ours
+   Q/(2 pi r_b^2) = 3.6e7, ratio 2.2.
+3. **Zhao's source dimensions were FITTED**: "af, ar, b, and c are obtained by comparing the calculated and
+   experimental morphologies of molten pool of first deposition layer" (sec. 3.5). His Fig. 11 pool (d fuse
+   1.60) is the output of a heat source calibrated to that pool, at 105 % of U*I. It is not an independent
+   prediction we should expect to reproduce with a physical budget.
+4. **The literal budget was already tested.** M4 (Zhao's 1512 W, Goldak, darcy_A 1e6): w fuse 3.56 -> 4.96 mm
+   for +35.8 % arc power, but the 4 mm plate's underside reached 846-859 K (> 815 K solidus) and was still
+   climbing: melt-through, which Zhao's macrograph does not show.
+5. **Physical headroom.** The decided eta band is 0.70-0.86 (Haelsig). eta 0.86: total 1857.6 W, arc 1095.1 W
+   (+194.4 W, +21.6 % on the arc term) -- a third of the 611 W gap. Inference from M2->M4 (w fuse elasticity
+   ~1.1 on arc power, different source and darcy_A): fused width ~3.0 -> ~3.8 mm, Zhao's simulated 5.68.
+
+**Conclusion.** Within a physically admissible efficiency, heat input can close only about a third of the arc
+power gap, and the comparison target itself (Zhao's simulated pool) was made with a fitted volumetric source at
+105 % of the electrical input. Raising eta to 0.86 is a legitimate pre-registered sensitivity but is not
+expected to fix width/height on its own. The r_b fit (AMENDMENT 2) will absorb the remainder as an effective
+parameter, already disclosed (sec. 3).
+
 ### Is darcy_A 1e9 too high? (assessment, user question 2026-12-21; no run, no decision)
 
 - **Implementation: correct.** UEqn.H `fvm::Sp(DC, U)`, DC = A (1-epsM)^2/(epsM^3 + q), A in kg/m3/s,
