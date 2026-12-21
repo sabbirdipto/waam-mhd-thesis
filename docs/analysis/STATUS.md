@@ -257,6 +257,9 @@ The phase numbering below follows CLAUDE.md's current plan. Older documents (Pha
    - These magnitudes were derived for the Al-5Mg 135 A case (`phase2-materials-and-scaling.md`). They
      have not been recomputed for steel at 200 A.
    - Steel is ferromagnetic below ~1040 K, and the material file uses μ0 throughout.
+   - **SUPERVISOR DECISION 2026-12-21 (user report, sec. 23.29): production is satisfactory to move on to Phase 3.** It
+     overrides the gate below for production; production stays NOT "validated" (2 documented misses: width +11.3 %,
+     penetration +15.6 %). The Phase 3 pair (cloud 96254 / local `ou7b-H13enh-eta0p77-rb2-p3-exaca`) is the Phase 3 study.
    - Gate: **FINALISED 2026-12-19 (user, sec. 23.24): 0 misses = validated; 1 miss = proceed to Phase 3 with the miss documented
      (never "validated"); 2 or more = do not proceed.** Decided after results were seen. The Erratum 18 bound reading
      (literal vs bound-aware) is still OPEN; it no longer decides any run (below).

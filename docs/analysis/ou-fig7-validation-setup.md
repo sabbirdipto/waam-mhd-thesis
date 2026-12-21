@@ -4789,6 +4789,30 @@ penetration at the 2.0 s window (2.590, −7.5 %) was inside the bar: the midpoi
 **The R1 extension is no longer worth running as a validation attempt**: R1 puts the heat deeper than R2, and R2
 already reaches the plate bottom by the midpoint, so R1's penetration overshoot is near-certain.
 
+### 23.29 PHASE 3 GATE OVERRIDDEN BY THE SUPERVISOR (user, 2026-12-21 ~22:30): production is accepted as the Phase 2 result
+
+**User, reporting the supervisor's decision (2026-12-21):** "i talked with my supervisor the production run is satisfactory
+to move on to phase 3".
+
+**What this decides.** The project proceeds to Phase 3 on steel with `ou7b-H13enh-rb2-prod` (η 0.77, r_b 2.0 mm, 3.614 s)
+as the accepted no-field result. This SUPERSEDES the sec. 23.24 outcome for production ("2 or more misses: do not proceed")
+and resolves the open Phase 3 gate question (phase3-ou-pair.md sec. 5). The Phase 3 pair already running (field on = cloud
+96254, field off = local `ou7b-H13enh-eta0p77-rb2-p3-exaca`) is the Phase 3 study.
+
+**What it does NOT change (to be disclosed in the thesis, every time production is cited):**
+- Production is **not "validated"** under the pre-registered criterion (sec. 23.6 bars, sec. 23.24 gate): at the sec. 23.16
+  midpoint it misses on **bead surface width 8.255 mm (+11.3 %, bar 3.2 %)** and **penetration 3.237 mm (+15.6 %, bar
+  11.4 %)**; crown +1.8 %, deposit area −0.5 %, d/w +3.9 % pass. The wording is "accepted by the supervisor for Phase 3 with
+  two documented misses".
+- The penetration target 2.80 is a lower bound (Erratum 18), so the +15.6 % is an upper bound on that error; the miss
+  stands under the sec. 23.28 two-sided rule.
+- The decision was made after every result was seen (as were 23.24-23.28).
+- **Production is not the Phase 3 baseline.** The Phase 3 runs differ from it in six model respects (phase3-ou-pair.md
+  sec. 1): solved welding current with Joule heating, arc Lorentz as a body force (the CSF form doubled it), applied-B
+  input, `marangoni_mushy true` (sec. 24: production had Marangoni zeroed below the liquidus), `Gauss upwind` for
+  epsilon1, endTime 2.0 s. The supervisor accepted production; whether the Phase 3 field-off run reproduces production's
+  section is a separate check (proposed: the same 2.0 s / plane comparison when the local run finishes).
+
 ## 24. DISCLOSED LIMITATION (2026-12-21): every completed Ou run had Marangoni ZEROED below the liquidus
 
 All 39 steel cases (local and cloud, production, R1-R4, eta 0.67, r_b sweep, plate25) carry no

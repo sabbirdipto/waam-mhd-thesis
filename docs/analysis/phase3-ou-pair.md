@@ -45,8 +45,9 @@ single metric is not distinguishable without a repeat. Disclosed with every numb
 
 ## 5. Status
 
-Gate: production failed the sec. 23.24 gate (2 misses); proceeding to Phase 3 on steel is the user's decision
-against that gate (disclose). Cost estimate ~95-105 vCPU-h per run on 8 vCPU (production 17.4 h to 2.0 s on 6 local
+Gate: production failed the sec. 23.24 gate (2 misses). **RESOLVED 2026-12-21 ~22:30: the supervisor judged production
+satisfactory to move on to Phase 3 (user report; setup doc sec. 23.29).** Disclose the two misses and that production is
+not this pair's baseline (sec. 1). Cost estimate ~95-105 vCPU-h per run on 8 vCPU (production 17.4 h to 2.0 s on 6 local
 cores, Phase 3 ~1.15x, cloud ~1.75x faster); the cloud account had ~192 vCPU-h after 96242 was stopped.
 
 **LAUNCHED (user 2026-12-21 ~16:10: "push magnetic field on run to cloud and magnetic field off run to this machine.
