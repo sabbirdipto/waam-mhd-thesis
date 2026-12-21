@@ -581,3 +581,13 @@ at eta 0.86 and before the Phase 3 eta 0.77 run (cloud 96220) reached 2.0 s.
   creep guard <= 0.5 mm per side), pre-registered separately.
 - **Melt-through check (M4 precedent):** the plate-underside max T over the run is reported; > 815 K is flagged
   (Zhao's macrograph shows no melt-through).
+- **User rule (2026-12-21, before any eta 0.86 result): "if 0.86 at rb 2 mm fail to validate we will fit rb".**
+  Run 1 at eta 0.86 / r_b 2.0 is scored first on all four metrics (AMENDMENT 1); all four in band =
+  validated at r_b 2.0, no fit. Otherwise the AMENDMENT 2/2b fit follows. **OPEN, flagged to the user:** the
+  fit metric is penetration only, so if run 1's penetration is ALREADY in band (0.85-1.15) while width or
+  height miss, AMENDMENT 2 declares run 1 the fit and runs no more; r_b is a depth lever (steel: width
+  -1.7 % for r_b 2.0 -> 3.0). Fitting r_b to width/height instead would be a new amendment, decided before
+  run 1's result.
+- **Queued locally** (user accepted the local recommendation implicitly, 2026-12-21 ~13:25):
+  `tools/queue_zhao.sh <restart_zhao PID> cases/zhao-al/zhao-spsl-p3-rb2-eta0p86`, starts when the a6 restart's
+  solver exits (sequential rule), Phase 3 binary p3f2935e2, 6 ranks, ~15 h.

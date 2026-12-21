@@ -15,7 +15,7 @@ C=$T/${2:-cases/zhao-al/zhao-spsl-gasopen-rb2}
 tag=$(basename "$C")
 
 echo "=== queue_zhao start $(date); case $C; waiting for PID $QPID"
-while [ -r /proc/$QPID/cmdline ] && tr '\0' ' ' < /proc/$QPID/cmdline | grep -q -E 'queue_|Allrun|restart_aligned'; do
+while [ -r /proc/$QPID/cmdline ] && tr '\0' ' ' < /proc/$QPID/cmdline | grep -q -E 'queue_|Allrun|restart_aligned|restart_zhao'; do
     sleep 300
 done
 echo "=== PID $QPID gone $(date)"
