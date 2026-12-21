@@ -134,3 +134,16 @@ run (due ~13:00 22 Dec), with the platform/decomposition noise floor still unkno
 0 restart drops, 0 outside the core, tl <= tm 0, worst lattice offset 4e-5 cells. Steady stretch by the per-x table:
 x ~ -4..+5 mm (median cr 143-191 K/s, G 3.7-6.1e4 K/m); x > 6 mm is a partial fast-cooling fringe (485 cells still
 molten/cooling at 2.0 s). README carries these caveats (`--notes`).
+
+## 12. Is there stirring? Yes (2026-12-22, user question; `tools/stirring_check.py`, `results/ou7b-p3-pair.stirring.txt`)
+
+Pool = metal > 0.5 and T >= 1725 K; u_theta about the arc axis (x_a = -5 + 8.3 t mm, y = 0), + = counter-clockwise from
+above. Without a field the model is mirror-symmetric in y, so the mean u_theta must vanish up to round-off.
+FIELD OFF (local, writes 0.1-1.0 s, reconstructed for this check): <u_th> |<= 1e-4| m/s, swirl ratio <u_th>/<|u_h|> |<= 0.005|,
+F_theta ~1e-7 N/m3 (round-off), y-asymmetry of pool cells |<= 0.015|.
+FIELD ON (cloud, 0.1-2.0 s): <u_th> -0.05 to -0.12 m/s (CLOCKWISE from above, the sign F_theta = -J_r Bz predicts for current
+spreading outward under the arc), swirl ratio -0.48 to -0.88 (half or more of the horizontal flow is rotation), F_theta
+-7e4 to -9.6e4 N/m3 near the arc (almost all of the horizontal Lorentz force, |F_h| 7.5e4-9.8e4), mean horizontal speed
+0.098 vs 0.058 m/s off at 1.0 s (x1.7), pool 433 vs 515 cells at 1.0 s (-16 %), pool skewed to y > 0 (asymmetry +0.03..+0.18).
+The signal is ~600x the field-off round-off level, so the platform/decomposition difference cannot produce it. This is the
+model's prediction (Phase 3 current model), not a measurement; the pool is ~8 cells across at 0.5 mm.
