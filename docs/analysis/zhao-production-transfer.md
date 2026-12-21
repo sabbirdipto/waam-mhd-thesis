@@ -621,3 +621,28 @@ damper doubled it in the old model); the downward pinch-driven flow it removes w
 **Consequence for AMENDMENT 8 (noted, predictions NOT changed):** its predictions were anchored on a6 (caveat
 stated there). From the Phase 3 anchor 0.492, the same elasticity range 1-3 on arc power gives 0.60-0.89 mm, so
 eta 0.86 run 1 is now more likely to MISS penetration low, and an r_b fit to follow.
+
+## AMENDMENT 8b (user 2026-12-21 ~13:50: "i want a cloud run with 0.86 at rb 1.2mm"), BEFORE any eta 0.86 result
+
+Pre-registered after 96220's scored result (eta 0.77) and before either eta 0.86 run has started.
+
+- **Run 2 of the eta 0.86 fit = r_b 1.2 mm, on cloudHPC, in PARALLEL with run 1** (r_b 2.0, local, queued).
+  This REPLACES AMENDMENT 2's formula step for run 2: r_b 1.2 comes from a FORECAST, not from run 1's measured
+  penetration (Phase 3 anchor 0.492 at eta 0.77 -> 0.60-0.89 mm expected at eta 0.86 / r_b 2.0; the formula
+  2.0 (d1)^(1/0.75) maps that to 1.01-1.71 mm; 1.2 = d1 ~ 0.68). Reason: save ~15 h and get aluminium's own
+  r_b elasticity from two runs at once. `make_waam_case.py --zhao --phase3 --eta 0.86 --rb 0.0012` ->
+  `cases/zhao-al/zhao-spsl-p3-rb1p2-eta0p86`; sigma_p = r_b, sigma_j = sqrt(2) r_b move with it (production
+  coupling). r_b 1.2 = 2.4 cells per sigma, above the 1.0 mm mesh floor.
+- **Decision rule (unchanged otherwise; at most 3 runs at eta 0.86):** (1) run 1 (r_b 2.0) scored first on all
+  four metrics; penetration in 0.85-1.15 -> fit at r_b 2.0 (user's rule: validate at 2.0 first), run 2 reported
+  as an r_b sensitivity only. (2) Else run 2 in band -> fit at r_b 1.2. (3) Else run 3 = log-secant through runs
+  1-2 (aluminium's measured elasticity) to d = 1.0, clipped to [1.0, 3.0] with the 2b boundary clause.
+  Falsified as in AMENDMENT 2 (|e| < 0.1 or wrong sign; run 3 misses). The deferred fit-target choice
+  (AMENDMENT 8, user) still applies.
+- **Predictions (inference, written before any eta 0.86 result):** penetration at r_b 1.2 = run 1's x
+  (2/1.2)^0.75 = x1.467 with the steel elasticity -> **0.88-1.31 mm** (may FIT); aluminium's faster
+  conduction may make the elasticity weaker (lower end). Width within +-5 % of run 1 (steel width
+  elasticity -0.04) -> **MISS**; height **2.3-2.8 mm, MISS**. Peak surface flux 1.21e8 W/m2 (3.4x 96220's
+  3.6e7): max metal T reported; vaporisation is OFF in this model, so a max T above ~2700 K (Al boiling; Mg
+  boils far lower) is FLAGGED as outside the model's validity.
+- **Cost:** ~90-110 vCPU-h (96220: 90.42; a hotter, faster pool may shorten the timestep). Account ~209.6 before.
