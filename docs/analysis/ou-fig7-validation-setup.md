@@ -4830,3 +4830,18 @@ Ou's computed 1585 K width 0.25 mm below the surface (7.33) was "not measured" b
 model matches the photo to 0.6 % (Ou's computed section is 15 % wide there). The surface value is a linear
 extrapolation across one 0.5 mm cell, so it is mesh-sensitive (disclosed). No verdict changes: width misses at every
 plane except 0.75 mm above, which is not a criterion.
+
+### 25.1 Height and depth, same audit (user 2026-12-21)
+
+**Crown (photo, native 69 px/mm):** top edge at the centreline 2.70-2.73 mm above the plate (25/50/75 % thresholds,
+cols 493-497; surface row 970.0-971.6 across the far field), **2.72 +- 0.03**, the same as Erratum 7's 2.72 +- 0.05.
+The adopted 2.76 +- 0.05 (sec. 17) is the user's reading of a per-panel image at 66 px/mm that is not in the repo, so
+it cannot be re-checked here. Ou computed 2.68-2.69 (red top at cols 485-490): confirmed.
+**The crown verdict sits inside measurement resolution:** vs 2.76, Ou -2.5 % (the bar), ours 2.810 +1.8 % PASS; vs
+2.72, Ou -1.1 % (bar), ours +3.3 % MISS. The reading uncertainty (+-1.1-1.8 %) is as large as the bar, and the model's
+own crown alternates 2.62/2.99 between adjacent planes (mesh-locked, sec. 23.16). NOT changed: target stays 2.76
+(user decision needed).
+**Depth (photo):** at y 0.06-1.57 mm the metal ends at a FLAT boundary 2.80-2.83 mm below the surface with dark field
+(55-65 grey) below, where a 4 mm plate would still be grey: Erratum 18 confirmed on the native image, 2.80 is the edge
+of the visible field, a LOWER BOUND. Ou computed 3.12 (red bottom at cols 485-491): confirmed. Ours 3.237 (window
+3.196-3.276), along the bead 2.105 (x 0.25) -> 3.399 (x 13.25), not steady; 2.590 at the 2.0 s window.
