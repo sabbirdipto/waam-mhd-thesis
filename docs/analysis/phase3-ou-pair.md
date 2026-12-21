@@ -99,3 +99,12 @@ condition for Phase 3, the proposed field-off-vs-production section check (sec. 
 NEXT: (1) 22 Dec, ExaCA export of the Ou 7b Phase 3 pair (96254 field on, local field off) for the thesis partner
 (`tools/export_exaca.py`, generalised 2026-12-21: metal TL/TS from the case, Ou MESH_V2 core, lattice snapping);
 (2) IN625 runs.
+
+## 9. Production at 2.0 s, the comparison window is NOT solid (2026-12-21, user question)
+
+Window x = 2.75/3.25/3.75 (cell-centre planes, centre 3.25 = midpoint of the bead laid by 2.0 s, 7.9-8.9 mm behind the
+arc). Live T at 2.0 s: no cell at or above the liquidus 1725 K (since 1.9 s), but 106-110 metal cells per plane are
+still at or above the solidus 1585 K (x 3.25: z -2.25..+2.75, |y| <= 3.25, 1585-1702 K): the bead and the fused core are
+MUSHY. Even x = 0.25 has 84 such cells. The 1585 K depth envelope there still grew 2.3-6.5 % over 1.7-2.0 s (conduction
+into the near-adiabatic 4 mm plate). So at 2.0 s the deposit shape (width, crown, area) is liquid-free and Darcy-damped,
+but penetration is NOT final. Same caveat for the Phase 3 pair read at 2.0 s.
