@@ -4845,3 +4845,33 @@ own crown alternates 2.62/2.99 between adjacent planes (mesh-locked, sec. 23.16)
 (55-65 grey) below, where a 4 mm plate would still be grey: Erratum 18 confirmed on the native image, 2.80 is the edge
 of the visible field, a LOWER BOUND. Ou computed 3.12 (red bottom at cols 485-491): confirmed. Ours 3.237 (window
 3.196-3.276), along the bead 2.105 (x 0.25) -> 3.399 (x 13.25), not steady; 2.590 at the 2.0 s window.
+
+### 25.2 Width at every height, photo vs Ou computed vs ours (user 2026-12-21)
+
+Ours: `tools/width_profile.py` (deposit alpha 0.5 edge above the plate, live at 3.614 s; 1585 K envelope below;
+mean of planes 9.25-10.75; reproduces 7.573 / 6.209 / 7.801). Photo above the plate: bead edge (half-level). Photo
+below: fused (light, ~106-115 grey) vs plate (dark, pitted, ~90) boundary, scanned in from the plate side with a 7x7
+smoothing and an 8 px run at grey 106 (lower thresholds jump onto light plate patches); checked by eye on a
+contrast-stretched crop. Below 2.02 mm the "3mm" inset covers everything beyond 1.70 mm from the centreline: no
+fusion-line reading there. A pore sits on the line at ~1.5-1.75 mm. Ou: red (>= 1585 K) region on the plot axes.
+
+| z (mm, + above plate) | photo | Ou computed | Ou error | ours | our error |
+|---|---|---|---|---|---|
+| +2.25 | 3.20 | 3.83 | +19.7 % | 2.801 | -12.5 % |
+| +1.75 | 4.44 | 5.43 | +22.4 % | 4.059 | -8.5 % |
+| +1.25 | 5.14 | 6.43 | +25.2 % | 5.133 | -0.1 % |
+| +0.75 | 6.17 | 7.09 | +14.9 % | 6.209 | +0.6 % |
+| +0.25 | 7.03 | 7.46 | +6.1 % | 7.573 | +7.7 % |
+| 0 (surface, criterion) | 7.42 | 7.66 | +3.2 % | 8.255 (extrapolated) | +11.3 % |
+| -0.25 | 7.10 (7.10-7.19) | 7.33 | +3.2 % | 7.801 | +9.9 % |
+| -0.75 | 4.6 (4.6-4.8) | 6.24 | +36 % | 7.112 | +55 % |
+| -1.25 | 3.4 (3.36-3.42) | 4.88 | +44 % | 6.141 | +81 % |
+| -1.75 | 3.1-3.3 (pore) | 3.11 | -3 to +0 % | 4.872 | +48 to +57 % |
+| -2.25 | hidden (inset) | 2.06 | - | 3.570 | - |
+| -2.75 | hidden (inset) | 1.53 | - | 2.103 | - |
+
+**Finding.** Above the plate our bead profile matches the photo to within 1 % from +0.75 to +1.25 mm and is
+narrower near the crown; Ou's computed deposit is 15-25 % too wide over the whole upper bead. Below the plate the
+photo's fusion zone is a shallow wide dish (7.1 mm at 0.25, 4.6 at 0.75) over a narrow finger (~3.2-3.4 mm wide from
+1.25 mm down, to at least 2.80); both models make a bowl, ours much fuller (+55 to +81 % at 0.75-1.25 mm). This is
+the fill-factor failure (sec. 23.6) resolved by depth; it is not visible in any single-plane width.
