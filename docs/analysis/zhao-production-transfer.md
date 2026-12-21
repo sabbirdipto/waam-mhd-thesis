@@ -591,3 +591,7 @@ at eta 0.86 and before the Phase 3 eta 0.77 run (cloud 96220) reached 2.0 s.
 - **Queued locally** (user accepted the local recommendation implicitly, 2026-12-21 ~13:25):
   `tools/queue_zhao.sh <restart_zhao PID> cases/zhao-al/zhao-spsl-p3-rb2-eta0p86`, starts when the a6 restart's
   solver exits (sequential rule), Phase 3 binary p3f2935e2, 6 ranks, ~15 h.
+- **Open case DEFERRED (user 2026-12-21 ~13:25: "i will decide after results").** If eta 0.86 run 1's
+  penetration is in band while width/height miss, the choice between (i) AMENDMENT 2 as written (penetration fit,
+  misses reported) and (ii) a new fit target will be made AFTER run 1's result. Disclosed: any choice of (ii)
+  then is a post-hoc amendment and must be reported as one; (i) is the pre-registered default.
