@@ -369,6 +369,16 @@ do not apply to this case.) No decision taken on it; AMENDMENT 2 sets run 2's r_
   first-step formula from 0.687), concentrating the same 900 W. That can deepen the pool; it does not
   obviously widen it. Width/height are predictions under AMENDMENT 2, so they are not tuned.
 
+### Pool vs Zhao's own simulated pool at t = 0.832 s (Fig. 11), run 1 a6 (measured 2026-12-21, diagnostic only)
+
+Live write 0.832 s (arc x 6.64). `pool_width.py`: plate-surface (z -0.25) fused width max 2.24 mm, liquid width
+at the plate surface 0 at every plane. Scratchpad `pool.py` (metal cells, any z): T > 815 K length 8.5,
+width 5.0, depth below z = 0 0.50 mm (cell face); T > 906 K length 5.5, width 3.0, depth 0 (liquid never
+enters the plate); max metal T 978 K. Zhao Fig. 11: w fuse 5.68, d fuse 1.60, w liq 3.42, d liq 1.22, pool
+length 10.07. **The melting deficit is present against Zhao's own MODEL, not only his experiment**: fused
+depth -69 %, plate-surface fused width -61 %, liquid depth 0 vs 1.22. This points at the heat input/
+distribution (Zhao's literal budget ~2274 W vs our 1663 W, sec. 3), ahead of flow or wetting.
+
 ### Is darcy_A 1e9 too high? (assessment, user question 2026-12-21; no run, no decision)
 
 - **Implementation: correct.** UEqn.H `fvm::Sp(DC, U)`, DC = A (1-epsM)^2/(epsM^3 + q), A in kg/m3/s,
