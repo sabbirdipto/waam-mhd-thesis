@@ -646,3 +646,7 @@ Pre-registered after 96220's scored result (eta 0.77) and before either eta 0.86
   3.6e7): max metal T reported; vaporisation is OFF in this model, so a max T above ~2700 K (Al boiling; Mg
   boils far lower) is FLAGGED as outside the model's validity.
 - **Cost:** ~90-110 vCPU-h (96220: 90.42; a hotter, faster pool may shorten the timestep). Account ~209.6 before.
+- **SUBMITTED 2026-12-21 ~14:00 (user: "submit the cloud run"): cloudHPC simulation id 96242**, folder
+  `zhao-cloud-p3-rb1p2-eta0p86`, 8 vCPU highcore, regular, openFoam-v2506; estimate 89.7 vCPU-h (~11.2 h).
+  Submitted WITHOUT a Darcy coherency threshold (the threshold question was raised and not adopted; both
+  eta 0.86 runs carry the same physics).
