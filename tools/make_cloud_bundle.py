@@ -119,6 +119,16 @@ CASES = {
         prereg_doc="docs/analysis/zhao-production-transfer.md (AMENDMENTS 1-7, 2b)",
         what="none: the generated case as built (B_applied_T 0, r_b 2.0 mm)",
         label="Zhao SPSL calibration run 1 on the Phase 3 current model (field off = the Phase 3 baseline)"),
+    # Zhao Phase 3 eta 0.86 fit, run 2 (user 2026-12-21, AMENDMENT 8b): the generated case EXACTLY
+    # (make_waam_case.py --zhao --phase3 --eta 0.86 --rb 0.0012), no input changed here.
+    # Build with --commit=f2935e2 --out=cases/zhao-al/cloud --nproc=8 --only=zhao-cloud-p3-rb1p2-eta0p86.
+    "zhao-cloud-p3-rb1p2-eta0p86": dict(T_sub=None, rb=None, endTime=2.0, writeInterval=0.016,
+        src="cases/zhao-al/zhao-spsl-p3-rb1p2-eta0p86",
+        solver_note="the Phase 3 current model (solved welding current, Joule heating, body-force "
+                    "Lorentz; docs/analysis/phase3-current-model.md) + print-only twatch",
+        prereg_doc="docs/analysis/zhao-production-transfer.md (AMENDMENTS 1-8, 2b, 8b)",
+        what="none: the generated case as built (eta 0.86, r_b 1.2 mm, sigma_p 1.2, sigma_j 1.697 mm, B_applied_T 0)",
+        label="Zhao SPSL eta 0.86 r_b fit, run 2 (AMENDMENT 8b; run 1 = r_b 2.0, local)"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),
