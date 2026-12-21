@@ -90,7 +90,7 @@ tb(0.6, 4.4, 7.3, 1.95, [
 
 # chart: damping across the mushy range (native, log axis)
 cd = XyChartData(); ser = cd.add_series("Damping coefficient")
-for k in range(0, 29):
+for k in range(0, 28):          # to 1720 K: the liquidus value is 0, which a log axis cannot show
     T = TS + 5 * k
     f = (T - TS) / (TL - TS)
     ser.add_data_point(T, C * (1 - f) ** 2 / (f ** 3 + B_REG))
