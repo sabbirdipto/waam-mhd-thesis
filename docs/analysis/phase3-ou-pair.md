@@ -108,3 +108,11 @@ still at or above the solidus 1585 K (x 3.25: z -2.25..+2.75, |y| <= 3.25, 1585-
 MUSHY. Even x = 0.25 has 84 such cells. The 1585 K depth envelope there still grew 2.3-6.5 % over 1.7-2.0 s (conduction
 into the near-adiabatic 4 mm plate). So at 2.0 s the deposit shape (width, crown, area) is liquid-free and Darcy-damped,
 but penetration is NOT final. Same caveat for the Phase 3 pair read at 2.0 s.
+
+## 10. No extension past 2.0 s (user, 2026-12-21)
+
+"if 2s run is not a blocker for exaca there is no point in extending the run." ExaCA needs only tm, tl (downward
+liquidus crossing) and cr; it extrapolates T linearly from tl and uses the solidus only for the run length, so the
+mushy state at 2.0 s (sec. 9) does not block it. Expected complete-event range at 2.0 s (from production's live T: all
+metal < TL - 10 K up to x = 3.75): x ~ -5..4 mm, steady-width stretch ~0..4 mm. Disclosed in the README: early-bead
+(plate still heating), not the steady cooling of a long bead; valid for the field-on vs field-off comparison at equal x, t.
