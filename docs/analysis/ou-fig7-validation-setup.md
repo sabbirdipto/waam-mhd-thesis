@@ -4800,3 +4800,33 @@ case (make_waam_case.py). Expected direction for steel (inference, untested): ds
 outward flow at the edge -> wider/shallower; production's misses were width +11.3 % and
 penetration +15.6 %, which this would move in opposite directions. No Ou case has been re-run.
 
+
+## 25. WIDTH AUDIT, every 7b width re-measured (user 2026-12-21: "check each width thoroughly")
+
+Trigger: a Claude-project table gave "experiment 7.30, Ou 7.66 +4.9 %, ours 7.801 +6.9 %". That pairs a SURFACE width
+(7.30) with our 1585 K width 0.25 mm BELOW the surface (7.801): two planes, error understated. Every width below was
+re-measured from the native PDF image (`tools/width_audit_7b.py`; pdfimages, 300 ppi) or re-run from the case
+(`bead_toe.py`, `section_shape.py --midpoint`, production at 3.614 s, x 9.25-10.75). Model values reproduce exactly.
+
+**Photo checks.** (1) The PDF image is natively 69.0 px/mm (bar 207 px / 3 mm). Sec. 8.1's "137.7 px/mm, a
+higher-resolution render" is a 2x upsample of the same pixels: no extra detail (the 7.42 value stands regardless).
+(2) Centreline: the photo is a half-section and every width is 2 x half-width from its left edge; a circle fit to the
+crown puts the apex 0.03 mm from that edge (parabola fits -0.08..+0.19): +-0.15 mm on the full width, no bias.
+(3) Plate surface row 970.5 +- 1. Surface width 7.35-7.47 over row +-1 and three thresholds, central 7.41: confirms
+7.42 +- 0.10. Erratum 7's 7.30 is the same edge at a stricter threshold, ~0.06 mm above the surface.
+(4) The fusion line IS visible just below the surface near the toe (fused ~115 vs plate ~90 grey): 7.15 at 0.25 mm
+below, consistent with 7.10 +- 0.12 (sec. 8.4).
+
+| plane | experiment | Ou computed | Ou error | ours (production, midpoint) | our error |
+|---|---|---|---|---|---|
+| **bead at plate surface (CRITERION, sec. 23.27)** | 7.42 +- 0.10 | 7.66 | +3.2 % | 8.255 | **+11.3 %** |
+| same, two-row rule on all three (z +0.25/+0.75 extrapolated) | 7.46 | 7.65 | +2.5 % | 8.255 | +10.7 % |
+| bead 0.25 mm above the surface (no extrapolation) | 7.03 | 7.46 | +6.1 % | 7.573 | +7.7 % |
+| bead 0.75 mm above the surface | 6.17 | 7.09 | +14.9 % | 6.209 | **+0.6 %** |
+| melted zone 0.25 mm below the surface, 1585 K | 7.10 +- 0.12 | 7.33 | +3.2 % | 7.801 | +9.9 % |
+
+Ou's computed 1585 K width 0.25 mm below the surface (7.33) was "not measured" before; it is now.
+**Finding:** our excess width sits in the bottom ~0.5 mm of the bead (a spread foot): at 0.75 mm above the plate the
+model matches the photo to 0.6 % (Ou's computed section is 15 % wide there). The surface value is a linear
+extrapolation across one 0.5 mm cell, so it is mesh-sensitive (disclosed). No verdict changes: width misses at every
+plane except 0.75 mm above, which is not a criterion.
