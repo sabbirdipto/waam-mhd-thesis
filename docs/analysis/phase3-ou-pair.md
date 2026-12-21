@@ -75,3 +75,15 @@ coded object compiles on the cloud node at start (wmake must be available there;
 the solver): check the job's log for the recording line before trusting the run.
 Known recorder limits (E1): cells that only reach the mushy band get no event; restart segments give tm = -1 for
 cells molten at the restart. `tools/export_exaca.py` still hard-codes Al (TL 906, Zhao core box): adapt before export.
+
+## 7. RELAUNCHED ExaCA-ready (user 2026-12-21, option a: project rules kept: marangoni_mushy on, upwind)
+
+- FIELD ON: cloudHPC job **96254** (`ou7b-cloud-p3-exaca-Bz50mT`, 8 vCPU, estimate 94.1 vCPU-h). The bundle's
+  controlDict survives the platform's rewrite: tested locally by `foamDictionary -expand` then a solver start
+  (recorder compiled, recording). On the cloud node, log fetched after `cloudhpc.py sync` (t = 0.00963 s):
+  `exacaRecorder: recording from t = 1e-05 (TL 1725 K, cr window 10 K)`, B_applied_T (0 0 0.05).
+- FIELD OFF: local `cases/ou-steel/ou7b-H13enh-eta0p77-rb2-p3-exaca`, 6 ranks, started ~16:17; log shows the same
+  recording line and B_applied_T (0 0 0).
+- 96253 (no recorder) used 1.42 vCPU-h in the end. Account after 96254: ~97 vCPU-h.
+- `tools/cloudhpc.py download` now also fetches POSTPROCESS.tar.gz and unpacks postProcessing/ (the recorder's
+  events_p*_from*.csv). Archive layout NOT yet seen with content: check at the next sync.

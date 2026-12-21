@@ -346,6 +346,13 @@ def unpack(staging, into, bundle):
                 shutil.copytree(p, into / p.name); times.append(p.name)
         elif p.is_file() and (p.name.startswith("log.") or p.name.endswith(".log")):
             logs.append(p)
+    pp = Path(staging) / "POSTPROCESS"   # postProcessing/ (exacaRecorder events; user 2026-12-21)
+    if pp.is_dir() and any(pp.rglob("*")):
+        src = next((q for q in pp.rglob("postProcessing") if q.is_dir()), pp)
+        shutil.copytree(src, into / "postProcessing", dirs_exist_ok=True)
+        print(f"  postProcessing/ unpacked: {sum(1 for _ in (into / 'postProcessing').rglob('*'))} entries")
+    else:
+        print("  postProcessing/: NONE in the download (exacaRecorder events missing?)")
     (into / "cloud-logs").mkdir()
     for p in logs:
         dest = into / "log.laserbeamFoam" if p.name == "log.laserbeamFoam" else into / "cloud-logs" / p.name
@@ -366,7 +373,7 @@ def cmd_download(folder, into, bundle, jid=None):
     item = item[0] if isinstance(item, list) else item
     files = api("GET", f"/storage/index/size/desc/parent_id/{item['id']}/1", t=t) or []
     base = lambda f: f.get("basename") or f.get("name", "").rsplit("/", 1)[-1]   # names carry "FOLDER/"
-    wanted = [f for f in files if re.search(r"^(OPENFOAM-solution|OPENFOAM-constant)\.tar\.gz$|^log\.|\.log$",
+    wanted = [f for f in files if re.search(r"^(OPENFOAM-solution|OPENFOAM-constant|POSTPROCESS)\.tar\.gz$|^log\.|\.log$",
                                             base(f))]
     print(f"  {folder}: {len(files)} items; fetching {[base(f) for f in wanted]}")
     if not any(base(f) == "log.laserbeamFoam" for f in wanted):
