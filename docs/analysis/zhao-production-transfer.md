@@ -677,3 +677,11 @@ User: "if the 0.86 1.2mm run cant validate we will have to do his literal arc po
 **96242 STOPPED (user 2026-12-21 ~16:00: "stop the zhao run on cloud").** Soft stop (results kept on the platform,
 not downloaded), ended 10:06 UTC after 17.45 vCPU-h. No result read. The eta 0.86 r_b 1.2 run of AMENDMENT 8b is
 therefore NOT done; the local r_b 2.0 run continues. Account after the stop: ~192 vCPU-h (300 - 90.42 - 17.45).
+
+
+## DROPPED (user, 2026-12-21 ~23:00)
+
+The η 0.86 calibration sequence (amendment 8 local r_b 2.0, 8b cloud r_b 1.2 = 96242, run 3 log-secant) and the
+conditional amendment 9 (literal heat input) are DROPPED with all Phase 3 gating ("drop all the phase 3 gate").
+Nothing further runs on Zhao. Completed: 96220 (η 0.77, r_b 2.0, 3 of 4 miss). Old-model `zhao-spsl-a6-rb2` is
+not scored. Stopped cases stay on disk, resumable.

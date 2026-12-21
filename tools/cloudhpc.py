@@ -346,13 +346,26 @@ def unpack(staging, into, bundle):
                 shutil.copytree(p, into / p.name); times.append(p.name)
         elif p.is_file() and (p.name.startswith("log.") or p.name.endswith(".log")):
             logs.append(p)
-    pp = Path(staging) / "POSTPROCESS"   # postProcessing/ (exacaRecorder events; user 2026-12-21)
-    if pp.is_dir() and any(pp.rglob("*")):
-        src = next((q for q in pp.rglob("postProcessing") if q.is_dir()), pp)
-        shutil.copytree(src, into / "postProcessing", dirs_exist_ok=True)
-        print(f"  postProcessing/ unpacked: {sum(1 for _ in (into / 'postProcessing').rglob('*'))} entries")
-    else:
+    got = False   # postProcessing/ (exacaRecorder events; user 2026-12-21): archive first, then the plain folder
+    for pp in (Path(staging) / "POSTPROCESS", Path(staging) / "PLAIN"):
+        if pp.is_dir() and any(q.is_file() for q in pp.rglob("*")):
+            src = next((q for q in pp.rglob("postProcessing") if q.is_dir()), pp)
+            n0 = sum(1 for _ in (into / "postProcessing").rglob("*")) if (into / "postProcessing").exists() else 0
+            for q in sorted(src.rglob("*")):   # never let a smaller copy overwrite a larger one
+                if q.is_file():
+                    d = into / "postProcessing" / q.relative_to(src)
+                    d.parent.mkdir(parents=True, exist_ok=True)
+                    if not d.exists() or q.stat().st_size > d.stat().st_size:
+                        shutil.copy2(q, d)
+            got = True
+            print(f"  postProcessing/ from {pp.name}: now {sum(1 for _ in (into / 'postProcessing').rglob('*'))} entries (was {n0})")
+    if not got:
         print("  postProcessing/: NONE in the download (exacaRecorder events missing?)")
+    # the longest log.laserbeamFoam wins (the storage root copy can be stale)
+    lbf = [p for p in logs if p.name == "log.laserbeamFoam"]
+    logs = [p for p in logs if p.name != "log.laserbeamFoam"] + sorted(lbf, key=lambda p: -p.stat().st_size)[:1]
+    if len(lbf) > 1:
+        print(f"  log.laserbeamFoam: {len(lbf)} copies, kept the largest ({max(p.stat().st_size for p in lbf)} bytes)")
     (into / "cloud-logs").mkdir()
     for p in logs:
         dest = into / "log.laserbeamFoam" if p.name == "log.laserbeamFoam" else into / "cloud-logs" / p.name
@@ -373,8 +386,20 @@ def cmd_download(folder, into, bundle, jid=None):
     item = item[0] if isinstance(item, list) else item
     files = api("GET", f"/storage/index/size/desc/parent_id/{item['id']}/1", t=t) or []
     base = lambda f: f.get("basename") or f.get("name", "").rsplit("/", 1)[-1]   # names carry "FOLDER/"
-    wanted = [f for f in files if re.search(r"^(OPENFOAM-solution|OPENFOAM-constant|POSTPROCESS)\.tar\.gz$|^log\.|\.log$",
+    wanted = [f for f in files if re.search(r"^(OPENFOAM-solution|OPENFOAM-constant|POSTPROCESS|logs)\.tar\.gz$|^log\.|\.log$",
                                             base(f))]
+    # 2026-12-21 (96254): the live recorder output sits in storage as a PLAIN postProcessing/ folder,
+    # and the root log.laserbeamFoam can be a stale early copy (the live log is inside logs.tar.gz).
+    def walk(dir_id, rel):
+        for f in api("GET", f"/storage/index/name/asc/parent_id/{dir_id}/1", t=t) or []:
+            if str(f.get("type", "")).lower() in ("dir", "folder", "directory"):
+                yield from walk(f["id"], rel / base(f))
+            else:
+                yield f, rel / base(f)
+    pdir = next((f for f in files if base(f) == "postProcessing"
+                 and str(f.get("type", "")).lower() in ("dir", "folder", "directory")), None)
+    plain = list(walk(pdir["id"], Path("postProcessing"))) if pdir else []
+    print(f"  plain postProcessing/ in storage: {len(plain)} files")
     print(f"  {folder}: {len(files)} items; fetching {[base(f) for f in wanted]}")
     if not any(base(f) == "log.laserbeamFoam" for f in wanted):
         print("  WARNING: no log.laserbeamFoam in storage -- energy_audit needs it")
@@ -384,6 +409,10 @@ def cmd_download(folder, into, bundle, jid=None):
         if dest.name.endswith(".tar.gz"):
             with tarfile.open(dest) as tf:
                 tf.extractall(staging / dest.name.replace(".tar.gz", ""))
+    for f, rel in plain:
+        dest = staging / "PLAIN" / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        get_file(media_link(f["id"], t), dest)
     if jid:   # the platform's Output/Logs text, kept verbatim
         v = api("GET", f"/simulation/view/{jid}", t=t)
         for k in ("output", "logs"):

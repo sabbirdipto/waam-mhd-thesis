@@ -257,6 +257,8 @@ The phase numbering below follows CLAUDE.md's current plan. Older documents (Pha
    - These magnitudes were derived for the Al-5Mg 135 A case (`phase2-materials-and-scaling.md`). They
      have not been recomputed for steel at 200 A.
    - Steel is ferromagnetic below ~1040 K, and the material file uses μ0 throughout.
+   - **ALL PHASE 3 GATING DROPPED (user 2026-12-21 ~23:00; setup doc after sec. 23.29), incl. the Zhao η 0.86 sequence.
+     NEXT: ExaCA export of the Ou 7b Phase 3 pair (22 Dec) for the thesis partner, then IN625 runs.**
    - **SUPERVISOR DECISION 2026-12-21 (user report, sec. 23.29): production is satisfactory to move on to Phase 3.** It
      overrides the gate below for production; production stays NOT "validated" (2 documented misses: width +11.3 %,
      penetration +15.6 %). The Phase 3 pair (cloud 96254 / local `ou7b-H13enh-eta0p77-rb2-p3-exaca`) is the Phase 3 study.

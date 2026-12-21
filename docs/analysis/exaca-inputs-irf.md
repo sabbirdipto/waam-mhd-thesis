@@ -152,3 +152,14 @@ window; a one-bracket slope was rejected after a spot check: 845 vs 113 K/s on t
 cr ~134-138 K/s, G median 3.8e4 K/m. 219 end-state metal cells have no event (filled and froze between
 0.1 s saves). Items 1 (resampler), 8 (no H13 IRF) and sec. 5 (mushy band unresolved) still apply.
 Spot check (x 14.75, y -0.25, z -1.25 mm): tm 2.3718 and tl 2.5760 reproduce the raw T series by hand.
+
+
+## 7. export_exaca.py generalised (2026-12-21)
+
+Metal TS/TL read from the case's transportProperties and checked against the recorder's TL in controlDict; uniform
+core chosen by the mesh's nCells (179200 = Ou MESH_V2: faces x -12..33, y -6..6, z -4..12 mm; 88200 = frozen Zhao mesh),
+or `--core`; raw centres carry up to 4e-5 cells (~20 nm) of round-off and are SNAPPED to (k+1/2)*0.5 mm (tolerance
+1e-3 cells); README process text from caseParameters; `--notes FILE` appends case caveats. Tested on the local field-off
+run's partial data (0.65 s): 286 events, 195 cells, tl <= tm 0. `cloudhpc.py download` now also fetches the plain
+storage `postProcessing/` folder and `logs.tar.gz`, keeping the largest log.laserbeamFoam (the storage root copy was a
+stale 0.0096 s copy on 96254); unpack tested offline.

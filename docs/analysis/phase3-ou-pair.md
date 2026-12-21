@@ -88,3 +88,14 @@ cells molten at the restart. `tools/export_exaca.py` still hard-codes Al (TL 906
 - 96253 (no recorder) used 1.42 vCPU-h in the end. Account after 96254: ~97 vCPU-h.
 - `tools/cloudhpc.py download` now also fetches POSTPROCESS.tar.gz and unpacks postProcessing/ (the recorder's
   events_p*_from*.csv). Archive layout NOT yet seen with content: check at the next sync.
+
+## 8. Gates dropped; ExaCA export next (2026-12-21 ~23:00)
+
+**ALL PHASE 3 GATING DROPPED (user, 2026-12-21 ~23:00):** "drop all the phase 3 gate. tomorrow we will extract the exaca data from the two
+H13 runs and give it to my thesis partner. then we will move on to runs with IN625." Dropped: the sec. 23.24 gate as a
+condition for Phase 3, the proposed field-off-vs-production section check (sec. 23.29 last bullet), and the Zhao
+η 0.86 r_b-calibration sequence (amendments 8, 8b, 9: local `zhao-spsl-p3-rb2-eta0p86` stays stopped at 0.1389 s,
+96242 stays stopped, no run 3, no literal-heat-input run). Disclosure of production's two misses (sec. 23.29) stands.
+NEXT: (1) 22 Dec, ExaCA export of the Ou 7b Phase 3 pair (96254 field on, local field off) for the thesis partner
+(`tools/export_exaca.py`, generalised 2026-12-21: metal TL/TS from the case, Ou MESH_V2 core, lattice snapping);
+(2) IN625 runs.
