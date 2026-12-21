@@ -552,3 +552,32 @@ Joule heating, the arc Lorentz force as a body force (the CSF damper doubled it 
 run, this one included). `make_waam_case.py --zhao --phase3`; docs/analysis/phase3-current-model.md.
 Run 1 on the old model (`zhao-spsl-a6-rb2`) keeps running locally and is reported as the
 old-model comparison; AMENDMENTS 1-6 and 2b apply unchanged to the Phase 3 runs.
+
+## AMENDMENT 8 (user 2026-12-21, "option b"): eta 0.86 for the calibration; the r_b fit RESTARTS
+
+**Timing, disclosed:** decided AFTER the interim look at the old-model run 1 (`zhao-spsl-a6-rb2`, 1.648 s:
+height +67.5 %, width -41.7 %, penetration -31.3 %) and the heat-budget reconciliation above; BEFORE any result
+at eta 0.86 and before the Phase 3 eta 0.77 run (cloud 96220) reached 2.0 s.
+
+- **eta 0.86** = the top of the decided Haelsig band 0.70-0.86 (`eta-haelsig-decision.md`), the largest
+  physically admissible total efficiency. Arc power I*U*eta - H_d = 1857.6 - 762.5 = **1095.08 W** (+21.6 % on
+  the arc term, +11.7 % total). Nothing else changes: `make_waam_case.py --zhao --phase3 --eta 0.86` ->
+  `cases/zhao-al/zhao-spsl-p3-rb2-eta0p86`; diff vs `zhao-spsl-p3-rb2` = arc_eta, arc_power_W, one comment, the
+  PROVENANCE line. Default (0.77) generator output verified byte-identical.
+- **Fit sequence restarts at eta 0.86** under AMENDMENTS 2/2b unchanged: run 1 r_b 2.0; run 2 by the
+  formula from run 1's penetration; run 3 log-secant; interval [1.0, 3.0] with the boundary clause; at most 3.
+  The eta 0.77 runs are NOT part of this sequence (the steel-slope formula assumes eta fixed).
+- **Cloud 96220** (Phase 3, eta 0.77, r_b 2.0) is scored as the eta 0.77 transfer result and is the eta
+  partner of the eta 0.86 run 1 (same r_b): it measures Al's eta elasticity directly. Both are reported; the
+  better one is NOT picked afterwards.
+- **Predictions, written before any eta 0.86 result** (inference; anchor = old-model a6 at 1.648 s, which
+  differs from Phase 3 by the halved arc Lorentz force and ~0.5 W Joule heating): penetration elasticity
+  1-3 on arc power -> **0.84-1.24 mm** (may FIT at run 1); bead width at the plate surface elasticity
+  0.5-1.1 -> **4.6-5.2 mm, a MISS** (band 6.15-8.31); height from area conservation A ~ (2/3) w h with
+  A ~ 8.5 mm2 -> **2.45-2.75 mm, a MISS** (band 1.53-2.07). Length: in band (weak metric).
+- **Reading rule:** if width and height still miss at the fitted r_b, the conclusion is "within the
+  admissible heat input the model's bead is narrower and taller than Zhao's; heat magnitude is not the
+  remaining cause", and the next step is spreading physics (Darcy coherency threshold / darcy_A 1e8,
+  creep guard <= 0.5 mm per side), pre-registered separately.
+- **Melt-through check (M4 precedent):** the plate-underside max T over the run is reported; > 815 K is flagged
+  (Zhao's macrograph shows no melt-through).

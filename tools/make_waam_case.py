@@ -292,6 +292,13 @@ if ZHAO_PROD:
         sys.exit(f"ERROR: --zhao --rb {ARC_RB:g} m is outside the pre-registered 1.0-3.0 mm "
                  f"(metres, e.g. 0.0015)")
     ARC_ETA_OU    = 0.77        # production's eta (user 2026-12-19)
+    # --eta (AMENDMENT 8, user 2026-12-21, option b): total efficiency for the calibration runs,
+    # restricted to the decided Haelsig band 0.70-0.86 (eta-haelsig-decision.md). Default 0.77
+    # leaves every existing --zhao case byte-identical; a non-default value tags the case name.
+    if _argval("--eta") is not None:
+        ARC_ETA_OU = _argval("--eta", float)
+        if not 0.70 - 1e-12 <= ARC_ETA_OU <= 0.86 + 1e-12:
+            sys.exit(f"ERROR: --zhao --eta {ARC_ETA_OU:g} is outside the decided band 0.70-0.86")
     DROP_MOMENTUM = "pressure"
     DARCY_A       = "CK"        # 180*mu/d^2, Al-5Mg mu, d = 15 um -> 1.0e9
     DROP_V        = 0.711
@@ -529,12 +536,13 @@ if MESH_V2 and ZHAO_PROD:
     # AMENDMENT 5 (user 2026-12-20): upwind latent advection + free-surface h 80, restart from 0;
     # zhao-spsl-gasopen-rb2 (linear scheme, h 0, crashed 0.9104 s) is kept.
     # AMENDMENT 6 (user 2026-12-21): marangoni_mushy ON; zhao-spsl-a5-rb2 (off) stopped at 0.30 s, kept.
-    CASE = HOME / "thesis/cases/zhao-al" / f"zhao-spsl-a6-rb{ARC_RB*1e3:g}".replace(".", "p")
+    _et = "" if abs(ARC_ETA_OU - 0.77) < 1e-12 else f"-eta{ARC_ETA_OU:g}".replace(".", "p")
+    CASE = HOME / "thesis/cases/zhao-al" / (f"zhao-spsl-a6-rb{ARC_RB*1e3:g}".replace(".", "p") + _et)
     if PHASE3:   # AMENDMENT 7 (user 2026-12-21): the Phase 3 current model
         _bt = "".join(f"-B{c}{abs(b)*1e3:g}mT{'n' if b < 0 else ''}"
                       for c, b in zip("xyz", BFIELD) if b != 0.0)
         CASE = HOME / "thesis/cases/zhao-al" / (
-            f"zhao-spsl-p3-rb{ARC_RB*1e3:g}".replace(".", "p") + _bt)
+            f"zhao-spsl-p3-rb{ARC_RB*1e3:g}".replace(".", "p") + _et + _bt)
 elif MESH_V2:
     X0, X1   = -0.020, 0.040
     FX0, FX1 = -0.012, 0.033
@@ -1708,7 +1716,11 @@ h_conv_Wm2K         80;
                f"ground substrateBottom), Joule heating (arc_joule), arc Lorentz as a body force (arc_lorentz_bodyforce: the CSF "
                f"damper had doubled it in every earlier run). Solver {P3_COMMIT}. B_applied_T ({BFIELD[0]:g} {BFIELD[1]:g} "
                f"{BFIELD[2]:g}) T. zhao-spsl-a6-rb2 (old current model) keeps running locally as the comparison. "
-               f"docs/analysis/phase3-current-model.md\n" if PHASE3 else ""))
+               f"docs/analysis/phase3-current-model.md\n" if PHASE3 else "")
+            + (f"AMENDMENT 8 (user 2026-12-21, option b, AFTER the interim look at run 1 old-model 1.648 s and the heat-budget "
+               f"reconciliation; BEFORE any result at this eta): total efficiency eta {ARC_ETA_OU:g} (top of the decided "
+               f"Haelsig band 0.70-0.86; was 0.77). The r_b fit sequence (AMENDMENT 2/2b) RESTARTS at this eta. "
+               f"docs/analysis/zhao-production-transfer.md\n" if abs(ARC_ETA_OU - 0.77) > 1e-12 else ""))
 
     # Read the patch names back out of a field that was actually written,
     # rather than restating them. The hardcoded version of this line still
