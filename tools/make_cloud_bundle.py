@@ -129,6 +129,24 @@ CASES = {
         prereg_doc="docs/analysis/zhao-production-transfer.md (AMENDMENTS 1-8, 2b, 8b)",
         what="none: the generated case as built (eta 0.86, r_b 1.2 mm, sigma_p 1.2, sigma_j 1.697 mm, B_applied_T 0)",
         label="Zhao SPSL eta 0.86 r_b fit, run 2 (AMENDMENT 8b; run 1 = r_b 2.0, local)"),
+    # Ou 7b Phase 3 PAIR (user 2026-12-21): production's inputs on the Phase 3 current model, to 2.0 s; the
+    # two cases differ ONLY in B_applied_T. make_waam_case.py --ou 7b --material H13enh --eta 0.77 --rb 0.002
+    # --darcy 1.6e11 --phase3 --end 2.0 [--bfield 0,0,0.05]. Both MUST run with the same --nproc.
+    # Build with --commit=f2935e2 --out=cases/ou-steel/cloud --nproc=8 --only=<name>.
+    "ou7b-cloud-p3-off": dict(T_sub=None, rb=None, endTime=2.0, writeInterval=0.1,
+        src="cases/ou-steel/ou7b-H13enh-eta0p77-rb2-p3",
+        solver_note="the Phase 3 current model (solved welding current, Joule heating, body-force "
+                    "Lorentz; docs/analysis/phase3-current-model.md) + print-only twatch",
+        prereg_doc="docs/analysis/phase3-ou-pair.md",
+        what="none: the generated case as built (B_applied_T 0)",
+        label="Ou 7b Phase 3 pair: FIELD OFF (the steel Phase 3 baseline)"),
+    "ou7b-cloud-p3-Bz50mT": dict(T_sub=None, rb=None, endTime=2.0, writeInterval=0.1,
+        src="cases/ou-steel/ou7b-H13enh-eta0p77-rb2-p3-Bz50mT",
+        solver_note="the Phase 3 current model (solved welding current, Joule heating, body-force "
+                    "Lorentz; docs/analysis/phase3-current-model.md) + print-only twatch",
+        prereg_doc="docs/analysis/phase3-ou-pair.md",
+        what="none: the generated case as built (B_applied_T (0 0 0.05) T, axial)",
+        label="Ou 7b Phase 3 pair: FIELD ON, axial 50 mT"),
     "ou7b-cloud-rb3p0": dict(T_sub=None, rb=3.0e-3,
         what="r_b = 3.0 mm (arc_rb_m), with the existing coupling sigma_p = r_b, sigma_j = sqrt(2) r_b; no preheat",
         label="r_b sensitivity, inside the pre-registered sigma band [1, 3] mm"),

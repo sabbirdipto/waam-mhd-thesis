@@ -1,0 +1,51 @@
+# Phase 3 on Ou 7b: the field-off / field-on pair (user 2026-12-21)
+
+**User:** "i want to start Ou production run with magnetic field on" -> production is NOT a valid field-off partner
+(below); "the field that stirs the meltpool. im leaning towards 2s run. run on the cloud."
+
+## 1. Why production (`ou7b-H13enh-rb2-prod`) is not the baseline
+
+Verified by diffing a fresh build against production's inputs (2026-12-21): production differs from a Phase 3 case in
+(1) solver 4a019a1 vs f2935e2; (2) prescribed slab current vs current SOLVED through plate and deposit; (3) arc Lorentz
+through the CSF damper (doubled, AMENDMENT 7 of zhao-production-transfer.md) vs body force; (4) no Joule heating;
+(5) `marangoni_mushy` absent (sec. 24 of the setup doc) vs true; (6) `div(rhoPhi,epsilon1) Gauss linear` vs upwind.
+A field-on run against production would mix all six with the field. Every other input is identical (caseParameters,
+transportProperties, fvSolution, setFieldsDict, initial/, decomposition).
+
+## 2. The pair
+
+| case | build | differs from its partner |
+|---|---|---|
+| `ou7b-H13enh-eta0p77-rb2-p3` (FIELD OFF, the steel Phase 3 baseline) | `make_waam_case.py --ou 7b --material H13enh --eta 0.77 --rb 0.002 --darcy 1.6e11 --phase3 --end 2.0` | - |
+| `ou7b-H13enh-eta0p77-rb2-p3-Bz50mT` (FIELD ON) | same + `--bfield 0,0,0.05` | `B_applied_T (0 0 0.05)` only (diff -r verified) |
+
+Cloud bundles `cases/ou-steel/cloud/ou7b-cloud-p3-{off,Bz50mT}` (8 ranks, simple (8 1 1), writes 0.1 s, solver
+f2935e2): `diff -r` = the B line and provenance only. **Both runs must use the same platform and rank count.**
+
+- **Field:** axial (z), 50 mT. Axial is the stirring field: it acts on the RADIAL part of the solved current
+  (J_r x B_z -> azimuthal force, rotation about the arc axis). 50 mT is the only value tested on the Phase 3 model
+  (phase3-current-model.md: 1.07e5 N/m3 in the Zhao deposit). Sign +z; reversing it reverses the rotation.
+- **Ground:** `substrateBottom` (Ou publishes no ground position; assumed, same as the Zhao Phase 3 runs).
+- **End 2.0 s** (user): arc x = +11.6 mm. Not the sec. 23.16 midpoint (that needs 3.614 s).
+
+## 3. Start-up test (2026-12-21, scratch copy of the FIELD-ON case, serial, 20 steps to 2e-4 s)
+
+`Phase 3: arc current SOLVED (potential), ground 'substrateBottom', sigma metal 770000 gas 0.77 S/m`;
+`B_applied_T (0 0 0.05)`; max |F| 1.43e5 N/m3 at t = 1e-5 (plate only, radial current x B_z); Joule 2.06 W.
+No fatal error. The deposit current path was verified on the Zhao mesh (phase3-current-model.md sec. 6), not here.
+
+## 4. What will be compared (PROPOSED by Claude; to be confirmed by the user before launch)
+
+Field-on minus field-off, both at t = 2.0 s, in the 2.0 s window planes of setup doc sec. 23.21 (x 2.75-3.75):
+bead surface width (`bead_toe.py`), penetration and fused area at 1585 K (envelope), crown, deposit area, fill
+factor; pool: liquid volume, max surface speed, mean azimuthal velocity about the arc axis in the pool; peak T;
+energy residual. **Noise floor unknown:** identical-input runs diverge locally from round-off (sec. 23.22.3: six
+metrics identical across decompositions, fields differ locally), so a field effect at the level of a few % in a
+single metric is not distinguishable without a repeat. Disclosed with every number.
+
+## 5. Status
+
+Gate: production failed the sec. 23.24 gate (2 misses); proceeding to Phase 3 on steel is the user's decision
+against that gate (disclose). Cost estimate ~95-105 vCPU-h per run on 8 vCPU (production 17.4 h to 2.0 s on 6 local
+cores, Phase 3 ~1.15x, cloud ~1.75x faster); the cloud account has ~120 vCPU-h after job 96242: ONE run fits.
+NOT SUBMITTED.

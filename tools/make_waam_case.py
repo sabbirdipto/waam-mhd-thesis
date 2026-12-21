@@ -313,8 +313,8 @@ PHASE3 = "--phase3" in sys.argv
 BFIELD = (0.0, 0.0, 0.0)
 P3_COMMIT = None
 if PHASE3:
-    if not ZHAO_PROD:
-        sys.exit("ERROR: --phase3 is implemented for --zhao only")
+    if not ZHAO_PROD and _argval("--ou") is None:   # Ou added 2026-12-21 (user: Ou Phase 3 pair)
+        sys.exit("ERROR: --phase3 is implemented for --zhao and --ou only")
     if _argval("--bfield") is not None:
         BFIELD = tuple(float(v) for v in _argval("--bfield").split(","))
         if len(BFIELD) != 3 or max(abs(b) for b in BFIELD) > 1.0:
@@ -572,6 +572,9 @@ elif MESH_V2:
     _tag = lambda v: f"{v:g}".replace(".", "p")
     CASE = (HOME / "thesis/cases/ou-steel" /
             f"ou{OU_CONDITION}-{OU_MATERIAL}-eta{_tag(ARC_ETA_OU)}-rb{_tag(ARC_RB*1e3)}")
+    if PHASE3:   # Ou Phase 3 pair (user 2026-12-21): field-off baseline and field-on case
+        CASE = CASE.with_name(CASE.name + "-p3" + "".join(
+            f"-B{c}{abs(b)*1e3:g}mT{'n' if b < 0 else ''}" for c, b in zip("xyz", BFIELD) if b != 0.0))
 if CASE_CLI is not None:
     CASE = CASE_CLI.resolve()
 
@@ -1039,7 +1042,9 @@ substrate_L_m     {LORENTZ_L:g};          // Ou's 4 mm coupon: the current slab 
             "// The current is SOLVED (div(sigma grad phiE) = -S) through plate AND deposit; the slab text\n"
             "// above describes only the self-field's g(z) now (substrate_L_m is its slab depth).\n"
             "arc_current_solve     true;\n"
-            "arc_ground_patch      substrateBottom;   // Zhao's analytic current also exits the plate bottom\n"
+            + ("arc_ground_patch      substrateBottom;   // Zhao's analytic current also exits the plate bottom\n"
+               if ZHAO_PROD else
+               "arc_ground_patch      substrateBottom;   // the current exits the plate bottom (Ou: no published ground; assumed)\n") +
             "arc_joule             true;              // |J|^2/sigma in TEqn\n"
             "arc_lorentz_bodyforce true;              // no CSF damper on a body force (it doubled it)\n"
             f"B_applied_T           ({BFIELD[0]:g} {BFIELD[1]:g} {BFIELD[2]:g});   // constant applied field, tesla\n")
@@ -1667,6 +1672,21 @@ h_conv_Wm2K         80;
         (CASE / "SOLVER_COMMIT").write_text(
             f"{P3_COMMIT} (Phase 3 current model + print-only twatch)\n" if PHASE3
             else "4a019a1 + tools/diag/twatch.H (print only)\n")
+    elif PHASE3:    # Ou Phase 3 pair (user 2026-12-21): the same p3 binary as the Zhao Phase 3 runs
+        _bin = f"p3{P3_COMMIT}"
+        if not (Path(os.environ.get("FOAM_USER_APPBIN", "/nonexistent")) / _bin / "laserbeamFoam").exists():
+            sys.exit(f"ERROR: --phase3: binary $FOAM_USER_APPBIN/{_bin}/laserbeamFoam not built "
+                     f"(build commit {P3_COMMIT} into it first)")
+        _anchor = 'echo "Copying \'initial\' to 0"'
+        if _allrun.count(_anchor) != 1:
+            sys.exit("ERROR: cannot place the Phase 3 PATH pin in Allrun")
+        _allrun = _allrun.replace(_anchor, (
+            f'# PHASE 3 (docs/analysis/phase3-current-model.md): solver commit {P3_COMMIT}\n'
+            f'# (Phase 3 current model + print-only twatch), as a SEPARATE binary on THIS case\'s PATH only.\n'
+            f'export PATH="$FOAM_USER_APPBIN/{_bin}:$PATH"\n'
+            f'[ "$(command -v laserbeamFoam)" = "$FOAM_USER_APPBIN/{_bin}/laserbeamFoam" ] '
+            f'|| {{ echo "ERROR: {_bin} binary not first on PATH"; exit 1; }}\n\n') + _anchor)
+        (CASE / "SOLVER_COMMIT").write_text(f"{P3_COMMIT} (Phase 3 current model + print-only twatch)\n")
     run = CASE / "Allrun"; run.write_text(_allrun); run.chmod(0o755)
 
     # The validation target, in the case's own record, where pool_width.py
@@ -1687,6 +1707,15 @@ h_conv_Wm2K         80;
             f"{_iso} "
             f"(Ou 2018 Fig. {OU_CONDITION}, macrograph width, see OU_CONDITIONS w_sub_mm for the plane, "
             f"tools/macrograph_area.py; ou-fig7-validation-setup.md sec. 6)\n")
+    if PHASE3 and not ZHAO_PROD:
+        with open(CASE / "PROVENANCE.txt", "a") as _f:
+            _f.write(f"PHASE 3 (user 2026-12-21): the Ou {OU_CONDITION} Phase 3 pair (field-off baseline / field-on). Welding "
+                     f"current SOLVED through plate and deposit (arc_current_solve, ground substrateBottom: assumed, Ou "
+                     f"publishes none), Joule heating, arc Lorentz as a body force. Solver {P3_COMMIT}. B_applied_T "
+                     f"({BFIELD[0]:g} {BFIELD[1]:g} {BFIELD[2]:g}) T. Differs from ou7b-H13enh-rb2-prod (4a019a1) also in "
+                     f"marangoni_mushy true and div(rhoPhi,epsilon1) Gauss upwind (generator defaults since 2026-12-20/21): "
+                     f"compare field-on ONLY with its own field-off pair, never with production. "
+                     f"docs/analysis/phase3-current-model.md\n")
 
     if ZHAO_PROD:
         (CASE / "PROVENANCE.txt").write_text(
