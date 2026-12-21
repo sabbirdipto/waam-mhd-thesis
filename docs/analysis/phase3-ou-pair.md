@@ -57,3 +57,21 @@ user's choice). Round-off-level differences grow into local field differences; t
 field effect cannot be separated from them without a repeat (e.g. a cloud field-off run). Disclose with every number.
 Stopped to free the machine: `zhao-spsl-p3-rb2-eta0p86` at t = 0.1389 s (stopAt writeNow, reconstructed; resumable,
 restore `system/controlDict.before-stop`, restart via tools/restart_aligned.sh: off the 0.016 s grid).
+
+## 6. BOTH RUNS STOPPED: not ExaCA-ready (user 2026-12-21: "i need the runs to be ready to export to exaca")
+
+Neither launched case carried the per-step `exacaRecorder` (E1's coded function object), and the cloud job's
+controlDict cannot be edited in flight. Stopped: cloud 96253 (soft stop, ~16:40, ~4 vCPU-h, no result read) and
+local `ou7b-H13enh-eta0p77-rb2-p3` at t = 0.01088 s (stopAt writeNow). Both superseded, kept.
+
+`make_waam_case.py --exaca` (new): writes the recorder INLINE in controlDict `functions` (the cloud platform flattens
+#include), TL = the case metal's Tliquidus read from the built case (H13: 1725 K), cr window 10 K; case name +
+`-exaca`. Recorder source `tools/exacaRecorder.template` = E1's, only TL parameterised. Reads T and alpha.metal
+only: physics unchanged. Builds without the flag stay byte-identical (Ou default, Zhao p3, Ou p3 field-on: verified
+by diff -r against the previous generator). Start-up test (scratch, serial, 10 steps, p3f2935e2): the coded object
+compiled at run time and printed `recording from t = 1e-05 (TL 1725 K, cr window 10 K)`. NOT yet exercised on a
+melt -> solidify event (needs ~0.05 s of run; the logic is E1's, alloy-independent apart from TL). Cloud risk: the
+coded object compiles on the cloud node at start (wmake must be available there; it is, since the platform compiles
+the solver): check the job's log for the recording line before trusting the run.
+Known recorder limits (E1): cells that only reach the mushy band get no event; restart segments give tm = -1 for
+cells molten at the restart. `tools/export_exaca.py` still hard-codes Al (TL 906, Zhao core box): adapt before export.

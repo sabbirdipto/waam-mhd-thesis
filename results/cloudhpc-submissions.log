@@ -12,3 +12,4 @@
 2026-12-21 13:55:13 id 96242 folder zhao-cloud-p3-rb1p2-eta0p86 cpu 8 ram highcore script openFoam-v2506 regular estimate 89.7 vCPU-h
 2026-12-21T16:06:44+06:00 96242 soft-stopped by user request; 17.4489 vCPU-h
 2026-12-21 16:09:24 id 96253 folder ou7b-cloud-p3-Bz50mT cpu 8 ram highcore script openFoam-v2506 regular estimate 94.1 vCPU-h
+2026-12-21T16:15:25+06:00 96253 soft-stopped: no exacaRecorder in the bundle (user: runs must be ExaCA-ready)

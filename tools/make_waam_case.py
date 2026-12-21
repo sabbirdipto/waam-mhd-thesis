@@ -575,6 +575,8 @@ elif MESH_V2:
     if PHASE3:   # Ou Phase 3 pair (user 2026-12-21): field-off baseline and field-on case
         CASE = CASE.with_name(CASE.name + "-p3" + "".join(
             f"-B{c}{abs(b)*1e3:g}mT{'n' if b < 0 else ''}" for c, b in zip("xyz", BFIELD) if b != 0.0))
+    if "--exaca" in sys.argv:
+        CASE = CASE.with_name(CASE.name + "-exaca")
 if CASE_CLI is not None:
     CASE = CASE_CLI.resolve()
 
@@ -1634,6 +1636,20 @@ h_conv_Wm2K         80;
         ctrl = pat.sub('libs            ("libthermoTools.so");\n\n'
                        + pat.findall(ctrl)[0], ctrl, count=1)
 
+    if "--exaca" in sys.argv:   # user 2026-12-21: runs ready for ExaCA (per-step recorder, TL = the case metal's liquidus)
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import pool_width as _pw
+        _ts, _tl = _pw.case_melt_range(CASE)
+        if _tl is None:
+            sys.exit("ERROR: --exaca: no Tliquidus in the case's metal block")
+        if re.search(r"^functions", ctrl, re.M):
+            sys.exit("ERROR: --exaca: donor controlDict already has a functions block")
+        _rec = (Path(__file__).resolve().parent / "exacaRecorder.template").read_text().replace("@TL@", f"{_tl:g}")
+        if "@" in _rec.split("codeExecute", 1)[1].split("const scalar dTcr")[0]:
+            sys.exit("ERROR: --exaca: unfilled placeholder")
+        m = re.search(r"\n//\s\*+\s//\s*$", ctrl)
+        blk = "\nfunctions\n{\n" + _rec + "}\n"
+        ctrl = (ctrl[:m.start()] + "\n" + blk + ctrl[m.start():]) if m else (ctrl.rstrip() + "\n" + blk)
     if False:   # AMENDMENT 4: gasFlux (= -Q only under a closed ceiling) dropped; the open-ceiling BC prints its own split
         if re.search(r"^functions", ctrl, re.M):
             sys.exit("ERROR: donor controlDict already has a functions block; add gasFlux by hand")
