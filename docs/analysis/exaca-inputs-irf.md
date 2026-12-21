@@ -141,3 +141,14 @@ NOT yet evaluated:
 - a sub-model run in a box around the pool, with boundary conditions taken
   from the 0.5 mm run;
 - an analytic G and R from the resolved isotherm geometry.
+
+## 6. Snapshot export of the H13 production run (2026-12-21, user: for the thesis partner)
+
+No steel run carries the exacaRecorder, so `tools/export_exaca_snapshots.py` rebuilds tm/tl/cr/G/R
+from the saved fields (TL read from the case; recorder definitions, incl. cr = 10 K over the TL..TL-10
+window; a one-bracket slope was rejected after a spot check: 845 vs 113 K/s on the same cell). Output
+`results/exaca_ou7b-H13enh-rb2-prod/` (README lists every limitation): 3403 events, 1282 "fine"
+(both brackets <= 0.02 s, the 2.5-3.614 s save stretch); fully fine steady stretch x 14.25-18.25 mm,
+cr ~134-138 K/s, G median 3.8e4 K/m. 219 end-state metal cells have no event (filled and froze between
+0.1 s saves). Items 1 (resampler), 8 (no H13 IRF) and sec. 5 (mushy band unresolved) still apply.
+Spot check (x 14.75, y -0.25, z -1.25 mm): tm 2.3718 and tl 2.5760 reproduce the raw T series by hand.
