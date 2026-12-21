@@ -1436,8 +1436,10 @@ def main():
         # processor*/, log.* and the time directories, while this removes the
         # whole case. It has already eaten one completed run (A1' at 1512 W,
         # archived after the rebuild, so the copy held dictionaries only).
-        if (CASE / "log.laserbeamFoam").exists():
-            sys.exit(f"REFUSING: {CASE} holds results (log.laserbeamFoam).\n"
+        # Any solver log counts, gzipped or renamed (finished runs' logs were
+        # gzipped 2026-12-21; older cases carry log.laserbeamFoam.C1 etc.).
+        if any(CASE.glob("log.laserbeamFoam*")):
+            sys.exit(f"REFUSING: {CASE} holds results (log.laserbeamFoam*).\n"
                      f"  --force calls shutil.rmtree on the WHOLE case.\n"
                      f"  Copy it aside first:\n"
                      f"      cp -r {CASE} {CASE}-archive\n"

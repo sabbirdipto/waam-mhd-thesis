@@ -206,10 +206,13 @@ def droplet_energy_log(hdrop=None):
     import os
     log = CASE/os.environ.get("LOG", "log.laserbeamFoam")
     out, t, cum = [], 0.0, 0.0
+    gz = log.with_name(log.name + ".gz")
+    if not log.exists() and gz.exists():   # finished runs' logs are gzipped (2026-12-21)
+        log = gz
     if not log.exists():
         print("  WARNING: no log.laserbeamFoam -- droplet input counted as ZERO")
         return out
-    with open(log) as f:
+    with (gzip.open(log, "rt") if log.suffix == ".gz" else open(log)) as f:
         for ln in f:
             if ln.startswith("Time = "):
                 t = float(ln.split()[2])
