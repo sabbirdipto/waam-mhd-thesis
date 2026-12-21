@@ -656,7 +656,9 @@ Pre-registered after 96220's scored result (eta 0.77) and before either eta 0.86
 User: "if the 0.86 1.2mm run cant validate we will have to do his literal arc power even though it is wrong".
 
 - **Trigger:** the eta 0.86 sequence (AMENDMENT 8/8b) does not VALIDATE, i.e. no eta 0.86 run has all four
-  AMENDMENT 1 metrics in band. (Whether run 3, the log-secant r_b, is run first: OPEN, asked of the user.)
+  AMENDMENT 1 metrics in band. **Run 3 FIRST (user 2026-12-21, option a, before any eta 0.86 result):** if neither
+  r_b 2.0 nor r_b 1.2 fits penetration, the log-secant run 3 at eta 0.86 is made; the switch to the literal
+  heat input happens only after the complete eta 0.86 sequence (up to 3 runs) has failed to validate.
 - **Setting = Zhao's literal heat input:** arc heat to the plate 0.70 x U x I = **1512 W** (Zhao sec. 3.5:
   "excluding heating droplets"), droplet enthalpy 762.5 W on top: **2274.5 W = 105.3 % of U*I**. Physically
   impossible as written (Erratum 5); used as a REPLICATION setting, never called a physical efficiency.
