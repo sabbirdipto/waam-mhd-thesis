@@ -1,0 +1,5 @@
+# bead_toe.py cases/ou-steel/ou7b-cloud-p3-exaca-Bz50mT 2 2.75,3.25,3.75 (2026-12-22): FIELD ON (cloud 96254), 2.0 s early-bead window
+  x   2.75  BEAD WIDTH @ z=0  8.099   (alpha 0.5 edge: z+0.25  7.763, z+0.75  7.090; h>0.2  8.323; crown 2.737)
+  x   3.25  BEAD WIDTH @ z=0  8.004   (alpha 0.5 edge: z+0.25  7.682, z+0.75  7.038; h>0.2  8.261; crown 2.713)
+  x   3.75  BEAD WIDTH @ z=0  8.207   (alpha 0.5 edge: z+0.25  7.703, z+0.75  6.694; h>0.2  8.214; crown 2.709)
+  MEAN      BEAD WIDTH @ z=0  8.104   (alpha 0.5 edge: z+0.25  7.716, z+0.75  6.941; h>0.2  8.266; crown 2.720)

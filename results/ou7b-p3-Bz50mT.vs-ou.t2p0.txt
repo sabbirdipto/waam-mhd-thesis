@@ -1,0 +1,15 @@
+# Ou 7b PHASE 3 FIELD ON (cloud 96254, Bz 50 mT) vs Ou 2018 Fig. 7b, at t = 2.0 s, early-bead window x 2.75-3.75 mm (3 planes)
+# (2026-12-22). Same window and tools as production's 2.0 s reference: bead_toe.py (surface/above-plate widths, live alpha 0.5)
+# and bead_trajectory.py --surface --tmax=2.0 (1585 K envelope: fused width, penetration; crownE, AabE). d/w = penetration /
+# surface width. Errors vs the macrograph. NOT the deck's protocol (x = 10 mm midpoint at 3.614 s): at 2.0 s the midpoint is not
+# deposited. Production is NOT this run's baseline (6 model differences); the field effect = field-on minus the local FIELD OFF run.
+#                                  macro      Ou   Ou err    prod2.0  prod err   FIELD ON   on err   on vs prod
+Bead width at plate surface      7.420   7.660   +3.2%      8.248    +11.2%      8.104    +9.2%      -1.7%
+Bead width 0.25 mm above         7.030   7.460   +6.1%      7.756    +10.3%      7.716    +9.8%      -0.5%
+Bead width 0.75 mm above         6.170   7.090  +14.9%      6.772     +9.8%      6.941   +12.5%      +2.5%
+Fused width 0.25 mm below        7.100   7.330   +3.2%      7.738     +9.0%      7.877   +10.9%      +1.8%
+Crown height                     2.760   2.690   -2.5%      2.869     +3.9%      2.720    -1.4%      -5.2%
+Penetration (1585 K, LB)         2.800   3.120  +11.4%      2.590     -7.5%      2.695    -3.7%      +4.1%
+Deposit area above plate (mm2)  13.430  15.300  +13.9%     14.730     +9.7%     14.680    +9.3%      -0.3%
+d/w                              0.377   0.407   +7.9%      0.314    -16.8%      0.333   -11.9%      +5.9%
+# Penetration is not final at 2.0 s: in production the same window was still mushy at 2.0 s and its depth kept growing (phase3-ou-pair.md sec. 9).

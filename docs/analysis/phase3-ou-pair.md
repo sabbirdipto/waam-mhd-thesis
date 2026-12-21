@@ -116,3 +116,21 @@ liquidus crossing) and cr; it extrapolates T linearly from tl and uses the solid
 mushy state at 2.0 s (sec. 9) does not block it. Expected complete-event range at 2.0 s (from production's live T: all
 metal < TL - 10 K up to x = 3.75): x ~ -5..4 mm, steady-width stretch ~0..4 mm. Disclosed in the README: early-bead
 (plate still heating), not the steady cooling of a long bead; valid for the field-on vs field-off comparison at equal x, t.
+
+## 11. FIELD ON result at 2.0 s, and its ExaCA export (2026-12-22)
+
+Cloud 96254 COMPLETED (ended ~02:43 +06, 82.97 vCPU-h), clean to t = 2.0 s (no FATAL/NaN), 20 writes, downloaded to
+`cases/ou-steel/ou7b-cloud-p3-exaca-Bz50mT` (fields gzipped; `bead_trajectory.py` now accepts `T.gz`, a file-check fix only).
+
+**Bead geometry vs Ou 7b at 2.0 s, window x 2.75-3.75** (`results/ou7b-p3-Bz50mT.vs-ou.t2p0.txt`; errors vs the macrograph):
+surface width 8.104 (+9.2 %; production 2.0 s 8.248, +11.2 %), penetration 2.695 (-3.7 %; prod 2.590), crown 2.720 (-1.4 %;
+prod 2.869), deposit area 14.68 (+9.3 %; prod 14.73), d/w 0.333 (prod 0.314), fused width at -0.25 7.877 (prod 7.738).
+Field-on vs production: width -1.7 %, penetration +4.1 %, crown -5.2 %, deposit -0.3 %. **This is NOT the field effect**:
+production differs from the Phase 3 model in six ways (sec. 1). The field effect is field-on minus the local FIELD OFF
+run (due ~13:00 22 Dec), with the platform/decomposition noise floor still unknown (sec. 5). Early-bead window, not the
+3.614 s midpoint protocol; the window is not final at 2.0 s (sec. 9).
+
+**ExaCA export** (`results/exaca_ou7b-cloud-p3-exaca-Bz50mT/`, + `.tar.gz`): 2152 events in 1677 cells (263 re-melted),
+0 restart drops, 0 outside the core, tl <= tm 0, worst lattice offset 4e-5 cells. Steady stretch by the per-x table:
+x ~ -4..+5 mm (median cr 143-191 K/s, G 3.7-6.1e4 K/m); x > 6 mm is a partial fast-cooling fringe (485 cells still
+molten/cooling at 2.0 s). README carries these caveats (`--notes`).

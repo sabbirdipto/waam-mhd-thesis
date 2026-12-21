@@ -113,7 +113,7 @@ def width2(x, T, A):
 
 times = sorted((float(d.name), d) for d in case.iterdir()
                if d.is_dir() and re.fullmatch(r"\d+(\.\d+)?", d.name)
-               and float(d.name) <= tmax + 1e-9 and (d/"T").exists())
+               and float(d.name) <= tmax + 1e-9 and ((d/"T").exists() or (d/"T.gz").exists()))
 print(f"# case {case.name}; isotherm {ISO:g} K; window = 3 planes at the "
       + (f"fixed x = {XFIX:g} mm" if XFIX is not None else "moving bead midpoint x0 + U t/2")
       + "; envelopes over all writes <= t")
