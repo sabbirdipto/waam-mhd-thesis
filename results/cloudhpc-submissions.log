@@ -9,3 +9,5 @@
 2026-12-11 21:40:39 id 95411 folder ou7b-cloud-eta0p67 cpu 8 ram highcore script openFoam-v2506 regular estimate 125.3 vCPU-h
 2026-12-12 08:15:14 UTC id 95411 COMPLETED cpu_hrs 132.54 (estimate 125.3); account total used 265.5 of 300 vCPU-h, 34.5 left; downloaded 2026-12-12 14:33 to cases/ou-steel/ou7b-cloud-eta0p67
 2026-12-21 02:08:35 id 96220 folder zhao-cloud-p3-rb2 cpu 8 ram highcore script openFoam-v2506 regular estimate 89.7 vCPU-h
+2026-12-21 13:55:13 id 96242 folder zhao-cloud-p3-rb1p2-eta0p86 cpu 8 ram highcore script openFoam-v2506 regular estimate 89.7 vCPU-h
+2026-12-21T16:06:44+06:00 96242 soft-stopped by user request; 17.4489 vCPU-h
