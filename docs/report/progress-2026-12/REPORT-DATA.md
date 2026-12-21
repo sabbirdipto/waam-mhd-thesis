@@ -2,7 +2,9 @@
 
 Scope (user, 2026-12-21): (A) the heat-source change, Goldak to Ou surface Gaussian; (B) the comparison of our
 H13 production run against Ou et al. 2018 (IJHMT 127) Fig. 7b. Nothing else. Every value below was copied from
-the source named beside it; none was recomputed for this file. Figures: `fig/` (made by `tools/report_figs_progress.py`).
+the source named beside it; none was recomputed for this file. The deck is `progress-report-2026-12.pptx`, built by `tools/make_progress_deck.py`; its charts are native, editable
+PowerPoint charts drawn from `chart-data.json` (`tools/report_chart_data.py`). The report states only that Goldak was
+replaced; sec. 2 below is background, not a slide.
 
 ## 1. The condition (Ou 2018 Fig. 7b)
 
@@ -36,9 +38,6 @@ the source named beside it; none was recomputed for this file. Figures: `fig/` (
 - One parameter, r_b (unpublished in both Ou papers). Production: r_b = 2.0 mm. Matching Goldak's lateral shape:
   exp(−3y²/b²) = exp(−y²/2r_b²) gives r_b = b/√6 = 1.633 mm for b = 4 mm (`caseA-ou-swap-al.md`).
 - Arc pressure and arc Lorentz force use the same column: σ_p = r_b = 2.0 mm, σ_j = √2·r_b = 2.83 mm.
-- Fig. 1 (`fig/fig1_heat_source.png`): left, flux across the track at the same power (1739.8 W): Gaussian r_b 1.633
-  and 2.0 mm vs Goldak (b 4 mm) summed over depth at x = 0. Right, share of the arc power deposited below a depth:
-  Goldak c = 4 mm and 1.6 mm vs the Gaussian (all at the surface). Illustrative: Goldak never ran on the 7b condition.
 
 ## 4. Energy split for 7b (source: production `constant/caseParameters`, solver log)
 
@@ -85,7 +84,7 @@ Finding (sec. 25): our excess width sits in the bottom ~0.5 mm of the bead (a sp
 the plate our bead matches the photo within 1 %, where Ou's computed bead is 15-25 % too wide. The surface value
 is extrapolated across one 0.5 mm cell, so it is mesh-sensitive.
 
-## 7. Width at every height (sec. 25.2; `fig/fig3_width_vs_height.png`, `fig/fig2_section_midpoint.png`)
+## 7. Width at every height (sec. 25.2; deck slides 6-7)
 
 z (mm) / macrograph / Ou computed / ours:
 +2.25 / 3.20 / 3.83 / 2.801 · +1.75 / 4.44 / 5.43 / 4.059 · +1.25 / 5.14 / 6.43 / 5.133 · +0.75 / 6.17 / 7.09 / 6.209 ·
@@ -95,7 +94,7 @@ Below z = −2 the photo is covered by its scale-bar inset. Below the plate the 
 (7.1 mm at −0.25, 4.6 at −0.75) over a narrow finger (~3.2-3.4 mm wide, to at least 2.80 mm); both models make a
 bowl, ours fuller (+55 to +81 % at −0.75 to −1.25 mm).
 
-## 8. Penetration grows along the track (`fig/fig4_penetration_along_bead.png`; results/ou7b-H13enh-prod.protocol.t2p0.txt, .t3p614.txt; setup doc sec. 23.13, 23.28)
+## 8. Penetration grows along the track (deck slide 8; results/ou7b-H13enh-prod.protocol.t2p0.txt, .t3p614.txt; setup doc sec. 23.13, 23.28)
 
 - At 2.0 s, early-bead window x = 2.75-3.75: penetration 2.590 mm (−7.5 %), surface width 8.248 (+11.2 %),
   crown 2.868, deposit area 14.73 mm² (`results/ou7b-H13enh-prod.bead_toe.t2p0.txt`, protocol t2p0).
