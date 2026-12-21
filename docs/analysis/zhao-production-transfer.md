@@ -595,3 +595,29 @@ at eta 0.86 and before the Phase 3 eta 0.77 run (cloud 96220) reached 2.0 s.
   penetration is in band while width/height miss, the choice between (i) AMENDMENT 2 as written (penetration fit,
   misses reported) and (ii) a new fit target will be made AFTER run 1's result. Disclosed: any choice of (ii)
   then is a post-hoc amendment and must be reported as one; (i) is the pre-registered default.
+
+## RESULT: Phase 3 run 1, cloud 96220 (eta 0.77, r_b 2.0), at 2.0 s (scored 2026-12-21)
+
+`cases/zhao-al/zhao-cloud-p3-rb2` (downloaded; `tools/cloudhpc.py download`), 90.42 vCPU-h. Log: reaches
+Time = 2, "End", no FPE/fatal. Band x 9.25-10.75 (20 mm behind the arc) max T 568 K: solid, final; all four
+planes FINAL by the 23.16 time rule. Plate underside max T 657-663 K (no melt-through).
+
+| metric (AMENDMENT 1) | 96220 at 2.0 s | Zhao band | error | verdict |
+|---|---|---|---|---|
+| height, equivalent h max over y (`bead_profile.py`) | **2.993** (2.906-3.036) | 1.80 (1.53-2.07) | +66.3 % | **MISS** |
+| bead width at the plate surface (`bead_toe.py`) | **4.581** (4.496-4.651) | 7.23 (6.15-8.31) | -36.6 % | **MISS** |
+| penetration, 815 K envelope (`section_shape.py --midpoint --levels=815`) | **0.492** (0.489-0.496) | 1.0 (0.85-1.15) | -50.8 % | **MISS** |
+| length, plate-connected h > 0.2 (`section_shape.py`) | **48.92** (x -14.59 .. 33.83) | 43.28 (36.79-49.77) | +13.0 % | pass |
+
+**Transfer verdict at eta 0.77: three of four miss.** Disclosed on length: 3.8 mm of it is plate-connected metal
+AHEAD of the arc (arc at x 30.00, bead to 33.83); Zhao extinguished the arc and measured the cooled bead. Other
+readings: deposit area in the band 9.50 mm2 (vs 8.48 wire-feed/travel, +12 %); 815 K fused width 2.53, d/w
+0.195; plate-connected 315.17 of 324.57 mm3. (section_shape's "macrograph/bar" columns are Ou 7b steel
+targets, not applicable.)
+
+**Phase 3 vs old model (a6 interim 1.648 s, same band; a6's 2.0 s read follows):** penetration 0.492 vs 0.687
+(-28 %), width 4.58 vs 4.21 (+9 %), height 2.99 vs 3.02. The Phase 3 model halves the arc Lorentz force (the CSF
+damper doubled it in the old model); the downward pinch-driven flow it removes was carrying heat into the plate.
+**Consequence for AMENDMENT 8 (noted, predictions NOT changed):** its predictions were anchored on a6 (caveat
+stated there). From the Phase 3 anchor 0.492, the same elasticity range 1-3 on arc power gives 0.60-0.89 mm, so
+eta 0.86 run 1 is now more likely to MISS penetration low, and an r_b fit to follow.
