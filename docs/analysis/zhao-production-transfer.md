@@ -369,6 +369,30 @@ do not apply to this case.) No decision taken on it; AMENDMENT 2 sets run 2's r_
   first-step formula from 0.687), concentrating the same 900 W. That can deepen the pool; it does not
   obviously widen it. Width/height are predictions under AMENDMENT 2, so they are not tuned.
 
+### Is darcy_A 1e9 too high? (assessment, user question 2026-12-21; no run, no decision)
+
+- **Implementation: correct.** UEqn.H `fvm::Sp(DC, U)`, DC = A (1-epsM)^2/(epsM^3 + q), A in kg/m3/s,
+  q = 1e-12 (default). Carman-Kozeny mu/K with K = d^2 eps^3/(180 (1-eps)^2) gives A = 180 mu/d^2 exactly;
+  1e9 <-> d = 15.0 um at mu 1.25e-3.
+- **Value: consistent with any physical spacing.** d 5-50 um gives 9e9 .. 9e7. Reaching 1e6 needs d = 474 um
+  (the cell size); 1e5 needs 1.5 mm. No measured SDAS for WAAM ER5356 was found in one search: the 15 um is
+  still an assumption, but the uncertainty is ~x10, not x1000.
+- **What it does here (1.648 s, live):** stopping time tau = rho eps^3/(A (1-eps)^2) vs cell transit
+  0.5 mm / 0.15 m/s = 3.3 ms. At 1e9 flow stops below eps ~ 0.97 (solid fraction ~3 %, ~2.6 K under the
+  liquidus with the linear eps(T)); at 1e6 it would stop below eps ~ 0.6. Near the arc 135 of ~300 bead
+  cells are mushy, mean |U| 0.010-0.012 vs liquid 0.11-0.16 m/s. The mush is THICK relative to this cold
+  pool (max T 1047 K), the regime in which enthalpy-porosity results are most sensitive to A
+  (Ebrahimi et al., arXiv 2004.14168).
+- **Model-form caveat (legitimate):** Carman-Kozeny assumes a fixed coherent network from the liquidus down.
+  Above dendrite coherency, crystals move with the liquid, so damping from fs ~ 0 overstates the resistance
+  in the upper mush. The physical remedy is a coherency threshold, not a smaller A.
+- **History says a smaller A widens the bead by the wrong mechanism.** M3 (1e5): width +101 %, crown -54 %,
+  but the bead was 3.27x the fused width (metal creeping over plate that never melted). G2 (1e6): crown
+  1.781 PASS but creep per side 1.97 mm vs Zhao's 0.25 (7.9x). a6 at 1e9: creep per side
+  (4.21 - 3.04)/2 = 0.59 mm (2.4x). Lowering A would likely pass height by re-introducing creep.
+- **Verdict:** not too high for what it represents; the tall/narrow bead is a melting deficit (sec. above).
+  darcy_A 1e9 is a pre-registered user decision for this transfer run; changing it now would be post hoc.
+
 ### What removing the gas jet would change (assessment, 2026-12-20; no metric has been read)
 
 Measured on the open-ceiling run (`gasheat.py` in the session scratchpad: phi*rho_g*cp_g*(T-300) over
