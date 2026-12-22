@@ -147,3 +147,50 @@ spreading outward under the arc), swirl ratio -0.48 to -0.88 (half or more of th
 0.098 vs 0.058 m/s off at 1.0 s (x1.7), pool 433 vs 515 cells at 1.0 s (-16 %), pool skewed to y > 0 (asymmetry +0.03..+0.18).
 The signal is ~600x the field-off round-off level, so the platform/decomposition difference cannot produce it. This is the
 model's prediction (Phase 3 current model), not a measurement; the pool is ~8 cells across at 0.5 mm.
+
+## 13. FIELD OFF finished (2026-12-22 ~13:00): geometry, ExaCA export, and the field effect
+
+Local `ou7b-H13enh-eta0p77-rb2-p3-exaca` ran clean to 2.0 s (74,289 s wall, no NaN/FATAL), reconstructed in full (20 writes).
+Recorder: 2061 events, 512 cells still molten or cooling at 2.0 s.
+
+**Geometry at 2.0 s, window x 2.75-3.75** (`results/ou7b-p3-off.vs-ou.t2p0.txt`, same tools as sec. 11): surface width 8.342
+(+12.4 % vs the 7b macrograph), fused width -0.25 7.757, crown 2.839, penetration 2.600 (-7.1 %), deposit 14.73, d/w 0.312.
+**The Phase 3 baseline reproduces production at 2.0 s** (8.248 / 2.590 / 14.73): the six model differences move width +1.1 %,
+penetration +0.4 %, deposit 0.0 %. Field on minus off: surface width -2.9 %, crown -4.2 %, penetration +3.7 %, fused width
++1.5 %, deposit -0.3 %, d/w +6.7 %. **All within a few %, and the noise floor (cloud 8 ranks vs local 6) is unknown.**
+
+**ExaCA export** (`results/exaca_ou7b-H13enh-eta0p77-rb2-p3-exaca/`, + `.tar.gz`, README with `--notes`): 2061 events in 1671
+cells (238 re-melted), 0 restart drops, 0 outside the core, tl <= tm 0, worst lattice offset 4e-5 cells. Steady stretch x -4..+5
+(median cr 136-170 K/s, G 3.5-5.3e4 K/m), the same stretch as the field-on export.
+
+**Stirring, full run** (`results/ou7b-p3-pair.stirring.txt`, field-off rows now 0.1-2.0 s): field off <u_th> |<=| 9e-4 m/s, swirl
+|<=| 0.009 at every write (mirror symmetry to round-off); field on -0.05..-0.12 m/s, swirl -0.5..-0.9 (sec. 12).
+
+**Solidification conditions, steady stretch x -4..+5 mm** (medians over events; per-1-mm table below):
+
+| | events | cr K/s | G K/m | R mm/s | G/R K s/mm2 | events y>0 / y<0 |
+|---|---|---|---|---|---|---|
+| FIELD OFF | 1414 | 147.1 | 4.01e4 | 4.63 | 10.60 | 708 / 706 |
+| FIELD ON | 1507 | 153.8 | 4.21e4 | 5.25 | 10.90 | 796 / 711 |
+| on/off | +6.6 % | +4.6 % | +5 % | +13 % | +3 % | +12 % on the y>0 side |
+
+Per bin: R higher with the field in 8 of 9 bins (+9..+20 %, one -0 %); cooling rate higher in 9 of 9 (+2..+12 %); G mixed
+(-11..+24 %). The y>0 excess appears in every bin with the field (off: within +-1 event in every bin), so the side asymmetry is a
+field signature, not round-off (the rotation is clockwise from above). sec. 12's "G -16 %, R +19 %" (x -4..-3 only, partial
+off data) is superseded: that bin now reads G -11 %, R +16 %.
+**What it implies (Kurz-Fisher scaling, inference):** G/R barely moves (+3 %), so the columnar/equiaxed tendency is unchanged;
+spacing ~ G^-0.5 R^-0.25 falls by ~5 %. The H13 50 mT axial field refines the predicted spacing by ~5 %, not the ~3x of Wang
+2021 (CMT, transverse 20 mT, IN625). Whether ExaCA resolves a side tilt from the 12 % asymmetry is for the partner's runs.
+
+```
+#  x mm    n_off n_on   cr_off  cr_on   d%   G_off     G_on    d%   R_off R_on   d%   | y>0/y<0 off   on
+ -4..-3    147   141   169.6  173.6    +2  5.293e+04 4.710e+04   -11   4.14  4.80   +16   |  73/74    81/60 
+ -3..-2    153   157   155.9  159.4    +2  4.306e+04 4.406e+04    +2   5.08  5.07    -0   |  76/77    82/75 
+ -2..-1    167   178   150.7  168.8   +12  3.858e+04 4.566e+04   +18   4.63  5.57   +20   |  84/83    90/88 
+ -1..0     160   165   143.9  153.4    +7  3.608e+04 4.046e+04   +12   4.56  5.28   +16   |  80/80    85/80 
+  0..1     174   169   144.1  152.8    +6  3.948e+04 4.210e+04    +7   4.51  5.36   +19   |  87/87    86/83 
+  1..2     153   171   139.7  144.7    +4  3.641e+04 4.112e+04   +13   4.64  5.18   +12   |  77/76    89/82 
+  2..3     147   162   135.8  143.3    +6  3.488e+04 3.676e+04    +5   4.60  5.00    +9   |  74/73    86/76 
+  3..4     144   184   136.0  152.4   +12  3.486e+04 4.313e+04   +24   4.90  5.44   +11   |  72/72   100/84 
+  4..5     169   180   144.9  149.7    +3  4.611e+04 4.229e+04    -8   5.09  5.63   +11   |  85/84    97/83 
+```

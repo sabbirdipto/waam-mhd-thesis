@@ -1,0 +1,14 @@
+# Ou 7b PHASE 3 FIELD OFF (local, 6 ranks) vs Ou 2018 Fig. 7b and the FIELD ON run (cloud 96254), t = 2.0 s, window x 2.75-3.75 mm
+# (2026-12-22). Same tools as the field-on table (results/ou7b-p3-Bz50mT.vs-ou.t2p0.txt): bead_toe.py (surface/above-plate widths)
+# and bead_trajectory.py --surface --tmax=2.0 (1585 K envelope: fused width, penetration; crownE, AabE). Errors vs the macrograph.
+# 'on - off' = the field effect PLUS the platform/decomposition difference (cloud 8 ranks vs local 6): noise floor UNKNOWN.
+#                                  macro      Ou   prod2.0  FIELD OFF  off err   FIELD ON   on err   on-off
+Bead width at plate surface       7.420   7.660     8.248      8.342   +12.4%      8.104    +9.2%     -2.9%
+Bead width 0.25 mm above          7.030   7.460     7.756      7.837   +11.5%      7.716    +9.8%     -1.5%
+Bead width 0.75 mm above          6.170   7.090     6.772      6.826   +10.6%      6.941   +12.5%     +1.7%
+Fused width 0.25 mm below         7.100   7.330     7.738      7.757    +9.3%      7.877   +10.9%     +1.5%
+Crown height                      2.760   2.690     2.869      2.839    +2.9%      2.720    -1.4%     -4.2%
+Penetration (1585 K, LB)          2.800   3.120     2.590      2.600    -7.1%      2.695    -3.7%     +3.7%
+Deposit area above plate (mm2)   13.430  15.300    14.730     14.730    +9.7%     14.680    +9.3%     -0.3%
+d/w                               0.377   0.407     0.314      0.312   -17.4%      0.333   -11.9%     +6.7%
+# Penetration is not final at 2.0 s (the window is still mushy; production's depth kept growing, phase3-ou-pair.md sec. 9).
