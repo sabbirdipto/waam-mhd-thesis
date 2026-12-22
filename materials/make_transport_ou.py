@@ -203,49 +203,70 @@ ALLOYS = {
         ),
         vap=dict(Mm=0.04787, Lv_s="8.88e6", name="titanium", Tb=3560),
     ),
-    # Added 2026-12-06. PROVISIONAL. Mukherjee 2018 (Ou's [36]) has IN 718,
-    # NOT IN 625, so the intended primary source does not cover this alloy.
-    # The solid side is the Special Metals datasheet; the liquid side has NO
-    # source in hand and uses IN718 proxies from [MUK18] or stated assumptions.
+    # Rewritten 2026-12-22 (user: "just use values that are found in the papers").
+    # Every value is printed in an IN625 paper in docs/references/papers/. Where
+    # papers disagree, the tie-break is: a MEASUREMENT [KAS19] first; then a value
+    # whose citation has NOT been shown false over one whose citation has (citation
+    # trace: docs/analysis/in625-sources-review.md sec. 5). No melt value in any
+    # paper in hand is a traceable measurement; that is limitation 1.
     "IN625": dict(
-        title="Inconel 625 -- PROVISIONAL (awaiting Mills: borrowed and assumed values tagged)",
-        rho=8440.0, rho_src="[SMC] Table 2, 8.44 g/cc (room temperature). [MUK18] "
-                            "IN718 is 8100",
-        mu=5.0e-3, mu_src="[BORROWED-IN718] [MUK18]; no IN625 source in hand",
-        TS=1563.15, TL=1623.15, T_src="[SMC] Table 2 melting range 1290-1350 C",
-        L=2.09e5, L_src="[BORROWED-IN718] [MUK18]; no IN625 source in hand",
-        # [SMC] Table 3 conductivity, -18..982 C, quadratic fit (1.40% worst);
-        # extrapolated 308 K from 1255 K to the solidus.
-        ks=(6.15667716, 1.17865300e-02, 2.53e-06), kl=31.9,
-        k_src="[SMC] Table 3, quadratic fit -18..982 C (worst 1.40%), extrapolated "
-              "to the solidus. Liquid 31.9 = the solid fit at the liquidus "
-              "[ASSUMED] no step on melting; no source",
-        # [SMC] Table 2 specific heat ('calculated'), -18..1093 C, linear fit
-        # (worst 0.35%); extrapolated 197 K to the solidus.
-        cps_c=(338.938443, 0.24373643), cpl=734.5,
-        cp_src="[SMC] Table 2 (marked 'calculated'), linear fit -18..1093 C, worst "
-               "0.35%, extrapolated to the solidus. Liquid 734.5 = the solid fit at "
-               "the liquidus [ASSUMED] no step on melting; no source",
-        dgdT=-0.37e-3, dgdT_src="[BORROWED-IN718] [MUK18]",
+        title="Inconel 625 (values as printed in the IN625 papers in hand; 2026-12-22)",
+        rho=8440.0, rho_src="[ARI19] T1, [ZHU21] T1 (one constant), = [GAN19] solid, "
+                            "[PW85] T4, [SMC]. ONE constant: the solver holds one rho. "
+                            "Measured [KAS19] T3: 8453 at 20 C -> 7914 at 1290 C (-6.4 %); "
+                            "liquid 7640 [GAN19] is not in its cited source",
+        mu=7.0e-3, mu_src="[GAN19] T1, molecular, no enhancement (no IN625 paper gives "
+                          "one). Its cited source [PW85] covers 4-500 K and has no "
+                          "viscosity: the value is unsourced (= Mills IN718 7.2e-3 at "
+                          "1623 K). [ZHU21]'s polynomial is negative at its liquidus, unused",
+        TS=1563.15, TL=1623.15, T_src="[GAN19] T1, [ARI19] T1 1563/1623 K; [SMC] 1290-1350 C. "
+                                       "[KAS19] measured solidus 1295 C (1568 K)",
+        L=2.27e5, L_src="[ARI19] T1 (cites Criales 2016, not in hand), = [ZHU21] T1. "
+                        "[GAN19]'s 2.90e5 is NOT in its cited source (Capriccioli 2009 "
+                        "has no IN625 latent heat): sensitivity value only",
+        # [KAS19] Table 3 thermal conductivity 20-1290 C (to the solidus), linear fit,
+        # worst 1.20 % (1043 K). No extrapolation needed.
+        ks=(5.02801991, 1.743831e-02), kl=30.05,
+        k_src="solid [KAS19] T3 MEASURED 20-1290 C, linear fit (worst 1.20 % at 1043 K); "
+              "liquid 30.05 [ARI19] T1 = [ZHU21] T1 ([GAN19] 30.078 is Capriccioli's "
+              "last SOLID row at 1250 C). No enhancement",
+        # [KAS19] Table 3 heat capacity 20-1290 C: a quadratic, chosen over the
+        # linear (7.0 %) because it lands on the measured solidus value (666.7 vs
+        # 663, +0.6 %). Integral 293-1563 K exact (0.000 %); worst LOCAL 6.3 % at
+        # 813 K, inside the measured 540-610 C step (+0.08 J/g K) that no
+        # polynomial of degree 1-5 follows (best 5.3 %). Above the 2 % LOCAL_TOL of
+        # cp_fit.py: disclosed, accepted because the enthalpy is exact.
+        cps_c=(3.11519709e+02, 3.36665437e-01, -7.00287162e-05), cpl=735.0,
+        cp_src="solid [KAS19] T3 MEASURED (DSC) 20-1290 C, quadratic: enthalpy exact, "
+               "worst local 6.3 % in the 540-610 C step; liquid 735 [ARI19] T1 "
+               "([ZHU21] prints 775, not in its cited [ARI19]; [GAN19] 709.25 is a solid value)",
+        dgdT=-1.0e-4, dgdT_src="[ZHU21] T1 (not in its cited [ARI19]; possibly Criales "
+                               "2016). [GAN19]'s -2e-5 is CALIBRATED to its laser data, unused",
         deg=None,
-        lim1="""| 1. PROVISIONAL. Mukherjee 2018 (Ou's ref [36]) covers IN 718, NOT IN 625.
-|    IN625 is the thesis' second alloy (user decision 2026-12-06: ExaCA
-|    ships IN625 coefficients; Ou modelled no nickel alloy, so IN718 would
-|    inherit nothing from the validated paper). Solid properties: Special
-|    Metals datasheet. [BORROWED-IN718]: latent heat, viscosity, dgamma/dT,
-|    beta. [ASSUMED]: liquid cp and k (continuous at melting). [CHOSEN]:
-|    surface tension, emissivity. All are to be replaced from Mills when it
-|    arrives; grep the two tags to find them.""",
+        lim1="""| 1. VALUES AS PRINTED IN THE IN625 PAPERS IN HAND (user, 2026-12-22).
+|    Solid k, cp: MEASURED [KAS19]. Melt values (L, liquid k and cp, mu,
+|    sigma, dgamma/dT, beta) are printed in IN625 modelling papers, but NONE
+|    traces to an IN625 measurement: [GAN19]'s cited sources do not contain
+|    L, rho_l, mu, sigma or beta, and [ZHU21]'s dgamma/dT is not in its cited
+|    source. docs/analysis/in625-sources-review.md sec. 5. No enhancement of
+|    liquid k or mu (no IN625 paper gives a factor). Tags: [KAS19] Kaschnitz
+|    et al. 2019 IJT 40:27; [GAN19] Gan et al. 2019 IMMI; [ARI19] Arisoy et
+|    al. 2019 OLT 109:278; [ZHU21] Zhu et al. 2021; [PW85] Pawel & Williams
+|    ORNL/TM-9616; [SMC] Special Metals datasheet.""",
         lim3="""| 3. MAGNETIC PERMEABILITY. [SMC]: permeability 1.0006 at 200 Oe, Curie
 |    point -196 C. Non-magnetic at all process temperatures: mu0 is right.""",
         chosen=dict(
-            sigma=(1.8, "N/m [CHOSEN] typical liquid Ni-base superalloy; no source "
-                        "in hand"),
-            beta=(4.8e-5, "1/K [BORROWED-IN718] [MUK18] volumetric expansion"),
-            emS=(0.4, "[CHOSEN] no source in hand"),
-            emL=(0.3, "[CHOSEN] see emS"),
-            sigma_e=(7.46e5, "S/m [SMC] Table 3, resistivity 134 micro-ohm.cm at "
-                             "1093 C (the highest tabulated); liquid not given"),
+            sigma=(1.8, "N/m [GAN19] T1 (cited [PW85] has no surface tension: "
+                        "unsourced; = Mills IN718 1.84)"),
+            beta=(5.0e-5, "1/K [GAN19] T1 (cited [PW85] stops at 500 K: unsourced). "
+                          "[KAS19] solid density implies 5.4e-5"),
+            emS=(0.4, "[GAN19] T1 (assumed equal to absorptivity). [ZHU21]'s 0.7 is "
+                      "probably [ARI19]'s REFLECTIVITY 0.7 relabelled"),
+            emL=(0.4, "[GAN19] T1, one value for both phases"),
+            sigma_e=(6.7e5, "S/m [ZHU21] T1 LIQUID (melt carries the MHD, as the "
+                            "steel/Al rule). Cross-check: Smith-Palmer with [KAS19] "
+                            "A 0.94, B 5.0 and k_l 30.08 gives 6.72e5. Solid at the "
+                            "solidus: 7.62e5 [KAS19] T3 (1.313 uOhm m)"),
         ),
         vap=dict(Mm=0.05869, Lv_s="6.43e6", name="nickel", Tb=3186),
         T_fit=np.linspace(300.0, 3200.0, 29001), Td_check=2600.0, T_visit=3000.0,
