@@ -46,3 +46,24 @@ not the rotation of the axial H13 case. Direction from Wang Fig. 7 to be confirm
 **E. Darcy constant.** Now calculable: Wang's no-field dendrite size 27 um (Yangfan 30-40) with mu 7e-3 gives
 C = 180 mu / d^2 = 1.7e9 N s m^-4 (molecular mu). Using the FIELD-OFF size for both runs keeps C a fixed model input.
 **F. Enhancement factors** (Ou's k x10, mu x18 for H13): apply to IN625 or not.
+
+## 4. Primary check of the three papers (2026-12-22; papers in `docs/references/papers/{kaschnitz2019,gan2019,zhu2021}.pdf`)
+
+**Kaschnitz 2019 (Int. J. Thermophys. 40:27), Table 3: MEASURED, 20-1290 C, solid only.** cp (DSC) 0.419 -> 0.663 J/g K
+(1290 C inter/extrapolated; kink 540-620 C, precipitation), rho 8453 -> 7914, diffusivity (laser flash), k 10.1 -> 32.3
+(calculated), resistivity 1.265 -> 1.313 uOhm m (pulse heating, to the solidus 1295 C). Smith-Palmer A 0.94, B 5.0 W/m K.
+NO liquid data. Volumetric expansion from its density: (8453/7914 - 1)/1270 K = 5.4e-5 /K.
+**Gan 2019 (IMMI), Table 1: SECONDARY.** rho_s 8440 / rho_l 7640, cp_s 0.2441T + 338.39 (= the SMC fit in our file),
+cp_l 709.25, k_s 0.0163T + 4.5847, k_l 30.078, L 290 kJ/kg (unit printed kJ/kg K, typo) all from Capriccioli & Frosi 2009
+(an FE welding-procedure paper, not a measurement); Ts/Tl 1563/1623, mu 7e-3, beta 5e-5, gamma 1.8 from Pawel & Williams
+(ORNL 1985 survey). dgamma/dT -2e-5 and absorptivity CALIBRATED (laser; do not use). Table 3 (KF/PDAS, from Ghosh 2017):
+k 0.48, Gamma 3.65e-7 K m, dT0 60 K, D_l 3e-9, D_s 1e-12; KF lambda_p = A (dT0 D_l Gamma/k)^0.25 G^-0.5 R^-0.25 with A 0.98
+calibrated on AM-Bench laser tracks. Its own Darcy term is 180 mu/delta^2 with delta = 1 um (laser PDAS), B 1e-3. Table 2
+composition (headed IN718, typo): S 0.001 wt%.
+**Zhu 2021 (Metals 11:1846), Table 1: SECONDARY** (Arisoy 2019, Criales 2016: both laser FE modelling papers). Ts/Tl
+1528/1610 (differs from everyone else; not used), L 2.27e5, k_l 30.05, sigma_s 0.75e6, sigma_l 0.67e6, cp_s(Ts) 600,
+cp_l(Tl) 775, dgamma/dT -1.0e-4, emissivity 0.7, Seebeck -10.95/-16 uV/K. Viscosity polynomial is NEGATIVE at 1610 K
+(-0.033 Pa s): garbled, not used.
+**Cross-checks:** Smith-Palmer with Kaschnitz's A, B and k_l 30.08 gives sigma_l = 6.72e5 S/m at 1623 K, the same as Zhu's
+0.67e6 (two routes agree). Mills IN718: mu 0.196 exp(5848/T) mPa s = 7.2 at 1623 K (agrees with 7e-3); dH_fus 210 J/g
+measured, 270 estimated; k_l 29.6; gamma 1.84.
