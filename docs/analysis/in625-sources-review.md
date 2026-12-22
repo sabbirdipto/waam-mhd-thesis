@@ -201,3 +201,17 @@ droplet-temperature measurement. Closest items:
 Conclusion: the IN625 droplet temperature can only be set by a rule; candidates 2673 K (accepted H13 value), 2571 K (same 948 K
 superheat, Ti precedent), ~2400 K (Le et al. measured steel superheat). Spread 2400-2673 K moves ~190 W of 3388 W between the
 droplet and surface paths; the total heat input is unchanged.
+
+**Addendum (2026-12-22): Haelsig, Kusch & Mayr 2015 (Weld World 59:191, IN HAND, `haelsig.pdf`, the eta 0.77 source) MEASURES
+droplet temperature** (pipe-electrode + droplet calorimeter; G3Si1 steel, PULSED GMAW, 15 L/min Ar, CTWD 10 mm, drop height 70 mm).
+Fig. 10 (read from the printed labels): d = 1.2 mm: 2403 / 2442 / 2508 C at 4 / 6 / 8 m/min = 2676 / 2715 / 2781 K; d = 1.0 mm:
+2502 / 2570 / 2622 C. Fig. 12 (1.0 mm, 6 m/min): 2368-2537 C over CTWD 9-24 mm (+150 K from 9 to 18 mm: stick-out resistive
+heating; falls beyond 18 mm). Abstract: 2350-2700 C overall; droplets contribute only in a minor manner to penetration.
+**Ou 7b's wire feed is 5.8 m/min of 1.2 mm wire -> Haelsig ~2715 K; Ou's 2673 K is 40 K below it and 106 K above Le et al.'s
+2567 K (continuous GMAW, 1.2 mm, CTWD 20 mm, pure Ar).** Measured steel GMAW droplets at this wire size and feed: 2567-2781 K.
+Both are steel. For IN625, the higher wire resistivity adds stick-out heating, which Haelsig's CTWD result shows RAISES droplet
+temperature (inference: IN625 droplets no colder than steel's at the same feed).
+Other droplet-temperature literature found (not read): Soderstrom, Scott & Mendez 2011 WJ (calorimetry, steel; minimum at the
+globular-spray transition); McIntosh, Chapuis & Mendez 2016 WJ (Ar-CO2 blends lower T_d); Scott 2011 / McIntosh 2017 MSc theses
+(U. Alberta; Ni/WC tubular wires); Nakata et al. (two-colour pyrometry, steel); Wilhelm/Goett/Schoepp/Uhrlandt (pulsed GMAW,
+argon-iron, enthalpy and temperature); Tichelaar et al. 1977 (Ou's 2673 K, via Yang & DebRoy). None is IN625.
