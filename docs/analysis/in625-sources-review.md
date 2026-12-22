@@ -126,3 +126,22 @@ Consequence: int cp dT 300 -> 2600 K = 1.461 MJ/kg, + L = 1.688 MJ/kg (the dropl
 **Not in this file, still open:** darcy_A (Carman-Kozeny needs the dendrite spacing: Kurz-Fisher constant 0.98 [Gan, calibrated]
 or 4.3 [KF via Ghosh] moves C 19x, sec. 5), h_conv (process side; file keeps Ou's 8), and the process parameters (user).
 Sensitivity candidates: L 2.90e5, rho 7914 (Kaschnitz at Ts), dgamma/dT -2e-5.
+
+## 7. Measured WAAM IN625 dendrite spacings: Wang 2021 and Yangfan 2019 (2026-12-22, for the Darcy constant)
+
+**Wang et al. 2021, J. Manuf. Process. 64:10-19** (CMT-WAAM, 105 A / 12.5 V / 4 mm/s = 328 J/mm nominal, 60 s dwell,
+multi-layer block ~2 x 2 cm section, transverse 20 mT). Text: "the dendritic size under magnetic field condition is about
+10 um, which is about 1/3 of that without the magnetic field (about 27 um)". **"Dendritic size" is not defined**: no
+statistic, no count, no height in the block; "laser confocal microscope ... to quantitatively analyze the size of the
+microstructure". Figure reading (Fig. 6c/d, 20 um bars = 113 px at 400 dpi, autocorrelation, LOW confidence): bright
+streak period ~50 um (off) and ~19 um (on); secondary arms ~5-14 um (noisy). The on/off ratio 2.6 matches Wang's 2.7, so
+the 27 um is most likely a primary-spacing-type measure (or half the streak period if trunks and boundaries both show as
+streaks). Not resolvable from the figure.
+**Yangfan et al. 2019, Surf. Coat. Technol.** (CMT-WAAM, 148 A / 14.6 V, 8-10 mm/s, 216-270 J/mm, 15-layer blocks, 400 C
+interpass). "The dendritic crystal spacing of the TOP region is found to be 30-40 um", stated as coarsened by heat
+accumulation; middle = cellular-dendritic, bottom (near substrate) = fine cellular, **no number for either**.
+
+**Consequence for C = 180 mu/d^2 (mu 7e-3):** d 27-40 um -> C = 1.7e9 .. 7.9e8. Kurz-Fisher at the H13 field-off G, R:
+4.3 (theory) -> 46 um, C 6.0e8; 0.98 (Gan, laser-calibrated) -> 10.5 um, C 1.1e10. **The measured WAAM spacings sit near the
+theory constant and 3-4x above Gan's laser calibration.** Both are blocks, not single beads, and both are CMT (the user's
+process is GMAW). If 27 um sets C, only Wang's field-on 10 um remains an independent comparison.
