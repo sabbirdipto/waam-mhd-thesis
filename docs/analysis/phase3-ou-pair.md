@@ -257,3 +257,14 @@ y>0 / y<0 numbers at every time, a check on the method). Field on, consistently 
   with the field sign. Part of the +y lean is the deposit's +0.8 mm shift (the grains see the shifted geometry).
 Caveats: 0.5 mm grid (G not mesh-converged); cloud 8 ranks vs local 6 (noise floor unknown, but it cannot create a consistent
 mirror asymmetry in a symmetric case); absolute grain size and any CET need ExaCA with H13 nucleation inputs.
+
+**Why the grain SCALE does not change (user question, 2026-12-22).** (1) The scale is set by G and R at the front. R ~ U_S cos(theta)
+is fixed by the travel speed and the pool shape; G R is fixed by the heat input per length and conduction through the solid. The
+field changes neither the heat input (3388 W both) nor the plate, and the pool shape moved only ~3 % (sec. 13). (2) In the H13enh
+model the liquid's heat transport is mostly conduction: Ou's enhanced k 304 is 9.8x molecular (30.96) and mu is 18x, so with u ~
+0.05 m/s and L ~ 3 mm the Peclet number is ~3 (molecular k: ~31; IN625: ~31) and Re ~11 (IN625 ~180). Doubling the peak speed
+moves little heat. (3) Solidification happens in the mush, where darcy_A 1.6e11 gives a damping coefficient of 3.2e11 kg/m3s at
+f_l 0.5 (2.2e9 at 0.9): a 1e5 N/m3 force drives 3e-7 (5e-5) m/s there, i.e. the stirring does not reach the dendrite tips.
+(4) The routes by which real EM stirring refines grains (dendrite fragmentation, extra nucleation/CET, thermoelectric MHD) are not
+in the model; only the thermal route (G, R into ExaCA) is. The IN625 pair (no enhancement, Pe ~10x, darcy_A 1.728e9) is the
+stronger test of route (2)-(3).
