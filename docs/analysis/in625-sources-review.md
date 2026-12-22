@@ -151,3 +151,28 @@ process is GMAW). If 27 um sets C, only Wang's field-on 10 um remains an indepen
 materials-file darcy_A instead of adding its default Carman-Kozeny (d = 15 um); an explicit `--darcy` on such a material is
 refused. Tested by scratch builds: IN625 -> one darcy_A 1.728e9; IN625 + `--darcy 1e9` -> refused; H13enh + `--darcy 1.6e11`
 -> unchanged. Sensitivity partner if ever run: 7.9e8 (Yangfan 40 um). Comparison target left independent: Wang field-on 10 um.
+
+## 8. Feasibility of Ou 7b's process (200 A / 22 V / 8.3 mm/s, wire 1.094e-7 m3/s) for IN625 (2026-12-22)
+
+Computed from the two material files (H13enh check reproduces the accepted case's arc_Hd_W 1648.2 exactly).
+
+| check | H13enh (accepted) | IN625 | verdict |
+|---|---|---|---|
+| H_d at T_d 2673 / 2571 K | 1648 / 1577 W | 1608 / 1539 W | PASS: surface flux 52.5 / 54.6 % of U I eta 3388 W; stays positive up to 2.1x the wire feed |
+| Rosenthal solidus depth (conduction only, mean solid props, Q 3388 W) | 3.81 mm | 3.88 mm (+2 %) | PASS at 2.0 s: same conduction scale; H13's 2.0 s penetration 2.6-2.7 mm leaves ~1.3 mm on the 4 mm plate |
+| Marangoni velocity scale (|dg/dT|)^(2/3) (rho mu)^(-1/3) | 1 | 0.91 | similar |
+| liquid k / mu | 304 / 0.105 (Ou ENHANCED) | 30.05 / 7e-3 (molecular) | **MODEL CHANGE, not a material change** (below) |
+| sigma_e | 7.7e5 | 6.7e5 | Joule +15 % of a small term; Lorentz unchanged (same J) |
+
+**Issue 1, enhancement.** The accepted model runs Ou's enhanced liquid k (x9.8) and mu (x18.4); the IN625 file is molecular.
+Running IN625 molecular changes the pool model at the same time as the material, so the acceptance does not transfer cleanly:
+liquid conduction 10x lower (hotter pool, watch max T vs ~3000 K boiling, vaporisation is off), mu 15x lower (field-driven
+flow less damped, Re ~20 -> ~360 at 0.1 m/s, 3 mm), smaller timesteps -> longer wall time; the field-on run's ~83 vCPU-h may
+exceed the ~108 left. Applying Ou's factors to IN625 gives k_l 294, mu 0.129, and Carman-Kozeny at 27 um 3.2e10 (C scales with mu).
+**Issue 2, wire burn-off.** IN625's resistivity is ~1.3 uOhm m from room temperature (Kaschnitz); steel's is several times lower
+until hot. Stickout Joule heating at 200 A over 15 mm of 1.2 mm IN625 wire is ~0.68 kW against ~0.90 kW to melt the 7b wire
+rate: a real constant-voltage GMAW source would likely draw LESS than 200 A at this feed (or burn more wire at 200 A). The model
+takes I and wire feed independently, so it runs either way; the pair is a disclosed model condition unless an IN625 GMAW
+current-vs-feed chart (1.2 mm ERNiCrMo-3) confirms it. Inference, not a measurement.
+**Minor:** K&B droplet radius/velocity are steel values at 200 A (IN625's surface tension 1.8 vs 1.2 N/m would give larger
+drops); droplets enter as time-averaged pressure, so only the momentum flux is affected.
