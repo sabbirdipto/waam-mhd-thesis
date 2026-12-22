@@ -176,3 +176,12 @@ takes I and wire feed independently, so it runs either way; the pair is a disclo
 current-vs-feed chart (1.2 mm ERNiCrMo-3) confirms it. Inference, not a measurement.
 **Minor:** K&B droplet radius/velocity are steel values at 200 A (IN625's surface tension 1.8 vs 1.2 N/m would give larger
 drops); droplets enter as time-averaged pressure, so only the momentum flux is affected.
+
+## 9. DECIDED (user, 2026-12-22)
+
+- **No enhancement** of IN625 liquid k or mu (sec. 8 option b): molecular k_l 30.05, mu 7e-3, darcy_A 1.728e9 as filed. Disclosed
+  as a MODEL change relative to the accepted H13 model (Ou's x9.8 / x18.4), not only a material change. Watch: max T vs ~3000 K
+  (vaporisation off), wall time, and the cloud budget for the field-on run (~108 vCPU-h left; H13 field-on cost 83).
+- **Field-on run: axial 50 mT, the same direction as the H13 field-on run** (`--bfield 0,0,0.05`).
+- Process: Ou 7b (200 A / 22 V / 8.3 mm/s, 7b wire volume), eta 0.77, r_b 2.0 mm, to 2.0 s, Phase 3 model, ExaCA recorder.
+- Still open: droplet temperature (2673 K as accepted, or 2571 K = same 948 K superheat, the Ti precedent).
