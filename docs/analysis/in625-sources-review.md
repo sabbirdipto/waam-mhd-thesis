@@ -67,3 +67,34 @@ cp_l(Tl) 775, dgamma/dT -1.0e-4, emissivity 0.7, Seebeck -10.95/-16 uV/K. Viscos
 **Cross-checks:** Smith-Palmer with Kaschnitz's A, B and k_l 30.08 gives sigma_l = 6.72e5 S/m at 1623 K, the same as Zhu's
 0.67e6 (two routes agree). Mills IN718: mu 0.196 exp(5848/T) mPa s = 7.2 at 1623 K (agrees with 7e-3); dH_fus 210 J/g
 measured, 270 estimated; k_l 29.6; gamma 1.84.
+
+## 5. Citation trace through the cited sources (2026-12-22; Capriccioli & Frosi 2009, Arisoy 2019, Pawel & Williams 1985, Ghosh 2017 added by the user)
+
+**Result: no paper in hand contains a measured IN625 melt property.** Every solid-state value traces to one dataset; every
+melt value (L, cp_l, k_l, rho_l, mu, gamma, dgamma/dT) is either unsupported by the paper it cites or an IN718 stand-in.
+
+| value (who uses it) | cited source | what the source actually has |
+|---|---|---|
+| L 290 kJ/kg (Gan) | Capriccioli & Frosi 2009 [43] | **Not there.** IN625 Table 2 stops at 1523 K (1250 C), 40 K BELOW the 1563 K solidus; no IN625 latent heat anywhere (the latent-heat text is about AISI 316). Unsourced. |
+| rho_l 7640 (Gan) | Capriccioli [43] | **Not there.** Density column ends at 1023 K (8083.8). Unsourced. |
+| cp_l 709.25, k_l 30.078 (Gan) | Capriccioli [43] | The **last SOLID row** (1523 K: cp 709.25, k 30.078) held constant. Not liquid data. |
+| cp_s 0.2441T+338.39, k_s 0.0163T+4.5847 (Gan) | Capriccioli [43] | Linear fits of Table 2 (cp 405.5 + 0.243 T[C]; Capriccioli's data are the ITER database). Our current `poly_cp_solid` (338.9384 + 0.2437364 T) is the same line. |
+| Ts/Tl 1563/1623, mu 7e-3, beta 5e-5, gamma 1.8 (Gan) | Pawel & Williams 1985 [44] | **Not there.** ORNL/TM-9616 covers 4-500 K only (density 8440, cp, resistivity, k; Table 4). No solidus, liquidus, viscosity, surface tension. mu 7.2e-3 and gamma 1.84 are Mills' **IN718** values: Gan's are most likely IN718 stand-ins (inference). |
+| L 227, cp_s 338.98+0.2437T, cp_l 735, k_s 5.331+0.015T, k_l 30.05 (Arisoy Table 1) | Criales, Arisoy & Ozel 2016 [5] | Not checked (paper not in hand). Arisoy's solid cp is again the Capriccioli line; k_s within ~3 % of it. |
+| cp_l 775, dgamma/dT -1e-4, eps 0.7, sigma_e, Seebeck, mu poly (Zhu) | Arisoy 2019 [37], Criales 2016 [38] | **Arisoy has none of these** (its cp_l is 735, not 775; no dgamma/dT, mu, sigma_e, Seebeck). Arisoy lists **reflectivity 0.7**: Zhu's "emissivity 0.7" is probably that number relabelled (inference). Whatever remains must be in Criales 2016. |
+| k 0.48, Gamma 3.65e-7, dT0 60, Dl 3e-9, Ds 1e-12 (Gan Table 3) | Ghosh 2017 [49] | Ghosh Table 2, "after Nie et al. 2014": a **Ni-5 wt% Nb binary standing in for IN718**, dT0 **57** K (Gan printed 60). Not IN625. |
+| KF constant A 0.98 (Gan) | Kurz & Fisher via Ghosh | Ghosh writes KF as **4.3**(Gamma dT0 Dl/k)^0.25 G^-0.5 V^-0.25; 0.98 is Gan's calibration. |
+
+**Consistency of the solid data:** Capriccioli/ITER (cp 709 J/kg K, k 30.1 at 1250 C) vs Kaschnitz MEASURED (cp 663, k 32.3 at
+1290 C; solidus measured 1295 C = 1568 K, vs 1563 K used). Pawel & Williams (300 K): rho 8440, cp 440, resistivity 1.291 uOhm m
+(Kaschnitz 1.265 at 20 C). Kaschnitz stays the solid source.
+
+**Darcy spacing consequence** (G 5e4 K/m, R 4 mm/s, mu 7e-3): d = 10.5 um with A 0.98 (C = 1.1e10), 46 um with KF's 4.3
+(C = 6.0e8). The KF constant alone moves C by 19x; dT0 57 vs 60 changes d by 1 %. The Darcy constant needs a decision on A.
+
+**Papers that would actually close the gaps:**
+1. Heugenhauser & Kaschnitz 2019, High Temp. High Press. 48(4):381-393, doi 10.32908/hthp.v48.726: **measured IN625 density,
+   solid AND liquid, 150-1400 C** (Kaschnitz 2019 ref [12]). Settles rho_l and gives the expansion coefficient.
+2. Criales, Arisoy & Ozel 2016, IJAMT 86:2653-2666: the end of the L 227 / cp_l / dgamma/dT chain.
+3. Maglic et al. 1994 (calorimetric and transport properties of Zircaloy 2, Zircaloy 4 and Inconel 625): title only; may hold a
+   measured enthalpy of fusion. Unverified.
