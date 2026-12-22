@@ -215,3 +215,25 @@ Other droplet-temperature literature found (not read): Soderstrom, Scott & Mende
 globular-spray transition); McIntosh, Chapuis & Mendez 2016 WJ (Ar-CO2 blends lower T_d); Scott 2011 / McIntosh 2017 MSc theses
 (U. Alberta; Ni/WC tubular wires); Nakata et al. (two-colour pyrometry, steel); Wilhelm/Goett/Schoepp/Uhrlandt (pulsed GMAW,
 argon-iron, enthalpy and temperature); Tichelaar et al. 1977 (Ou's 2673 K, via Yang & DebRoy). None is IN625.
+
+## 11. IN625 Phase 3 pair LAUNCHED (user 2026-12-22)
+
+"okay rebuild. start the field on run on cloudHPC and field off run on this pc." T_d 2673 K kept (sec. 10 addendum).
+
+| run | case | where | started |
+|---|---|---|---|
+| FIELD OFF | `cases/ou-steel/ou7b-IN625-eta0p77-rb2-p3-exaca` | local, 6 ranks, simple (6 1 1), binary p3f2935e2 | ~13:50 +06 |
+| FIELD ON (axial Bz +50 mT, same direction as H13) | `cases/ou-steel/ou7b-IN625-eta0p77-rb2-p3-Bz50mT-exaca` -> bundle `cases/ou-steel/cloud/ou7b-cloud-IN625-p3-exaca-Bz50mT` | cloudHPC job **96361**, 8 vCPU highcore regular, solver compiled there from f2935e2 | 07:41 UTC (13:41 +06) |
+
+Both: `make_waam_case.py --ou 7b --material IN625 --eta 0.77 --rb 0.002 --phase3 --exaca --end 2.0 [--bfield 0,0,0.05]`.
+Checks before launch: vs the H13 field-off case every non-material file is identical (mesh, schemes incl. upwind, solver
+settings, initial fields, process, controls); the differing lines are exactly the material set (sec. 6), darcy_A 1.728e9,
+H_d 1608.3 / arc 1779.74 W, recorder TL 1623.15 K. Field on vs off: B_applied_T only (diff verified). Cloud bundle vs the
+96254 bundle (H13 field on, ran clean): identical solver archive, mesh, 0/ fields and decomposition; differences = the
+material/TL/H_d lines only; all dictionaries parse (foamDictionary -expand). Local log confirms: two-branch kappa/cp, Phase 3
+current solve (sigma 6.7e5 / 0.67), B (0 0 0), recorder TL 1623.15 K, power target 1779.74 W.
+Cloud estimate 85.2 vCPU-h (step time calibrated on 96254's 82.97 vCPU-h); account ~108 vCPU-h before submit. RISK: IN625's
+molecular viscosity (7e-3 vs H13's enhanced 0.105) may shrink Courant-limited steps once the pool forms; then the job costs
+more and could exhaust the account before 2.0 s (writes every 0.1 s survive). Watch the step rate after ~0.3 s on the local twin.
+As for H13, platform/decomposition differ between the pair (noise floor unknown, disclosed). NOT a validation pair; watch max T
+vs ~3000 K (vaporisation off). Post-processing: `bead_trajectory.py --iso=1563.15`.
