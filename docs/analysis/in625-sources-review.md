@@ -185,3 +185,19 @@ drops); droplets enter as time-averaged pressure, so only the momentum flux is a
 - **Field-on run: axial 50 mT, the same direction as the H13 field-on run** (`--bfield 0,0,0.05`).
 - Process: Ou 7b (200 A / 22 V / 8.3 mm/s, 7b wire volume), eta 0.77, r_b 2.0 mm, to 2.0 s, Phase 3 model, ExaCA recorder.
 - Still open: droplet temperature (2673 K as accepted, or 2571 K = same 948 K superheat, the Ti precedent).
+
+## 10. Search for an IN625 paper with full process parameters AND droplet temperature (2026-12-22): NONE FOUND
+
+Web searches (IN625/ERNiCrMo-3 GMAW droplet temperature; calorimetry; pyrometry; WAAM IN625 CFD) found no IN625 or nickel-wire
+droplet-temperature measurement. Closest items:
+- **Le, Tashiro, ..., Mendez, Welding Journal 2026, doi 10.29391/2026.105.014** (read): calorimetric droplet temperatures, 1.2 mm
+  ER70S-6 solid wire, pure Ar 20 L/min, CTWD 20 mm, 210-290 A, 27.0-30.5 V (arc length 6 +- 1 mm): **GMAW average 2294 C = 2567 K**
+  (MCAW 1900-2145 C). Steel, not IN625; 2567 K at ~210-290 A is 106 K below Ou's 2673 K (405 A extrapolation), and its
+  superheat over ER70S-6's ~1790 K liquidus (~775 K) would put IN625 at ~2400 K (inference). Travel speed not relevant (water-
+  cooled cathode).
+- McIntosh 2017 MSc (U. Alberta): calorimetry of Ni/WC tubular wires (not checked; not IN625 solid wire).
+- A Welding in the World 2026 paper on IN625 WAAM overhang CFD (doi 10.1007/s40194-026-02601-0): paywalled, inputs unknown.
+- A WAAM GMAW weld-pool model (ResearchGate 322745311) assumes T_d 2500 K; alloy not confirmed.
+Conclusion: the IN625 droplet temperature can only be set by a rule; candidates 2673 K (accepted H13 value), 2571 K (same 948 K
+superheat, Ti precedent), ~2400 K (Le et al. measured steel superheat). Spread 2400-2673 K moves ~190 W of 3388 W between the
+droplet and surface paths; the total heat input is unchanged.
