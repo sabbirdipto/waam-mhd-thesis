@@ -194,3 +194,13 @@ spacing ~ G^-0.5 R^-0.25 falls by ~5 %. The H13 50 mT axial field refines the pr
   3..4     144   184   136.0  152.4   +12  3.486e+04 4.313e+04   +24   4.90  5.44   +11   |  72/72   100/84 
   4..5     169   180   144.9  149.7    +3  4.611e+04 4.229e+04    -8   5.09  5.63   +11   |  85/84    97/83 
 ```
+
+**Bead asymmetry with the field (2026-12-22, user question "is the bead tilting to +y correct").** At 2.0 s, planes x 2.75/3.25/3.75:
+field-on deposit centroid y = +0.83/+0.81/+0.76 mm (deposit cells y -3.25..+4.25; field off +0.001, -3.75..+3.75), while the
+1585 K fusion line keeps the same lateral extent and is slightly DEEPER on -y (column-summed depth difference -0.5..-1.5 mm, 1-3
+cells). Direction check, field-on pool r 0.3-3 mm at t = 1 and 2 s: J_z -2.4..-2.5e6 A/m2 (downward, electrode positive), J_r
++1.8..+1.9e6 (spreading outward, 100 % of cells), F_th = -J_r Bz exactly (-9.1e4 / -9.5e4 N/m3), u_th -0.06..-0.07 m/s: clockwise
+from above. Clockwise + travel +x sweeps liquid toward +y at the pool REAR (where the deposit freezes) and toward -y at the
+FRONT (where the substrate melts): crown displaced to +y, fusion slightly deeper on -y, consistent with both observations.
+Consistent with the model's physics; the side FLIPS with field direction or polarity. Not modelled: the field acting on the arc
+plasma (a real arc rotates/deflects; ours is a fixed Gaussian). 0.8 mm = 1.6 cells on a pool ~8 cells wide: sign robust, size coarse.
