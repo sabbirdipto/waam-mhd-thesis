@@ -204,3 +204,33 @@ from above. Clockwise + travel +x sweeps liquid toward +y at the pool REAR (wher
 FRONT (where the substrate melts): crown displaced to +y, fusion slightly deeper on -y, consistent with both observations.
 Consistent with the model's physics; the side FLIPS with field direction or polarity. Not modelled: the field acting on the arc
 plasma (a real arc rotates/deflects; ours is a fixed Gaussian). 0.8 mm = 1.6 cells on a pool ~8 cells wide: sign robust, size coarse.
+
+## 14. Production vs the Phase 3 FIELD-OFF baseline: solidification conditions and grain (user 2026-12-22)
+
+"compare the production run and field off run of H13 and predict grain." Production has no per-step recorder (its ExaCA file
+was rebuilt from 0.1 s saves: cr poor upstream of x ~ 10 mm), so the two exports are NOT compared directly. Instead
+`tools/front_gr.py` evaluates BOTH runs the same way from the saved fields at 1.0 / 1.5 / 2.0 s: trailing liquidus front
+(metal, |T - 1725| <= 25 K, <= 12 mm behind the arc, dT/dx > 0), quasi-steady cr = U_S dT/dx, G = |grad T|, R = cr/G.
+Output `results/ou7b-prod-vs-p3off.front_gr.txt`.
+
+**Method check** against the field-off per-step recorder (sec. 13, steady stretch medians cr 147.1 K/s, G 4.01e4, R 4.63 mm/s):
+front method at 2.0 s gives cr 147, G 3.45e4, R 4.71: cr and R agree, G 14 % low (different cell populations). Good enough
+for RELATIVE comparisons.
+
+**Production vs field off (medians, 2.0 s):** cr 153 vs 147 K/s, G 3.53 vs 3.45e4 K/m, R 4.76 vs 4.71 mm/s; all classes and
+times within ~5 % (bottom class at 1.0 s +12 %, n = 40). Implied relative spacing change <= ~2-4 % (lambda2 ~ cr^-1/3,
+lambda1 ~ G^-1/2 R^-1/4). **Same solidification conditions, so the same predicted grain structure**, as expected: the two runs
+share the process and differ only in the six model details (geometry within ~1 %, sec. 13). A 2-4 % difference is below what
+a 0.5 mm grid resolves (G not mesh-converged).
+
+**Grain prediction (both runs; qualitative, from G and R):**
+- Fusion line (z < -0.5 mm): G ~7.3e4 K/m, R ~2.1 mm/s, G/R ~32-34 K s/mm2. Upper pool / deposit: G ~3.0e4, R ~5.2-5.4
+  (R -> U_S cos theta), G/R ~6. G/R falls ~5-6x from fusion line to top; cr ~120-150 (bottom) and ~150-175 K/s (top).
+- Planar-front limit G/R >= dT0/D_l: with the model's 140 K freezing range and an ASSUMED typical liquid diffusivity
+  ~1e-9 to 5e-9 m2/s, the limit is ~3e4 to 1.4e5 K s/mm2, three to four orders above ours: **dendritic everywhere**.
+- Expected structure: epitaxial columnar dendritic grains from the fusion line, tilting toward the arc (travel) direction
+  and toward the bead top as R rises; the lower G/R near the top favours equiaxed/finer structure there, but whether a CET
+  occurs needs nucleation parameters (density, undercooling) we do not have for H13: ExaCA decides.
+- Absolute spacings and grain sizes are NOT predicted here (no H13 spacing correlation adopted; ExaCA gives the grains).
+  Room-temperature H13 is martensitic after solid-state transformation; ExaCA predicts the solidification grains only.
+- For the partner, the FIELD-OFF per-step export is the better H13 baseline than production's save-based export.
