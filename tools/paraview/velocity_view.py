@@ -20,6 +20,8 @@ T_WRITE = 2.0
 TL, TS = 1725.0, 1585.0            # H13 liquidus / solidus (IN625: 1623.15 / 1563.15)
 ARC_X0, US = -0.005, 0.0083        # caseParameters arc_x0_m, travel_speed_m_s
 
+if "CASE_OVERRIDE" in globals():     # set by velocity_view_off.py (GUI Run Script cannot pass arguments)
+    CASE = CASE_OVERRIDE
 for a in sys.argv[1:]:
     if a.startswith("--case="): CASE = a.split("=", 1)[1]
     if a.startswith("--t="): T_WRITE = float(a.split("=", 1)[1])
@@ -66,7 +68,7 @@ surf.ComputeScalars = 1
 surf.PointMergeMethod = "Uniform Binning"
 sd = Show(surf, view)
 ColorBy(sd, ("POINTS", "T"))
-tlut = GetColorTransferFunction("T"); preset(tlut, "Inferno", "Inferno (matplotlib)"); tlut.RescaleTransferFunction(300.0, 2100.0)
+tlut = GetColorTransferFunction("T"); preset(tlut, "Inferno", "Inferno (matplotlib)"); tlut.AutomaticRescaleRangeMode = "Never"; tlut.RescaleTransferFunction(300.0, 2100.0)
 sd.Opacity = 0.3
 sd.SetScalarBarVisibility(view, True)
 tbar = GetScalarBar(tlut, view); tbar.Title = "T (K)"; tbar.ComponentTitle = ""; tbar.WindowLocation = "Any Location"
@@ -93,7 +95,7 @@ gl.ScaleFactor = 0.004            # 0.25 m/s -> 1 mm arrow
 gl.GlyphMode = "All Points"
 gd = Show(gl, view)
 ColorBy(gd, ("POINTS", "U", "Magnitude"))
-ulut = GetColorTransferFunction("U"); preset(ulut, "Viridis", "Viridis (matplotlib)"); ulut.RescaleTransferFunction(0.0, 0.25)
+ulut = GetColorTransferFunction("U"); preset(ulut, "Viridis", "Viridis (matplotlib)"); ulut.AutomaticRescaleRangeMode = "Never"; ulut.RescaleTransferFunction(0.0, 0.25)
 gd.SetScalarBarVisibility(view, True)
 ubar = GetScalarBar(ulut, view); ubar.Title = "|U| (m/s)"; ubar.ComponentTitle = ""; ubar.WindowLocation = "Any Location"
 ubar.Position = [0.90, 0.55]; ubar.ScalarBarLength = 0.35; ubar.TitleColor = ubar.LabelColor = [0, 0, 0]
@@ -133,6 +135,11 @@ def cam_top():
     view.CameraViewUp = [0.0, 1.0, 0.0]
 
 
+# fixed colour ranges (same in every case, so field on / off compare directly): re-applied after every
+# ColorBy, which rescales to the data
+for _lut, _lo, _hi in ((ulut, 0.0, 0.25), (tlut, 300.0, 2100.0)):
+    _lut.AutomaticRescaleRangeMode = "Never"; _lut.RescaleTransferFunction(_lo, _hi)
+    GetOpacityTransferFunction("U" if _lut is ulut else "T").RescaleTransferFunction(_lo, _hi)
 Render(view)          # the first render resets the camera: set ours after it
 cam_iso()
 Render(view)
