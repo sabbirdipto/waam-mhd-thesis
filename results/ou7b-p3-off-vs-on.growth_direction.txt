@@ -1,0 +1,9 @@
+# growth direction n = grad T/|grad T| at the trailing liquidus front (|T-1725|<=25 K, <=12 mm behind arc, dT/dx>0, metal)
+# lateral angle = atan2(n_y, n_z) from vertical in the y-z plane; inward = toward the bead centreline (sign-folded per side)
+# travel tilt = atan2(n_x, sqrt(n_y^2+n_z^2)): + = grains lean toward the arc (travel direction). Medians, degrees.
+ou7b-H13enh-eta0p77-rb2-p3-exaca   t=  1  y>0: n 180  inward  +20.7  travel tilt  +28.5   |   y<0: n 180  inward  +20.7  travel tilt  +28.5
+ou7b-H13enh-eta0p77-rb2-p3-exaca   t=1.5  y>0: n 207  inward  +27.9  travel tilt  +35.1   |   y<0: n 207  inward  +28.0  travel tilt  +35.1
+ou7b-H13enh-eta0p77-rb2-p3-exaca   t=  2  y>0: n 186  inward  +27.3  travel tilt  +34.5   |   y<0: n 186  inward  +27.3  travel tilt  +34.5
+ou7b-cloud-p3-exaca-Bz50mT         t=  1  y>0: n 228  inward  +26.9  travel tilt  +35.5   |   y<0: n 128  inward  +18.5  travel tilt  +36.2
+ou7b-cloud-p3-exaca-Bz50mT         t=1.5  y>0: n 240  inward  +32.6  travel tilt  +37.1   |   y<0: n 151  inward  +18.9  travel tilt  +33.1
+ou7b-cloud-p3-exaca-Bz50mT         t=  2  y>0: n 227  inward  +33.4  travel tilt  +36.3   |   y<0: n 155  inward  +17.3  travel tilt  +34.2

@@ -9,7 +9,7 @@ moving source (arc at x_a = arc_x0 + U_S t, travelling +x): dT/dt = -U_S dT/dx, 
   cr = U_S * dT/dx   (cooling where dT/dx > 0),   G = |grad T|,   R = cr / G = U_S cos(theta).
 Front cells: metal (alpha > 0.5), |T - TL| <= band, x_a - back <= x <= x_a, dT/dx > 0. Gradients by np.gradient on the
 structured cell-centre grid (uniform 0.5 mm in the pool). Reported as medians and quartiles, overall and by depth class
-(top = deposit/upper pool z >= -0.5 mm, bottom = z < -0.5 mm). Read-only.
+(top = deposit/upper pool z >= -0.5 mm, bottom = z < -0.5 mm; y>0 / y<0 sides). Read-only.
 
 Derived, RELATIVE grain-scale indicators (absolute constants unknown for H13; ratios between cases are what is meant):
   G/R       morphology: higher = more columnar/cellular-stable (constitutional supercooling criterion)
@@ -61,7 +61,8 @@ for c in cases:
         xa = x0 + us * t
         f = (A > 0.5) & (np.abs(T - TL) <= band) & (X <= xa) & (X >= xa - back) & (gx > 0)
         cr = us * gx; R = cr / np.where(G > 0, G, np.nan)
-        for cls, m in (("all", f), ("top", f & (Z >= -0.5e-3)), ("bottom", f & (Z < -0.5e-3))):
+        for cls, m in (("all", f), ("top", f & (Z >= -0.5e-3)), ("bottom", f & (Z < -0.5e-3)),
+                       ("y>0", f & (Y > 1e-6)), ("y<0", f & (Y < -1e-6))):
             a_cr, a_G, a_R = cr[m], G[m], R[m]
             qc, qg, qr = q(a_cr), q(a_G / 1e4), q(a_R * 1e3)
             gr = np.median(a_G / np.maximum(a_R * 1e3, 1e-9)) / 1e3 if m.any() else np.nan   # K s / mm2
@@ -74,7 +75,7 @@ if len(cases) == 2:
     print(f"\n# {b} relative to {a} (medians), and implied RELATIVE grain-scale changes")
     print(f"#   t   class    cr      G      R     G/R   lambda2~cr^-1/3   lambda1~G^-1/2 R^-1/4")
     for t in times:
-        for cls in ("all", "top", "bottom"):
+        for cls in ("all", "top", "bottom", "y>0", "y<0"):
             if (a, t, cls) in rows and (b, t, cls) in rows:
                 ra, rb = rows[(a, t, cls)], rows[(b, t, cls)]
                 rc, rg, rr, rgr = rb[1] / ra[1], rb[2] / ra[2], rb[3] / ra[3], rb[4] / ra[4]

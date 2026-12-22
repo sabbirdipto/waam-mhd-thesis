@@ -234,3 +234,26 @@ a 0.5 mm grid resolves (G not mesh-converged).
 - Absolute spacings and grain sizes are NOT predicted here (no H13 spacing correlation adopted; ExaCA gives the grains).
   Room-temperature H13 is martensitic after solid-state transformation; ExaCA predicts the solidification grains only.
 - For the partner, the FIELD-OFF per-step export is the better H13 baseline than production's save-based export.
+
+## 15. Field ON vs field OFF: grain (user 2026-12-22, "compare grain with field on case")
+
+Same method as sec. 14 (`tools/front_gr.py`, now also split by side y>0 / y<0), off vs on at 0.5-2.0 s:
+`results/ou7b-p3-off-vs-on.front_gr.txt`; growth direction (unit grad T at the front) `results/ou7b-p3-off-vs-on.growth_direction.txt`.
+
+**Overall scale: no resolvable change.** At 1.5-2.0 s (pool developed) the whole-front medians move cr -1 %, G -1..+1 %, R +3 %,
+G/R -3..-7 %: implied spacing change < 1 %. That is inside the ~5 % spread between production and field off (sec. 14, model
+details only), so it cannot be called a field effect. (The recorder comparison of sec. 13 gave R +13 %, cr +5 %, G +5 %:
+different population, same verdict: a few %.) At 0.5-1.0 s, while the pool forms, larger swings (R +20 %, G/R -25..-29 %).
+
+**The field breaks the left-right symmetry: this is the robust effect.** Field off is mirror-symmetric to the digit (identical
+y>0 / y<0 numbers at every time, a check on the method). Field on, consistently at 1.0, 1.5 and 2.0 s:
+- y<0 side: cr +12..+21 %, G +11..+18 %: finer (lambda2 -4..-6 %, lambda1 -5..-10 %), G/R +13 % at 1.5-2.0 s (more columnar-stable).
+- y>0 side: G -10..-16 %, R +4..+22 %, G/R -14..-32 %: slightly coarser (lambda1 +4..+6 %) and lower G/R (more prone to an
+  equiaxed transition, if one occurs at all).
+- Front cells redistribute toward y>0 (2.0 s: 227 / 155 vs 186 / 186), the deposit shift of sec. 12-13.
+- **Growth direction** (grains grow up grad T): field off leans 27 deg inward from vertical on both sides at 1.5-2.0 s; field on
+  leans 33 deg on y>0 and 17-19 deg on y<0. The lean toward the arc (travel) is unchanged (34-37 deg both runs).
+  Prediction: asymmetric columnar grains, steeper (more vertical) on -y and more inclined toward the centre on +y; the side flips
+  with the field sign. Part of the +y lean is the deposit's +0.8 mm shift (the grains see the shifted geometry).
+Caveats: 0.5 mm grid (G not mesh-converged); cloud 8 ranks vs local 6 (noise floor unknown, but it cannot create a consistent
+mirror asymmetry in a symmetric case); absolute grain size and any CET need ExaCA with H13 nucleation inputs.
