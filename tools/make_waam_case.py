@@ -1518,10 +1518,17 @@ def main():
                  f"'electromagnetics' entries. Refusing to write a dictionary "
                  f"whose most expensive switch is ambiguous.")
 
-    if DARCY_A is not None:
-        if re.search(r"^\s*darcy_A\s", props, re.M):
+    if DARCY_A is not None and re.search(r"^\s*darcy_A\s", props, re.M):
+        # 2026-12-22: a materials file may carry its own sourced darcy_A (IN625: Wang 2021,
+        # d 27 um). The generator's DEFAULT Carman-Kozeny ("CK", d = DARCY_D_M) then yields
+        # to it; an EXPLICIT --darcy value is still refused as ambiguous.
+        if DARCY_A != "CK":
             sys.exit("ERROR: the materials file already sets darcy_A; refusing "
-                     "to write a second, ambiguous entry.")
+                     "to write a second, ambiguous entry (--darcy given).")
+        print("    darcy_A    kept from the materials file: "
+              + re.search(r"^\s*darcy_A\s+(\S+);", props, re.M).group(1))
+        DARCY_A = None
+    if DARCY_A is not None:
         _nu = float(re.search(r"\bnu\s+([-+0-9.eE]+)\s*;", props).group(1))
         _rho = float(re.search(r"\brho\s+([-+0-9.eE]+)\s*;", props).group(1))
         _mu = _nu*_rho

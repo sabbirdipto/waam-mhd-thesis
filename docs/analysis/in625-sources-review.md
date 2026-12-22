@@ -145,3 +145,9 @@ accumulation; middle = cellular-dendritic, bottom (near substrate) = fine cellul
 4.3 (theory) -> 46 um, C 6.0e8; 0.98 (Gan, laser-calibrated) -> 10.5 um, C 1.1e10. **The measured WAAM spacings sit near the
 theory constant and 3-4x above Gan's laser calibration.** Both are blocks, not single beads, and both are CMT (the user's
 process is GMAW). If 27 um sets C, only Wang's field-on 10 um remains an independent comparison.
+
+**DECIDED (user, 2026-12-22): IN625 darcy_A = 1.728e9 = 180 x 7e-3 / (27e-6)^2, from Wang 2021's no-field 27 um.** Written in
+`materials/transportProperties.IN625` (generator `make_transport_ou.py`, with its source). `make_waam_case.py` now keeps a
+materials-file darcy_A instead of adding its default Carman-Kozeny (d = 15 um); an explicit `--darcy` on such a material is
+refused. Tested by scratch builds: IN625 -> one darcy_A 1.728e9; IN625 + `--darcy 1e9` -> refused; H13enh + `--darcy 1.6e11`
+-> unchanged. Sensitivity partner if ever run: 7.9e8 (Yangfan 40 um). Comparison target left independent: Wang field-on 10 um.

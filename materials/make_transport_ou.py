@@ -269,6 +269,20 @@ ALLOYS = {
                             "solidus: 7.62e5 [KAS19] T3 (1.313 uOhm m)"),
         ),
         vap=dict(Mm=0.05869, Lv_s="6.43e6", name="nickel", Tb=3186),
+        # Darcy (user 2026-12-22: "set darcy constant from wang"). Carman-Kozeny
+        # 180*mu/d^2 with mu 7e-3 and d = 27 um, Wang 2021's no-field "dendritic
+        # size". in625-sources-review.md sec. 7.
+        darcy_txt=(
+            "\n// Carman-Kozeny mushy-zone damping (user 2026-12-22: set from Wang 2021).\n"
+            "//   darcy_A = 180*mu/d^2 = 180*7e-3/(27e-6)^2 = 1.728e9 N.s/m4\n"
+            "//   d = 27 um: Wang et al. 2021 J. Manuf. Process. 64:10, NO-FIELD 'dendritic size',\n"
+            "//   CMT-WAAM multi-layer block; the quantity is not defined in the paper\n"
+            "//   (docs/analysis/in625-sources-review.md sec. 7). Yangfan 2019 top-region spacing\n"
+            "//   30-40 um gives 1.4e9-7.9e8 (sensitivity). Wang's FIELD-ON 10 um stays the\n"
+            "//   independent comparison. make_waam_case.py keeps this entry (refuses --darcy).\n"
+            "darcy_A             1.728e9;\n"),
+        lim5="""| 5. darcy_A IS SET here: 1.728e9 (Carman-Kozeny, d = 27 um from Wang 2021,
+|    mu 7e-3; user 2026-12-22). See the entry at the bottom.""",
         T_fit=np.linspace(300.0, 3200.0, 29001), Td_check=2600.0, T_visit=3000.0,
     ),
 }
@@ -312,6 +326,11 @@ _LIM3_STEEL = """| 3. MAGNETIC PERMEABILITY. Both steels are FERROMAGNETIC below
 |    Irrelevant while electromagnetics is false; Phase 3 must deal with it."""
 
 
+_LIM5_DEFAULT = """| 5. darcy_A is NOT SET here, so the solver default 1e6 applies. Ou publishes
+|    1.6e11. That is an open decision (CLAUDE.md); add  darcy_A 1.6e11;  at
+|    top level to test it."""
+
+
 def header(name, a, st):
     return f"""/*--------------------------------*- C++ -*----------------------------------*\\
 | transportProperties -- {a['title']}
@@ -347,9 +366,7 @@ def header(name, a, st):
 |    3). This solver ties both to one factor, so Ou's combination -- loss on,
 |    recoil off -- cannot be set from this dictionary. OPEN, not decided.
 |
-| 5. darcy_A is NOT SET here, so the solver default 1e6 applies. Ou publishes
-|    1.6e11. That is an open decision (CLAUDE.md); add  darcy_A 1.6e11;  at
-|    top level to test it.
+{a.get('lim5', _LIM5_DEFAULT)}
 \\*---------------------------------------------------------------------------*/
 """
 
@@ -436,7 +453,7 @@ gas
 
 sigma               {C['sigma'][0]:g};    // {C['sigma'][1]}
 Marangoni_Constant  {a['dgdT']:g};   // N/m.K {a['dgdT_src']}
-
+{a.get('darcy_txt', '')}
 p0                  101300;
 
 // Vaporisation OFF -- see header, limitation 4. Tvap is a SWITCH here. The

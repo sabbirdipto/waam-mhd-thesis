@@ -42,9 +42,8 @@
 |    3). This solver ties both to one factor, so Ou's combination -- loss on,
 |    recoil off -- cannot be set from this dictionary. OPEN, not decided.
 |
-| 5. darcy_A is NOT SET here, so the solver default 1e6 applies. Ou publishes
-|    1.6e11. That is an open decision (CLAUDE.md); add  darcy_A 1.6e11;  at
-|    top level to test it.
+| 5. darcy_A IS SET here: 1.728e9 (Carman-Kozeny, d = 27 um from Wang 2021,
+|    mu 7e-3; user 2026-12-22). See the entry at the bottom.
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -115,6 +114,15 @@ gas
 
 sigma               1.8;    // N/m [GAN19] T1 (cited [PW85] has no surface tension: unsourced; = Mills IN718 1.84)
 Marangoni_Constant  -0.0001;   // N/m.K [ZHU21] T1 (not in its cited [ARI19]; possibly Criales 2016). [GAN19]'s -2e-5 is CALIBRATED to its laser data, unused
+
+// Carman-Kozeny mushy-zone damping (user 2026-12-22: set from Wang 2021).
+//   darcy_A = 180*mu/d^2 = 180*7e-3/(27e-6)^2 = 1.728e9 N.s/m4
+//   d = 27 um: Wang et al. 2021 J. Manuf. Process. 64:10, NO-FIELD 'dendritic size',
+//   CMT-WAAM multi-layer block; the quantity is not defined in the paper
+//   (docs/analysis/in625-sources-review.md sec. 7). Yangfan 2019 top-region spacing
+//   30-40 um gives 1.4e9-7.9e8 (sensitivity). Wang's FIELD-ON 10 um stays the
+//   independent comparison. make_waam_case.py keeps this entry (refuses --darcy).
+darcy_A             1.728e9;
 
 p0                  101300;
 
