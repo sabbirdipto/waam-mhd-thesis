@@ -1,0 +1,24 @@
+== cases/ou-steel/ou7b-cloud-IN625-p3-exaca-Bz50mT t=0.8 arc x=1.64  metal above plate 87.0 mm3, wire fed 87.5 mm3; top z of metal 1.25
+   liquid x -7.75..3.75 mm, y -4.75..3.75, mean Ux +0.001 m/s
+   x -10.. -8  A   1.71 mm2  top 1.00  y -2.25..+2.75  liquid cells    0
+   x  -8.. -6  A   8.52 mm2  top 1.50  y -4.25..+4.75  liquid cells   64
+   x  -6.. -4  A  11.17 mm2  top 1.50  y -4.75..+5.25  liquid cells  159
+   x  -4.. -2  A   9.61 mm2  top 1.50  y -4.75..+5.75  liquid cells  187
+   x  -2.. +0  A   6.35 mm2  top 1.00  y -5.25..+5.75  liquid cells  153
+   x  +0.. +2  A   4.14 mm2  top 1.50  y -5.25..+4.75  liquid cells  140
+   x  +2.. +4  A   1.56 mm2  top 0.50  y -5.25..+2.75  liquid cells   51
+== cases/ou-steel/ou7b-cloud-IN625-p3-exaca-Bz50mT t=2 arc x=11.60  metal above plate 230.0 mm3, wire fed 218.8 mm3; top z of metal 2.75
+   liquid x -5.25..13.75 mm, y -4.25..3.25, mean Ux -0.015 m/s
+   x -10.. -8  A   2.74 mm2  top 1.00  y -2.25..+4.75  liquid cells    0
+   x  -8.. -6  A  13.63 mm2  top 2.50  y -4.75..+5.25  liquid cells    0
+   x  -6.. -4  A  21.12 mm2  top 3.00  y -5.25..+5.75  liquid cells   19
+   x  -4.. -2  A  21.42 mm2  top 3.00  y -5.25..+5.75  liquid cells   60
+   x  -2.. +0  A  18.93 mm2  top 2.50  y -4.75..+5.75  liquid cells  103
+   x  +0.. +2  A  15.31 mm2  top 2.00  y -4.75..+5.25  liquid cells  114
+   x  +2.. +4  A  10.59 mm2  top 1.50  y -4.75..+5.25  liquid cells  127
+   x  +4.. +6  A   5.96 mm2  top 1.00  y -4.25..+5.25  liquid cells  145
+   x  +6.. +8  A   2.26 mm2  top 1.00  y +0.25..+4.75  liquid cells  125
+   x  +8..+10  A   0.80 mm2  top 0.50  y +2.25..+3.75  liquid cells  115
+   x +10..+12  A   0.59 mm2  top 0.50  y +3.75..+3.75  liquid cells  113
+   x +12..+14  A   0.79 mm2  top 0.50  y +1.75..+3.25  liquid cells   67
+   x +14..+16  A   0.55 mm2  top 0.50  y -1.25..+1.75  liquid cells    0

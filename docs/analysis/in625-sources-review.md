@@ -247,3 +247,21 @@ fraction identical to 10 digits, interface Courant max to ~2e-6 relative; drople
 - **ExaCA consequence:** the recorder does not save its state. The 1325 cells molten or cooling at 1.2 s lose their history: those
   still above TL re-record with tm = -1 (tl, cr, G valid) and `tools/export_exaca.py` DROPS them; those between TL and TL-10 K at the
   restart are lost. Rebuild tm from the saved fields before exporting, or disclose the gap.
+
+## 12. IN625 FIELD ON (cloud 96361) at 2.0 s: clean run, NO STEADY BEAD (2026-12-24)
+
+Downloaded by the thesis partner (the API answers our key with 403 "A technical problem has occurred"; a fake key gets "Unauthorized").
+Unpacked to `cases/ou-steel/ou7b-cloud-IN625-p3-exaca-Bz50mT`. Reached 2.0 s, `End`, no FATAL; 20 writes; ClockTime 50770 s x 8 vCPU =
+112.8 vCPU-h (estimate 85.2; ~108 were left: exhausted credit is a likely, UNCONFIRMED cause of the 403). Material identical to the local
+field-off case; caseParameters differ only in B_applied_T. Max metal T at the writes 2717 K (< 3000 K).
+
+**Deposit drains backward** (`tools/deposit_ax.py`, `results/ou7b-IN625-p3-Bz50mT.deposit_ax.txt`), the 7b run 1 failure pattern:
+- pool 19 mm long (x -5.25..13.75), 988 liquid cells at 2.0 s and still growing (515 cells in H13 field off at 1.0 s, 414 at 2.0 s);
+- A(x) 21.1-21.4 mm2 at x -6..-2, 10.6 at x 2..4, 0.6-2.3 at x 6..12, against 13.2 fed. H13 field on at 2.0 s: 14.8-16.2 over x -4..4;
+- window x 2.75-3.75: surface width 11.55 mm, crown 1.28, penetration 1.44 (1563 K envelope). The window is still partly liquid: not a bead result.
+**Not caused by the field alone:** at 0.8 s the field-off run shows the same form (pool x -7.25..3.25; A 10.5-10.8 at x -6..-2, 5.7 at x 0..2)
+against field on (pool x -7.75..3.75; A 11.2 / 9.6, 4.1). HYPOTHESIS, untested: molecular mu 7e-3 and k 30 (H13enh: 0.105 and 304) and
+darcy_A 1.7e9 (1.6e11) let the pool stay long and flow. H13 with molecular properties (7b run 1) also drained.
+**Stirring:** clockwise at every write, <u_theta> -0.06..-0.20 m/s, swirl -0.32..-0.89, F_theta ~-1e5 N/m3.
+**ExaCA export** (`results/exaca_ou7b-cloud-IN625-p3-exaca-Bz50mT/`): 1322 events in 1270 cells; 1295 cells still open at 2.0 s, no steady stretch.
+Not usable as a steady-bead input. Field effect on G/R: only after the field-off run ends.

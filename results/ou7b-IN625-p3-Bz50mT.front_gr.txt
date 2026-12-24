@@ -1,0 +1,17 @@
+# front = metal, |T-TL| <= 25 K, within 12 mm behind the arc, dT/dx > 0; cr = U_S dT/dx; R = cr/G
+# case                                      t class      n     cr K/s (q25 med q75)          G 1e4 K/m           R mm/s G/R Ks/mm2
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          1 all      289      47     137     295  7.78 16.17 21.81  0.38  1.05  2.52    145.06
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          1 top      217      52     160     333  6.27 12.89 18.86  0.55  1.56  3.30     95.28
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          1 bottom    72      43     113     203 19.24 21.90 30.27  0.19  0.51  0.79    512.21
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          1 y>0      186      40     108     241  5.84 11.96 18.00  0.34  1.04  2.72    134.47
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          1 y<0      103      97     230     462 18.56 20.67 27.10  0.52  1.05  2.40    173.46
+  ou7b-cloud-IN625-p3-exaca-Bz50mT        1.5 all      543      47      86     166  3.57  6.75 12.60  0.67  1.29  2.29     57.97
+  ou7b-cloud-IN625-p3-exaca-Bz50mT        1.5 top      444      44      79     150  3.21  5.30  9.68  0.79  1.44  2.62     42.36
+  ou7b-cloud-IN625-p3-exaca-Bz50mT        1.5 bottom    99      68     149     238 13.43 21.65 28.94  0.35  0.92  1.38    201.59
+  ou7b-cloud-IN625-p3-exaca-Bz50mT        1.5 y>0      229      45      97     170  4.18  8.51 13.47  0.57  1.16  2.27     75.52
+  ou7b-cloud-IN625-p3-exaca-Bz50mT        1.5 y<0      314      49      81     155  3.31  5.96 12.26  0.79  1.40  2.30     49.87
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          2 all      463      42      87     163  3.91  6.83 11.58  0.70  1.41  2.46     48.22
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          2 top      322      36      81     137  2.65  5.22  8.04  0.84  1.55  2.87     31.14
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          2 bottom   141      59     104     213  9.26 12.79 18.76  0.42  1.01  1.87    116.98
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          2 y>0      244      29      66     123  3.86  6.41 10.70  0.57  0.99  1.76     68.30
+  ou7b-cloud-IN625-p3-exaca-Bz50mT          2 y<0      219      64     111     261  3.99  7.17 12.34  1.20  1.83  3.11     33.89
