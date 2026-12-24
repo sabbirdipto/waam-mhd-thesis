@@ -237,3 +237,13 @@ molecular viscosity (7e-3 vs H13's enhanced 0.105) may shrink Courant-limited st
 more and could exhaust the account before 2.0 s (writes every 0.1 s survive). Watch the step rate after ~0.3 s on the local twin.
 As for H13, platform/decomposition differ between the pair (noise floor unknown, disclosed). NOT a validation pair; watch max T
 vs ~3000 K (vaporisation off). Post-processing: `bead_trajectory.py --iso=1563.15`.
+
+**FIELD-OFF RUN INTERRUPTED AND RESUMED (2026-12-24).** The PC went down at 04:42 on 23 Dec with the local run at t = 1.2573 s
+(no solver error in the log). Resumed (user) from the 1.2 s save at 18:25 on 24 Dec with `tools/resume_on_grid.sh` (same binary p3f2935e2;
+1.2 s is on the write grid, so writes stay at 0.1 s multiples). Restart check at t = 1.20127 s vs the original log: metal volume
+fraction identical to 10 digits, interface Courant max to ~2e-6 relative; droplet state restored.
+- Log and `events_p*_from0.csv` trimmed back to 1.2 s (37 later events cut, they are re-recorded; 305 kept = the log's count). Originals
+  in the case's `backup-before-restart-1p2/`.
+- **ExaCA consequence:** the recorder does not save its state. The 1325 cells molten or cooling at 1.2 s lose their history: those
+  still above TL re-record with tm = -1 (tl, cr, G valid) and `tools/export_exaca.py` DROPS them; those between TL and TL-10 K at the
+  restart are lost. Rebuild tm from the saved fields before exporting, or disclose the gap.

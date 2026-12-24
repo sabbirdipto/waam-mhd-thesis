@@ -15,3 +15,4 @@
 2026-12-21T16:15:25+06:00 96253 soft-stopped: no exacaRecorder in the bundle (user: runs must be ExaCA-ready)
 2026-12-21 16:20:58 id 96254 folder ou7b-cloud-p3-exaca-Bz50mT cpu 8 ram highcore script openFoam-v2506 regular estimate 94.1 vCPU-h
 2026-12-21T16:20:59+06:00 96253 final: 1.4222 vCPU-h
+2026-12-22 13:40:55 id 96361 folder ou7b-cloud-IN625-p3-exaca-Bz50mT cpu 8 ram highcore script openFoam-v2506 regular estimate 85.2 vCPU-h
