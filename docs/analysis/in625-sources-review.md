@@ -301,3 +301,26 @@ growing; H13enh 6.7 (6.4 at 2.0 s, settled).
 **Warning:** AISI 1040 with molecular properties and NO field also failed: lag 2.38 at 1.5 s, 3.91 at 2.0, 8.47 at 3.0 (gouge 28.8 mm3).
 IN625 field off is milder at 1.5 s (1.72, no gouge) but its pool is still growing: it may fail later. Not separable from data in hand:
 viscosity vs darcy_A, and the arc + droplet pressure (500 + 222 Pa peaks, identical in all these runs, so not the DIFFERENCE).
+
+## 14. IN625 FIELD OFF at 2.0 s: no gouge, mild drainage, pool NOT settled (2026-12-25)
+
+Local run finished 05:41 on 25 Dec (solver exit 0, `End`, no FATAL; reconstructed, 20 writes). Files `results/ou7b-IN625-p3-off.*`,
+`ou7b-IN625-p3-off-vs-on.front_gr.txt`, `ou7b-IN625-steady_bead_check.txt`. Max metal T at the 1.6-2.0 s writes 2713 K (< 3000 K).
+
+| at 2.0 s | field off | field on (50 mT) | H13 field off |
+|---|---|---|---|
+| liquid pool behind the arc (mm) | 15.4 (1.8 s: 14.7) | 16.9 | 6.4 |
+| lag of the deposit (mm) | 2.40 | 5.63 | 1.74 |
+| gouge below the plate top (mm3) | 0 | 14.2 | 0 |
+| A(x) at x -4..-2 / 2..4 (mm2; fed 13.2) | 15.5 / 12.8 | 21.4 / 10.6 | - |
+| surface width / crown, x 2.75-3.75 (mm) | 11.04 / 1.66 | 11.55 / 1.28 | - |
+| penetration, 1563 K envelope (mm) | 1.75 | 1.44 | - |
+
+- **Sec. 13 cause (2) holds to 2.0 s:** gouging occurs only with the field on; lag 2.3x larger with it. (Platform/rank count also differ.)
+- **Cause (1) holds too:** the field-off pool still lengthens (13.2 -> 15.4 mm over 1.5-2.0 s), though liquid volume is flat since 1.7 s
+  (165-170 mm3) and the lag flat since 1.8 s (2.34-2.41). Window x 2..4 is still liquid: not a finished bead section, and later drainage
+  (as 1040_molec at 3 s) is not excluded. Milder than 1040_molec at 2.0 s (lag 3.91, gouge 3.4).
+- **Stirring:** off <u_th> ~0 (|swirl| <= 0.03 over 1.6-2.0 s), <|u_h|> 0.08-0.09 m/s; on -0.06..-0.08 and 0.16-0.18 m/s (~2x).
+- **Front G/R, off vs on:** changes swing in sign between 1.0, 1.5 and 2.0 s (G -2 / -27 / -3 %, R -20 / +15 / +15 %). Neither pool is
+  steady: NOT a field effect on grain to quote.
+- ExaCA: recorder restarted at 1.2 and 1.5 s (sec. 11); 1645 cells still open at 2.0 s. Not exported.
