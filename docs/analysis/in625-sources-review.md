@@ -259,9 +259,38 @@ field-off case; caseParameters differ only in B_applied_T. Max metal T at the wr
 - pool 19 mm long (x -5.25..13.75), 988 liquid cells at 2.0 s and still growing (515 cells in H13 field off at 1.0 s, 414 at 2.0 s);
 - A(x) 21.1-21.4 mm2 at x -6..-2, 10.6 at x 2..4, 0.6-2.3 at x 6..12, against 13.2 fed. H13 field on at 2.0 s: 14.8-16.2 over x -4..4;
 - window x 2.75-3.75: surface width 11.55 mm, crown 1.28, penetration 1.44 (1563 K envelope). The window is still partly liquid: not a bead result.
-**Not caused by the field alone:** at 0.8 s the field-off run shows the same form (pool x -7.25..3.25; A 10.5-10.8 at x -6..-2, 5.7 at x 0..2)
+**[SUPERSEDED by sec. 13: from 0.8 to 1.5 s the field-off run does NOT gouge and drains far less]** **Not caused by the field alone:** at 0.8 s the field-off run shows the same form (pool x -7.25..3.25; A 10.5-10.8 at x -6..-2, 5.7 at x 0..2)
 against field on (pool x -7.75..3.75; A 11.2 / 9.6, 4.1). HYPOTHESIS, untested: molecular mu 7e-3 and k 30 (H13enh: 0.105 and 304) and
 darcy_A 1.7e9 (1.6e11) let the pool stay long and flow. H13 with molecular properties (7b run 1) also drained.
 **Stirring:** clockwise at every write, <u_theta> -0.06..-0.20 m/s, swirl -0.32..-0.89, F_theta ~-1e5 N/m3.
 **ExaCA export** (`results/exaca_ou7b-cloud-IN625-p3-exaca-Bz50mT/`): 1322 events in 1270 cells; 1295 cells still open at 2.0 s, no steady stretch.
 Not usable as a steady-bead input. Field effect on G/R: only after the field-off run ends.
+
+## 13. Why no steady bead? Cause analysis (user, 2026-12-24; `tools/steady_bead_check.py`, `results/ou7b-IN625-steady_bead_check.txt`)
+
+Existing runs only, no new simulation. LAG = centroid of the net added metal behind that of an evenly laid bead. TWO separate problems:
+
+**(1) The pool is too long: heat + material, not the field.** Pool behind the arc at 1.5 s: field on 13.2, field off 13.2 mm, both still
+growing; H13enh 6.7 (6.4 at 2.0 s, settled).
+- H13enh is not solid sooner: metal above the SOLIDUS reaches 15.4 mm at 2.0 s (IN625 on 17.9). H13's rear 9 mm is MUSH, held by
+  darcy_A 1.6e11 over a 140 K range; IN625's range is 60 K, so its rear 17 mm is free LIQUID.
+- Liquid k, one-variable pair at 0.6 s (`cavC` 304 vs `cavC-klam` 30.96, both H13, mu enhanced): pool 5.7 -> 7.2 mm, lag 0.13 -> 0.42.
+  k 170.6 (R3) at 2.0 s: pool 9.4 vs 6.4 (that comparison also differs in the Phase 3 model).
+- Rosenthal estimate (inference; Q 3388 W, 8.3 mm/s, 408 J/mm) to the solidus: IN625 ~18 mm (thick plate) to ~34 mm (4 mm thin plate);
+  a long pool is what this heat input should give in IN625 on a 4 mm near-adiabatic plate.
+**(2) The deposit is swept out from under the arc: mainly the FIELD.** Same mesh, material, process:
+
+| t (s) | lag on / off (mm) | gouge below plate top on / off (mm3) |
+|---|---|---|
+| 0.6 | 1.10 / 1.23 | 0 / 0 |
+| 1.0 | 2.76 / 1.49 | 1.9 / 0 |
+| 1.5 | 4.13 / 1.72 | 9.6 / 0 |
+| 2.0 | 5.63 / (pending) | 14.2 / (pending) |
+
+- Surface 1 mm behind the arc at 1.5 s (|y| < 2): on -0.39 mm, off +0.74. On is lower on y<0 (-0.45 vs +0.18), the swirl's side.
+- Swirl 0.14-0.20 m/s at r 1-4 mm: 0.5 rho u^2 = 79-169 Pa = 1.0-2.0 mm of metal, the size of the ~1.1 mm dip. H13 with the same field:
+  0.07 m/s, 0.24 mm, no gouge (mu 0.105 vs 0.007, 15x). Supported by magnitude, not proven by a controlled run.
+- Off/on also differ in platform and rank count; a monotonic 2.4 mm divergence is not expected from that.
+**Warning:** AISI 1040 with molecular properties and NO field also failed: lag 2.38 at 1.5 s, 3.91 at 2.0, 8.47 at 3.0 (gouge 28.8 mm3).
+IN625 field off is milder at 1.5 s (1.72, no gouge) but its pool is still growing: it may fail later. Not separable from data in hand:
+viscosity vs darcy_A, and the arc + droplet pressure (500 + 222 Pa peaks, identical in all these runs, so not the DIFFERENCE).
