@@ -248,6 +248,13 @@ fraction identical to 10 digits, interface Courant max to ~2e-6 relative; drople
   still above TL re-record with tm = -1 (tl, cr, G valid) and `tools/export_exaca.py` DROPS them; those between TL and TL-10 K at the
   restart are lost. Rebuild tm from the saved fields before exporting, or disclose the gap.
 
+**INTERRUPTED AND RESUMED A SECOND TIME (2026-12-24).** The PC went down uncleanly at ~23:07 (Windows event 41, as on 23 Dec; cause unknown)
+with the run at t = 1.5316 s, no solver error at the end of the log. Resumed (user) from the 1.5 s save at 23:12, same script and binary.
+Restart check at t = 1.5005 s vs the original log: metal volume fraction identical to 10 digits, T initial residual equal to ~3e-5 relative;
+droplet state restored (58 droplets).
+- Log and `events_p*_from1.2.csv` trimmed back to 1.5 s (34 later events cut, 154 kept = the log's count). Originals in `backup-before-restart-1p5/`.
+- **Second ExaCA gap:** the 1469 cells molten or cooling at 1.5 s lose their history, with the same consequence as at 1.2 s above.
+
 ## 12. IN625 FIELD ON (cloud 96361) at 2.0 s: clean run, NO STEADY BEAD (2026-12-24)
 
 Downloaded by the thesis partner (the API answers our key with 403 "A technical problem has occurred"; a fake key gets "Unauthorized").
