@@ -216,6 +216,14 @@ globular-spray transition); McIntosh, Chapuis & Mendez 2016 WJ (Ar-CO2 blends lo
 (U. Alberta; Ni/WC tubular wires); Nakata et al. (two-colour pyrometry, steel); Wilhelm/Goett/Schoepp/Uhrlandt (pulsed GMAW,
 argon-iron, enthalpy and temperature); Tichelaar et al. 1977 (Ou's 2673 K, via Yang & DebRoy). None is IN625.
 
+**Second search (2026-12-25, user: "a published value of droplet temperature from an established IN625 WAAM paper"): STILL NONE VERIFIED.**
+No measured IN625/nickel-wire value found. Unread candidates that model an IN625 arc pool with droplets (publisher pages refused automated
+access; the user must open them): "Formation optimization of downward overlaid Inconel 625 ... X65 pipeline", J. Mater. Res. Technol. 2023
+(PII S2238785423016113; CMT overlay); He et al., Weld. World 2026 (10.1007/s40194-026-02601-0; WAAM overhangs). OpenWAAM (arXiv 2612.12145)
+has IN718 but prints no droplet temperature.
+Yu 2026 condition vs Haelsig's: same 1.2 mm wire, CTWD 10 mm, argon; feed 3.24 m/min vs his lowest 4 m/min = 2676 K (steel, pulsed).
+For Yu's feed H_d changes ~0.38 W/K: 2567-2781 K gives ~858-939 W (898 at 2673) of 1940 W; the total heat is unchanged.
+
 ## 11. IN625 Phase 3 pair LAUNCHED (user 2026-12-22)
 
 "okay rebuild. start the field on run on cloudHPC and field off run on this pc." T_d 2673 K kept (sec. 10 addendum).
