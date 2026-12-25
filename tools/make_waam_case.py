@@ -224,6 +224,10 @@ OU_CONDITIONS = {
                w_sub_mm=(7.10, 6.98, 7.22)),
     "7c": dict(I=200.0, U=22.0, US=11.7e-3, Ad_mm2=(12.65, 13.40), **_KB200,
                w_sub_mm=(6.51, 6.39, 6.51)),
+    # NOT an Ou condition: Yu et al. 2026 (Weld. World 70:5495) Table 3, IN625 GMAW-WAAM (user, 2026-12-25;
+    # docs/analysis/in625-sources-review.md sec. 15). 35 cm/min; Ad = pi*0.6^2*(324/35) mm2, i.e. their 324 cm/min
+    # wire feed, NOT a measured section. Droplet: the K&B chain at 140 A, gamma 1.8, rho 8440, L_a 5 mm. 10 mm plate.
+    "yu26": dict(I=140.0, U=18.0, US=0.35/60, Ad_mm2=(10.469582,)*2, drop_R=0.962e-3, drop_V=0.469, plate_mm=10.0),
 }
 OU_CONDITION      = None    # "8a" | "8b" | "8c". r_b is fitted on 8c ONLY.
 OU_AD_PICK        = "mid"   # where in the measured A_d range: lo | mid | hi.
@@ -555,10 +559,13 @@ elif MESH_V2:
     PLATE_CLI = _argval("--plate", float)
     if PLATE_CLI is not None:
         Z0 = -PLATE_CLI*1e-3
+    _need = OU_CONDITIONS.get(OU_CONDITION, {}).get("plate_mm")
+    if _need and PLATE_CLI != _need:
+        sys.exit(f"ERROR: condition {OU_CONDITION} needs --plate {_need:g}")
     ZFINE = (_argval("--zfine", float) or -Z0*1e3)*1e-3
     if not 0 < ZFINE <= -Z0 + 1e-12:
         sys.exit(f"ERROR: --zfine {ZFINE*1e3:g} mm must be in (0, plate {-Z0*1e3:g} mm]")
-    LORENTZ_L = 0.004
+    LORENTZ_L = -Z0 if _need else 0.004     # yu26: the current exits the 10 mm plate's bottom
     ARC_X0   = -0.005
     H_WALL   = 8.4             # Ou 2021 Sec. 2.1, domain boundary
     # The arc has no off-switch: endTime DEFINES the track. Fix the TRACK
@@ -919,7 +926,8 @@ _DC = (("Zhao Eq. 30 from the wire feed",
        ("K&B PIT radius at this current (droplet-model-derivation.md sec. 5)",
         "K&B velocity chain, NOT validated (ibid. sec. 7); momentum only via pressure",
         "2673 K FIXED (Y&D 1999; not a free parameter)",
-        f"A_d*U_S, A_d measured {OU_AD*1e6:.2f} mm2 ({OU_CONDITION}, {OU_AD_PICK}); halved by 'sym'"))
+        (f"Yu 2026 Table 3: 324 cm/min of 1.2 mm wire; halved by 'sym'" if OU_CONDITION == "yu26" else
+         f"A_d*U_S, A_d measured {OU_AD*1e6:.2f} mm2 ({OU_CONDITION}, {OU_AD_PICK}); halved by 'sym'")))
 DROPLET_BLOCK = f"""
 // Droplets -- Edit 4. The PRESENCE of droplet_radius_m switches them on, the
 // same convention the arc uses. Delete these five lines and the case runs
@@ -1027,7 +1035,7 @@ arc_p_zmax_m      {Z1:g};           // UNGATED within the domain. The 3 mm gate
 // z0-L .. z0 only (updateArcLorentz.H): none in the deposit above z = 0.
 arc_lorentz       true;
 sigma_j_m         {_SJ:.6g};        // = sqrt(2)*arc_rb_m: same sigma as the heat
-substrate_L_m     {LORENTZ_L:g};          // Ou's 4 mm coupon: the current slab (sec. 23.14: NOT the plate thickness when --plate is set)
+substrate_L_m     {LORENTZ_L:g};          // {"plate thickness: self-field slab depth" if LORENTZ_L != 0.004 else "Ou's 4 mm coupon: the current slab (sec. 23.14: NOT the plate thickness when --plate is set)"}
 // No gas_* keys: no shielding-gas jet (Ou has no gas phase).
 """
     if ZHAO_PROD:

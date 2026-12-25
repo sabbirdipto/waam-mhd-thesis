@@ -3,6 +3,9 @@
 // liquid metal = alpha.metal > 0.5 and T >= TL. One CSV row per melt -> solidify event: x,y,z [m], tm, tl [s],
 // cr = 10 K / (time TL -> TL-10) [K/s], G = |grad T| at tl [K/m]. tm = -1 if molten when a run segment starts.
 // Output postProcessing/exacaRecorder/events_p<rank>_from<startTime>.csv. Reads T and alpha.metal only.
+// RESTART (2026-12-25): the state (exaState, exaTprev, exaAprev, exaTm, exaTl, exaG) is written at every write time, AFTER the
+// step is processed, and read back from the start time if present, so cells molten or cooling at a restart keep their history.
+// After a crash, still cut events completed after the restart time from the older CSVs (they are recorded again).
 exacaRecorder
 {
     type            coded;
@@ -49,29 +52,42 @@ exacaRecorder
 
         if (!m.foundObject<volScalarField>("exaState"))
         {
+            const word t0Name(Time::timeName(m.time().startTime().value()));
+            const bool restored = returnReduce
+            (
+                IOobject("exaState", t0Name, m, IOobject::MUST_READ, IOobject::NO_WRITE, false)
+                    .typeHeaderOk<volScalarField>(true),
+                andOp<bool>()
+            );
             const char* names[6] = {"exaState","exaTprev","exaAprev","exaTm","exaTl","exaG"};
             const scalar init[6] = {0, 0, 0, -1, -1, 0};
             for (int k = 0; k < 6; ++k)
             {
                 volScalarField* p = new volScalarField
                 (
-                    IOobject(word(names[k]), m.time().timeName(), m,
-                             IOobject::NO_READ, IOobject::NO_WRITE),
+                    IOobject(word(names[k]), t0Name, m,
+                             restored ? IOobject::READ_IF_PRESENT : IOobject::NO_READ, IOobject::NO_WRITE),
                     m,
                     dimensionedScalar(dimless, init[k])
                 );
                 p->store();
             }
-            scalarField& S0 = m.lookupObjectRef<volScalarField>("exaState").primitiveFieldRef();
-            m.lookupObjectRef<volScalarField>("exaTprev").primitiveFieldRef() = T.primitiveField();
-            m.lookupObjectRef<volScalarField>("exaAprev").primitiveFieldRef() = a.primitiveField();
-            forAll(S0, i)
+            if (!restored)
             {
-                if (a[i] > aMin && T[i] >= TL) { S0[i] = 1; }
+                scalarField& S0 = m.lookupObjectRef<volScalarField>("exaState").primitiveFieldRef();
+                m.lookupObjectRef<volScalarField>("exaTprev").primitiveFieldRef() = T.primitiveField();
+                m.lookupObjectRef<volScalarField>("exaAprev").primitiveFieldRef() = a.primitiveField();
+                forAll(S0, i)
+                {
+                    if (a[i] > aMin && T[i] >= TL) { S0[i] = 1; }
+                }
+                Info<< "exacaRecorder: recording from t = " << m.time().timeName()
+                    << "  (TL " << TL << " K, cr window " << dTcr << " K)" << endl;
+                return true;
             }
-            Info<< "exacaRecorder: recording from t = " << m.time().timeName()
-                << "  (TL " << TL << " K, cr window " << dTcr << " K)" << endl;
-            return true;
+            Info<< "exacaRecorder: state RESTORED from " << t0Name << ", "
+                << returnReduce(label(gSum(pos(m.lookupObject<volScalarField>("exaState").primitiveField() - 0.5)()) + 0.5), maxOp<label>())
+                << " cells molten or cooling" << endl;
         }
 
         scalarField& S  = m.lookupObjectRef<volScalarField>("exaState").primitiveFieldRef();
@@ -163,6 +179,12 @@ exacaRecorder
                 << " events, " << returnReduce(nOpen, sumOp<label>())
                 << " cells molten or cooling, " << returnReduce(nDropped, sumOp<label>())
                 << " dropped (metal left)" << endl;
+            for (const char* nm : {"exaState","exaTprev","exaAprev","exaTm","exaTl","exaG"})
+            {
+                volScalarField& fld = m.lookupObjectRef<volScalarField>(word(nm));
+                fld.instance() = m.time().timeName();
+                fld.write();
+            }
         }
     #};
 }

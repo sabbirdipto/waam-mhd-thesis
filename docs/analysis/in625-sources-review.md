@@ -343,3 +343,17 @@ Droplet (K&B chain of droplet-model-derivation.md, which reproduces its H13 200 
 R 0.962 mm, v 0.469 m/s, 16.4 Hz, impact pressure 83 Pa. v_detach is negative (taken as 0: I* = 213 A, globular); PIT radius used as for Ou 150 A,
 the force-balance (SFBT) radius would be ~1.64 mm. gamma 1.2 instead of 1.8 gives 0.938 / 0.472.
 Open: transverse 8 mT with +y (J down x B +y = push toward +x, forward); 3 s; no gas jet; self-field slab length substrate_L_m for a 10 mm plate.
+
+## 16. Yu 2026 FIELD OFF: launched (user 2026-12-25: "run 2s field off first")
+
+Case `cases/ou-steel/yu26-IN625-eta0p77-rb2-p3-exaca`, local 6 ranks (6 1 1), binary p3f2935e2:
+`make_waam_case.py --ou yu26 --material IN625 --eta 0.77 --rb 0.002 --phase3 --exaca --plate 10 --zfine 5 --end 2.0 --case <dir>`.
+Inputs as sec. 15; 224,000 cells (112 x 50 x 40), 0.5 mm to z -5 then graded to 1.26 mm at -10; substrate_L_m 0.010 (self-field slab = plate).
+Diff against the 7b IN625 field-off case: process, droplet, plate and recorder lines only; material, schemes, solver settings identical.
+2.0 s = 11.7 mm of track: a HEALTH CHECK, not a bead result. Stop if gouged or draining; resume to 3 s if healthy but still growing.
+Field on (8 mT transverse) is not built; it waits for this result.
+
+**Recorder fixed** (`tools/exacaRecorder.template`): its six state fields are written at every save and restored on restart. Test on a scratch
+copy of the 7b IN625 field-off run from 1.9 s, 100 steps straight through vs resumed at the save: exaState identical in every cell
+(1416 open), tm/tl equal to 5e-6; T differs by at most 8e-4 relative (ordinary restart divergence). No event completed in the test window, so
+the CSV writing itself was not re-exercised (unchanged code). After a crash, events completed after the restart time must still be cut from the old CSVs.
