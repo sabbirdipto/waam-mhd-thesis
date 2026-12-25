@@ -357,3 +357,14 @@ Field on (8 mT transverse) is not built; it waits for this result.
 copy of the 7b IN625 field-off run from 1.9 s, 100 steps straight through vs resumed at the save: exaState identical in every cell
 (1416 open), tm/tl equal to 5e-6; T differs by at most 8e-4 relative (ordinary restart divergence). No event completed in the test window, so
 the CSV writing itself was not re-exercised (unchanged code). After a crash, events completed after the restart time must still be cut from the old CSVs.
+
+## 17. Yu 2026 FIELD ON: launched on Modal (user, 2026-12-26 00:00)
+
+Case `cases/ou-steel/yu26-IN625-eta0p77-rb2-p3-By8mT-exaca`: 8 mT transverse (+y, pushes the metal forward), to 2.0 s. Inputs differ from the
+field-off partner only in `B_applied_T`. Started before the partner finished (healthy at 0.6 s: pool 4.8 mm, no gouge, 2077 K), because the
+Modal credit expires 31 Dec. Runner `tools/modal_run.py` (resumable; stops itself at $20 by its own count).
+
+Platform: openfoam2506 2506.260127-1 on Ubuntu 22.04 and the SAME solver binary file as the local PC, 6 ranks (6 1 1).
+Test (1000 steps, killed after the first save and resumed): iteration counts equal to the local field-off run at the steps compared, T initial
+residuals equal to 2e-7 relative or better; 0.164-0.174 s/step against 0.405 locally. Resume restored the recorder state. LIMIT: the
+test ends at 0.009 s, before melting and the first droplet, so neither the platform match nor the Modal resume is shown with liquid metal.
