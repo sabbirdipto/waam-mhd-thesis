@@ -218,8 +218,8 @@ argon-iron, enthalpy and temperature); Tichelaar et al. 1977 (Ou's 2673 K, via Y
 
 **Second search (2026-12-25, user: "a published value of droplet temperature from an established IN625 WAAM paper"): STILL NONE VERIFIED.**
 No measured IN625/nickel-wire value found. Unread candidates that model an IN625 arc pool with droplets (publisher pages refused automated
-access; the user must open them): "Formation optimization of downward overlaid Inconel 625 ... X65 pipeline", J. Mater. Res. Technol. 2023
-(PII S2238785423016113; CMT overlay); He et al., Weld. World 2026 (10.1007/s40194-026-02601-0; WAAM overhangs). OpenWAAM (arXiv 2612.12145)
+access; the user must open them): He et al., Weld. World 2026 (10.1007/s40194-026-02601-0; WAAM overhangs). ~~Xue et al., J. Mater. Res.
+Technol. 2023, 25:6356 (IN625 CMT overlay on X65 pipe)~~ READ 2026-12-25 (user's copy): purely experimental, no simulation, NO droplet temperature. OpenWAAM (arXiv 2612.12145)
 has IN718 but prints no droplet temperature.
 Yu 2026 condition vs Haelsig's: same 1.2 mm wire, CTWD 10 mm, argon; feed 3.24 m/min vs his lowest 4 m/min = 2676 K (steel, pulsed).
 For Yu's feed H_d changes ~0.38 W/K: 2567-2781 K gives ~858-939 W (898 at 2673) of 1940 W; the total heat is unchanged.
@@ -332,3 +332,14 @@ Local run finished 05:41 on 25 Dec (solver exit 0, `End`, no FATAL; reconstructe
 - **Front G/R, off vs on:** changes swing in sign between 1.0, 1.5 and 2.0 s (G -2 / -27 / -3 %, R -20 / +15 / +15 %). Neither pool is
   steady: NOT a field effect on grain to quote.
 - ExaCA: recorder restarted at 1.2 and 1.5 s (sec. 11); 1645 cells still open at 2.0 s. Not exported.
+
+## 15. PROPOSED: IN625 pair on Yu et al. 2026's process (2026-12-25; NOT built, NOT confirmed by the user yet)
+
+Yu 2026 (Weld. World 70:5495, 10.1007/s40194-026-02408-z) Table 3: 140 A, 18 V, 35 cm/min (5.833 mm/s), wire 324 cm/min (54 mm/s), 1.2 mm wire,
+torch-to-work 10 mm, 90 deg, Ar 18 L/min, 10 mm low-carbon steel plate; weaving, 18 layers; field 80 G transverse for the characterised wall (E6).
+Its text and table disagree: height +15.3 % claimed, +12.2 % from Table 4 (E5), +9.4 % (E6); roughness is HIGHER with every field; no grain size.
+Derived: wire volume 6.107e-8 m3/s, A_d 10.47 mm2; U I eta 1940.4 W = H_d 897.9 + arc 1042.5 (eta 0.77, T_d 2673 K).
+Droplet (K&B chain of droplet-model-derivation.md, which reproduces its H13 200 A row 0.873 / 0.575): 140 A, gamma 1.8, rho 8440, L_a 5 mm ->
+R 0.962 mm, v 0.469 m/s, 16.4 Hz, impact pressure 83 Pa. v_detach is negative (taken as 0: I* = 213 A, globular); PIT radius used as for Ou 150 A,
+the force-balance (SFBT) radius would be ~1.64 mm. gamma 1.2 instead of 1.8 gives 0.938 / 0.472.
+Open: transverse 8 mT with +y (J down x B +y = push toward +x, forward); 3 s; no gas jet; self-field slab length substrate_L_m for a 10 mm plate.
