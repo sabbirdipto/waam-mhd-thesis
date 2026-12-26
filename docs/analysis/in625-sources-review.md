@@ -470,3 +470,10 @@ Four found; none reports a single bead with and without the field (the two unrea
 Prediction already on record before this run (sec. 19, "PREDICTION for -y"): less metal ahead of the arc, larger lag, taller mid-bead.
 Read with the same measures as the pair at 2.0 s (off / +8 mT): lag 1.18 / 0.99 mm, height 1.59 / 1.52, surface width 9.67 / 9.96, metal around/ahead 4.34 / 4.75 mm2.
 A mirror-image result (opposite sign, similar size) supports a real field effect; same-sign changes in both field runs would point to run-to-run scatter.
+
+## 23. 15 mT forward push (By = +15 mT) launched locally (user, 2026-12-26)
+
+`yu26-IN625-eta0p77-rb2-p3-By15mT-exaca`, 6 ranks, to 2.0 s, ~31 h. Inputs identical to the field-off case except `B_applied_T (0 0.015 0)` (diff checked).
+Direction +y chosen by Claude (the user gave only the strength) to match the +8 mT run: dose response off / 8 / 15 mT.
+Prediction before any result: same signs as +8 mT and larger; if linear in B (x1.875), height about -8 %, surface width about +6 %, metal around/ahead about +18 %,
+lag about -30 %. Changes no larger than at 8 mT would point to scatter or saturation.
