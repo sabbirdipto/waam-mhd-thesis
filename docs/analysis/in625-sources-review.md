@@ -426,3 +426,9 @@ shows no weave although the text says "weaving deposition strategy"; the factor 
 (x +2..+8) deposit area +13 / +9 / +7 %; mid-bead (x -2..+2) height -3.9 / -4.8 / -3.3 %, area -2 / -4 / -2 %. Width at h > 0.2 mm unchanged (9.0 mm, one-cell
 resolution). PREDICTION for -y, written before any -y run: less metal ahead of the arc, larger lag, taller mid-bead. Limit: once steady, metal per mm is
 fixed by feed / travel speed (10.47 mm2), so a taller bead must be a narrower one, or the extra height is a transient pile at the start.
+
+**Report and ExaCA export (2026-12-26).** Means over x -2..+2 at 1.8 / 1.9 / 2.0 s: height 1.59 -> 1.52 mm (-4 %), toe width at z = 0 9.67 -> 9.96 mm (+3 %),
+lower AND wider at every one of the three saves (this replaces "width unchanged": that was the h > 0.2 mm cell count). Main flow in both runs is a longitudinal
+loop on the centreline: surface backward ~100 mm/s, down at 6-9 mm behind the arc, bottom forward 74 / 82 mm/s. Same-cell (389) median ratios on/off: G 1.008
+[0.992, 1.022], R 0.983 [0.930, 1.025], cr 0.970 [0.937, 1.001], G/R 1.011 [0.955, 1.044]: no change resolved. ExaCA files: `results/exaca_yu26-IN625-*`
+(506 / 498 events; pool still liquid over most of the bead, no steady window). `export_exaca.py` has the 224,000-cell mesh core. PDF and partner zip are local only.

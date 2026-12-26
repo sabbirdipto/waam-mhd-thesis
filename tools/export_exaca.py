@@ -47,6 +47,8 @@ DTCR = 10.0                         # cr window [K], fixed in the recorder
 CORES = {
     179200: ("Ou MESH_V2 (x -20..40, y -15..15, z -4..12 mm)",
              dict(x=(-12e-3, 33e-3), y=(-6e-3, 6e-3), z=(-4e-3, 12e-3))),
+    224000: ("Yu 2026 mesh, 10 mm plate (x -20..40, y -15..15, z -10..12 mm; graded below z -5)",
+             dict(x=(-12e-3, 33e-3), y=(-6e-3, 6e-3), z=(-5e-3, 12e-3))),
     88200:  ("frozen Zhao mesh (98 x 50 x 18)",
              dict(x=(-12e-3, 32e-3), y=(-6e-3, 6e-3), z=(-4e-3, 5e-3))),
 }
