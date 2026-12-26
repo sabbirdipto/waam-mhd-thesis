@@ -435,3 +435,20 @@ loop on the centreline: surface backward ~100 mm/s, down at 6-9 mm behind the ar
 
 **DECISION (user, 2026-12-26): no 50 mT for IN625, "too high".** Further IN625 field runs stay within Yu's tested range (8-15 mT). The sideways 50 mT runs
 proposed in chat are dropped; none was started. The finished 50 mT AXIAL IN625 run (7b settings, sec. 14) is unaffected but is not the reference for this pair.
+
+## 20. Search for an IN625 single-bead paper to compare with (user, 2026-12-26): one usable-with-caveats, best leads unread
+
+Wanted: single straight IN625 bead, continuous-arc GMAW, current + voltage + travel + wire feed, measured width + height + penetration.
+Test applied to every table: bead area vs wire fed (pi d^2/4 x feed / travel).
+- **Kumar, Maji, Shrivastava 2023** (IJPEM 24:1483, 10.1007/s12541-023-00827-2; in hand). GMAW, 1.0 mm wire, pure Ar, mild steel 130 x 60 x 10 mm, 27 single
+  beads (Table 10: width, height, area). NO penetration. Current NOT printed ("constant"); eta*I = 82-88 A back-solves from its own additive-efficiency column, so
+  NET POWER is recoverable but I (arc pressure, Lorentz) is not. Bead area is only 20-99 % of the wire fed (median about 40 %), depending on voltage and
+  gas flow; the paper does not explain the loss. Closest to closing: run 2 (28 V, 4 m/min, 200 mm/min) 99 %: 8.15 x 2.90 mm, 15.57 mm2; run 20 (28 V, 6, 250)
+  88 %: 6.48 x 3.87 mm. Choosing them BECAUSE they close is a selection. Fig. 4b scale bar gives ~6.7 mm width (rough reading) where Table 6 prints 11.89 mm.
+- **Sci Rep 2026** (s41598-026-58840-0): CMT, so not comparable with a continuous arc (the Ayed reason). Has I, U, travel, feed, W, H, penetration (geometry values
+  read through a fetch summary, not checked). Area is 38-51 % of the wire fed on five rows checked.
+- **Gurol 2023** (10.1007/s12666-022-02797-x): GMAW 160 A / 22 V / 15 mm/s, straight 60-pass wall 8 x 88 mm; no wire feed, no single bead, no penetration.
+- UNREAD (sites refuse automated access; the user must download): (1) "Investigating Inconel 625: Mechanical and Microstructural Changes Under Wire-Arc AM"
+  (ten single bead-on-plate conditions with penetration, per a search summary); (2) "Welding Parameters for Inconel 625 Overlay on Carbon Steel using GMAW"
+  (spray, 240 A / 26 V / 230 mm/min, per a search summary); (3) Rajak & Kumar, Rapid Prototyping J. 2026 (robotic GMAW single beads).
+No condition chosen, nothing built.
