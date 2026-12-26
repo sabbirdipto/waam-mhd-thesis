@@ -452,3 +452,14 @@ Test applied to every table: bead area vs wire fed (pi d^2/4 x feed / travel).
   (ten single bead-on-plate conditions with penetration, per a search summary); (2) "Welding Parameters for Inconel 625 Overlay on Carbon Steel using GMAW"
   (spray, 240 A / 26 V / 230 mm/min, per a search summary); (3) Rajak & Kumar, Rapid Prototyping J. 2026 (robotic GMAW single beads).
 No condition chosen, nothing built.
+
+## 21. IN625 arc deposition WITH a magnetic field: what exists (user, 2026-12-26)
+
+Four found; none reports a single bead with and without the field (the two unread ones: unknown).
+- **Yu et al. 2026** (GMAW, 8-9 mT etc., in hand): already our condition. Walls, not beads.
+- **Wang et al. 2021** (J. Manuf. Process. 64:10, in hand): CMT, 105 A / 12.5 V / 4 mm/s, 1.2 mm wire 5 m/min, 20 mT transverse, Q345 10 mm plate, 80Ar/20CO2.
+  Multi-pass block about 100 x 20 x 20 mm. Section 3.8125 -> 4.0625 cm2 with field (+6.6 %), flatter top. Its single-layer trials only chose parameters: no bead sizes.
+  **Cannot be run in our model as is**: wire 9.42e-8 m3/s at our fixed T_d 2673 K carries 1386 W, more than eta I V = 1011 W (0.77) or 1129 W (0.86), so the arc
+  power would be negative. Also 20 mT is above the 8-15 mT limit (user).
+- **Yu & Lee 2026** (10.1177/13621718261421662): GMAW + cold wire + static field, 316L/IN625 graded. UNREAD (403).
+- **Zhang, Di, Li, Ba, Jiang 2022** (JMEPEG 31:9703): electromagnetic stirring (frequency varied), IN625/HSLA graded. UNREAD; DOI not recorded.
