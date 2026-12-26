@@ -393,6 +393,7 @@ Same metric and planes for both; one pair, different machines, noise floor NOT m
 | liquid, mm3 | 73 | 70 |
 | deposit lag, mm | 1.52 | 1.35 |
 | bead surface width / crown, mm (x 0.25-1.25) | 9.73 / 1.66 | 9.97 / 1.56 |
+| fusion width / depth at 1563 K, mm (envelope) | 5.86 / 1.20 | 5.87 / 1.19 |
 | gouge, mm3 | 0 | 0 |
 | max metal T, K | 2071 | 2098 |
 
