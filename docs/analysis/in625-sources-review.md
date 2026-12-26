@@ -463,3 +463,10 @@ Four found; none reports a single bead with and without the field (the two unrea
   power would be negative. Also 20 mT is above the 8-15 mT limit (user).
 - **Yu & Lee 2026** (10.1177/13621718261421662): GMAW + cold wire + static field, 316L/IN625 graded. UNREAD (403).
 - **Zhang, Di, Li, Ba, Jiang 2022** (JMEPEG 31:9703): electromagnetic stirring (frequency varied), IN625/HSLA graded. UNREAD; DOI not recorded.
+
+## 22. Backward-push run (By = -8 mT) launched on Modal (user, 2026-12-26)
+
+`yu26-IN625-eta0p77-rb2-p3-Bym8mT-exaca`: inputs identical to the +8 mT case except `B_applied_T (0 -0.008 0)` (diff checked before launch). To 2.0 s, cap $12.
+Prediction already on record before this run (sec. 19, "PREDICTION for -y"): less metal ahead of the arc, larger lag, taller mid-bead.
+Read with the same measures as the pair at 2.0 s (off / +8 mT): lag 1.18 / 0.99 mm, height 1.59 / 1.52, surface width 9.67 / 9.96, metal around/ahead 4.34 / 4.75 mm2.
+A mirror-image result (opposite sign, similar size) supports a real field effect; same-sign changes in both field runs would point to run-to-run scatter.
