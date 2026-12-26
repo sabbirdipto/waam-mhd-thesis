@@ -405,5 +405,11 @@ Same metric and planes for both; one pair, different machines, noise floor NOT m
 - Pool still lengthening in both (7.1 / 6.6 at 1.0 s, 10.9 / 10.9 at 2.0 s): neither is a finished bead.
 - Why weak (estimate, not measured): peak J x B about 4.5e4 N/m3 for J = I/(2 pi r_b^2) and 8 mT, about half the metal's weight and falling with depth;
   8 mT is also close to the arc's own field at r = 2-3 mm (order 10 mT).
-- Yu reports +12 % layer height at 8-9 mT on a WOVEN 18-layer wall with a real arc. The model has no field effect on the arc itself (deflection, shape,
+- Yu Table 4 (18-layer WOVEN wall, real arc): wall height +9.4 % at 8 mT (E6), +12.2 % at 9 mT (E5); thickness -13.7 / -15.6 %; roughness +40 / +37 %. The model has no field effect on the arc itself (deflection, shape,
   droplet transfer), so it cannot show any effect that acts through the arc. Do not claim the pair contradicts Yu.
+
+**Direct comparison with Yu E1/E6 (8 mT), 2026-12-26.** Height: Yu +9.4 %, ours -6 % (1.66 -> 1.56 mm). Thickness/width: Yu -13.7 %, ours +2.5 %. Opposite
+signs, but ours are single-section differences of 0.1-0.24 mm with no noise floor: no trend claimed. ABSOLUTE sizes are not comparable: height x effective
+thickness / 18 layers = 52.2 mm2 of metal per layer (E1), 49.3 (E6), against 10.47 mm2 for a straight pass at Table 3's feed and travel speed, a factor of ~5.
+So 35 cm/min must be the speed along the WEAVE path (inference; the paper gives no weave width, pitch or frequency), and Yu's wall gets ~5x our metal and arc
+energy per mm of wall. Yu attributes the changes to stronger pool convection without measuring it; our pool speed does not change (+0.3 +- 2.6 of 102 mm/s).
