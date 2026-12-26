@@ -432,3 +432,6 @@ lower AND wider at every one of the three saves (this replaces "width unchanged"
 loop on the centreline: surface backward ~100 mm/s, down at 6-9 mm behind the arc, bottom forward 74 / 82 mm/s. Same-cell (389) median ratios on/off: G 1.008
 [0.992, 1.022], R 0.983 [0.930, 1.025], cr 0.970 [0.937, 1.001], G/R 1.011 [0.955, 1.044]: no change resolved. ExaCA files: `results/exaca_yu26-IN625-*`
 (506 / 498 events; pool still liquid over most of the bead, no steady window). `export_exaca.py` has the 224,000-cell mesh core. PDF and partner zip are local only.
+
+**DECISION (user, 2026-12-26): no 50 mT for IN625, "too high".** Further IN625 field runs stay within Yu's tested range (8-15 mT). The sideways 50 mT runs
+proposed in chat are dropped; none was started. The finished 50 mT AXIAL IN625 run (7b settings, sec. 14) is unaffected but is not the reference for this pair.
