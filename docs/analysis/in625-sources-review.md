@@ -420,3 +420,9 @@ With fixed magnets the J x B push is therefore forward on alternate layers and b
 half is our -y case (not run). Which layers are which is not certain: Fig. 2's axes (X right, Y toward the viewer, Z up) are LEFT-handed, and neither the
 wire polarity nor the current direction is stated. Taken literally with the current down, the odd layers (1, 3, ...) are pushed backward. The route drawing
 shows no weave although the text says "weaving deposition strategy"; the factor ~5 in metal per mm stays an inference about the weave.
+
+**Hypothesis (user, 2026-12-26): a forward push (+y) gives a lower bead, a backward push (-y) a taller one.** +y tested on the pair
+(`tools/bead_push_check.py`, `results/yu26-IN625-off-vs-on.bead_push.txt`, saves 1.8 / 1.9 / 2.0 s): SUPPORTED in sign, small. Around and ahead of the arc
+(x +2..+8) deposit area +13 / +9 / +7 %; mid-bead (x -2..+2) height -3.9 / -4.8 / -3.3 %, area -2 / -4 / -2 %. Width at h > 0.2 mm unchanged (9.0 mm, one-cell
+resolution). PREDICTION for -y, written before any -y run: less metal ahead of the arc, larger lag, taller mid-bead. Limit: once steady, metal per mm is
+fixed by feed / travel speed (10.47 mm2), so a taller bead must be a narrower one, or the extra height is a transient pile at the start.
