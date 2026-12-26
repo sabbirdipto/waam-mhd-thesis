@@ -1,0 +1,4 @@
+  x   0.25  BEAD WIDTH @ z=0  9.956   (alpha 0.5 edge: z+0.25  9.137, z+0.75  7.499; h>0.2  9.427; crown 1.652)
+  x   0.75  BEAD WIDTH @ z=0  9.946   (alpha 0.5 edge: z+0.25  9.088, z+0.75  7.373; h>0.2  9.391; crown 1.570)
+  x   1.25  BEAD WIDTH @ z=0 10.004   (alpha 0.5 edge: z+0.25  9.088, z+0.75  7.258; h>0.2  9.381; crown 1.455)
+  MEAN      BEAD WIDTH @ z=0  9.969   (alpha 0.5 edge: z+0.25  9.105, z+0.75  7.376; h>0.2  9.400; crown 1.559)

@@ -1,0 +1,11 @@
+== /home/sabbirdipto/thesis/cases/ou-steel/yu26-IN625-eta0p77-rb2-p3-By8mT-exaca t=2 arc x=6.67  metal above plate 119.3 mm3, wire fed 122.1 mm3; top z of metal 1.75
+   liquid x -4.25..8.25 mm, y -3.25..2.75, mean Ux +0.029 m/s
+   x  -8.. -6  A   2.76 mm2  top 1.00  y -2.75..+2.75  liquid cells    0
+   x  -6.. -4  A   7.51 mm2  top 1.50  y -4.25..+4.25  liquid cells    1
+   x  -4.. -2  A  10.82 mm2  top 2.00  y -4.25..+4.25  liquid cells   64
+   x  -2.. +0  A  11.61 mm2  top 2.00  y -4.25..+4.25  liquid cells  107
+   x  +0.. +2  A  10.31 mm2  top 1.50  y -4.25..+4.25  liquid cells  116
+   x  +2.. +4  A   7.93 mm2  top 1.50  y -4.25..+4.25  liquid cells  118
+   x  +4.. +6  A   4.97 mm2  top 1.00  y -3.75..+3.75  liquid cells  114
+   x  +6.. +8  A   2.34 mm2  top 0.50  y -2.75..+2.75  liquid cells   74
+   x  +8..+10  A   0.42 mm2  top 0.50  y -0.75..+0.25  liquid cells    2

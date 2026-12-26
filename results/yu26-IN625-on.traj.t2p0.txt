@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/sabbirdipto/thesis/tools/bead_trajectory.py", line 55, in <module>
+    n = len(cx)
+TypeError: object of type 'NoneType' has no len()

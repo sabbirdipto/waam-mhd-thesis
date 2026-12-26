@@ -381,3 +381,28 @@ Clean finish (End, no FATAL, 30.8 h; 506 ExaCA events). Files `results/yu26-IN62
 - Against the 7b-settings IN625 field-off run at 2.0 s: pool 10.9 vs 15.4 mm, liquid 73 vs 165 mm3, lag 1.52 vs 2.40 mm.
 - Pool speed (liquid, volume mean) 91-110 mm/s over 1.2-2.0 s; <Ux> swings between -33 and +36 mm/s from save to save.
 Field-on partner (Modal) was at 1.94 s; the pair comparison follows.
+
+## 19. Yu 2026 PAIR at 2.0 s: 8 mT transverse makes almost no difference (2026-12-26 21:00)
+
+Field on finished on Modal (End, no FATAL, one interruption resumed from 0.5 s, $6.78 by our count). Files `results/yu26-IN625-*`.
+Same metric and planes for both; one pair, different machines, noise floor NOT measured (no repeat run).
+
+| at 2.0 s | off | on (8 mT, +y) |
+|---|---|---|
+| pool behind arc, mm | 10.9 | 10.9 |
+| liquid, mm3 | 73 | 70 |
+| deposit lag, mm | 1.52 | 1.35 |
+| bead surface width / crown, mm (x 0.25-1.25) | 9.73 / 1.66 | 9.97 / 1.56 |
+| gouge, mm3 | 0 | 0 |
+| max metal T, K | 2071 | 2098 |
+
+- Pool speed, mean over 1.0-2.0 s (11 saves): 102.1 off, 102.4 on mm/s; paired difference +0.3 +- 2.6. <Ux> +3.3 +- 2.4 mm/s (forward, not resolved).
+- ONE consistent effect: the deposit lag is smaller with the field at every one of the 9 saves compared from 0.8 s (mean 1.18 -> 0.99 mm, -16 %), the sign
+  expected of a forward push. It is 0.19 mm, below one cell (it is a centroid measure), and too small to change the pool length.
+- ExaCA recorder, all events (506 / 498), medians on vs off: G +4 %, R -5 %, cooling rate +1 %, G/R +1 %. Events from 1.0 s: G +2 %, R -7 %, G/R +5 %.
+  G/R does not fall, so nothing here points to grain refinement. The front snapshots (front_gr.py) scatter by +-30 % with changing sign: not usable.
+- Pool still lengthening in both (7.1 / 6.6 at 1.0 s, 10.9 / 10.9 at 2.0 s): neither is a finished bead.
+- Why weak (estimate, not measured): peak J x B about 4.5e4 N/m3 for J = I/(2 pi r_b^2) and 8 mT, about half the metal's weight and falling with depth;
+  8 mT is also close to the arc's own field at r = 2-3 mm (order 10 mT).
+- Yu reports +12 % layer height at 8-9 mT on a WOVEN 18-layer wall with a real arc. The model has no field effect on the arc itself (deflection, shape,
+  droplet transfer), so it cannot show any effect that acts through the arc. Do not claim the pair contradicts Yu.
