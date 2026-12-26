@@ -1,0 +1,6 @@
+off  1.2  vol  57.4 mm3 | mean   98.0  rms  107.5  p95  174.5  max  203.0 mm/s | <Ux>  +18.1 <Uz>   -1.9
+off  1.4  vol  61.9 mm3 | mean   90.7  rms  100.7  p95  175.2  max  213.3 mm/s | <Ux>   -9.9 <Uz>   +3.4
+off  1.6  vol  69.3 mm3 | mean  104.1  rms  115.8  p95  202.1  max  275.8 mm/s | <Ux>  -16.3 <Uz>   +2.5
+off  1.8  vol  70.7 mm3 | mean   99.5  rms  112.0  p95  191.2  max  313.6 mm/s | <Ux>  +10.8 <Uz>   -2.3
+off  1.9  vol  70.5 mm3 | mean  106.0  rms  120.3  p95  225.8  max  309.9 mm/s | <Ux>  -33.4 <Uz>   +3.1
+off  2  vol  73.2 mm3 | mean  109.7  rms  125.1  p95  220.0  max  281.1 mm/s | <Ux>  +36.0 <Uz>   -2.9

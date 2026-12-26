@@ -368,3 +368,16 @@ Platform: openfoam2506 2506.260127-1 on Ubuntu 22.04 and the SAME solver binary 
 Test (1000 steps, killed after the first save and resumed): iteration counts equal to the local field-off run at the steps compared, T initial
 residuals equal to 2e-7 relative or better; 0.164-0.174 s/step against 0.405 locally. Resume restored the recorder state. LIMIT: the
 test ends at 0.009 s, before melting and the first droplet, so neither the platform match nor the Modal resume is shown with liquid metal.
+
+## 18. Yu 2026 FIELD OFF at 2.0 s: healthy, not steady (2026-12-26 19:50)
+
+Clean finish (End, no FATAL, 30.8 h; 506 ExaCA events). Files `results/yu26-IN625-off.*`.
+- Health: no gouge at any save, max metal T 2071 K at 2.0 s (2223 K at 1.6 s), metal above the plate 119.4 of 122.1 mm3 fed (surface moved by
+  a few mm3 of melt flow/shape; not a closure test). Deposit lag 1.52 mm.
+- NOT STEADY: the pool behind the arc grows 7.1 / 7.8 / 8.4 / 9.1 / 10.3 / 10.9 mm at 1.0 / 1.2 / 1.4 / 1.6 / 1.8 / 2.0 s, about 0.4 mm per 0.1 s,
+  with no clear slowing. Liquid volume does slow: 69-73 mm3 over 1.6-2.0 s.
+- Section: 10.2-11.5 mm2 at x = -3 since 1.6 s, around the wire-feed value 10.47. Surface width 9.73 mm, crown 1.66 mm (x 0.25-1.25, a section
+  still partly liquid), fusion depth 1.20 mm and width 5.86 mm at 1563 K (depth flat since 0.7 s).
+- Against the 7b-settings IN625 field-off run at 2.0 s: pool 10.9 vs 15.4 mm, liquid 73 vs 165 mm3, lag 1.52 vs 2.40 mm.
+- Pool speed (liquid, volume mean) 91-110 mm/s over 1.2-2.0 s; <Ux> swings between -33 and +36 mm/s from save to save.
+Field-on partner (Modal) was at 1.94 s; the pair comparison follows.
