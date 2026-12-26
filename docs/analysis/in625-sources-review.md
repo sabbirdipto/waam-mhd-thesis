@@ -413,3 +413,10 @@ signs, but ours are single-section differences of 0.1-0.24 mm with no noise floo
 thickness / 18 layers = 52.2 mm2 of metal per layer (E1), 49.3 (E6), against 10.47 mm2 for a straight pass at Table 3's feed and travel speed, a factor of ~5.
 So 35 cm/min must be the speed along the WEAVE path (inference; the paper gives no weave width, pitch or frequency), and Yu's wall gets ~5x our metal and arc
 energy per mm of wall. Yu attributes the changes to stronger pool convection without measuring it; our pool speed does not change (+0.3 +- 2.6 of 102 mm/s).
+
+**Yu's field and travel directions, read from Figs. 1-2 (2026-12-26).** Fig. 1: N magnet left, S right, field arrows along the drawn +Y; +Z up. So B = +Y in
+Yu's axes, the same LABEL as ours (0 +0.008 0). Fig. 2 ("Depositional Route"): the torch REVERSES every layer (layer 1 toward the drawn +X, layer 2 back, ...).
+With fixed magnets the J x B push is therefore forward on alternate layers and backward on the others: our +y run stands for only half of Yu's layers; the other
+half is our -y case (not run). Which layers are which is not certain: Fig. 2's axes (X right, Y toward the viewer, Z up) are LEFT-handed, and neither the
+wire polarity nor the current direction is stated. Taken literally with the current down, the odd layers (1, 3, ...) are pushed backward. The route drawing
+shows no weave although the text says "weaving deposition strategy"; the factor ~5 in metal per mm stays an inference about the weave.
